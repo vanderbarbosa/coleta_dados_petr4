@@ -16,7 +16,14 @@ try {
   const amostra = SIM.papeis[Object.keys(SIM.papeis)[0]];
   if (!amostra.buy_and_hold.retorno_pct || !amostra.modelos["Prophet (preço+CVM)"]) SIM = null;
 } catch (e) { SIM = null; }
+// período da janela de teste, derivado do split por 30_periodo_do_teste.py —
+// o orientando leu "+71% em 579 pregões" e perguntou, com razão, em quanto tempo
+const PER = JSON.parse(fs.readFileSync(path.join(RAIZ, "CVM", "dados", "periodo_teste.json"), "utf8"));
 const TICKERS = Object.keys(E);
+const dBR = (iso) => iso.split("-").reverse().join("/");
+const JANELA = `${dBR(PER.teste.inicio)} a ${dBR(PER.teste.fim)}`;
+const DURACAO = `${PER.teste.pregoes} pregões — ${PER.teste.dias_corridos} dias corridos, ` +
+                `ou ${String(PER.teste.anos).replace(".", ",")} anos`;
 
 const FONTE = "Arial", AZUL = "1F3864", CINZA = "595959", LINHA = "BFBFBF";
 const LARG = 9638;
@@ -114,7 +121,27 @@ K.push(h1("O que foi comparado"));
 K.push(par("Dois times, com o mesmo leitor dos dois lados:"));
 K.push(marc("**Time A — o que a pesquisa já usava:** FinBERT lê os comunicados, o GARCH mede a agitação, e o SVM/XGBoost apostam."));
 K.push(marc("**Time B — o novo:** FinBERT lê os comunicados, e o Prophet faz tudo o resto sozinho."));
-K.push(par("Os dois times jogaram **o mesmo campeonato**: as 10 maiores ações da bolsa, os mesmos 579 pregões de teste (de 23/05/2024 a 15/09/2026), que nenhum dos dois tinha visto antes."));
+K.push(par(`Os dois times jogaram **o mesmo campeonato**: as 10 maiores ações da bolsa, os mesmos ${PER.teste.pregoes} pregões de teste (de ${JANELA}), que nenhum dos dois tinha visto antes.`));
+
+// ── por que o teste começa onde começa (pergunta do orientando) ────────────
+K.push(h2(`Por que o teste começa em ${dBR(PER.teste.inicio)}, e não antes?`));
+K.push(par(`Porque **a base é muito maior do que isso** — ela vai de ${dBR(PER.base_completa.inicio)} a ${dBR(PER.base_completa.fim)}, são ${PER.base_completa.pregoes_petr4} pregões, mais de nove anos. O que começa em ${dBR(PER.teste.inicio)} não é a pesquisa: é só **a parte em que o modelo é cobrado**.`));
+K.push(tab(["Fatia da base", "De", "Até", "Pregões", "Para que serve"],
+  [["Treino + validação", dBR(PER.treino_mais_validacao.inicio), dBR(PER.treino_mais_validacao.fim),
+    String(PER.treino_mais_validacao.pregoes), "o modelo APRENDE aqui"],
+   ["Teste", dBR(PER.teste.inicio), dBR(PER.teste.fim),
+    String(PER.teste.pregoes), "o modelo é COBRADO aqui"]],
+  [2100, 1250, 1250, 1000, 4038]));
+K.push(caixa("**O motivo é que nota de prova não vale se o aluno viu o gabarito.** O modelo ajusta os parâmetros dele olhando o passado; se eu medisse o acerto nesse mesmo passado, ele acertaria muito — e não por saber prever, mas por ter decorado. Por isso a janela de teste é obrigatoriamente o pedaço do fim, que ficou lacrado durante todo o treino. É o corte cronológico 60/15/25, e ele nunca é embaralhado, para que nenhum dia do futuro vaze para o treino."));
+K.push(par("**E por que não ir mais para trás do que 2017?** Porque antes disso não existe o texto. Preço de ação há de sobra, mas os comunicados da CVM que esta pesquisa lê começam em 02/01/2018, e as notícias de jornal coletadas, no mesmo mês. Uma pesquisa sobre o efeito do que se escreve não pode usar um período em que não há o que ler."));
+K.push(par("**Há, sim, uma decisão em aberto aqui, e é honesto declará-la:** o tamanho da janela de teste é escolha nossa, e é ela que define a precisão da medida. Alargar o teste aperta a margem de erro, mas encurta o treino:"));
+K.push(tab(["Corte", "Treino", "Teste", "1º dia do teste", "Margem de erro\npor ação"],
+  [["60/15/25 (o atual)", "1.737", "579", "23/05/2024", "±4,1 pontos"],
+   ["50/10/40", "1.389", "927", "28/12/2022", "±3,2 pontos"],
+   ["40/10/50", "1.158", "1.158", "26/01/2022", "±2,9 pontos"]],
+  [2500, 1300, 1300, 2000, 2538]));
+K.push(nota("Margem de erro de 95% para uma taxa de acerto perto de 50%, calculada por 1,96 × 0,5 / √n."));
+K.push(par("Repare no que a tabela diz: **dobrar a janela de teste aperta a margem de ±4,1 para ±2,9 pontos — e nenhum dos resultados desta pesquisa chega perto de 2,9 pontos de vantagem.** Ou seja, mesmo com o dobro de dias de teste a conclusão não mudaria. É um ganho real de rigor, não um caminho para transformar os resultados em positivos — e vale ser dito assim na defesa, porque é exatamente a pergunta que uma banca faz."));
 
 K.push(h1("Antes do resultado: contra quem eles jogam"));
 K.push(par("Este é o ponto que mais confunde, e sem ele o resultado não faz sentido."));
@@ -149,7 +176,7 @@ const tabDir = TICKERS.map((t) => {
 K.push(tab(["Ação", "Palpite fixo", "Time A (FinBERT+GARCH)", "Time B (FinBERT+Prophet)", "Passou do palpite fixo?"],
   tabDir, [1200, 1500, 2250, 2250, 2438]));
 K.push(par(`**Nenhum dos dois times bateu o palpite fixo de forma confiável, em nenhuma das 10 ações.** Nem o Time A, nem o Time B. Contando todas as combinações testadas, foram 60 tentativas e **zero** resultados estatisticamente seguros.`));
-K.push(par("Quando o Time A aparece à frente do Time B, a diferença é pequena demais para significar alguma coisa: com 579 pregões, qualquer diferença menor que cerca de **4 pontos percentuais** cabe dentro da margem de erro."));
+K.push(par(`Quando o Time A aparece à frente do Time B, a diferença é pequena demais para significar alguma coisa: com ${PER.teste.pregoes} pregões, qualquer diferença menor que cerca de **4 pontos percentuais** cabe dentro da margem de erro.`));
 
 K.push(h1("Resultado 2 — o tamanho do sacolejo (volatilidade)"));
 K.push(par("Aqui os dois times se separam de verdade, e a diferença é grande."));
@@ -161,6 +188,23 @@ K.push(tab(["Ação", "Time A (FinBERT+GARCH)", "Time B (FinBERT+Prophet)", "Ven
   tabVol, [1700, 3000, 3000, 1938]));
 K.push(nota("Os números comparam cada time contra uma régua simples: segurar o último valor conhecido. Positivo = melhor que a régua. Negativo = pior do que não fazer nada."));
 K.push(par("**O Time A acerta muito bem (entre +83% e +93%). O Time B erra mais do que simplesmente não fazer nada (todos negativos).**"));
+
+// ── o que o percentual QUER DIZER, com um papel servindo de exemplo ─────────
+K.push(h2("Como ler esse percentual: o exemplo da VALE3"));
+{
+  const a = E.VALE3.volatilidade.arms;
+  const reg = a["Ingênua ancorada (mesma info do Prophet)"].mae;
+  const ta = a["HAR + CVM"].mae, tb = a["Prophet (volatilidade+CVM)"].mae;
+  const num = (x) => x.toFixed(4).replace(".", ",");
+  K.push(par(`O percentual **não é taxa de acerto**. Ele diz **quanto o erro diminuiu** em relação à régua. Na VALE3 o Time A marca ${pc(a["HAR + CVM"].r2os_vs_ancorada)}. Em erro de verdade, medido na própria escala da volatilidade:`));
+  K.push(tab(["Quem previu o tamanho do sacolejo da VALE3", "Erro típico de cada dia"],
+    [["Régua: segurar o último valor conhecido", num(reg)],
+     ["Time A (FinBERT + GARCH)", num(ta)],
+     ["Time B (FinBERT + Prophet)", num(tb)]],
+    [6300, 3338]));
+  K.push(par(`Ou seja: onde a régua erra ${num(reg)}, o Time A erra ${num(ta)} — **cerca de um terço do erro**. Ele acerta bem o tamanho do sacolejo do dia seguinte, e é o resultado mais forte de toda a pesquisa.`));
+  K.push(caixa(`**E o Time B, todo negativo, quer dizer literalmente isto: ele erra MAIS do que não fazer nada.** Na VALE3 o Prophet erra ${num(tb)} onde a régua erra ${num(reg)} — cerca de **${Math.round((tb / reg - 1) * 100)}% mais erro** do que simplesmente repetir o último valor conhecido. Não é "um pouco pior": tentar prolongar a tendência atrapalha ativamente. Se o objetivo fosse só prever a volatilidade, ficar parado seria melhor que usar o Time B.`));
+}
 K.push(par("O motivo é a natureza do Prophet: ele funciona prolongando a tendência do passado. Isso é ótimo para prever a venda de sorvete no verão, que segue um padrão de calendário. Mas o preço de uma ação não segue padrão de calendário — a tendência das últimas semanas, na hora em que você a prolonga, em geral já virou."));
 
 K.push(h1("Resultado 3 — e o FinBERT, ajuda ou não?"));
@@ -172,7 +216,28 @@ const tabFb = [
   ["GARCH (HAR)", "volatilidade", `${TICKERS.filter((t)=>E[t].volatilidade.arms["HAR + CVM"].r2os_vs_ancorada > E[t].volatilidade.arms["HAR (GARCH, referência)"].r2os_vs_ancorada).length} de 10`, "−0,07 ponto"],
   ["Prophet", "volatilidade", `${TICKERS.filter((t)=>E[t].volatilidade.arms["Prophet (volatilidade+CVM)"].r2os_vs_ancorada > E[t].volatilidade.arms["Prophet (volatilidade)"].r2os_vs_ancorada).length} de 10`, "−0,70 ponto"],
 ];
-K.push(tab(["Modelo", "Alvo", "O FinBERT melhorou em", "Efeito médio"], tabFb, [2400, 1900, 2800, 2538]));
+K.push(tab(["Modelo", "Alvo", "O FinBERT melhorou em", "Efeito médio\nnos 10 papéis"], tabFb, [2400, 1900, 2800, 2538]));
+K.push(nota("ATENÇÃO À ÚLTIMA COLUNA: é a MÉDIA dos 10 papéis, não o valor de nenhuma ação em particular — nenhuma ação teve exatamente esse efeito. E o sinal é COM o FinBERT menos SEM: positivo quer dizer que o FinBERT ajudou, negativo que atrapalhou. Portanto, para saber o que aconteceria TIRANDO o FinBERT, inverta o sinal."));
+
+// ── o mesmo recorte para uma ação só, porque a média esconde o papel ───────
+K.push(h2("A mesma pergunta para a PETR4 isolada"));
+K.push(par("A média acima é útil para ver o padrão geral, mas ninguém investe na média. Para a PETR4, que é a ação da dissertação, os números são estes:"));
+{
+  const a = E.PETR4.direcao.arms;
+  const maj = E.PETR4.direcao.majoritaria * 100;
+  const linha = (nome, sem, com) => {
+    const s = a[sem].acuracia * 100, c = a[com].acuracia * 100;
+    const ef = c - s;
+    return [nome, pc(s, 2), pc(c, 2), (ef >= 0 ? "+" : "−") + Math.abs(ef).toFixed(2).replace(".", ",") + " ponto"];
+  };
+  K.push(tab(["Modelo (só a PETR4)", "SEM o FinBERT", "COM o FinBERT", "Efeito do FinBERT"],
+    [linha("GARCH + SVM", "SVM (preço)", "SVM (preço+CVM)"),
+     linha("GARCH + XGBoost", "XGBoost (preço)", "XGBoost (preço+CVM)"),
+     linha("Prophet", "Prophet (preço)", "Prophet (preço+CVM)")],
+    [2900, 2200, 2200, 2338]));
+  K.push(par(`Repare que os efeitos da PETR4 **não são os da média** — e que eles vão em direções opostas entre os dois modelos, o que por si só já é sinal de ruído e não de informação.`));
+  K.push(caixa(`**E agora o detalhe que desarma a comparação toda: o palpite fixo da PETR4 no período é ${pc(maj, 2)}.** Todos os números da tabela acima estão ABAIXO disso, com ou sem FinBERT. Discutir se ${pc(a["SVM (preço+CVM)"].acuracia * 100, 2)} é melhor que ${pc(a["SVM (preço)"].acuracia * 100, 2)} é discutir qual dos dois perde menos para quem não faz nada.`));
+}
 K.push(caixa("**\"Melhorou em 5 de 10\" é exatamente o que uma moeda produziria.** Se você jogar uma moeda uma vez para cada ação, perguntando \"ajudou?\", vai dar cara umas 5 vezes. É esse o padrão que aparece — e o efeito médio fica entre −0,7 e +0,07, ou seja, praticamente zero."));
 K.push(par("**A conclusão honesta: o sentimento dos comunicados da CVM, nesta forma de uso, não acrescenta poder de previsão a nenhum dos dois times.** Isso não invalida a pesquisa — é um resultado, e dos mais importantes que temos, porque foi testado de duas maneiras independentes e deu a mesma coisa."));
 
@@ -192,9 +257,11 @@ if (SIM) {
     return s.buy_and_hold.resultado_reais > Math.max(s.modelos["SVM (preço+CVM)"].resultado_reais,
       s.modelos["XGBoost (preço+CVM)"].resultado_reais, s.modelos["Prophet (preço+CVM)"].resultado_reais);
   }).length;
-  K.push(par("Para cada ação, tomamos o **valor médio que cada investidor tem investido nela** — calculado do número de acionistas e das ações em circulação, que a própria empresa declara à CVM — e aplicamos as decisões de cada time ao longo dos 579 pregões."));
+  K.push(par("Para cada ação, tomamos o **valor médio que cada investidor tem investido nela** — calculado do número de acionistas e das ações em circulação, que a própria empresa declara à CVM — e aplicamos as decisões de cada time ao longo da janela de teste."));
+  K.push(caixa(`**ANTES DA TABELA, O TEMPO: ${JANELA}.** São ${DURACAO}. Todo percentual desta seção é o resultado ACUMULADO nesse período inteiro, não por ano. Na PETR4, por exemplo, os ${pc(PER.teste.buy_and_hold_petr4_pct)} de comprar e segurar equivalem a ${pc(PER.teste.buy_and_hold_petr4_pct_ao_ano)} ao ano — a ação saiu de R$ ${String(PER.preco_petr4.entrada).replace(".", ",")} e chegou a R$ ${String(PER.preco_petr4.no_fim).replace(".", ",")}.`));
   K.push(tab(["Ação", "Investido (médio)", "Comprar e segurar", "Time A", "Time B"], linhas, [1100, 1700, 2350, 2250, 2238]));
-  K.push(nota("A regra dos times: comprado quando o modelo prevê alta, fora do mercado quando prevê baixa."));
+  K.push(nota(`A regra dos times: comprado quando o modelo prevê alta, fora do mercado quando prevê baixa. Período: ${JANELA} (${DURACAO}).`));
+  K.push(par("**E é por isso que sair do mercado custou tão caro.** O período foi de alta forte em quase todos os papéis — isso não é mérito de modelo nenhum, é o que a bolsa fez. Cada dia em que um time previu baixa e ficou de fora foi um dia de alta que ele não pegou."));
 
   // ── só preço histórico × com FinBERT, em reais ────────────────────────────
   K.push(h2("E se usarmos SÓ o histórico de preço, sem o FinBERT?"));

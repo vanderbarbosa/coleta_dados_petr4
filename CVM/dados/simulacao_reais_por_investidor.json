@@ -6,77 +6,77 @@
       "valor_investido_medio": 408786.4,
       "melhor_modelo": "SVM (preço)",
       "buy_and_hold": {
-        "fator": 1.2911,
-        "retorno_pct": 29.11,
-        "final_reais": 527778.39,
-        "resultado_reais": 118991.99
+        "fator": 1.3871,
+        "retorno_pct": 38.71,
+        "final_reais": 567046.28,
+        "resultado_reais": 158259.88
       },
       "modelos": {
         "SVM (preço)": {
           "acuracia": 0.5078,
           "dias_comprado": 456,
           "pct_dias_comprado": 78.8,
-          "fator": 1.3609,
-          "retorno_pct": 36.09,
-          "final_reais": 556314.67,
-          "resultado_reais": 147528.27,
-          "vs_buy_and_hold_pct": 6.98,
-          "vs_buy_and_hold_reais": 28536.28
+          "fator": 1.4353,
+          "retorno_pct": 43.53,
+          "final_reais": 586744.92,
+          "resultado_reais": 177958.52,
+          "vs_buy_and_hold_pct": 4.82,
+          "vs_buy_and_hold_reais": 19698.64
         },
         "XGBoost (preço)": {
           "acuracia": 0.4646,
           "dias_comprado": 287,
           "pct_dias_comprado": 49.6,
-          "fator": 0.8548,
-          "retorno_pct": -14.52,
-          "final_reais": 349426.13,
-          "resultado_reais": -59360.27,
-          "vs_buy_and_hold_pct": -43.63,
-          "vs_buy_and_hold_reais": -178352.27
+          "fator": 0.8877,
+          "retorno_pct": -11.23,
+          "final_reais": 362877.97,
+          "resultado_reais": -45908.43,
+          "vs_buy_and_hold_pct": -49.94,
+          "vs_buy_and_hold_reais": -204168.31
         },
         "SVM (preço+CVM)": {
           "acuracia": 0.4888,
           "dias_comprado": 435,
           "pct_dias_comprado": 75.1,
-          "fator": 1.1875,
-          "retorno_pct": 18.75,
-          "final_reais": 485418.73,
-          "resultado_reais": 76632.33,
-          "vs_buy_and_hold_pct": -10.36,
-          "vs_buy_and_hold_reais": -42359.66
+          "fator": 1.2543,
+          "retorno_pct": 25.43,
+          "final_reais": 512730.51,
+          "resultado_reais": 103944.11,
+          "vs_buy_and_hold_pct": -13.29,
+          "vs_buy_and_hold_reais": -54315.77
         },
         "XGBoost (preço+CVM)": {
           "acuracia": 0.4905,
           "dias_comprado": 304,
           "pct_dias_comprado": 52.5,
-          "fator": 0.9387,
-          "retorno_pct": -6.13,
-          "final_reais": 383715.89,
-          "resultado_reais": -25070.51,
-          "vs_buy_and_hold_pct": -35.24,
-          "vs_buy_and_hold_reais": -144062.5
+          "fator": 0.9724,
+          "retorno_pct": -2.76,
+          "final_reais": 397516.84,
+          "resultado_reais": -11269.56,
+          "vs_buy_and_hold_pct": -41.47,
+          "vs_buy_and_hold_reais": -169529.44
         },
         "Prophet (preço)": {
           "acuracia": 0.5026,
           "dias_comprado": 151,
           "pct_dias_comprado": 26.1,
-          "fator": 1.1137,
-          "retorno_pct": 11.37,
-          "final_reais": 455255.19,
-          "resultado_reais": 46468.79,
-          "vs_buy_and_hold_pct": -17.74,
-          "vs_buy_and_hold_reais": -72523.2
+          "fator": 1.1374,
+          "retorno_pct": 13.74,
+          "final_reais": 464933.25,
+          "resultado_reais": 56146.84,
+          "vs_buy_and_hold_pct": -24.98,
+          "vs_buy_and_hold_reais": -102113.04
         },
         "Prophet (preço+CVM)": {
           "acuracia": 0.5026,
           "dias_comprado": 151,
           "pct_dias_comprado": 26.1,
-          "fator": 1.1788,
-          "retorno_pct": 17.88,
-          "final_reais": 481871.89,
-          "resultado_reais": 73085.49,
-          "vs_buy_and_hold_pct": -11.23,
-          "vs_buy_and_hold_reais": -45906.51
+          "fator": 1.2025,
+          "retorno_pct": 20.25,
+          "final_reais": 491547.94,
+          "resultado_reais": 82761.54,
+          "vs_buy_and_hold_pct": -18.47,
+          "vs_buy_and_hold_reais": -75498.34
         }
       }
     },
@@ -84,77 +84,77 @@
       "valor_investido_medio": 370218.56,
       "melhor_modelo": "XGBoost (preço+CVM)",
       "buy_and_hold": {
-        "fator": 1.6834,
-        "retorno_pct": 68.34,
-        "final_reais": 623207.45,
-        "resultado_reais": 252988.89
+        "fator": 1.7776,
+        "retorno_pct": 77.76,
+        "final_reais": 658092.88,
+        "resultado_reais": 287874.32
       },
       "modelos": {
         "SVM (preço)": {
           "acuracia": 0.4819,
           "dias_comprado": 303,
           "pct_dias_comprado": 52.3,
-          "fator": 1.5487,
-          "retorno_pct": 54.87,
-          "final_reais": 573367.61,
-          "resultado_reais": 203149.05,
-          "vs_buy_and_hold_pct": -13.46,
-          "vs_buy_and_hold_reais": -49839.84
+          "fator": 1.5888,
+          "retorno_pct": 58.88,
+          "final_reais": 588189.79,
+          "resultado_reais": 217971.23,
+          "vs_buy_and_hold_pct": -18.88,
+          "vs_buy_and_hold_reais": -69903.09
         },
         "XGBoost (preço)": {
           "acuracia": 0.487,
           "dias_comprado": 296,
           "pct_dias_comprado": 51.1,
-          "fator": 0.9335,
-          "retorno_pct": -6.65,
-          "final_reais": 345610.05,
-          "resultado_reais": -24608.51,
-          "vs_buy_and_hold_pct": -74.98,
-          "vs_buy_and_hold_reais": -277597.4
+          "fator": 0.9545,
+          "retorno_pct": -4.55,
+          "final_reais": 353371.8,
+          "resultado_reais": -16846.76,
+          "vs_buy_and_hold_pct": -82.31,
+          "vs_buy_and_hold_reais": -304721.08
         },
         "SVM (preço+CVM)": {
           "acuracia": 0.4767,
           "dias_comprado": 328,
           "pct_dias_comprado": 56.6,
-          "fator": 1.4527,
-          "retorno_pct": 45.27,
-          "final_reais": 537827.85,
-          "resultado_reais": 167609.29,
-          "vs_buy_and_hold_pct": -23.06,
-          "vs_buy_and_hold_reais": -85379.6
+          "fator": 1.4929,
+          "retorno_pct": 49.29,
+          "final_reais": 552690.18,
+          "resultado_reais": 182471.62,
+          "vs_buy_and_hold_pct": -28.47,
+          "vs_buy_and_hold_reais": -105402.7
         },
         "XGBoost (preço+CVM)": {
           "acuracia": 0.5043,
           "dias_comprado": 274,
           "pct_dias_comprado": 47.3,
-          "fator": 1.1104,
-          "retorno_pct": 11.04,
-          "final_reais": 411073.04,
-          "resultado_reais": 40854.48,
-          "vs_buy_and_hold_pct": -57.3,
-          "vs_buy_and_hold_reais": -212134.41
+          "fator": 1.1334,
+          "retorno_pct": 13.34,
+          "final_reais": 419589.01,
+          "resultado_reais": 49370.45,
+          "vs_buy_and_hold_pct": -64.42,
+          "vs_buy_and_hold_reais": -238503.86
         },
         "Prophet (preço)": {
           "acuracia": 0.4991,
           "dias_comprado": 245,
           "pct_dias_comprado": 42.3,
-          "fator": 1.2488,
-          "retorno_pct": 24.88,
-          "final_reais": 462319.66,
-          "resultado_reais": 92101.1,
-          "vs_buy_and_hold_pct": -43.46,
-          "vs_buy_and_hold_reais": -160887.79
+          "fator": 1.2781,
+          "retorno_pct": 27.81,
+          "final_reais": 473184.11,
+          "resultado_reais": 102965.55,
+          "vs_buy_and_hold_pct": -49.95,
+          "vs_buy_and_hold_reais": -184908.77
         },
         "Prophet (preço+CVM)": {
           "acuracia": 0.4991,
           "dias_comprado": 245,
           "pct_dias_comprado": 42.3,
-          "fator": 1.2488,
-          "retorno_pct": 24.88,
-          "final_reais": 462319.66,
-          "resultado_reais": 92101.1,
-          "vs_buy_and_hold_pct": -43.46,
-          "vs_buy_and_hold_reais": -160887.79
+          "fator": 1.2781,
+          "retorno_pct": 27.81,
+          "final_reais": 473184.11,
+          "resultado_reais": 102965.55,
+          "vs_buy_and_hold_pct": -49.95,
+          "vs_buy_and_hold_reais": -184908.77
         }
       }
     },
@@ -162,77 +162,77 @@
       "valor_investido_medio": 336097.94,
       "melhor_modelo": "SVM (preço+CVM)",
       "buy_and_hold": {
-        "fator": 1.7099,
-        "retorno_pct": 70.99,
-        "final_reais": 574691.84,
-        "resultado_reais": 238593.9
+        "fator": 1.8344,
+        "retorno_pct": 83.44,
+        "final_reais": 616524.72,
+        "resultado_reais": 280426.78
       },
       "modelos": {
         "SVM (preço)": {
           "acuracia": 0.5181,
           "dias_comprado": 553,
           "pct_dias_comprado": 95.5,
-          "fator": 1.6525,
-          "retorno_pct": 65.25,
-          "final_reais": 555403.73,
-          "resultado_reais": 219305.79,
-          "vs_buy_and_hold_pct": -5.74,
-          "vs_buy_and_hold_reais": -19288.1
+          "fator": 1.7595,
+          "retorno_pct": 75.95,
+          "final_reais": 591356.44,
+          "resultado_reais": 255258.5,
+          "vs_buy_and_hold_pct": -7.49,
+          "vs_buy_and_hold_reais": -25168.28
         },
         "XGBoost (preço)": {
           "acuracia": 0.5181,
           "dias_comprado": 303,
           "pct_dias_comprado": 52.3,
-          "fator": 1.6393,
-          "retorno_pct": 63.93,
-          "final_reais": 550963.41,
-          "resultado_reais": 214865.47,
-          "vs_buy_and_hold_pct": -7.06,
-          "vs_buy_and_hold_reais": -23728.43
+          "fator": 1.704,
+          "retorno_pct": 70.4,
+          "final_reais": 572717.22,
+          "resultado_reais": 236619.29,
+          "vs_buy_and_hold_pct": -13.03,
+          "vs_buy_and_hold_reais": -43807.49
         },
         "SVM (preço+CVM)": {
           "acuracia": 0.5216,
           "dias_comprado": 555,
           "pct_dias_comprado": 95.9,
-          "fator": 1.6787,
-          "retorno_pct": 67.87,
-          "final_reais": 564195.46,
-          "resultado_reais": 228097.52,
-          "vs_buy_and_hold_pct": -3.12,
-          "vs_buy_and_hold_reais": -10496.37
+          "fator": 1.7942,
+          "retorno_pct": 79.42,
+          "final_reais": 603026.87,
+          "resultado_reais": 266928.93,
+          "vs_buy_and_hold_pct": -4.02,
+          "vs_buy_and_hold_reais": -13497.85
         },
         "XGBoost (preço+CVM)": {
           "acuracia": 0.5164,
           "dias_comprado": 374,
           "pct_dias_comprado": 64.6,
-          "fator": 1.4687,
-          "retorno_pct": 46.87,
-          "final_reais": 493627.19,
-          "resultado_reais": 157529.25,
-          "vs_buy_and_hold_pct": -24.12,
-          "vs_buy_and_hold_reais": -81064.64
+          "fator": 1.5365,
+          "retorno_pct": 53.65,
+          "final_reais": 516406.29,
+          "resultado_reais": 180308.36,
+          "vs_buy_and_hold_pct": -29.79,
+          "vs_buy_and_hold_reais": -100118.42
         },
         "Prophet (preço)": {
           "acuracia": 0.4767,
           "dias_comprado": 389,
           "pct_dias_comprado": 67.2,
-          "fator": 1.1149,
-          "retorno_pct": 11.49,
-          "final_reais": 374709.36,
-          "resultado_reais": 38611.42,
-          "vs_buy_and_hold_pct": -59.5,
-          "vs_buy_and_hold_reais": -199982.48
+          "fator": 1.1599,
+          "retorno_pct": 15.99,
+          "final_reais": 389844.94,
+          "resultado_reais": 53747.01,
+          "vs_buy_and_hold_pct": -67.44,
+          "vs_buy_and_hold_reais": -226679.77
         },
         "Prophet (preço+CVM)": {
           "acuracia": 0.4784,
           "dias_comprado": 388,
           "pct_dias_comprado": 67.0,
-          "fator": 1.1189,
-          "retorno_pct": 11.89,
-          "final_reais": 376053.95,
-          "resultado_reais": 39956.01,
-          "vs_buy_and_hold_pct": -59.1,
-          "vs_buy_and_hold_reais": -198637.89
+          "fator": 1.1641,
+          "retorno_pct": 16.41,
+          "final_reais": 391241.34,
+          "resultado_reais": 55143.4,
+          "vs_buy_and_hold_pct": -67.03,
+          "vs_buy_and_hold_reais": -225283.38
         }
       }
     },
@@ -240,77 +240,77 @@
       "valor_investido_medio": 1566110.66,
       "melhor_modelo": "SVM (preço+CVM)",
       "buy_and_hold": {
-        "fator": 1.8111,
-        "retorno_pct": 81.11,
-        "final_reais": 2836347.62,
-        "resultado_reais": 1270236.96
+        "fator": 1.9633,
+        "retorno_pct": 96.33,
+        "final_reais": 3074819.9,
+        "resultado_reais": 1508709.24
       },
       "modelos": {
         "SVM (preço)": {
           "acuracia": 0.4957,
           "dias_comprado": 406,
           "pct_dias_comprado": 70.1,
-          "fator": 1.5771,
-          "retorno_pct": 57.71,
-          "final_reais": 2469866.88,
-          "resultado_reais": 903756.23,
-          "vs_buy_and_hold_pct": -23.4,
-          "vs_buy_and_hold_reais": -366480.73
+          "fator": 1.6692,
+          "retorno_pct": 66.92,
+          "final_reais": 2614167.8,
+          "resultado_reais": 1048057.14,
+          "vs_buy_and_hold_pct": -29.41,
+          "vs_buy_and_hold_reais": -460652.1
         },
         "XGBoost (preço)": {
           "acuracia": 0.456,
           "dias_comprado": 347,
           "pct_dias_comprado": 59.9,
-          "fator": 1.0859,
-          "retorno_pct": 8.59,
-          "final_reais": 1700709.49,
-          "resultado_reais": 134598.84,
-          "vs_buy_and_hold_pct": -72.51,
-          "vs_buy_and_hold_reais": -1135638.12
+          "fator": 1.1376,
+          "retorno_pct": 13.76,
+          "final_reais": 1781559.39,
+          "resultado_reais": 215448.73,
+          "vs_buy_and_hold_pct": -82.58,
+          "vs_buy_and_hold_reais": -1293260.51
         },
         "SVM (preço+CVM)": {
           "acuracia": 0.506,
           "dias_comprado": 414,
           "pct_dias_comprado": 71.5,
-          "fator": 1.7166,
-          "retorno_pct": 71.66,
-          "final_reais": 2688435.6,
-          "resultado_reais": 1122324.95,
-          "vs_buy_and_hold_pct": -9.44,
-          "vs_buy_and_hold_reais": -147912.01
+          "fator": 1.8173,
+          "retorno_pct": 81.73,
+          "final_reais": 2846110.8,
+          "resultado_reais": 1280000.15,
+          "vs_buy_and_hold_pct": -14.6,
+          "vs_buy_and_hold_reais": -228709.1
         },
         "XGBoost (preço+CVM)": {
           "acuracia": 0.4525,
           "dias_comprado": 349,
           "pct_dias_comprado": 60.3,
-          "fator": 1.1066,
-          "retorno_pct": 10.66,
-          "final_reais": 1733006.01,
-          "resultado_reais": 166895.36,
-          "vs_buy_and_hold_pct": -70.45,
-          "vs_buy_and_hold_reais": -1103341.61
+          "fator": 1.1624,
+          "retorno_pct": 16.24,
+          "final_reais": 1820383.86,
+          "resultado_reais": 254273.21,
+          "vs_buy_and_hold_pct": -80.1,
+          "vs_buy_and_hold_reais": -1254436.04
         },
         "Prophet (preço)": {
           "acuracia": 0.5026,
           "dias_comprado": 260,
           "pct_dias_comprado": 44.9,
-          "fator": 1.3832,
-          "retorno_pct": 38.32,
-          "final_reais": 2166177.82,
-          "resultado_reais": 600067.17,
-          "vs_buy_and_hold_pct": -42.79,
-          "vs_buy_and_hold_reais": -670169.79
+          "fator": 1.4441,
+          "retorno_pct": 44.41,
+          "final_reais": 2261563.27,
+          "resultado_reais": 695452.61,
+          "vs_buy_and_hold_pct": -51.93,
+          "vs_buy_and_hold_reais": -813256.63
         },
         "Prophet (preço+CVM)": {
           "acuracia": 0.5026,
           "dias_comprado": 260,
           "pct_dias_comprado": 44.9,
-          "fator": 1.386,
-          "retorno_pct": 38.6,
-          "final_reais": 2170587.83,
-          "resultado_reais": 604477.18,
-          "vs_buy_and_hold_pct": -42.51,
-          "vs_buy_and_hold_reais": -665759.78
+          "fator": 1.4469,
+          "retorno_pct": 44.69,
+          "final_reais": 2266061.09,
+          "resultado_reais": 699950.43,
+          "vs_buy_and_hold_pct": -51.64,
+          "vs_buy_and_hold_reais": -808758.81
         }
       }
     },
@@ -318,77 +318,77 @@
       "valor_investido_medio": 135402.24,
       "melhor_modelo": "XGBoost (preço)",
       "buy_and_hold": {
-        "fator": 1.5885,
-        "retorno_pct": 58.85,
-        "final_reais": 215091.91,
-        "resultado_reais": 79689.66
+        "fator": 1.7192,
+        "retorno_pct": 71.92,
+        "final_reais": 232777.07,
+        "resultado_reais": 97374.83
       },
       "modelos": {
         "SVM (preço)": {
           "acuracia": 0.4974,
           "dias_comprado": 165,
           "pct_dias_comprado": 28.5,
-          "fator": 1.0417,
-          "retorno_pct": 4.17,
-          "final_reais": 141042.07,
-          "resultado_reais": 5639.83,
-          "vs_buy_and_hold_pct": -54.69,
-          "vs_buy_and_hold_reais": -74049.84
+          "fator": 1.0659,
+          "retorno_pct": 6.59,
+          "final_reais": 144325.25,
+          "resultado_reais": 8923.01,
+          "vs_buy_and_hold_pct": -65.33,
+          "vs_buy_and_hold_reais": -88451.82
         },
         "XGBoost (preço)": {
           "acuracia": 0.5095,
           "dias_comprado": 278,
           "pct_dias_comprado": 48.0,
-          "fator": 0.9617,
-          "retorno_pct": -3.83,
-          "final_reais": 130217.19,
-          "resultado_reais": -5185.06,
-          "vs_buy_and_hold_pct": -62.68,
-          "vs_buy_and_hold_reais": -84874.72
+          "fator": 0.9951,
+          "retorno_pct": -0.49,
+          "final_reais": 134743.53,
+          "resultado_reais": -658.71,
+          "vs_buy_and_hold_pct": -72.4,
+          "vs_buy_and_hold_reais": -98033.54
         },
         "SVM (preço+CVM)": {
           "acuracia": 0.4801,
           "dias_comprado": 25,
           "pct_dias_comprado": 4.3,
-          "fator": 0.9531,
-          "retorno_pct": -4.69,
-          "final_reais": 129053.83,
-          "resultado_reais": -6348.41,
-          "vs_buy_and_hold_pct": -63.54,
-          "vs_buy_and_hold_reais": -86038.08
+          "fator": 0.9551,
+          "retorno_pct": -4.49,
+          "final_reais": 129320.38,
+          "resultado_reais": -6081.86,
+          "vs_buy_and_hold_pct": -76.41,
+          "vs_buy_and_hold_reais": -103456.69
         },
         "XGBoost (preço+CVM)": {
           "acuracia": 0.494,
           "dias_comprado": 275,
           "pct_dias_comprado": 47.5,
-          "fator": 0.9792,
-          "retorno_pct": -2.08,
-          "final_reais": 132586.29,
-          "resultado_reais": -2815.95,
-          "vs_buy_and_hold_pct": -60.93,
-          "vs_buy_and_hold_reais": -82505.61
+          "fator": 1.0207,
+          "retorno_pct": 2.07,
+          "final_reais": 138211.18,
+          "resultado_reais": 2808.93,
+          "vs_buy_and_hold_pct": -69.84,
+          "vs_buy_and_hold_reais": -94565.9
         },
         "Prophet (preço)": {
           "acuracia": 0.4629,
           "dias_comprado": 231,
           "pct_dias_comprado": 39.9,
-          "fator": 0.9904,
-          "retorno_pct": -0.96,
-          "final_reais": 134103.16,
-          "resultado_reais": -1299.08,
-          "vs_buy_and_hold_pct": -59.81,
-          "vs_buy_and_hold_reais": -80988.74
+          "fator": 1.0187,
+          "retorno_pct": 1.87,
+          "final_reais": 137933.01,
+          "resultado_reais": 2530.76,
+          "vs_buy_and_hold_pct": -70.05,
+          "vs_buy_and_hold_reais": -94844.07
         },
         "Prophet (preço+CVM)": {
           "acuracia": 0.4594,
           "dias_comprado": 229,
           "pct_dias_comprado": 39.6,
-          "fator": 0.9684,
-          "retorno_pct": -3.16,
-          "final_reais": 131127.08,
-          "resultado_reais": -4275.16,
-          "vs_buy_and_hold_pct": -62.01,
-          "vs_buy_and_hold_reais": -83964.83
+          "fator": 0.996,
+          "retorno_pct": -0.4,
+          "final_reais": 134854.13,
+          "resultado_reais": -548.12,
+          "vs_buy_and_hold_pct": -72.32,
+          "vs_buy_and_hold_reais": -97922.95
         }
       }
     },
@@ -396,77 +396,77 @@
       "valor_investido_medio": 294452.08,
       "melhor_modelo": "XGBoost (preço+CVM)",
       "buy_and_hold": {
-        "fator": 1.5111,
-        "retorno_pct": 51.11,
-        "final_reais": 444957.99,
-        "resultado_reais": 150505.91
+        "fator": 1.7165,
+        "retorno_pct": 71.65,
+        "final_reais": 505413.67,
+        "resultado_reais": 210961.59
       },
       "modelos": {
         "SVM (preço)": {
           "acuracia": 0.4922,
           "dias_comprado": 107,
           "pct_dias_comprado": 18.5,
-          "fator": 1.1259,
-          "retorno_pct": 12.59,
-          "final_reais": 331513.45,
-          "resultado_reais": 37061.37,
-          "vs_buy_and_hold_pct": -38.53,
-          "vs_buy_and_hold_reais": -113444.54
+          "fator": 1.1598,
+          "retorno_pct": 15.98,
+          "final_reais": 341505.66,
+          "resultado_reais": 47053.58,
+          "vs_buy_and_hold_pct": -55.67,
+          "vs_buy_and_hold_reais": -163908.02
         },
         "XGBoost (preço)": {
           "acuracia": 0.5233,
           "dias_comprado": 245,
           "pct_dias_comprado": 42.3,
-          "fator": 1.6581,
-          "retorno_pct": 65.81,
-          "final_reais": 488228.73,
-          "resultado_reais": 193776.65,
-          "vs_buy_and_hold_pct": 14.7,
-          "vs_buy_and_hold_reais": 43270.75
+          "fator": 1.7606,
+          "retorno_pct": 76.06,
+          "final_reais": 518401.15,
+          "resultado_reais": 223949.07,
+          "vs_buy_and_hold_pct": 4.41,
+          "vs_buy_and_hold_reais": 12987.48
         },
         "SVM (preço+CVM)": {
           "acuracia": 0.5026,
           "dias_comprado": 151,
           "pct_dias_comprado": 26.1,
-          "fator": 1.0888,
-          "retorno_pct": 8.88,
-          "final_reais": 320613.55,
-          "resultado_reais": 26161.47,
-          "vs_buy_and_hold_pct": -42.23,
-          "vs_buy_and_hold_reais": -124344.43
+          "fator": 1.1343,
+          "retorno_pct": 13.43,
+          "final_reais": 334007.43,
+          "resultado_reais": 39555.35,
+          "vs_buy_and_hold_pct": -58.21,
+          "vs_buy_and_hold_reais": -171406.24
         },
         "XGBoost (preço+CVM)": {
           "acuracia": 0.5285,
           "dias_comprado": 226,
           "pct_dias_comprado": 39.0,
-          "fator": 1.635,
-          "retorno_pct": 63.5,
-          "final_reais": 481436.38,
-          "resultado_reais": 186984.3,
-          "vs_buy_and_hold_pct": 12.39,
-          "vs_buy_and_hold_reais": 36478.4
+          "fator": 1.7187,
+          "retorno_pct": 71.87,
+          "final_reais": 506065.55,
+          "resultado_reais": 211613.47,
+          "vs_buy_and_hold_pct": 0.22,
+          "vs_buy_and_hold_reais": 651.87
         },
         "Prophet (preço)": {
           "acuracia": 0.4888,
           "dias_comprado": 219,
           "pct_dias_comprado": 37.8,
-          "fator": 1.2046,
-          "retorno_pct": 20.46,
-          "final_reais": 354685.46,
-          "resultado_reais": 60233.39,
-          "vs_buy_and_hold_pct": -30.66,
-          "vs_buy_and_hold_reais": -90272.52
+          "fator": 1.2566,
+          "retorno_pct": 25.66,
+          "final_reais": 370006.35,
+          "resultado_reais": 75554.27,
+          "vs_buy_and_hold_pct": -45.99,
+          "vs_buy_and_hold_reais": -135407.32
         },
         "Prophet (preço+CVM)": {
           "acuracia": 0.4888,
           "dias_comprado": 217,
           "pct_dias_comprado": 37.5,
-          "fator": 1.2386,
-          "retorno_pct": 23.86,
-          "final_reais": 364718.37,
-          "resultado_reais": 70266.29,
-          "vs_buy_and_hold_pct": -27.25,
-          "vs_buy_and_hold_reais": -80239.62
+          "fator": 1.2914,
+          "retorno_pct": 29.14,
+          "final_reais": 380240.7,
+          "resultado_reais": 85788.62,
+          "vs_buy_and_hold_pct": -42.51,
+          "vs_buy_and_hold_reais": -125172.97
         }
       }
     },
@@ -474,77 +474,77 @@
       "valor_investido_medio": 108098.9,
       "melhor_modelo": "SVM (preço)",
       "buy_and_hold": {
-        "fator": 1.7667,
-        "retorno_pct": 76.67,
-        "final_reais": 190977.16,
-        "resultado_reais": 82878.26
+        "fator": 1.8665,
+        "retorno_pct": 86.65,
+        "final_reais": 201763.97,
+        "resultado_reais": 93665.06
       },
       "modelos": {
         "SVM (preço)": {
           "acuracia": 0.5164,
           "dias_comprado": 196,
           "pct_dias_comprado": 33.9,
-          "fator": 1.1708,
-          "retorno_pct": 17.08,
-          "final_reais": 126564.08,
-          "resultado_reais": 18465.18,
-          "vs_buy_and_hold_pct": -59.59,
-          "vs_buy_and_hold_reais": -64413.08
+          "fator": 1.1924,
+          "retorno_pct": 19.24,
+          "final_reais": 128898.12,
+          "resultado_reais": 20799.22,
+          "vs_buy_and_hold_pct": -67.41,
+          "vs_buy_and_hold_reais": -72865.85
         },
         "XGBoost (preço)": {
           "acuracia": 0.5043,
           "dias_comprado": 283,
           "pct_dias_comprado": 48.9,
-          "fator": 1.153,
-          "retorno_pct": 15.3,
-          "final_reais": 124636.94,
-          "resultado_reais": 16538.03,
-          "vs_buy_and_hold_pct": -61.37,
-          "vs_buy_and_hold_reais": -66340.22
+          "fator": 1.1803,
+          "retorno_pct": 18.03,
+          "final_reais": 127592.42,
+          "resultado_reais": 19493.51,
+          "vs_buy_and_hold_pct": -68.61,
+          "vs_buy_and_hold_reais": -74171.55
         },
         "SVM (preço+CVM)": {
           "acuracia": 0.506,
           "dias_comprado": 126,
           "pct_dias_comprado": 21.8,
-          "fator": 1.1871,
-          "retorno_pct": 18.71,
-          "final_reais": 128323.48,
-          "resultado_reais": 20224.58,
-          "vs_buy_and_hold_pct": -57.96,
-          "vs_buy_and_hold_reais": -62653.68
+          "fator": 1.2032,
+          "retorno_pct": 20.32,
+          "final_reais": 130065.15,
+          "resultado_reais": 21966.25,
+          "vs_buy_and_hold_pct": -66.33,
+          "vs_buy_and_hold_reais": -71698.82
         },
         "XGBoost (preço+CVM)": {
           "acuracia": 0.5147,
           "dias_comprado": 259,
           "pct_dias_comprado": 44.7,
-          "fator": 1.2348,
-          "retorno_pct": 23.48,
-          "final_reais": 133475.58,
-          "resultado_reais": 25376.68,
-          "vs_buy_and_hold_pct": -53.19,
-          "vs_buy_and_hold_reais": -57501.58
+          "fator": 1.2624,
+          "retorno_pct": 26.24,
+          "final_reais": 136460.65,
+          "resultado_reais": 28361.74,
+          "vs_buy_and_hold_pct": -60.41,
+          "vs_buy_and_hold_reais": -65303.32
         },
         "Prophet (preço)": {
           "acuracia": 0.5112,
           "dias_comprado": 227,
           "pct_dias_comprado": 39.2,
-          "fator": 1.4249,
-          "retorno_pct": 42.49,
-          "final_reais": 154032.11,
-          "resultado_reais": 45933.21,
-          "vs_buy_and_hold_pct": -34.18,
-          "vs_buy_and_hold_reais": -36945.05
+          "fator": 1.4541,
+          "retorno_pct": 45.41,
+          "final_reais": 157187.25,
+          "resultado_reais": 49088.35,
+          "vs_buy_and_hold_pct": -41.24,
+          "vs_buy_and_hold_reais": -44576.72
         },
         "Prophet (preço+CVM)": {
           "acuracia": 0.513,
           "dias_comprado": 226,
           "pct_dias_comprado": 39.0,
-          "fator": 1.4463,
-          "retorno_pct": 44.63,
-          "final_reais": 156344.04,
-          "resultado_reais": 48245.14,
-          "vs_buy_and_hold_pct": -32.04,
-          "vs_buy_and_hold_reais": -34633.12
+          "fator": 1.4758,
+          "retorno_pct": 47.58,
+          "final_reais": 159527.49,
+          "resultado_reais": 51428.58,
+          "vs_buy_and_hold_pct": -39.07,
+          "vs_buy_and_hold_reais": -42236.48
         }
       }
     },
@@ -552,77 +552,77 @@
       "valor_investido_medio": 1728873.12,
       "melhor_modelo": "XGBoost (preço)",
       "buy_and_hold": {
-        "fator": 1.7541,
-        "retorno_pct": 75.41,
-        "final_reais": 3032649.11,
-        "resultado_reais": 1303775.98
+        "fator": 1.9513,
+        "retorno_pct": 95.13,
+        "final_reais": 3373504.97,
+        "resultado_reais": 1644631.85
       },
       "modelos": {
         "SVM (preço)": {
           "acuracia": 0.487,
           "dias_comprado": 46,
           "pct_dias_comprado": 7.9,
-          "fator": 1.2228,
-          "retorno_pct": 22.28,
-          "final_reais": 2113995.4,
-          "resultado_reais": 385122.27,
-          "vs_buy_and_hold_pct": -53.14,
-          "vs_buy_and_hold_reais": -918653.71
+          "fator": 1.2337,
+          "retorno_pct": 23.37,
+          "final_reais": 2132848.04,
+          "resultado_reais": 403974.92,
+          "vs_buy_and_hold_pct": -71.76,
+          "vs_buy_and_hold_reais": -1240656.94
         },
         "XGBoost (preço)": {
           "acuracia": 0.5216,
           "dias_comprado": 228,
           "pct_dias_comprado": 39.4,
-          "fator": 1.4802,
-          "retorno_pct": 48.02,
-          "final_reais": 2558992.25,
-          "resultado_reais": 830119.13,
-          "vs_buy_and_hold_pct": -27.4,
-          "vs_buy_and_hold_reais": -473656.86
+          "fator": 1.5336,
+          "retorno_pct": 53.36,
+          "final_reais": 2651471.99,
+          "resultado_reais": 922598.86,
+          "vs_buy_and_hold_pct": -41.76,
+          "vs_buy_and_hold_reais": -722032.99
         },
         "SVM (preço+CVM)": {
           "acuracia": 0.4991,
           "dias_comprado": 73,
           "pct_dias_comprado": 12.6,
-          "fator": 1.2566,
-          "retorno_pct": 25.66,
-          "final_reais": 2172541.4,
-          "resultado_reais": 443668.27,
-          "vs_buy_and_hold_pct": -49.75,
-          "vs_buy_and_hold_reais": -860107.71
+          "fator": 1.2718,
+          "retorno_pct": 27.18,
+          "final_reais": 2198770.02,
+          "resultado_reais": 469896.89,
+          "vs_buy_and_hold_pct": -67.95,
+          "vs_buy_and_hold_reais": -1174734.96
         },
         "XGBoost (preço+CVM)": {
           "acuracia": 0.4957,
           "dias_comprado": 251,
           "pct_dias_comprado": 43.4,
-          "fator": 1.3568,
-          "retorno_pct": 35.68,
-          "final_reais": 2345649.44,
-          "resultado_reais": 616776.32,
-          "vs_buy_and_hold_pct": -39.74,
-          "vs_buy_and_hold_reais": -686999.67
+          "fator": 1.4207,
+          "retorno_pct": 42.07,
+          "final_reais": 2456206.5,
+          "resultado_reais": 727333.37,
+          "vs_buy_and_hold_pct": -53.06,
+          "vs_buy_and_hold_reais": -917298.48
         },
         "Prophet (preço)": {
           "acuracia": 0.4646,
           "dias_comprado": 289,
           "pct_dias_comprado": 49.9,
-          "fator": 1.0156,
-          "retorno_pct": 1.56,
-          "final_reais": 1755821.35,
-          "resultado_reais": 26948.23,
-          "vs_buy_and_hold_pct": -73.85,
-          "vs_buy_and_hold_reais": -1276827.76
+          "fator": 1.0645,
+          "retorno_pct": 6.45,
+          "final_reais": 1840356.27,
+          "resultado_reais": 111483.15,
+          "vs_buy_and_hold_pct": -88.68,
+          "vs_buy_and_hold_reais": -1533148.7
         },
         "Prophet (preço+CVM)": {
           "acuracia": 0.4663,
           "dias_comprado": 290,
           "pct_dias_comprado": 50.1,
-          "fator": 1.0282,
-          "retorno_pct": 2.82,
-          "final_reais": 1777680.83,
-          "resultado_reais": 48807.71,
-          "vs_buy_and_hold_pct": -72.59,
-          "vs_buy_and_hold_reais": -1254968.28
+          "fator": 1.0778,
+          "retorno_pct": 7.78,
+          "final_reais": 1863411.41,
+          "resultado_reais": 134538.28,
+          "vs_buy_and_hold_pct": -87.35,
+          "vs_buy_and_hold_reais": -1510093.57
         }
       }
     },
@@ -630,77 +630,77 @@
       "valor_investido_medio": 40389.55,
       "melhor_modelo": "SVM (preço+CVM)",
       "buy_and_hold": {
-        "fator": 0.8531,
-        "retorno_pct": -14.69,
-        "final_reais": 34457.21,
-        "resultado_reais": -5932.35
+        "fator": 0.9249,
+        "retorno_pct": -7.51,
+        "final_reais": 37357.55,
+        "resultado_reais": -3032.0
       },
       "modelos": {
         "SVM (preço)": {
           "acuracia": 0.506,
           "dias_comprado": 453,
           "pct_dias_comprado": 78.2,
-          "fator": 0.8681,
-          "retorno_pct": -13.19,
-          "final_reais": 35061.84,
-          "resultado_reais": -5327.71,
-          "vs_buy_and_hold_pct": 1.5,
-          "vs_buy_and_hold_reais": 604.63
+          "fator": 0.9188,
+          "retorno_pct": -8.12,
+          "final_reais": 37107.96,
+          "resultado_reais": -3281.59,
+          "vs_buy_and_hold_pct": -0.62,
+          "vs_buy_and_hold_reais": -249.6
         },
         "XGBoost (preço)": {
           "acuracia": 0.4767,
           "dias_comprado": 340,
           "pct_dias_comprado": 58.7,
-          "fator": 0.7822,
-          "retorno_pct": -21.78,
-          "final_reais": 31593.64,
-          "resultado_reais": -8795.91,
-          "vs_buy_and_hold_pct": -7.09,
-          "vs_buy_and_hold_reais": -2863.56
+          "fator": 0.8243,
+          "retorno_pct": -17.57,
+          "final_reais": 33291.4,
+          "resultado_reais": -7098.15,
+          "vs_buy_and_hold_pct": -10.07,
+          "vs_buy_and_hold_reais": -4066.15
         },
         "SVM (preço+CVM)": {
           "acuracia": 0.513,
           "dias_comprado": 547,
           "pct_dias_comprado": 94.5,
-          "fator": 0.9831,
-          "retorno_pct": -1.69,
-          "final_reais": 39708.39,
-          "resultado_reais": -681.16,
-          "vs_buy_and_hold_pct": 13.0,
-          "vs_buy_and_hold_reais": 5251.19
+          "fator": 1.0617,
+          "retorno_pct": 6.17,
+          "final_reais": 42882.12,
+          "resultado_reais": 2492.57,
+          "vs_buy_and_hold_pct": 13.68,
+          "vs_buy_and_hold_reais": 5524.57
         },
         "XGBoost (preço+CVM)": {
           "acuracia": 0.4784,
           "dias_comprado": 349,
           "pct_dias_comprado": 60.3,
-          "fator": 0.8337,
-          "retorno_pct": -16.63,
-          "final_reais": 33674.22,
-          "resultado_reais": -6715.33,
-          "vs_buy_and_hold_pct": -1.94,
-          "vs_buy_and_hold_reais": -782.98
+          "fator": 0.8781,
+          "retorno_pct": -12.19,
+          "final_reais": 35468.05,
+          "resultado_reais": -4921.5,
+          "vs_buy_and_hold_pct": -4.68,
+          "vs_buy_and_hold_reais": -1889.5
         },
         "Prophet (preço)": {
           "acuracia": 0.5095,
           "dias_comprado": 423,
           "pct_dias_comprado": 73.1,
-          "fator": 1.2389,
-          "retorno_pct": 23.89,
-          "final_reais": 50038.67,
-          "resultado_reais": 9649.12,
-          "vs_buy_and_hold_pct": 38.58,
-          "vs_buy_and_hold_reais": 15581.46
+          "fator": 1.2953,
+          "retorno_pct": 29.53,
+          "final_reais": 52315.27,
+          "resultado_reais": 11925.72,
+          "vs_buy_and_hold_pct": 37.03,
+          "vs_buy_and_hold_reais": 14957.72
         },
         "Prophet (preço+CVM)": {
           "acuracia": 0.5078,
           "dias_comprado": 424,
           "pct_dias_comprado": 73.2,
-          "fator": 1.1916,
-          "retorno_pct": 19.16,
-          "final_reais": 48129.05,
-          "resultado_reais": 7739.49,
-          "vs_buy_and_hold_pct": 33.85,
-          "vs_buy_and_hold_reais": 13671.84
+          "fator": 1.2468,
+          "retorno_pct": 24.68,
+          "final_reais": 50356.39,
+          "resultado_reais": 9966.83,
+          "vs_buy_and_hold_pct": 32.18,
+          "vs_buy_and_hold_reais": 12998.83
         }
       }
     },
@@ -708,77 +708,77 @@
       "valor_investido_medio": 298478.47,
       "melhor_modelo": "XGBoost (preço)",
       "buy_and_hold": {
-        "fator": 1.4073,
-        "retorno_pct": 40.73,
-        "final_reais": 420043.93,
-        "resultado_reais": 121565.47
+        "fator": 1.4945,
+        "retorno_pct": 49.45,
+        "final_reais": 446080.96,
+        "resultado_reais": 147602.49
       },
       "modelos": {
         "SVM (preço)": {
           "acuracia": 0.5078,
           "dias_comprado": 20,
           "pct_dias_comprado": 3.5,
-          "fator": 1.1206,
-          "retorno_pct": 12.06,
-          "final_reais": 334462.36,
-          "resultado_reais": 35983.89,
-          "vs_buy_and_hold_pct": -28.67,
-          "vs_buy_and_hold_reais": -85581.57
+          "fator": 1.1242,
+          "retorno_pct": 12.42,
+          "final_reais": 335548.79,
+          "resultado_reais": 37070.32,
+          "vs_buy_and_hold_pct": -37.03,
+          "vs_buy_and_hold_reais": -110532.17
         },
         "XGBoost (preço)": {
           "acuracia": 0.532,
           "dias_comprado": 208,
           "pct_dias_comprado": 35.9,
-          "fator": 1.2586,
-          "retorno_pct": 25.86,
-          "final_reais": 375657.39,
-          "resultado_reais": 77178.92,
-          "vs_buy_and_hold_pct": -14.87,
-          "vs_buy_and_hold_reais": -44386.54
+          "fator": 1.2957,
+          "retorno_pct": 29.57,
+          "final_reais": 386740.93,
+          "resultado_reais": 88262.47,
+          "vs_buy_and_hold_pct": -19.88,
+          "vs_buy_and_hold_reais": -59340.02
         },
         "SVM (preço+CVM)": {
           "acuracia": 0.5026,
           "dias_comprado": 19,
           "pct_dias_comprado": 3.3,
-          "fator": 1.0676,
-          "retorno_pct": 6.76,
-          "final_reais": 318651.48,
-          "resultado_reais": 20173.02,
-          "vs_buy_and_hold_pct": -33.97,
-          "vs_buy_and_hold_reais": -101392.45
+          "fator": 1.0703,
+          "retorno_pct": 7.03,
+          "final_reais": 319467.92,
+          "resultado_reais": 20989.46,
+          "vs_buy_and_hold_pct": -42.42,
+          "vs_buy_and_hold_reais": -126613.03
         },
         "XGBoost (preço+CVM)": {
           "acuracia": 0.525,
           "dias_comprado": 194,
           "pct_dias_comprado": 33.5,
-          "fator": 1.2403,
-          "retorno_pct": 24.03,
-          "final_reais": 370215.11,
-          "resultado_reais": 71736.64,
-          "vs_buy_and_hold_pct": -16.69,
-          "vs_buy_and_hold_reais": -49828.82
+          "fator": 1.2778,
+          "retorno_pct": 27.78,
+          "final_reais": 381407.56,
+          "resultado_reais": 82929.09,
+          "vs_buy_and_hold_pct": -21.67,
+          "vs_buy_and_hold_reais": -64673.4
         },
         "Prophet (preço)": {
           "acuracia": 0.5009,
           "dias_comprado": 188,
           "pct_dias_comprado": 32.5,
-          "fator": 1.1037,
-          "retorno_pct": 10.37,
-          "final_reais": 329426.8,
-          "resultado_reais": 30948.34,
-          "vs_buy_and_hold_pct": -30.36,
-          "vs_buy_and_hold_reais": -90617.13
+          "fator": 1.1169,
+          "retorno_pct": 11.69,
+          "final_reais": 333378.92,
+          "resultado_reais": 34900.46,
+          "vs_buy_and_hold_pct": -37.76,
+          "vs_buy_and_hold_reais": -112702.03
         },
         "Prophet (preço+CVM)": {
           "acuracia": 0.5009,
           "dias_comprado": 188,
           "pct_dias_comprado": 32.5,
-          "fator": 1.1037,
-          "retorno_pct": 10.37,
-          "final_reais": 329426.8,
-          "resultado_reais": 30948.34,
-          "vs_buy_and_hold_pct": -30.36,
-          "vs_buy_and_hold_reais": -90617.13
+          "fator": 1.1169,
+          "retorno_pct": 11.69,
+          "final_reais": 333378.92,
+          "resultado_reais": 34900.46,
+          "vs_buy_and_hold_pct": -37.76,
+          "vs_buy_and_hold_reais": -112702.03
         }
       }
     }

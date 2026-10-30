@@ -107,8 +107,14 @@ def prophet_direcao(d: pd.DataFrame, te: slice, usa_cvm: bool = False) -> np.nda
 
 def simula(ret: np.ndarray, sinal: np.ndarray) -> float:
     """Comprado quando o modelo prevê alta, fora quando prevê baixa.
-    Devolve o fator multiplicador final sobre o capital inicial."""
-    return float(np.prod(1.0 + ret * sinal))
+    Devolve o fator multiplicador final sobre o capital inicial.
+
+    A coluna Retorno é LOGARÍTMICA (`06_coletar_ohlcv.py` grava
+    log(Fechamento/Fech_ant)), de modo que os retornos de dias comprados se
+    SOMAM, e não se multiplicam — compor com prod(1+r) subestimava o
+    resultado. Com 579 pregões o desvio não é desprezível: na PETR4 o
+    comprar-e-segurar saía +71,0% em vez dos +83,4% corretos."""
+    return float(np.exp(np.sum(ret * sinal)))
 
 
 def main() -> None:

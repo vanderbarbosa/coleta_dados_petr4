@@ -45,3 +45,5 @@
 - [Volatilidade: só a combinação](volatilidade-so-a-combinacao.md) — acima/abaixo nunca funciona; o dia EXCEPCIONAL funciona, e só com CVM + notícia juntas (1,67×)
 - [Escopo: ML de verdade, não contagem](escopo-e-ml-de-verdade.md) — o método é o Cap.3 (FinBERT+GARCH+fusão+SVM/XGBoost); a CVM não passa no McNemar
 - [Como ler os números](como-ler-os-numeros.md) — acurácia × AUC, as metas realistas por alvo, e por que acurácia perto de 1 é bug
+- [Retorno log composto errado](retorno-log-composto-errado.md) — ERRO MEU: `Retorno` é logarítmico e dois scripts usavam prod(1+r); PETR4 +71% era +83,4%; backtest da dissertação pendente
+- [A janela de teste e o que ela limita](janela-de-teste-e-o-que-ela-limita.md) — a base tem 2.316 pregões; 23/05/2024 é só onde o teste começa; dobrar o teste dá ±2,9pp e não mudaria conclusão

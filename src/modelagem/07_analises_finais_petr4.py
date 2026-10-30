@@ -91,7 +91,10 @@ y = te["Alvo"].values
 # ──────────────────────────────────────────────────────────────────────────────
 # (B) Backtest econômico — long/flat com custos
 # ──────────────────────────────────────────────────────────────────────────────
-ret = te["Log_Retorno_Pct"].values / 100.0          # retorno diário em fração
+logret = te["Log_Retorno_Pct"].values / 100.0         # a coluna é LOGARÍTMICA
+ret = np.expm1(logret)                                # convertido p/ fração simples,
+                                                      # porque o capital compõe por
+                                                      # multiplicação, não por soma
 pos = pred.astype(float)                              # 1 = comprado, 0 = fora
 custo_bps = 10.0                                      # 10 bps por troca de posição (ida)
 custo = (custo_bps / 1e4) * np.abs(np.diff(np.concatenate([[0], pos])))

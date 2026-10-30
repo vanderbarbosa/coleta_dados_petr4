@@ -1,0 +1,26 @@
+{
+  "base_completa": {
+    "inicio": "2017-06-01",
+    "fim": "2026-09-15",
+    "pregoes_petr4": 2316,
+    "tickers": 57
+  },
+  "teste": {
+    "inicio": "2024-05-23",
+    "fim": "2026-09-15",
+    "pregoes": 579,
+    "dias_corridos": 845,
+    "anos": 2.31,
+    "buy_and_hold_petr4_pct": 83.4,
+    "buy_and_hold_petr4_pct_ao_ano": 30.0
+  },
+  "treino_mais_validacao": {
+    "inicio": "2017-06-01",
+    "fim": "2024-05-22",
+    "pregoes": 1737
+  },
+  "preco_petr4": {
+    "entrada": 27.49,
+    "no_fim": 50.43
+  }
+}
