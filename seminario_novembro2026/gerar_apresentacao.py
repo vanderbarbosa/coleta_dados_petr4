@@ -207,14 +207,17 @@ add_tabela(
       f"{pval(EV['direcao']['[0,+1]']['Fato Relevante']['p'])}",
       f"{pc(EV['direcao']['[0,+1]']['Comunicado ao Mercado']['car_medio_pct'], 4, True)} · "
       f"{pval(EV['direcao']['[0,+1]']['Comunicado ao Mercado']['p'])}",
-      "NADA"],
+      "NADA de útil"],
      ["Magnitude — o preço sacode?",
       f"{num(_mag['Fato Relevante']['razao'], 3)}× · {pval(_mag['Fato Relevante']['p'])}",
       f"{num(_mag['Comunicado ao Mercado']['razao'], 3)}× · {pval(_mag['Comunicado ao Mercado']['p'])}",
       "FORTE"]],
     depois_de="Sentimento × Volatilidade",
     larguras=[3.0, 3.3, 3.3, 1.5], sz=13, alt_tab=1.5, top_tab=2.9,
-    nota="Fonte: CVM/03_estudo_de_evento.py. Janela [0,+1]: o dia do comunicado e o seguinte.")
+    nota="Fonte: CVM/03_estudo_de_evento.py. Janela [0,+1]: o dia do comunicado e o seguinte. "
+         "ATENÇÃO ao p=0,016 do Comunicado ao Mercado: é estatisticamente detectável, mas o efeito "
+         "é de −0,09% — economicamente nulo, e não sobrevive à correção por múltiplas comparações "
+         "(limiar 0,000379). Significância sem magnitude não é achado.")
 
 novo_conteudo(
     "A leitura do estudo de evento",

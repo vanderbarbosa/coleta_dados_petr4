@@ -416,13 +416,20 @@ par(f"Pegamos **{num(EV['n_eventos'], 0)} comunicados** em {A1['n_papeis']} aç�
 tabela(["Pergunta", "O que medimos", "Resposta"],
        [["**Direção** — o preço sobe ou desce?",
          "o retorno médio depois do comunicado, descontada a bolsa",
-         "**NADA.** Os valores-p vão de 0,64 a 0,99 — ou seja, o resultado é indistinguível de "
+         "**NADA de útil.** No Fato Relevante os valores-p vão de 0,64 a 0,99 — indistinguível de "
          "sorte"],
         ["**Magnitude** — o preço sacode mais?",
          "quanto a ação oscila comparada a um dia normal",
          f"**{num(_mag['Fato Relevante']['razao'], 3)}×**, com p na casa de 10⁻⁵³ — sacode "
          f"{num((_mag['Fato Relevante']['razao'] - 1) * 100, 1)}% mais que o normal"]],
        larguras=[1.9, 2.6, 2.4])
+
+par("**Um detalhe que você precisa saber responder, porque um examinador atento vai perguntar.** "
+    "No *Comunicado ao Mercado* o valor-p da direção é **0,016** — abaixo de 5%. Isso não muda a "
+    "conclusão, por dois motivos, e convém dizer os dois: **primeiro**, o efeito é de **−0,09%**, "
+    "ou seja, menos de um décimo de por cento — é estatisticamente detectável e economicamente "
+    "nulo; **segundo**, não sobrevive à correção por múltiplas comparações (limiar 0,000379). "
+    "**Significância sem magnitude não é achado.**")
 
 caixa("**Como explicar esse contraste, que é a tese da dissertação:** o comunicado avisa que "
       "**algo importante aconteceu**, e o mercado reage com agitação — mais oscilação, mais "
