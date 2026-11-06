@@ -1,0 +1,1046 @@
+# -*- coding: utf-8 -*-
+# ==============================================================================
+#  _gerar_guia.py — gera 01_GUIA_PARA_APRESENTAR.docx
+#
+#  O documento que o Vanderlei le ANTES do seminario: explica em linguagem
+#  comum cada numero que esta na apresentacao, o que dizer em cada bloco, e
+#  como responder as perguntas que a banca costuma fazer.
+#
+#  Le os mesmos JSON que a apresentacao, para que nenhum numero divirja.
+#
+#  Uso: python _gerar_guia.py
+# ==============================================================================
+import json
+from pathlib import Path
+
+from docx import Document
+from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from docx.shared import Pt, RGBColor, Inches
+
+AQUI = Path(__file__).resolve().parent
+DADOS = AQUI.parent / "CVM" / "dados"
+SAIDA = AQUI / "01_GUIA_PARA_APRESENTAR.docx"
+
+AZUL = RGBColor(0x1F, 0x38, 0x64)
+CINZA = RGBColor(0x59, 0x59, 0x59)
+VINHO = RGBColor(0x81, 0x05, 0x39)
+
+
+def jload(n):
+    return json.loads((DADOS / n).read_text(encoding="utf-8"))
+
+
+A1 = jload("numeros_artigo1.json")
+EV = jload("estudo_evento_resultado.json")
+MOV = jload("quanto_a_noticia_move.json")
+PGX = jload("prophet_vs_garch_svm_xgboost.json")
+SIM = jload("simulacao_reais_por_investidor.json")
+PAN = jload("retorno_anormal_e_painel.json")
+REX = jload("reexecucao_alvo_anormal.json")
+PER = jload("periodo_teste.json")
+TICKERS = list(PGX["papeis"].keys())
+
+
+def num(x, c=1):
+    return f"{x:,.{c}f}".replace(",", "@").replace(".", ",").replace("@", ".")
+
+
+def dbr(iso):
+    return "/".join(reversed(iso.split("-")))
+
+
+JANELA = f"{dbr(PER['teste']['inicio'])} a {dbr(PER['teste']['fim'])}"
+N_TESTE = PER["teste"]["pregoes"]
+ANOS = str(PER["teste"]["anos"]).replace(".", ",")
+
+doc = Document()
+st = doc.styles["Normal"]
+st.font.name = "Arial"
+st.font.size = Pt(11)
+for sec in doc.sections:
+    sec.left_margin = sec.right_margin = Inches(0.9)
+    sec.top_margin = sec.bottom_margin = Inches(0.8)
+
+
+def h1(t):
+    p = doc.add_paragraph()
+    p.paragraph_format.space_before = Pt(18)
+    p.paragraph_format.space_after = Pt(8)
+    r = p.add_run(t)
+    r.bold = True
+    r.font.size = Pt(16)
+    r.font.color.rgb = AZUL
+    pPr = p._p.get_or_add_pPr()
+    bd = OxmlElement("w:pBdr")
+    bt = OxmlElement("w:bottom")
+    bt.set(qn("w:val"), "single")
+    bt.set(qn("w:sz"), "6")
+    bt.set(qn("w:color"), "1F3864")
+    bd.append(bt)
+    pPr.append(bd)
+    return p
+
+
+def h2(t):
+    p = doc.add_paragraph()
+    p.paragraph_format.space_before = Pt(13)
+    p.paragraph_format.space_after = Pt(5)
+    r = p.add_run(t)
+    r.bold = True
+    r.font.size = Pt(12.5)
+    r.font.color.rgb = AZUL
+    return p
+
+
+def par(t, size=11, it=False, cor=None, antes=0, depois=7):
+    """Texto com **negrito** interpretado."""
+    p = doc.add_paragraph()
+    p.paragraph_format.space_before = Pt(antes)
+    p.paragraph_format.space_after = Pt(depois)
+    for i, parte in enumerate(t.split("**")):
+        if not parte:
+            continue
+        r = p.add_run(parte)
+        r.bold = (i % 2 == 1)
+        r.font.size = Pt(size)
+        r.italic = it
+        if cor is not None:
+            r.font.color.rgb = cor
+    return p
+
+
+def nota(t):
+    return par(t, size=9.5, it=True, cor=CINZA, depois=10)
+
+
+def marc(t):
+    p = doc.add_paragraph(style="List Bullet")
+    p.paragraph_format.space_after = Pt(4)
+    for i, parte in enumerate(t.split("**")):
+        if not parte:
+            continue
+        r = p.add_run(parte)
+        r.bold = (i % 2 == 1)
+        r.font.size = Pt(11)
+    return p
+
+
+def caixa(t):
+    """Paragrafo destacado, para a ideia que nao pode passar batido."""
+    p = doc.add_paragraph()
+    p.paragraph_format.space_before = Pt(8)
+    p.paragraph_format.space_after = Pt(10)
+    p.paragraph_format.left_indent = Inches(0.12)
+    for i, parte in enumerate(t.split("**")):
+        if not parte:
+            continue
+        r = p.add_run(parte)
+        r.bold = (i % 2 == 1)
+        r.font.size = Pt(11)
+    pPr = p._p.get_or_add_pPr()
+    sh = OxmlElement("w:shd")
+    sh.set(qn("w:val"), "clear")
+    sh.set(qn("w:fill"), "FFF2CC")
+    pPr.append(sh)
+    bd = OxmlElement("w:pBdr")
+    for lado, sz in (("left", "18"), ("top", "4"), ("bottom", "4"), ("right", "4")):
+        e = OxmlElement(f"w:{lado}")
+        e.set(qn("w:val"), "single")
+        e.set(qn("w:sz"), sz)
+        e.set(qn("w:color"), "BF8F00")
+        bd.append(e)
+    pPr.append(bd)
+    return p
+
+
+def tabela(cab, linhas, larguras=None):
+    t = doc.add_table(rows=1, cols=len(cab))
+    t.style = "Table Grid"
+    t.alignment = WD_TABLE_ALIGNMENT.CENTER
+    for j, c in enumerate(cab):
+        cel = t.rows[0].cells[j]
+        cel.text = ""
+        p = cel.paragraphs[0]
+        r = p.add_run(str(c))
+        r.bold = True
+        r.font.size = Pt(9.5)
+        r.font.color.rgb = AZUL
+        sh = OxmlElement("w:shd")
+        sh.set(qn("w:val"), "clear")
+        sh.set(qn("w:fill"), "D9E2F3")
+        cel._tc.get_or_add_tcPr().append(sh)
+    for linha in linhas:
+        cells = t.add_row().cells
+        for j, v in enumerate(linha):
+            cells[j].text = ""
+            p = cells[j].paragraphs[0]
+            for i, parte in enumerate(str(v).split("**")):
+                if not parte:
+                    continue
+                r = p.add_run(parte)
+                r.bold = (i % 2 == 1)
+                r.font.size = Pt(9.5)
+    if larguras:
+        for j, w in enumerate(larguras):
+            for row in t.rows:
+                row.cells[j].width = Inches(w)
+    doc.add_paragraph().paragraph_format.space_after = Pt(2)
+    return t
+
+
+# ============================================================================
+#  CAPA
+# ============================================================================
+p = doc.add_paragraph()
+p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+r = p.add_run("Guia para apresentar")
+r.bold = True
+r.font.size = Pt(24)
+r.font.color.rgb = AZUL
+p = doc.add_paragraph()
+p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+r = p.add_run("Seminário de Acompanhamento · PPGIa/PUCPR · novembro de 2026")
+r.font.size = Pt(13)
+r.font.color.rgb = CINZA
+p = doc.add_paragraph()
+p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+r = p.add_run("O Impacto do Sentimento de Notícias Financeiras na Previsão de Direção e "
+              "Volatilidade do Ativo PETR4")
+r.italic = True
+r.font.size = Pt(11)
+doc.add_paragraph()
+
+caixa("**Para que serve este documento.** Ele explica, em linguagem comum, cada número que está "
+      "na apresentação: o que o número é, de onde veio, e o que dizer sobre ele. Leia do começo ao "
+      "fim uma vez. Depois use o índice para revisar o trecho de que precisar.")
+
+par("**Regra de ouro para a sessão inteira:** sempre que você disser um número de acurácia, diga "
+    "na mesma frase contra quem ele está sendo comparado. “Acertou 52%” não quer dizer nada "
+    "sozinho. “Acertou 52% contra um palpite fixo que acerta 53%” quer dizer tudo — e quer dizer "
+    "que perdeu.")
+
+# ============================================================================
+h1("1 · O que este seminário precisa entregar")
+
+par("Os orientadores encerraram a fase de experimentos. Este seminário não é mais para propor "
+    "trabalho: é para mostrar o que a pesquisa achou e quando ela termina. São quatro entregas:")
+
+marc("**O que foi apresentado em julho** — a estrutura está preservada, slide por slide.")
+marc("**A evolução da pesquisa** — o que entrou de novo depois de julho e por quê.")
+marc("**Os resultados dos experimentos** — todos, inclusive os negativos.")
+marc("**Conclusões, cronograma e a data da defesa** — março de 2027.")
+
+par("A apresentação tem **78 slides**. Isso é mais do que cabe em 20 minutos. No fim deste guia "
+    "há a **seção 8**, que indica exatamente quais slides mostrar numa versão curta e quais "
+    "deixar como apoio para as perguntas.")
+
+# ============================================================================
+h1("2 · A história em uma página")
+
+par("Se você só conseguir guardar uma coisa, guarde esta sequência de cinco frases. Ela é a "
+    "apresentação inteira:")
+
+par("**1.** A pesquisa perguntou se o texto das notícias ajuda a prever duas coisas sobre uma "
+    "ação: **para onde** o preço vai (direção) e **quanto** ele vai sacudir (volatilidade).")
+par("**2.** Para a **direção**, a resposta é **não**. E isso foi testado de todas as maneiras que "
+    "conseguimos imaginar — 132 configurações diferentes. Nenhuma resistiu.")
+par("**3.** Para a **volatilidade**, a resposta é **sim, o texto informa** — e isso está provado "
+    "com uma força estatística enorme. Mas o ganho em *prever* a volatilidade de amanhã é "
+    "pequeno demais para ter uso prático.")
+par("**4.** Depois de julho, a pesquisa ficou **muito mais forte como evidência**: saiu de 1 ação "
+    "para 56, passou a usar os comunicados **oficiais** da CVM, e submeteu tudo a testes "
+    "estatísticos mais exigentes. O resultado não mudou — ficou mais confiável.")
+par("**5.** A conclusão não é “o modelo falhou”. É **“descobrimos onde está o limite, e por quê”**: "
+    "o limite é a raridade do evento, não a falta de engenho no modelo.")
+
+caixa("**A frase para a banca, se perguntarem “e então, o que você achou?”:** para a PETR4 e para "
+      "os dez maiores papéis do Ibovespa, a notícia financeira — inclusive a que a lei obriga a "
+      "divulgar — informa o **tamanho** do movimento, e não a sua **direção**.")
+
+# ============================================================================
+h1("3 · Antes de qualquer número: contra quem o modelo joga")
+
+par("Este é o ponto que mais confunde, e sem ele nada do resto faz sentido. Se você entender só "
+    "isto, já consegue defender a apresentação.")
+
+h2("O adversário não é o acaso. É o palpite fixo.")
+
+par("Imagine uma ação que sobe em 53 de cada 100 pregões. Alguém que simplesmente diga **“sobe”** "
+    "todo santo dia acerta 53% — sem ler notícia, sem calcular nada, sem trabalho nenhum. Esse é "
+    "o **palpite fixo** (o nome técnico é *classe majoritária*).")
+
+caixa("**Por isso “o modelo acertou 52%” pode ser um fracasso.** Se o palpite fixo acerta 53%, o "
+      "modelo de 52% **perdeu** — mesmo parecendo que acertou mais da metade. Metade (50%) é a "
+      "régua errada. A régua certa é o palpite fixo de cada ação.")
+
+h2("E por que 132 testes mudam a conversa")
+
+par("Se você fizer **um** teste e achar um resultado com 5% de chance de ser sorte, é interessante. "
+    "Se você fizer **132** testes, é esperado que uns 6 ou 7 pareçam bons só por sorte. É como "
+    "jogar dado muitas vezes e comemorar o 6.")
+
+par("A correção para isso chama-se **Bonferroni**: divide-se o limiar de 5% pelo número de testes. "
+    f"Com 132 testes, o limiar deixa de ser 0,05 e passa a ser **0,000379**. Nenhum resultado de "
+    "direção desta pesquisa passa por esse limiar.")
+
+nota("Se a banca perguntar por que ser tão rigoroso: porque sem isso qualquer pesquisa que teste "
+     "muitas combinações acha “descobertas” que não existem. Aplicar Bonferroni é o que separa um "
+     "resultado honesto de um resultado garimpado.")
+
+# ============================================================================
+h1("4 · A evolução desde julho, explicada")
+
+par("Em julho você apresentou uma pesquisa sobre **uma** ação, usando **notícias de jornal**. "
+    "Desde então entraram quatro coisas. Cada uma responde a uma crítica específica.")
+
+h2("4.1 · Os comunicados oficiais da CVM")
+
+par("**O que é.** Toda empresa de capital aberto é obrigada **por lei** (Resolução CVM 44) a "
+    "divulgar qualquer fato capaz de influir na cotação da sua ação. Esses documentos são "
+    "públicos, e a CVM os distribui num portal de dados abertos.")
+
+par(f"**O que coletamos.** {num(A1['n_docs_cvm'], 0)} documentos de {A1['periodo']}, de "
+    f"{A1['n_papeis']} empresas com ação na B3 — sendo {num(A1['n_fr'], 0)} **Fatos Relevantes** e "
+    f"{num(A1['n_cm'], 0)} **Comunicados ao Mercado**.")
+
+par("**Por que isso é melhor que notícia de jornal — e é aqui que está o ganho:**")
+marc("**A relevância vem da lei, não de nós.** A crítica mais dura que a pesquisa recebia era: "
+     "“quem decidiu que essa notícia era relevante? Você.” Agora quem decide é o regulador.")
+marc("**A empresa é identificada com exatidão**, por CNPJ. Notícia de jornal fala de “Petrobras” "
+     "de um jeito, de “PETR4” de outro, e às vezes de nenhum.")
+marc("**O poder estatístico sobe de 1 para 56 ações.** Era a nossa maior fraqueza contra a "
+     "literatura internacional, que trabalha com centenas de papéis.")
+
+h2("4.2 · O relógio da CVM — e por que isso virou um artigo")
+
+par("**O problema.** A planilha de dados abertos da CVM traz a **data** do comunicado, mas não a "
+    "**hora**. Sem a hora não se sabe se o comunicado saiu antes ou depois do pregão — e o estudo "
+    "inteiro depende disso, porque a pesquisa só pode usar informação que já existia antes do "
+    "pregão que ela tenta prever.")
+
+par("**Como resolvemos, em três passos:**")
+marc("a planilha traz um link para cada documento, e esse link carrega um **número de sequência**;")
+marc("com esse número, um método público da própria CVM devolve o **Protocolo de Entrega** — o "
+     "recibo que o regulador emite para cada documento recebido;")
+marc("e o recibo traz a hora exata, por exemplo **03/01/2018 07:20:19**.")
+
+caixa("**A frase para dizer na apresentação:** a hora nunca esteve escondida. Ela não está na "
+      "planilha, está no recibo — e a planilha aponta para o recibo. Nada foi contornado: o "
+      "captcha daquela tela está desligado pela própria CVM.")
+
+par("**As três validações**, que é o que a banca vai querer saber:")
+marc("a data do recibo coincide com a data da planilha em **100%** dos casos;")
+marc(f"a cobertura é de **{num(A1['n_com_hora'], 0)} de {num(A1['n_docs_cvm'], 0)}** documentos — "
+     "praticamente todos;")
+marc("e a hora **prevê** em qual pregão o mercado reage, com uma significância altíssima. Isso é "
+     "a validação mais forte: se a hora fosse um dado espúrio, ela não preveria nada.")
+
+par("Isso rendeu o **Artigo 1 — “O relógio da CVM”**, escrito, com cerca de 3.600 palavras e 6 "
+    "tabelas, em revisão.")
+
+h2("4.3 · De uma ação para dez")
+
+par("**A crítica que isso responde.** Um resultado nulo em **uma** ação pode ser peculiaridade "
+    "daquela ação. A PETR4 é politizada, atípica. Em **dez** das ações mais negociadas da bolsa, "
+    "um resultado nulo é **padrão**.")
+
+par("**Como os dez foram escolhidos — e isso importa, porque não foi palpite.** Usamos o peso "
+    "oficial de cada papel no Ibovespa, consultado direto no sistema da B3, restrito aos papéis "
+    "que já tinham comunicado da CVM e preço coletados. Ficaram: VALE3, ITUB4, PETR4, SBSP3, "
+    "BBDC4, B3SA3, ITSA4, BPAC11, BBAS3 e ABEV3.")
+
+par("**O que ficou de fora, e convém você mesmo dizer antes que perguntem:** WEGE3, AXIA3 "
+    "(ex-Eletrobras), EMBJ3, CPLE3 e ENEV3 são papéis grandes do índice que não têm dado coletado. "
+    "Incluí-los exigiria coleta nova, e isso não está feito.")
+
+caixa("**Um detalhe técnico que vale saber responder.** Cada ação tem o **seu próprio** modelo: "
+      "GARCH estimado para ela, divisão dos dados feita nela, e o palpite fixo **dela** como "
+      "adversário. Não se pode juntar as dez e comparar com uma régua só — cada ação sobe numa "
+      "proporção diferente dos dias, então cada uma tem um adversário diferente.")
+
+h2("4.4 · O alvo mudou: retorno anormal")
+
+par("**O erro que encontramos na nossa própria pesquisa.** O estudo de evento sempre descontou o "
+    "Ibovespa — ou seja, mediu quanto a ação se moveu **além** do que a bolsa inteira se moveu. "
+    "Mas os experimentos de Machine Learning vinham tentando prever o movimento **bruto** da ação, "
+    "que é cerca de metade movimento da bolsa.")
+
+par("**Por que isso é pedir a coisa errada.** Um comunicado da Petrobras explica o que acontece "
+    "com a **Petrobras**. Não explica se a bolsa brasileira vai subir porque o Fed falou algo. "
+    "Pedir que o comunicado preveja o movimento bruto é pedir que ele preveja a bolsa inteira.")
+
+par("**A correção.** Passamos a prever o **retorno anormal**: o movimento da ação menos o que se "
+    "esperaria dela dado o movimento da bolsa. A fórmula é "
+    "**retorno anormal = retorno da ação − (α + β × retorno do Ibovespa)**, com α e β estimados "
+    "**só** nos dados de treino, nunca nos de teste.")
+
+par(f"**O β é o quanto a ação amplifica a bolsa**, e os valores estimados fazem sentido: "
+    f"PETR4 {num(PAN['betas']['PETR4'], 2)} (amplifica), "
+    f"VALE3 {num(PAN['betas']['VALE3'], 2)} (acompanha), "
+    f"ABEV3 {num(PAN['betas']['ABEV3'], 2)} (defensiva — sobe e cai menos que a bolsa). "
+    "Isso é importante dizer: betas plausíveis são sinal de que o cálculo está certo.")
+
+h2("4.5 · O rigor estatístico que foi endurecido")
+
+tabela(["O que foi acrescentado", "Para que serve"],
+       [["**Bonferroni** sobre 132 testes",
+         "impedir que um resultado bom por sorte seja apresentado como descoberta"],
+        ["**Bootstrap em blocos de data**",
+         "medir a incerteza sem supor que dez ações no mesmo dia sejam dez observações "
+         "independentes — elas sobem e caem juntas"],
+        ["**Régua “ingênua ancorada”**",
+         "comparar o Prophet com uma régua que tem exatamente a mesma informação que ele; "
+         "sem isso a comparação era desleal com o Prophet"],  # noqa: E501
+        ["**Palpite fixo por ação**",
+         "cada ação julgada contra o seu próprio adversário, não contra 50%"]],
+       larguras=[2.3, 4.6])
+
+par("**E uma correção que fizemos em nós mesmos**, que convém mencionar porque mostra cuidado: "
+    "havíamos alertado que os intervalos de confiança agrupados estariam otimistas em 2,3 vezes. "
+    "Estava errado — esse cálculo usava a correlação dos **retornos**, e o que importa é a "
+    "correlação dos **acertos**. Medida corretamente, a distorção real é de apenas **1,05 vez**. "
+    "Os intervalos que havíamos reportado estavam substancialmente corretos.")
+
+# ============================================================================
+h1("5 · Os resultados, um por um, em linguagem comum")
+
+h2("5.1 · O estudo de evento: o que o comunicado faz com o preço")
+
+_mag = EV["magnitude"]["[0,+1]"]
+par(f"Pegamos **{num(EV['n_eventos'], 0)} comunicados** em {A1['n_papeis']} ações e fizemos duas "
+    "perguntas separadas, que é o ponto central de toda a pesquisa:")
+
+tabela(["Pergunta", "O que medimos", "Resposta"],
+       [["**Direção** — o preço sobe ou desce?",
+         "o retorno médio depois do comunicado, descontada a bolsa",
+         "**NADA.** Os valores-p vão de 0,64 a 0,99 — ou seja, o resultado é indistinguível de "
+         "sorte"],
+        ["**Magnitude** — o preço sacode mais?",
+         "quanto a ação oscila comparada a um dia normal",
+         f"**{num(_mag['Fato Relevante']['razao'], 3)}×**, com p na casa de 10⁻⁵³ — sacode "
+         f"{num((_mag['Fato Relevante']['razao'] - 1) * 100, 1)}% mais que o normal"]],
+       larguras=[1.9, 2.6, 2.4])
+
+caixa("**Como explicar esse contraste, que é a tese da dissertação:** o comunicado avisa que "
+      "**algo importante aconteceu**, e o mercado reage com agitação — mais oscilação, mais "
+      "negócios. Mas ele não avisa **para que lado**. É como ouvir um estrondo: você sabe que "
+      "algo grande aconteceu, não sabe se é bom ou ruim.")
+
+par("**E o detalhe que torna isso forte:** nem o documento que o **regulador** obriga a divulgar "
+    "justamente porque é “capaz de influir na cotação” prevê a direção. Se nem esse prevê, o nulo "
+    "da pesquisa deixa de parecer limitação do nosso modelo e passa a parecer propriedade do "
+    "mercado.")
+
+h2("5.2 · A lei acerta: Fato Relevante × Comunicado ao Mercado")
+
+par("A CVM separa os documentos em duas categorias: o **Fato Relevante** (capaz de mover o preço) "
+    "e o **Comunicado ao Mercado** (informativo). Testamos se essa distinção legal aparece nos "
+    "dados. Aparece, e com clareza:")
+
+tabela(["Medida", "Fato Relevante", "Comunicado ao Mercado", "Quantas vezes mais"],
+       [["Excesso de volatilidade",
+         f"**+{num(A1['fr_vs_cm']['volatilidade (sacolejo)']['exc_fr_pct'], 2)}%**",
+         f"+{num(A1['fr_vs_cm']['volatilidade (sacolejo)']['exc_cm_pct'], 2)}%",
+         f"**{num(A1['fr_vs_cm']['volatilidade (sacolejo)']['razao'], 2)}×**"],
+        ["Excesso de volume negociado",
+         f"**+{num(A1['fr_vs_cm']['volume negociado']['exc_fr_pct'], 2)}%**",
+         f"+{num(A1['fr_vs_cm']['volume negociado']['exc_cm_pct'], 2)}%",
+         f"**{num(A1['fr_vs_cm']['volume negociado']['razao'], 2)}×**"]],
+       larguras=[2.2, 1.6, 2.0, 1.5])
+
+par("**O que dizer:** quando a empresa classifica o documento como Fato Relevante, a ação sacode "
+    f"{num(A1['fr_vs_cm']['volatilidade (sacolejo)']['razao'], 2)} vezes mais e é negociada "
+    f"{num(A1['fr_vs_cm']['volume negociado']['razao'], 2)} vezes mais do que quando classifica "
+    "como simples Comunicado. **A categoria legal tem conteúdo informativo real** — não é "
+    "burocracia.")
+
+h2("5.3 · O efeito de cauda — e este é o achado mais sofisticado da pesquisa")
+
+par(f"A média do Fato Relevante é {num(EV['cauda']['media'], 3)}× (sacode 33% mais). Mas a média "
+    "esconde o essencial. Olhe a distribuição:")
+
+tabela(["Percentil", "Razão", "O que significa na prática"],
+       [["**Mediana (metade dos casos)**", f"**{num(EV['cauda']['p50'], 3)}×**",
+         "**o Fato Relevante TÍPICO sacode MENOS que um dia comum**"],
+        ["75% dos casos abaixo de", f"{num(EV['cauda']['p75'], 3)}×", "daqui para cima, sacode mais"],
+        ["90% dos casos abaixo de", f"{num(EV['cauda']['p90'], 3)}×", "mais que o dobro"],
+        ["99% dos casos abaixo de", f"**{num(EV['cauda']['p99'], 3)}×**",
+         "**quase oito vezes — é aqui que o efeito vive**"]],
+       larguras=[2.1, 1.1, 3.7])
+
+caixa("**A frase que resume, e é a tese do Artigo 1:** a presunção legal de relevância é "
+      "**verdadeira em média e falsa na maioria dos casos individuais**. O efeito inteiro vem de "
+      "uma minoria de comunicados que mexem muito; a maioria não mexe nada.")
+
+par("**Por que isso explica o fracasso da previsão.** Se metade dos eventos relevantes sacode "
+    "menos que um dia comum, um modelo que tenta aprender “comunicado → movimento” está aprendendo "
+    "uma regra que vale para poucos casos. O sinal existe, mas é raro — e é disso que a seção 6 trata.")
+
+h2("5.4 · Em quanto por cento a notícia move a PETR4")
+
+par(f"Esta é a tabela que responde literalmente à pergunta da dissertação. PETR4, "
+    f"{num(MOV['n'], 0)} pregões, comparando cada tipo de noite contra {num(MOV['n_piso'], 0)} "
+    "noites em que não houve nada — nem comunicado, nem muita notícia:")
+
+tabela(["Tipo de noite", "Volatilidade", "Tamanho da variação", "Volume"],
+       [[g.replace("noite de ", "").replace("houve ", ""),
+         f"{'+' if v['vol']['excesso_media_pct'] > 0 else '−'}"
+         f"{num(abs(v['vol']['excesso_media_pct']), 1)}%"
+         + ("  *" if v["vol"]["p"] < 0.05 else ""),
+         f"{'+' if v['mov']['excesso_media_pct'] > 0 else '−'}"
+         f"{num(abs(v['mov']['excesso_media_pct']), 1)}%"
+         + ("  *" if v["mov"]["p"] < 0.05 else ""),
+         f"{'+' if v['giro']['excesso_media_pct'] > 0 else '−'}"
+         f"{num(abs(v['giro']['excesso_media_pct']), 1)}%"
+         + ("  *" if v["giro"]["p"] < 0.05 else "")]
+        for g, v in MOV["grupos"].items()],
+       larguras=[2.6, 1.4, 1.8, 1.2])
+nota("* indica significância a 5% (antes da correção de Bonferroni).")
+
+par("**Como ler, linha por linha:**")
+marc("**Muita notícia de jornal, sem comunicado da CVM:** não move nada. Os três valores são "
+     "negativos ou nulos. Barulho de jornal, por si só, não mexe no preço.")
+marc("**Comunicado ao Mercado:** também não move. É a categoria informativa.")
+marc("**Fato Relevante:** aí move — o tamanho da variação sobe **+18,9%**.")
+marc("**Fato Relevante COM muita notícia:** move mais ainda — **+38,2%** no tamanho da variação, "
+     "**+13,2%** na volatilidade.")
+
+par("**Em números que qualquer pessoa entende:** a PETR4 oscila "
+    f"**{num(MOV['concreto']['noite em que não houve nada']['oscilacao_pct'], 2)}%** depois de uma "
+    f"noite vazia e **{num(MOV['concreto']['FATO RELEVANTE + muita notícia']['oscilacao_pct'], 2)}%** "
+    f"depois de um Fato Relevante com repercussão. O volume negociado vai de "
+    f"**{num(MOV['concreto']['noite em que não houve nada']['giro_milhoes'], 1)} milhões** para "
+    f"**{num(MOV['concreto']['FATO RELEVANTE + muita notícia']['giro_milhoes'], 1)} milhões**.")
+
+caixa("**O achado que vale destacar: nenhum sinal isolado funciona — só a combinação.** Fato "
+      "sem repercussão não move preço; repercussão sem fato também não. Prevendo “dia excepcional” "
+      "(o topo 10% de volatilidade), a noite de Fato Relevante **com** muita notícia eleva a "
+      "chance de 9,4% para **15,7%** — um aumento de **1,67 vez**, com p = 0,00015. É a "
+      "**conjunção** que carrega a informação.")
+
+h2("5.5 · A direção nos dez papéis")
+
+par("Aqui está o resultado central, e é negativo. Fizemos **60 testes**: 10 ações × 3 arranjos "
+    "(só preço · preço + todos os comunicados · preço + só Fatos Relevantes) × 2 modelos "
+    "(SVM e XGBoost).")
+
+tabela(["O que aconteceu", "Número"],
+       [["Testes realizados", "**60**"],
+        ["Testes com p < 0,05 (o limiar ingênuo)", "9"],
+        ["Falsos positivos esperados por puro acaso, a 5%", "cerca de 3"],
+        ["**Testes que sobrevivem a Bonferroni** (limiar 0,000833)", "**ZERO**"]],
+       larguras=[4.6, 1.6])
+
+par("**E agora o detalhe que desarma qualquer otimismo sobre os 9:** a maioria deles é **pior** "
+    "que o palpite fixo, não melhor. ITUB4 e SBSP3, usando só preço no XGBoost, caem **abaixo** da "
+    "majoritária com p < 0,05 — isto é, o modelo erra **mais** do que o acaso permitiria, não acerta mais.")
+
+par("**A única exceção acima do palpite fixo** foi ABEV3, com preço + só Fatos Relevantes no "
+    "XGBoost: 55,44% contra 50,09%, p = 0,0100. Não passa no limiar de 0,000833 — e, mais "
+    "importante, **a ABEV3 tem apenas 11 Fatos Relevantes em nove anos**. É amostra pequena demais "
+    "para confiar em qualquer coisa.")
+
+caixa("**Por que isso é um achado e não um fracasso — e é assim que você deve apresentar:** o "
+      "resultado nulo da PETR4 **não é peculiaridade da PETR4**. É padrão em dez dos papéis mais "
+      "líquidos e mais pesados do Ibovespa. Esta é a validação externa mais forte de toda a pesquisa.")
+
+h2("5.6 · A volatilidade: GARCH ganha do Prophet por dez a zero")
+
+par("O Prof. Julio pediu para testar o **Prophet** (modelo de série temporal do Facebook) contra o "
+    "arranjo da pesquisa. O resultado foi categórico.")
+
+par("**A medida é o R²-OS**, que diz **quanto o erro diminuiu** em relação a uma régua simples. "
+    "Positivo = melhor que a régua. Negativo = **pior do que não fazer nada**.")
+
+_a = PGX["papeis"]["VALE3"]["volatilidade"]["arms"]
+par("**O exemplo da VALE3, traduzido em erro de verdade:**")
+tabela(["Quem previu o tamanho do sacolejo", "Erro típico por dia", "R²-OS"],
+       [["Régua: segurar o último valor conhecido",
+         num(_a["Ingênua ancorada (mesma info do Prophet)"]["mae"], 4), "0,0%"],
+        ["**FinBERT + GARCH (o arranjo da pesquisa)**", f"**{num(_a['HAR + CVM']['mae'], 4)}**",
+         f"**+{num(_a['HAR + CVM']['r2os_vs_ancorada'], 1)}%**"],
+        ["FinBERT + Prophet", num(_a["Prophet (volatilidade+CVM)"]["mae"], 4),
+         f"−{num(abs(_a['Prophet (volatilidade+CVM)']['r2os_vs_ancorada']), 1)}%"]],
+       larguras=[3.4, 1.9, 1.5])
+
+par("**Como explicar os 88,3%:** onde a régua erra 0,1958, o GARCH erra 0,0681 — **cerca de um "
+    "terço do erro**. Ele acerta bem o tamanho do sacolejo do dia seguinte. **É o resultado mais "
+    "forte de toda a pesquisa.**")
+
+par("**E como explicar os −96,8% do Prophet:** ele erra 0,3104 onde a régua erra 0,1958 — **cerca "
+    "de 59% mais erro** do que simplesmente repetir o último valor conhecido. Não é “um pouco "
+    "pior”: tentar prolongar a tendência **atrapalha ativamente**.")
+
+par("**Por que o Prophet falha.** Ele funciona prolongando tendência e padrão de calendário. É "
+    "ótimo para prever venda de sorvete no verão. Mas preço de ação não tem padrão de calendário — "
+    "a tendência das últimas semanas, na hora em que você a prolonga, em geral já virou. O número "
+    "que mostra isso: **a amplitude da previsão do Prophet é 0,15× a da série real** — ele produz "
+    "uma versão alisada e quase plana da realidade.")
+
+caixa("**O achado colateral, que responde a uma pergunta que o Prof. Julio fez:** só reatualizar a "
+      "régua **todo dia**, em vez de uma vez por mês, vale de **+90% a +94%** de R²-OS. Nesta base, "
+      "a **frequência** com que você reancora a previsão vale muito mais que a **sofisticação** do "
+      "modelo. Reajustar o Prophet diariamente custaria 21 vezes mais processamento para disputar "
+      "com uma régua de custo zero. É o exemplo concreto de quando o esforço computacional **não** "
+      "se justifica.")
+
+par("**E isso FORTALECE a dissertação**, não enfraquece: o GARCH não foi escolhido por elegância. "
+    "Foi escolhido porque opera sobre o dado da véspera em vez de projetar tendência — e é por "
+    "isso que funciona onde o Prophet fracassa.")
+
+h2("5.7 · A pergunta da dissertação: o FinBERT acrescenta?")
+
+par("Até aqui, os dois arranjos usavam o FinBERT. A pergunta decisiva é outra: **o que muda se "
+    "tirarmos o FinBERT?**")
+
+def _md(sem, com):
+    return sum(1 for t in TICKERS
+               if PGX["papeis"][t]["direcao"]["arms"][com]["acuracia"]
+               > PGX["papeis"][t]["direcao"]["arms"][sem]["acuracia"])
+
+
+def _mv(sem, com):
+    return sum(1 for t in TICKERS
+               if PGX["papeis"][t]["volatilidade"]["arms"][com]["r2os_vs_ancorada"]
+               > PGX["papeis"][t]["volatilidade"]["arms"][sem]["r2os_vs_ancorada"])
+
+
+tabela(["Modelo", "Alvo", "O FinBERT melhorou em", "Efeito médio nos 10"],
+       [["GARCH + SVM", "direção", f"{_md('SVM (preço)', 'SVM (preço+CVM)')} de 10", "−0,14 ponto"],
+        ["GARCH + XGBoost", "direção",
+         f"{_md('XGBoost (preço)', 'XGBoost (preço+CVM)')} de 10", "+0,07 ponto"],
+        ["Prophet", "direção", f"{_md('Prophet (preço)', 'Prophet (preço+CVM)')} de 10", "0,00 ponto"],
+        ["GARCH (HAR)", "volatilidade",
+         f"{_mv('HAR (GARCH, referência)', 'HAR + CVM')} de 10", "−0,07 ponto"],
+        ["Prophet", "volatilidade",
+         f"{_mv('Prophet (volatilidade)', 'Prophet (volatilidade+CVM)')} de 10", "−0,70 ponto"]],
+       larguras=[1.8, 1.4, 2.0, 1.8])
+
+caixa("**“Melhorou em 5 de 10” é exatamente o que uma moeda produz.** Jogue uma moeda uma vez para "
+      "cada ação perguntando “ajudou?”: vai dar cara umas 5 vezes. É esse o padrão — e o efeito "
+      "médio fica entre −0,70 e +0,07 ponto, ou seja, praticamente zero.")
+
+par("**ATENÇÃO a dois pontos nessa tabela, porque é fácil errar na hora de falar:**")
+marc("A última coluna é a **média dos 10 papéis**. Nenhuma ação teve exatamente esse valor. Para a "
+     "PETR4, por exemplo, o efeito no GARCH+SVM é **+0,35 ponto** e no GARCH+XGBoost é "
+     "**−0,17 ponto** — vão em direções opostas, o que por si só já é sinal de ruído.")
+marc("O sinal é **com o FinBERT menos sem o FinBERT**. Positivo quer dizer que ajudou. Para saber "
+     "o que aconteceria **tirando** o FinBERT, inverta o sinal.")
+
+par("**E o detalhe que encerra a discussão:** o palpite fixo da PETR4 no período é **53,20%**. Os "
+    "dois modelos ficam abaixo disso, com ou sem FinBERT. Discutir se 52,16% é melhor que 51,81% é "
+    "discutir **qual dos dois perde menos**.")
+
+par("**A conclusão honesta, e dita assim:** o sentimento dos comunicados da CVM, **nesta forma de "
+    "uso**, não acrescenta poder de previsão a nenhuma das duas famílias de modelo. “Nesta forma de "
+    "uso” é literal e importante: é **um número por pregão**, extraído da cabeça de classificação "
+    "do FinBERT.")
+
+h2("5.8 · O que isso dá em dinheiro")
+
+_nbh = sum(1 for t in TICKERS
+           if SIM["papeis"][t]["buy_and_hold"]["resultado_reais"]
+           > max(SIM["papeis"][t]["modelos"][k]["resultado_reais"]
+                 for k in SIM["papeis"][t]["modelos"]))
+par(f"Para cada ação, tomamos o valor médio que cada investidor tem nela — calculado do número de "
+    f"acionistas e das ações em circulação que a empresa declara à CVM — e aplicamos as decisões de "
+    f"cada modelo.")
+
+caixa(f"**ANTES DO NÚMERO, O TEMPO: {JANELA}.** São {N_TESTE} pregões — {ANOS} anos. Todo "
+      f"percentual aqui é **acumulado no período inteiro**, não por ano. Na PETR4, os "
+      f"**+{num(PER['teste']['buy_and_hold_petr4_pct'], 1)}%** de comprar e segurar equivalem a "
+      f"**+{num(PER['teste']['buy_and_hold_petr4_pct_ao_ano'], 1)}% ao ano** — a ação saiu de "
+      f"R$ {num(PER['preco_petr4']['entrada'], 2)} e chegou a "
+      f"R$ {num(PER['preco_petr4']['no_fim'], 2)}.")
+
+tabela(["Ação", "Investido (médio)", "Comprar e segurar", "Melhor modelo"],
+       [[t, "R$ " + num(SIM["papeis"][t]["valor_investido_medio"], 0),
+         f"+{num(SIM['papeis'][t]['buy_and_hold']['retorno_pct'], 1)}%"
+         if SIM["papeis"][t]["buy_and_hold"]["retorno_pct"] > 0
+         else f"−{num(abs(SIM['papeis'][t]['buy_and_hold']['retorno_pct']), 1)}%",
+         f"+{num(max(SIM['papeis'][t]['modelos'][k]['retorno_pct'] for k in ('SVM (preço+CVM)', 'XGBoost (preço+CVM)')), 1)}%"]
+        for t in TICKERS],
+       larguras=[1.0, 1.7, 1.8, 1.8])
+
+par(f"**Comprar e segurar venceu os modelos em {_nbh} dos 10 papéis.** O motivo é simples e vale "
+    "dizer: o período foi de **alta forte** em quase todos os papéis. Cada dia em que um modelo "
+    "previu baixa e ficou fora do mercado foi um dia de alta que ele não pegou.")
+
+par("**A ressalva obrigatória, que você deve dizer junto do número:** a simulação não inclui "
+    "corretagem, emolumentos, imposto de renda nem spread. E com acerto direcional perto de "
+    "cara-ou-coroa, **o resultado em reais é em boa parte sorte** — não é mérito nem demérito do modelo.")
+
+h2("5.9 · As quatro tentativas de concentrar o sinal")
+
+par("A hipótese era boa e foi sua: se em 60,4% dos pregões não há comunicado nenhum, medir sobre "
+    "**todos** os dias dilui o sinal. Restringindo aos dias que importam, os índices deveriam subir. "
+    "**Não subiram. Desceram.**")
+
+tabela(["Tentativa", "O que foi feito", "Resultado"],
+       [["1 · Filtro de relevância", "só notícias com menção direta ao ativo",
+         "52,11% — idêntico ao sem filtro"],
+        ["2 · Só dias com comunicado", "avaliar só os pregões com evento na véspera",
+         "**piorou em 8 dos 9** avaliáveis"],
+        ["3 · Especialista em eventos", "treinar um modelo só com dias de evento",
+         "**piorou em 6 dos 7** com treino suficiente"],
+        ["4 · Só dias com tom declarado", "descartar os pregões 100% neutros",
+         "**8 dos 10 papéis** ficaram sem amostra"]],
+       larguras=[1.8, 2.6, 2.3])
+
+par("**O padrão das quatro, e é a conclusão metodológica da pesquisa:** cada filtro **troca sinal "
+    "por tamanho de amostra**. E a amostra já era o gargalo.")
+
+par("**O número que mostra isso com clareza:** restringindo aos dias com comunicado, a margem de "
+    "erro por papel fica entre **±7,6 e ±17,1 pontos** — e o efeito que procuramos é de **2 a 3 "
+    "pontos**. É instrumento sem precisão para a pergunta. No caso extremo, filtrando só dias com "
+    "tom declarado, a PETR4 cai de 165 para 56 pregões de teste, o ITUB4 fica com 3 e a ABEV3 com "
+    "1. **Não há o que medir.**")
+
+par("**Uma armadilha que evitamos, e vale mencionar se perguntarem:** ao trocar de subconjunto, o "
+    "**adversário muda** — a classe majoritária dos dias com evento não é a mesma do total. Cada "
+    "subconjunto foi julgado contra a **sua própria** majoritária. Comparar com a majoritária geral "
+    "daria um resultado falsamente bom.")
+
+h2("5.10 · A troca de alvo inverteu o sinal")
+
+_br = [v for k, v in PAN["arms"].items() if "BRUTO" in k]
+_an = [v for k, v in PAN["arms"].items() if "ANORMAL" in k]
+_ma = sum(x["ganho_pp"] for x in _an) / len(_an)
+_mb = sum(x["ganho_pp"] for x in _br) / len(_br)
+_best = max(_an, key=lambda x: x["ganho_pp"])
+
+tabela(["Alvo", "Ganho médio dos 8 arranjos", "Arranjos positivos", "Melhor arranjo"],
+       [["Retorno BRUTO", f"−{num(abs(_mb), 2)} pp", "**0 de 8**", f"−{num(abs(max(x['ganho_pp'] for x in _br)), 2)} pp"],
+        ["**Retorno ANORMAL**", f"**+{num(_ma, 2)} pp**", "**5 de 8**", f"**+{num(_best['ganho_pp'], 2)} pp**"]],
+       larguras=[1.7, 2.2, 1.5, 1.7])
+
+par("**O que isso significa:** os modelos deixaram de ser **ativamente piores** que o palpite fixo "
+    "— o que não acontecia em nenhum experimento anterior. E, pela primeira vez, o melhor arranjo "
+    f"é **preço + sentimento** (+{num(_best['ganho_pp'], 2)} pp), acima de só preço.")
+
+par(f"**O que isso NÃO significa:** não é vitória. O melhor arranjo tem intervalo de confiança de "
+    f"[{num(_best['ic95_pp'][0], 2)}; {num(_best['ic95_pp'][1], 2)}] pontos e "
+    f"p = {num(_best['p_bootstrap'], 3)}. **O intervalo contém o zero com folga.**")
+
+_volan = REX["volatilidade"]["volatilidade ANORMAL (idiossincrática) — todos os dias"]
+par(f"**O resultado que mais perto chegou de significância em toda a pesquisa** foi a volatilidade "
+    f"anormal (a parte do risco que é da empresa, não da bolsa): R²-OS de "
+    f"**+{num(_volan['r2os_pct'], 3)}%**, p = {num(_volan['p_bootstrap'], 3)}, intervalo "
+    f"[{num(_volan['ic95_pct'][0], 3)}; {num(_volan['ic95_pct'][1], 3)}]. O limite inferior quase "
+    f"encosta no zero.")
+
+caixa("**E aqui a honestidade obrigatória, que você deve dizer sem que ninguém pergunte:** esse "
+      f"resultado **não passa** — e a magnitude é irrelevante. A meta declarada da pesquisa é "
+      f"R²-OS acima de **+5%**, e isto é **+{num(_volan['r2os_pct'], 2)}%**: duas ordens de "
+      f"grandeza abaixo. **Registrar o sinal, nunca o efeito.**")
+
+par("**O painel não mudou nada.** Treinar um único modelo com as dez ações empilhadas, com efeito "
+    "de ativo, deu resultado equivalente a treinar um modelo por ação. **Mais dados correlacionados "
+    "não acrescentam informação proporcional** — as dez ações sobem e caem muito juntas.")
+
+# ============================================================================
+h1("6 · As conclusões")
+
+h2("6.1 · A resposta a cada pergunta de pesquisa")
+
+tabela(["Pergunta", "Resposta", "Em que se apoia"],
+       [["**Principal** — como o sentimento impacta direção e volatilidade?",
+         "impacta a **volatilidade**; **não** impacta a direção",
+         f"{num(EV['n_eventos'], 0)} eventos; magnitude {num(_mag['Fato Relevante']['razao'], 3)}× "
+         f"com p na casa de 10⁻⁵³"],
+        ["**Secundária 1** — o tom prevê a direção do fechamento?",
+         "**NÃO**",
+         "60 testes em 10 papéis; zero sobrevive a Bonferroni"],
+        ["**Secundária 2** — o tom antecipa a inércia do risco?",
+         "**SIM**, mas o ganho fora da amostra é desprezível",
+         "Granger p < 0,001 dentro da amostra; R²-OS de +0,11% fora dela, contra meta de +5%"],
+        ["**Secundária 3** — o mercado precifica de forma assimétrica?",
+         "**SIM**",
+         "regressão quantílica: +261 bps no quantil dos piores dias (τ=0,05), p = 0,034"]],
+       larguras=[2.3, 2.1, 2.5])
+
+h2("6.2 · O veredito das hipóteses")
+
+par("Isto é o que a banca vai cobrar com mais rigor. Decore os três vereditos:")
+
+tabela(["Hipótese", "Veredito", "Por quê"],
+       [["**H1** — o sentimento melhora a previsão da DIREÇÃO",
+         "**REJEITADA**",
+         "efeito médio entre −0,14 e +0,07 ponto; melhorou em 5 de 10 papéis — exatamente o que "
+         "uma moeda produz"],
+        ["**H2** — o sentimento ANTECEDE a volatilidade",
+         "**SUSTENTADA**, com ressalva",
+         "sustentada dentro da amostra e no estudo de evento; mas sem ganho preditivo útil fora "
+         "da amostra"],
+        ["**H3** — há VIÉS DE NEGATIVIDADE",
+         "**SUSTENTADA**",
+         "o efeito concentra-se nos piores dias e enfraquece nos dias comuns"]],
+       larguras=[2.3, 1.6, 3.0])
+
+caixa("**A H2 é a hipótese central da pesquisa, e a ressalva é obrigatória:** **antecipar não é o "
+      "mesmo que prever com utilidade prática.** O sentimento *antecede* a volatilidade — isso está "
+      "demonstrado. Mas colocá-lo num modelo não melhora a previsão da volatilidade de amanhã de "
+      "forma significativa. Dizer apenas a primeira metade seria vender mais e ser menos verdadeiro.")
+
+h2("6.3 · O gargalo: raridade do evento, não falta de engenho")
+
+par("Esta é a conclusão metodológica da pesquisa, e é o que a torna uma contribuição em vez de um "
+    "relato de fracasso:")
+
+marc("**Nove tentativas** de melhorar o modelo ou a representação do sentimento. **Uma** produziu ganho.")
+marc("**Quatro tentativas** de concentrar o sinal no subconjunto certo. **Todas** negativas.")
+marc("**O padrão:** mexer no **corpus** às vezes funciona; mexer no **modelo** não funcionou "
+     "nenhuma vez.")
+
+par("**A medida do limite, e é o argumento que fecha a discussão:** com "
+    f"{N_TESTE} pregões de teste por papel, a margem de erro de 95% é de **±4,1 pontos**. Dobrar a "
+    "janela de teste a levaria para **±2,9 pontos** — e **nenhum efeito medido em toda a pesquisa "
+    "chega perto de 2,9 pontos**.")
+
+caixa("**Ou seja: nem com o dobro de dias de teste a conclusão mudaria.** O corte dos dados não é o "
+      "que separa o fracasso do sucesso. O que falta não é capacidade de aprendizado do modelo — é "
+      "**informação na base**. E isso é exatamente o que a hipótese de mercados eficientes prevê: "
+      "se o tom de um comunicado **público** antecipasse a direção do preço de forma explorável, a "
+      "informação já estaria no preço.")
+
+h2("6.4 · As limitações — diga você antes que perguntem")
+
+par("Apresentar as limitações por iniciativa própria é o que distingue um trabalho maduro. Estas "
+    "são as seis:")
+
+marc("**O alvo é diário.** O mercado pode reagir em minutos, e o fechamento diário apaga isso. "
+     "Dado intradiário não foi testado.")
+marc("**O FinBERT tem 58% de acurácia**, aferido contra um conjunto-ouro humano (kappa 0,371). "
+     "Todo filtro construído sobre o rótulo do FinBERT é, portanto, um **filtro ruidoso**.")
+marc("**O sentimento entra como UM número por pregão**, extraído da cabeça de classificação. Os "
+     "**embeddings** — 768 dimensões por texto — nunca foram testados. É a principal continuidade "
+     "proposta, não um resultado desta pesquisa.")
+marc("**Cinco papéis grandes ficaram fora** (WEGE3, AXIA3, EMBJ3, CPLE3, ENEV3), por falta de dado "
+     "coletado. A amostra dos dez é objetiva, mas não é o índice inteiro.")
+marc("**A simulação em reais é ilustrativa**: sem corretagem, emolumentos, imposto de renda ou "
+     "spread.")
+marc("**Uma correção de cálculo que encontramos e fizemos:** a coluna de retorno da base é "
+     "logarítmica e dois scripts a compunham por multiplicação. Corrigido — os valores em reais "
+     "subiram (na PETR4, +71% passou a +83,4%) e **nenhuma conclusão qualitativa mudou**.")
+
+h2("6.5 · As contribuições, formuladas para a banca")
+
+marc("**Um pipeline reprodutível em português**, de ponta a ponta, documentado e auditável.")
+marc(f"**Um método novo para obter a hora oficial de entrega na CVM** — "
+     f"{num(A1['n_com_hora'], 0)} documentos, validado em três frentes. A literatura brasileira "
+     f"trabalhava com data. Produto: Artigo 1.")
+marc(f"**O efeito de cauda, medido e generalizado:** a presunção legal de relevância é válida em "
+     f"média ({num(EV['cauda']['media'], 3)}×) e falsa na maioria dos casos individuais "
+     f"(mediana {num(EV['cauda']['p50'], 3)}×), em {A1['n_papeis']} papéis — e demonstrado **sem "
+     f"usar modelo de sentimento nenhum**.")
+marc("**Um resultado nulo robusto**, estabelecido em 10 dos papéis mais líquidos do Ibovespa com "
+     "correção para múltiplas comparações — padrão de rigor que boa parte da literatura da área "
+     "não aplica.")
+marc("**Evidência de que a frequência vale mais que a sofisticação:** reancorar a previsão todo dia "
+     "vale +90% a +94% de R²-OS; trocar de modelo, muito menos. É um critério prático para decidir "
+     "onde investir esforço computacional.")
+
+# ============================================================================
+h1("7 · Cronograma e a data da defesa")
+
+par("Os orientadores encerraram os experimentos. O que resta é redação, revisão e defesa.")
+
+tabela(["Etapa", "Quando"],
+       [["1 · Experimentos e coleta de dados", "**encerrado** (novembro/2026)"],
+        ["2 · Redação dos resultados (Cap. 4)", "novembro a dezembro/2026"],
+        ["3 · Redação das conclusões (Cap. 5)", "dezembro/2026 a janeiro/2027"],
+        ["4 · Correção do backtest econômico", "novembro a dezembro/2026"],
+        ["5 · Revisão dos apontamentos da qualificação", "dezembro/2026 a fevereiro/2027"],
+        ["6 · Artigo 1 — revisão e submissão", "novembro/2026 a janeiro/2027"],
+        ["7 · Revisão geral e formatação ABNT", "janeiro a fevereiro/2027"],
+        ["8 · Entrega à comissão e agendamento", "fevereiro/2027"],
+        ["9 · **DEFESA DA DISSERTAÇÃO**", "**março/2027**"]],
+       larguras=[4.3, 2.3])
+
+par("**O que já está escrito:** os Capítulos 1 a 3 estão consolidados. O Capítulo 4 tem as seções "
+    "dos experimentos geradas a partir dos resultados reais, incluindo as seções novas de Prophet "
+    "(4p), dias com evento (4q) e retorno anormal (4r).")
+
+par("**O que falta escrever:** o fechamento do Capítulo 4 e o Capítulo 5 de conclusões — "
+    "exatamente o conteúdo apresentado nesta sessão.")
+
+caixa("**Uma pendência técnica que convém declarar na sessão, porque é honesto e porque alguém "
+      "pode conferir:** o backtest econômico do Capítulo 4 (aquele que reporta +22,1% da estratégia "
+      "contra +2,6% da passiva) precisa ser **recalculado**, por causa da correção na composição "
+      "dos retornos logarítmicos. O código já está corrigido; falta executá-lo na máquina que tem o "
+      "corpus completo. Os dois números devem subir; a razão entre eles é o que importa e pode mudar.")
+
+# ============================================================================
+h1("8 · O roteiro de 20 minutos")
+
+from pptx import Presentation as _Pres  # noqa: E402
+
+_DECK = AQUI / "Apresentacao_Seminario_Novembro2026.pptx"
+_prs = _Pres(str(_DECK))
+_N_SLIDES = len(_prs.slides._sldIdLst)
+
+
+def _titulo(s):
+    for sh in s.shapes:
+        if sh.has_text_frame and sh.text_frame.text.strip():
+            return sh.text_frame.text.strip().split("\n")[0]
+    return ""
+
+
+_MAPA = {_titulo(s): i for i, s in enumerate(_prs.slides, 1)}
+
+
+def sl(*prefixos):
+    """Numeros dos slides cujos titulos comecam por esses prefixos.
+
+    Lido do PPTX na hora de gerar o guia, para que o roteiro nunca fique
+    desalinhado com o arquivo — foi um erro cometido na primeira versao.
+    """
+    out = []
+    for pref in prefixos:
+        achou = [n for t, n in _MAPA.items() if t.startswith(pref)]
+        if not achou:
+            raise SystemExit(f"slide nao encontrado no deck: {pref!r}")
+        out.append(min(achou))
+    return ", ".join(str(n) for n in out)
+
+
+par(f"A apresentação tem **{_N_SLIDES} slides**. Se o tempo for de 20 minutos, **não tente mostrar "
+    f"todos**. Mostre estes e deixe o resto como apoio para as perguntas:")
+
+tabela(["Bloco", "Slides", "Min."],
+       [["Capa e agenda", "1, 2", "1"],
+        ["Por que a PETR4, e qual a lacuna",
+         sl("Contextualização — por que a PETR4", "Motivação"), "2"],
+        ["Perguntas e hipóteses", sl("Perguntas de Pesquisa", "Hipóteses"), "2"],
+        ["Método numa visão", sl("Arquitetura em 5 etapas", "Separação dos Dados"), "2"],
+        ["**Contra quem o modelo joga**", sl("Rigor estatístico"), "1,5"],
+        ["**A evolução desde julho**",
+         sl("A Evolução desde Julho", "O que mudou desde julho", "A nova fonte",
+            "O relógio da CVM"), "3"],
+        ["**A volatilidade funciona**",
+         sl("Estudo de evento na CVM", "A lei acerta", "O efeito de cauda",
+            "Em quanto por cento"), "3"],
+        ["**A direção não funciona**",
+         sl("Direção nos dez papéis", "Sessenta testes", "Volatilidade: GARCH"), "2,5"],
+        ["**O FinBERT acrescenta?**",
+         sl("A pergunta da dissertação", "“Melhorou em 5"), "1,5"],
+        ["**Conclusões**",
+         sl("Conclusões", "Resposta a cada pergunta", "Veredito das hipóteses",
+            "Mensagem central"), "3"],
+        ["**Cronograma e defesa**", sl("Cronograma até a defesa", "Defesa prevista"), "1"],
+        ["Encerramento", sl("Obrigado"), "0,5"]],
+       larguras=[2.6, 3.1, 0.8])
+
+nota("Os números acima foram lidos do próprio arquivo da apresentação no momento em que este guia "
+     "foi gerado. Se você reordenar slides no PowerPoint, regenere o guia ou confira pelos títulos.")
+
+par("**Os slides que você deve deixar para as perguntas** (não mostre, mas saiba onde estão): o "
+    "efeito de cauda detalhado, as quatro tentativas de filtrar, a troca de alvo para retorno "
+    "anormal, a simulação em reais, e a ablação por categoria temática. São exatamente os assuntos "
+    "sobre os quais a banca costuma perguntar.")
+
+# ============================================================================
+h1("9 · As perguntas que vão fazer — com resposta pronta")
+
+qa = [
+    ("“Então o seu modelo não funciona?”",
+     "Para prever a direção, não — e isso está demonstrado com um rigor que a literatura da área "
+     "raramente aplica: 132 configurações, correção para múltiplas comparações, dez papéis. Para "
+     "medir o risco, funciona muito bem: o GARCH reduz o erro a um terço do de uma régua simples. "
+     "A pesquisa delimitou onde o texto informa e onde não informa — e essa delimitação é a "
+     "contribuição."),
+    ("“Por que não usou um modelo mais moderno? Um LLM, um transformer maior?”",
+     "Porque medimos onde está o limite, e não é no modelo. Nove tentativas de melhorar o modelo ou "
+     "a representação; uma produziu ganho. Quatro tentativas de concentrar o sinal; todas "
+     "negativas. O que falta é informação na base, não capacidade de aprendizado. O caso do Prophet "
+     "é a demonstração mais clara: reancorar a previsão todo dia vale +90%, enquanto trocar de "
+     "modelo vale quase nada."),
+    ("“Por que o teste começa só em maio de 2024?”",
+     "A base tem 2.316 pregões, de junho de 2017 a setembro de 2026 — mais de nove anos. Maio de "
+     "2024 é só onde o **teste** começa, porque o modelo não pode ser avaliado nos dados em que "
+     "aprendeu. É o corte cronológico 60/15/25, nunca embaralhado. E não vamos mais para trás de "
+     "2018 porque os comunicados da CVM e as notícias coletadas começam em janeiro de 2018 — não há "
+     "texto antes disso."),
+    ("“E se você aumentasse a janela de teste?”",
+     "Medi isso. Dobrar a janela levaria a margem de erro de ±4,1 para ±2,9 pontos. Nenhum efeito "
+     "medido na pesquisa chega perto de 2,9 pontos — então nem com o dobro de dias a conclusão "
+     "mudaria. Alargar a janela é ganho de rigor, não caminho para resultado positivo."),
+    ("“Esse resultado não é só da PETR4?”",
+     "Era a crítica certa, e foi por isso que estendemos para dez papéis, escolhidos pelo peso "
+     "oficial no Ibovespa. O nulo se repete nos dez: 60 testes, zero sobrevive a Bonferroni. Não é "
+     "peculiaridade da PETR4."),
+    ("“O FinBERT tem só 58% de acurácia. Isso não invalida tudo?”",
+     "É uma limitação real e está declarada. Dois pontos: primeiro, 58% é o normal nessa tarefa — o "
+     "FinBERT em inglês dá 0,555 na mesma situação. Segundo, e mais importante, o achado mais forte "
+     "da pesquisa — o efeito de cauda nos comunicados da CVM — foi demonstrado **sem usar modelo de "
+     "sentimento nenhum**. Ele não depende da qualidade do FinBERT."),
+    ("“Qual é a contribuição, se o resultado é negativo?”",
+     "Quatro. O método para obter a hora oficial de entrega na CVM, que a literatura brasileira não "
+     "tinha. O efeito de cauda medido em 56 papéis. Um resultado nulo robusto, com correção para "
+     "múltiplas comparações. E a evidência de que, nesta base, a frequência de reancoragem vale "
+     "mais que a sofisticação do modelo — que é um critério prático para quem vier depois."),
+    ("“Por que o Prophet foi tão mal? Você usou errado?”",
+     "Essa foi a primeira coisa que verifiquei, e sim, no começo estava errado: ajustar uma vez "
+     "para dois anos dava resultado degenerado, não ruim. Corrigido com reajuste a cada 21 pregões. "
+     "Depois descobri um segundo problema, que era meu: comparar o Prophet com uma régua que vê "
+     "ontem é desleal, porque ele vê 21 pregões atrás. Criei a régua “ancorada”, com a mesma "
+     "informação. Mesmo assim ele perde em 10 de 10 — porque preço de ação não tem tendência a "
+     "extrapolar."),
+    ("“Você vai conseguir defender em março?”",
+     "Sim. Os experimentos estão encerrados por decisão dos orientadores. Os Capítulos 1 a 3 estão "
+     "consolidados e o Capítulo 4 tem as seções dos experimentos geradas. Falta o fechamento do "
+     "Capítulo 4, o Capítulo 5, a revisão dos apontamentos da qualificação e a formatação. Há uma "
+     "pendência técnica declarada: o recálculo do backtest econômico."),
+    ("“O que você faria se tivesse mais tempo?”",
+     "Três coisas, em ordem de promessa: usar os **embeddings** do FinBERT, 768 dimensões por "
+     "texto, em vez de um número por pregão; descer para dado **intradiário**, porque o fechamento "
+     "diário apaga a reação de minutos; e ampliar o **horizonte** da base, que é o único caminho "
+     "que realmente move a precisão da medida."),
+]
+for q, a in qa:
+    h2(q)
+    par(a)
+
+# ============================================================================
+h1("10 · Glossário — os termos que podem aparecer")
+
+tabela(["Termo", "O que é, em uma frase"],
+       [["**Acurácia**", "percentual de acertos. Só vale comparada ao palpite fixo."],
+        ["**AUC**", "qualidade do ordenamento (0 a 1): a chance de o modelo dar nota maior a uma "
+                    "alta real do que a uma baixa. 0,50 é acaso."],
+        ["**Palpite fixo / classe majoritária**",
+         "chutar sempre o lado mais frequente. É o adversário real do modelo."],
+        ["**Valor-p**", "a chance de obter esse resultado por sorte. Pequeno é bom — mas o limiar "
+                        "depende de quantos testes foram feitos."],
+        ["**Bonferroni**", "divide o limiar de 5% pelo número de testes. Com 132 testes, o limiar "
+                           "vira 0,000379."],
+        ["**R²-OS**", "quanto o erro diminuiu em relação a uma régua simples. Negativo significa "
+                      "pior do que não fazer nada."],
+        ["**MAE**", "erro típico por dia, na escala do próprio dado."],
+        ["**Pontos percentuais (pp)**", "a diferença entre duas taxas. De 51% para 53% é +2 pp — "
+                                        "não +2%."],
+        ["**GARCH(1,1)**", "modelo que estima a volatilidade de amanhã a partir da de hoje; capta "
+                           "que dias turbulentos vêm em sequência."],
+        ["**HAR**", "régua de volatilidade que combina as médias de 1, 5 e 22 pregões."],
+        ["**Retorno anormal**", "o movimento da ação menos o que se esperaria dela dado o movimento "
+                                "da bolsa."],
+        ["**Beta (β)**", "o quanto a ação amplifica a bolsa. β=1 acompanha; β>1 amplifica; β<1 é "
+                         "defensiva."],
+        ["**Bootstrap**", "reamostrar os dados milhares de vezes para medir a incerteza sem supor "
+                          "uma fórmula."],
+        ["**Walk-forward**", "validação cronológica: treina no passado, testa no futuro, nunca "
+                             "embaralha as datas."],
+        ["**Fato Relevante**", "documento que a lei obriga a divulgar porque é capaz de influir na "
+                               "cotação."],
+        ["**Comunicado ao Mercado**", "documento informativo, sem a presunção legal de relevância."],
+        ["**ISM**", "índice de sentimento do dia: as notícias do pregão resumidas em um número."],
+        ["**Efeito de cauda**", "o efeito vem de uma minoria de casos extremos; o caso típico não "
+                                "mostra nada."]],
+       larguras=[2.1, 4.5])
+
+doc.save(str(SAIDA))
+print(f"gerado: {SAIDA.name}")
