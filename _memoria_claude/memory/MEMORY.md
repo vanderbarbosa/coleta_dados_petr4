@@ -48,3 +48,4 @@
 - [Retorno log composto errado](retorno-log-composto-errado.md) — ERRO MEU: `Retorno` é logarítmico e dois scripts usavam prod(1+r); PETR4 +71% era +83,4%; backtest da dissertação pendente
 - [A janela de teste e o que ela limita](janela-de-teste-e-o-que-ela-limita.md) — a base tem 2.316 pregões; 23/05/2024 é só onde o teste começa; dobrar o teste dá ±2,9pp e não mudaria conclusão
 - [Seminário novembro/2026](seminario-novembro2026.md) — orientadores ENCERRARAM os experimentos; seminário 26/11 e DEFESA em março/2027; deck de 78 slides + guia; 3 bugs de PPTX documentados
+- [Artigo 2: comparação por papel](artigo-2-comparacao-por-papel.md) — pedido dos orientadores (PETR4 × 5 ações); a dissociação se reproduz em 5 de 9, mas a cauda é heterogênea e a PETR4 é o extremo

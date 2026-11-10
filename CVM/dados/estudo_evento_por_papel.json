@@ -1,0 +1,159 @@
+{
+  "fonte": "dados/_ar_por_evento.csv, gravado por 03_estudo_de_evento.py",
+  "nota": "recorte por papel do MESMO estudo de evento do Artigo 1; nada foi reestimado",
+  "janela": "[0,+1]",
+  "min_eventos": 30,
+  "conferencia_agregado": {
+    "razao_media_fr": 1.3253,
+    "valor_publicado": 1.3253,
+    "car_medio_fr_pct": -0.0413,
+    "car_publicado_pct": -0.0413
+  },
+  "papeis": {
+    "PETR4": {
+      "n_eventos": 537,
+      "direcao": {
+        "car_medio_pct": -0.2551,
+        "p": 0.09267722188835321
+      },
+      "magnitude": {
+        "razao_media": 1.268,
+        "p": 0.00012422433464691707,
+        "mediana": 0.86,
+        "p75": 1.45,
+        "p95": 2.895,
+        "p99": 10.11
+      }
+    },
+    "VALE3": {
+      "n_eventos": 203,
+      "direcao": {
+        "car_medio_pct": -0.6214,
+        "p": 0.10849893532919053
+      },
+      "magnitude": {
+        "razao_media": 1.451,
+        "p": 0.00021699074656729417,
+        "mediana": 1.039,
+        "p75": 1.624,
+        "p95": 4.195,
+        "p99": 9.06
+      }
+    },
+    "ITUB4": {
+      "n_eventos": 84,
+      "direcao": {
+        "car_medio_pct": -0.1004,
+        "p": 0.7360094303869886
+      },
+      "magnitude": {
+        "razao_media": 1.461,
+        "p": 0.0025267520322631324,
+        "mediana": 1.125,
+        "p75": 1.925,
+        "p95": 2.793,
+        "p99": 5.35
+      }
+    },
+    "SBSP3": {
+      "n_eventos": 137,
+      "direcao": {
+        "car_medio_pct": 0.0433,
+        "p": 0.8778494403824958
+      },
+      "magnitude": {
+        "razao_media": 1.268,
+        "p": 0.0012336322410652605,
+        "mediana": 1.068,
+        "p75": 1.594,
+        "p95": 3.192,
+        "p99": 4.78
+      }
+    },
+    "BBDC4": {
+      "n_eventos": 61,
+      "direcao": {
+        "car_medio_pct": -0.8378,
+        "p": 0.17265229013996286
+      },
+      "magnitude": {
+        "razao_media": 2.019,
+        "p": 0.0010722283980823463,
+        "mediana": 1.342,
+        "p75": 2.453,
+        "p95": 4.657,
+        "p99": 11.62
+      }
+    },
+    "B3SA3": {
+      "n_eventos": 65,
+      "direcao": {
+        "car_medio_pct": 0.0371,
+        "p": 0.9192628943625129
+      },
+      "magnitude": {
+        "razao_media": 1.221,
+        "p": 0.04485044746536622,
+        "mediana": 1.05,
+        "p75": 1.628,
+        "p95": 2.978,
+        "p99": 3.78
+      }
+    },
+    "BBAS3": {
+      "n_eventos": 155,
+      "direcao": {
+        "car_medio_pct": 0.0047,
+        "p": 0.9844855925614688
+      },
+      "magnitude": {
+        "razao_media": 1.292,
+        "p": 0.008377047733682145,
+        "mediana": 0.943,
+        "p75": 1.541,
+        "p95": 3.087,
+        "p99": 7.33
+      }
+    },
+    "ITSA4": {
+      "n_eventos": 107,
+      "direcao": {
+        "car_medio_pct": 0.2905,
+        "p": 0.04517642224497178
+      },
+      "magnitude": {
+        "razao_media": 1.049,
+        "p": 0.4997046459575215,
+        "mediana": 0.831,
+        "p75": 1.356,
+        "p95": 2.804,
+        "p99": 3.28
+      }
+    },
+    "BPAC11": {
+      "n_eventos": 30,
+      "direcao": {
+        "car_medio_pct": 0.2262,
+        "p": 0.7213168344781482
+      },
+      "magnitude": {
+        "razao_media": 1.118,
+        "p": 0.36799622572920676,
+        "mediana": 0.997,
+        "p75": 1.435,
+        "p95": 2.268,
+        "p99": 3.15
+      }
+    }
+  },
+  "nao_avaliaveis": {
+    "ABEV3": {
+      "n_eventos": 22,
+      "motivo": "menos de 30 Fatos Relevantes"
+    }
+  },
+  "bonferroni": {
+    "n_testes": 18,
+    "limiar": 0.002778
+  }
+}

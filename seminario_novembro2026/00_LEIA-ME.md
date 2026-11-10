@@ -6,6 +6,8 @@
 |---|---|
 | `Apresentacao_Seminario_Novembro2026.pptx` | a apresentação, **78 slides** |
 | `01_GUIA_PARA_APRESENTAR.docx` | o guia em linguagem comum: cada número explicado, o roteiro de 20 min e as perguntas prováveis com resposta |
+| `02_NOTA_AOS_ORIENTADORES.docx` | **para enviar aos professores**: Parte I com o que foi acrescentado à apresentação, Parte II com a proposta do Artigo 2 |
+| `_gerar_nota_orientadores.py` | gera o `02_…docx` |
 | `_ppt_nov.py` | toolkit e carga dos dados reais (os JSON de `CVM/dados/`) |
 | `gerar_apresentacao.py` | gera o `.pptx` a partir do deck de julho |
 | `_gerar_guia.py` | gera o `.docx` |
@@ -14,9 +16,40 @@
 Para regerar tudo:
 
 ```
+python ../CVM/31_estudo_evento_por_papel.py   # recorte por papel, p/ o Artigo 2
 python gerar_apresentacao.py
-python _gerar_guia.py          # lê o .pptx, então rode nesta ordem
+python _gerar_guia.py                         # lê o .pptx, então rode nesta ordem
+python _gerar_nota_orientadores.py
 ```
+
+## O Artigo 2 (Parte II da nota)
+
+Os professores pediram um artigo comparando a PETR4 com cinco outras ações
+influentes da B3. A proposta está na Parte II de `02_NOTA_AOS_ORIENTADORES.docx`.
+
+**Seleção indicada** (peso na carteira teórica do Ibovespa, mesmo critério já
+usado): VALE3, ITUB4, SBSP3, BBDC4 e B3SA3. Alternativa de maior potência,
+registrada e não adotada: trocar BBDC4 e B3SA3 por BBAS3 e ITSA4.
+
+**O artigo não exige experimento novo.** Direção, volatilidade, efeito do
+FinBERT, betas e simulação econômica já estão medidos por papel. O único item
+que faltava — o estudo de evento **desagregado por papel** — foi obtido por
+recorte de `dados/_ar_por_evento.csv`, que o estudo do Artigo 1 já havia
+gravado. `CVM/31_estudo_evento_por_papel.py` confere o agregado antes de
+seguir: razão 1,3253 e CAR −0,0413%, idênticos aos publicados.
+
+**O achado preliminar, que é o conteúdo próprio do artigo:** após Bonferroni
+(limiar 0,002778, 18 testes), a magnitude é significativa em **5 de 9** papéis
+avaliáveis e a direção em **nenhum** — a dissociação se reproduz. Mas a
+concentração na cauda é **heterogênea**, e a PETR4 é o extremo: reúne a menor
+mediana (0,860) e o maior p99 (10,11). Em VALE3, ITUB4, SBSP3 e BBDC4 a mediana
+fica acima de 1, isto é, nesses papéis o Fato Relevante típico já move mais que
+um dia comum. **Isso qualifica a validade externa da dissertação** e deve ser
+enunciado por nós antes que o seja por um arguidor.
+
+ITSA4 serve de exemplo didático: direção com p = 0,045, que não sobrevive ao
+limiar corrigido — exatamente o resultado que um desenho sem correção para
+múltiplas comparações publicaria como descoberta.
 
 ## O que o seminário precisa entregar
 
