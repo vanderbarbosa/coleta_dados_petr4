@@ -3,31 +3,45 @@
 #  ARTIGO B — a distincao legal entre Fato Relevante e Comunicado ao Mercado
 #  tem conteudo informacional? Tema 2 da lista dos orientadores.
 #
-#  ATENCAO (13/11/2026): o orientando decidiu deixar fora da dissertacao e da
-#  apresentacao a obtencao da HORA dos comunicados. Os numeros de volatilidade
-#  e volume do Artigo 1 (+9,6%, +16,5%, +18,22%, +36,42%) foram calculados
-#  SOMENTE sobre os documentos entregues apos as 17h, portanto DEPENDEM da
-#  hora. O corpo deste artigo e construido sobre o estudo de evento por DATA,
-#  que nao usa hora; os numeros que dependem dela ficam numa secao apartada e
-#  sinalizada, como decisao pendente.
+#  DECISAO DO ORIENTANDO (13/11/2026, confirmada): "vamos tratar sempre das
+#  noticias e comunicados disponibilizados depois do fechamento do pregao como
+#  estamos fazendo desde o inicio da pesquisa". O recorte apos o fechamento e,
+#  portanto, o DESENHO da pesquisa — nao um complemento. Os resultados de
+#  volatilidade e volume sobre esse recorte entram no CORPO do artigo.
+#
+#  O que permanece fora: o METODO de recuperacao da hora oficial de entrega
+#  (o Protocolo de Entrega), retirado de escopo pelo orientando. O artigo
+#  afirma o recorte, nao descreve como a hora foi obtida — e o apendice
+#  registra que um parecerista vai cobrar essa descricao.
+#
+#  DUAS MEDIDAS DISTINTAS, nunca intercambiaveis:
+#   M1 (recorte apos fechamento) razao do dia de reacao sobre a media da
+#      semana anterior (dias -6 a -2). Da volatilidade E volume.
+#   M2 (estudo de evento por data) |AR| / (sigma*sqrt(2/pi)), modelo de
+#      mercado. Da a cauda e o recorte por papel.
+#  M2 entra como confirmacao independente, com normalizacao diferente.
 #
 #  Uso: python gerar_artigo_B.py
 # ==============================================================================
-from _art import Artigo, EV, A1, MOV, EPP, num, pval, pct
+from _art import Artigo, EV, A1, MOV, num, pval, pct
 
 A = Artigo()
 MAG = EV["magnitude"]
 DIR = EV["direcao"]
 FRCM = EV["fr_vs_cm"]
 CAUDA = EV["cauda"]
+VC = A1["fr_vs_cm"]["volatilidade (sacolejo)"]
+QC = A1["fr_vs_cm"]["volume negociado"]
+DPC = A1["dist_por_categoria"]
+CONC = A1["concreto"]
 
 A.capa(
     "A distinção legal entre Fato Relevante e Comunicado ao Mercado tem conteúdo "
-    "informacional? Evidência de 16.437 divulgações obrigatórias",
+    "informacional? Evidência de divulgações obrigatórias após o fechamento",
     "Proposta de artigo — tema 2",
-    "**Situação do material:** o corpo do artigo está medido e **não depende da hora de entrega "
-    "dos documentos**. A seção 6 reúne, em separado e assinalada, a evidência de volume e de "
-    "oscilação que depende da hora — matéria de decisão dos orientadores.")
+    "**Situação do material:** resultados medidos; redação a fazer. O desenho é o da pesquisa "
+    "desde o início — apenas divulgações e notícias disponibilizadas **após o fechamento do "
+    "pregão**, de modo que a reação ocorre inequivocamente no pregão seguinte.")
 
 # ============================================================================
 A.h1("Resumo")
@@ -35,21 +49,26 @@ A.p(f"A regulação brasileira impõe às companhias abertas uma classificação
     f"divulgações eventuais: o **Fato Relevante**, reservado ao que é capaz de influir na cotação, "
     f"e o **Comunicado ao Mercado**, de caráter informativo. A classificação é feita pela própria "
     f"companhia e não é auditada quanto ao acerto. Este artigo pergunta se essa distinção legal "
-    f"tem conteúdo informacional verificável no comportamento do preço. Em "
-    f"{num(EV['n_eventos'], 0)} divulgações de 54 companhias com ação negociada, medimos a "
-    f"magnitude da reação por retorno anormal padronizado em quatro janelas de evento. A distinção "
-    f"se confirma na média: o Fato Relevante produz razão de magnitude de "
-    f"{num(MAG['[0,+1]']['Fato Relevante']['razao'], 4)} contra "
-    f"{num(MAG['[0,+1]']['Comunicado ao Mercado']['razao'], 4)} do Comunicado, diferença de "
-    f"{num(FRCM['dif'], 4)} com {pval(FRCM['p'])}. A distribuição, porém, desmente a média: a "
-    f"mediana do Fato Relevante é {num(CAUDA['p50'], 4)} — **o evento legalmente relevante típico "
-    f"desloca o preço menos que um dia comum** — contra percentil 99 de "
-    f"{num(CAUDA['p99'], 4)}. A direção, em todas as janelas e nas duas categorias, é "
-    f"economicamente nula. Concluímos que a presunção legal de relevância é válida em média e "
-    f"falsa na maioria dos casos individuais, resultado obtido sem recurso a qualquer modelo de "
-    f"sentimento.")
+    f"tem conteúdo informacional verificável no comportamento do preço. Restringindo a análise às "
+    f"divulgações disponibilizadas **após o fechamento do pregão** — de modo que a reação se dá "
+    f"no pregão seguinte, sem ambiguidade de ordem temporal — examinam-se "
+    f"{num(A1['n_eventos'], 0)} eventos de {A1['n_papeis']} companhias, contra um controle de "
+    f"{num(A1['n_controle'], 0)} pregões sem divulgação alguma. A distinção se confirma e é "
+    f"substancial: o Fato Relevante eleva a volatilidade em {pct(VC['exc_fr_pct'], 2, True)} e o "
+    f"volume negociado em {pct(QC['exc_fr_pct'], 2, True)}, contra "
+    f"{pct(VC['exc_cm_pct'], 2, True)} e {pct(QC['exc_cm_pct'], 2, True)} do Comunicado — razões "
+    f"de {num(VC['razao'], 2)} e {num(QC['razao'], 2)} vezes, com {pval(VC['p'])} e "
+    f"{pval(QC['p'])}. A direção, em contraste, é nula ({pval(A1['dir']['p'])}). E a distribuição "
+    f"qualifica a média: {num(DPC['Fato Relevante']['nao_moveu_pct'], 1)}% dos Fatos Relevantes "
+    f"não deslocam o preço acima do normal. Um estudo de evento independente, com normalização "
+    f"distinta e sem o recorte horário, confirma o ordenamento "
+    f"({num(FRCM['fr'], 4)} contra {num(FRCM['cm'], 4)}, {pval(FRCM['p'])}) e revela cauda "
+    f"pronunciada: mediana {num(CAUDA['p50'], 4)} contra percentil 99 de "
+    f"{num(CAUDA['p99'], 4)}. Conclui-se que a presunção legal de relevância é válida em média, "
+    f"informativa sobre magnitude e volume, silenciosa sobre direção, e falsa para cerca de "
+    f"metade dos casos individuais.")
 A.p("**Palavras-chave:** divulgação obrigatória; Fato Relevante; estudo de evento; volatilidade; "
-    "efeito de cauda; CVM.")
+    "volume negociado; efeito de cauda; CVM.")
 
 # ============================================================================
 A.h1("1 · Introdução")
@@ -69,173 +88,199 @@ A.caixa("**A pergunta deste artigo.** Não é se a notícia move o preço. É se
         "regulatório, respondida com dado de mercado.")
 
 A.h1("2 · Perguntas de pesquisa")
-A.marc("**Q1.** A magnitude da reação do preço é maior após um Fato Relevante do que após um "
-       "Comunicado ao Mercado?", num_lista=True)
+A.marc("**Q1.** A magnitude da reação do preço e o volume negociado são maiores após um Fato "
+       "Relevante do que após um Comunicado ao Mercado?", num_lista=True)
 A.marc("**Q2.** A direção da reação é previsível a partir da categoria legal?", num_lista=True)
 A.marc("**Q3.** O efeito médio representa o caso típico, ou decorre de uma minoria de episódios?",
        num_lista=True)
+A.marc("**Q4.** O efeito é da divulgação obrigatória, da repercussão de imprensa, ou da conjunção "
+       "das duas?", num_lista=True)
 
 # ============================================================================
-A.h1("3 · Dados")
-A.p(f"Divulgações eventuais obtidas do portal de dados abertos da CVM, sem raspagem de tela. A "
-    f"amostra do estudo de evento compreende **{num(EV['n_eventos'], 0)} divulgações** de 54 "
-    f"companhias com ação negociada na B3, das quais "
-    f"**{num(EV['n_fato_relevante'], 0)} Fatos Relevantes** e "
-    f"**{num(EV['n_comunicado'], 0)} Comunicados ao Mercado**. A atribuição do documento à "
-    f"companhia é exata, por inscrição no cadastro nacional de pessoa jurídica.")
-A.p("A série de preços é diária, com abertura, máxima, mínima, fechamento e volume por papel. A "
-    "janela de estimação de cada evento precede o evento, de modo que nenhum parâmetro é estimado "
-    "com informação posterior a ele.")
+A.h1("3 · Dados e desenho")
+A.p(f"**Divulgações.** Documentos eventuais obtidos do portal de dados abertos da CVM, sem "
+    f"raspagem de tela, com atribuição exata à companhia pela inscrição no cadastro nacional de "
+    f"pessoa jurídica. A amostra compreende **{num(A1['n_eventos'], 0)} eventos** de "
+    f"**{A1['n_papeis']} companhias** com ação negociada na B3, no período de {A1['periodo']}, dos "
+    f"quais **{num(A1['n_fr'], 0)} Fatos Relevantes** e **{num(A1['n_cm'], 0)} Comunicados ao "
+    f"Mercado**.")
 
-A.alerta("**Delimitação explícita de escopo.** O corpo deste artigo emprega a **data** de "
-         "divulgação, não a hora. Isso impõe uma limitação que deve ser declarada: não se "
-         "distingue o documento divulgado com o mercado aberto daquele divulgado após o "
-         "fechamento. A consequência é conservadora — eventuais efeitos ficam diluídos entre o "
-         "dia do evento e o seguinte, razão pela qual a janela principal adotada é [0,+1].")
+A.caixa("**O desenho: apenas divulgações disponibilizadas após o fechamento do pregão.** Esta é a "
+        "restrição adotada em toda a pesquisa que origina o artigo, e não um recorte de "
+        "conveniência. A sua razão é de identificação: um documento divulgado com o mercado aberto "
+        "produz reação que se confunde com o movimento já em curso, e a ordem temporal entre "
+        "informação e preço torna-se ambígua. Um documento divulgado com o mercado fechado não "
+        "admite essa ambiguidade — **a informação antecede necessariamente o pregão em que se "
+        "observa a reação.** É a condição que permite falar de antecedência sem petição de "
+        "princípio.")
+
+A.p(f"**Controle.** O piso de comparação são **{num(A1['n_controle'], 0)} pregões** sem qualquer "
+    f"divulgação na véspera, nos mesmos papéis e no mesmo período. A amplitude do controle é o que "
+    f"confere precisão às estimativas.")
+A.p("**Preços.** Série diária por papel, com abertura, máxima, mínima, fechamento e volume "
+    "financeiro negociado.")
 
 # ============================================================================
-A.h1("4 · Método")
-A.p("**Retorno anormal.** Para cada papel, o retorno anormal é o resíduo do modelo de mercado "
-    "**R_it = α_i + β_i·R_mt + e_it**, com o Ibovespa como carteira de mercado e α e β estimados "
-    "em janela anterior ao evento. Descontar o índice é o que separa o movimento próprio da "
-    "companhia do movimento geral do mercado.", depois=4)
-A.cita("fama_market_1998")
-A.p("**Magnitude padronizada.** A medida de magnitude é a razão entre o retorno anormal absoluto "
-    "observado e o valor absoluto **esperado** de uma distribuição normal com o desvio estimado do "
-    "próprio papel, isto é |AR| ÷ (σ·√(2/π)). O fator √(2/π) converte desvio-padrão em valor "
-    "absoluto esperado; sem ele a razão não é interpretável como múltiplo de um dia comum. "
-    "**Razão igual a 1,000 significa movimento compatível com um dia comum daquele papel.** A "
-    "padronização pelo σ do papel é o que permite comparar companhias de volatilidades distintas.",
-    depois=4)
+A.h1("4 · Método: duas medidas, deliberadamente distintas")
+A.p("O artigo emprega duas medidas de magnitude, de normalizações diferentes, e **não as trata "
+    "como intercambiáveis**. A convergência entre elas é o principal argumento de robustez do "
+    "trabalho; apresentá-las separadas é o que permite esse argumento.")
+
+A.h2("4.1 Medida principal — razão sobre a semana anterior")
+A.p("Para cada evento, a volatilidade e o volume do pregão de reação são divididos pela média dos "
+    "mesmos indicadores na semana anterior ao evento, computada na janela de −6 a −2 pregões. A "
+    "razão igual a 1,000 significa comportamento idêntico ao da semana precedente do próprio "
+    "papel. A normalização pela própria história recente do papel dispensa modelo de "
+    "apreçamento e torna comparáveis companhias de volatilidades distintas.", depois=4)
 A.cita("parkinson_extreme_1980", "andersen_answering_1998")
-A.p("**Direção.** Mede-se o retorno anormal acumulado (CAR) médio, com teste t contra zero, nas "
-    "mesmas janelas.")
-A.p("**Janelas.** Quatro: o dia do evento [0]; o dia e o seguinte [0,+1], adotada como principal "
-    "pela limitação de escopo declarada na seção 3; a janela simétrica [−1,+1], que detecta "
-    "antecipação; e [0,+5], que detecta persistência.")
+A.p("**É esta a medida que fornece volume negociado**, grandeza que o estudo de evento com modelo "
+    "de mercado não produz, e que é parte do objeto deste artigo.")
+
+A.h2("4.2 Medida de confirmação — retorno anormal padronizado")
+A.p("Independentemente, estima-se o modelo de mercado **R_it = α_i + β_i·R_mt + e_it**, com o "
+    "Ibovespa como carteira de mercado e α e β estimados em janela anterior ao evento. A magnitude "
+    "é a razão entre o retorno anormal absoluto e o valor absoluto **esperado** de uma normal com "
+    "o desvio estimado do papel, isto é |AR| ÷ (σ·√(2/π)). O fator √(2/π) converte desvio-padrão "
+    "em valor absoluto esperado; sem ele a razão não é interpretável como múltiplo de um dia "
+    "comum.", depois=4)
+A.cita("fama_market_1998")
+A.p(f"Esta medida é computada sobre o conjunto completo de {num(EV['n_eventos'], 0)} eventos, **sem "
+    f"o recorte horário**, e descontando o movimento do índice. Difere da principal em três "
+    f"aspectos — normalização, amostra e remoção do fator de mercado — de modo que a concordância "
+    f"das duas não é tautológica.")
+
+A.h2("4.3 Direção")
+A.p("Retorno médio e retorno anormal acumulado médio, com teste t contra zero, nas janelas do dia "
+    "de reação e seguintes.")
 
 # ============================================================================
 A.h1("5 · Resultados")
 
-A.h2("5.1 Magnitude: a distinção legal se confirma")
-_lin = []
-for jan in ["[0]", "[0,+1]", "[-1,+1]", "[0,+5]"]:
-    f = MAG[jan]["Fato Relevante"]
-    c = MAG[jan]["Comunicado ao Mercado"]
-    _lin.append([jan,
-                 f"**{num(f['razao'], 4)}**", pval(f["p"], rotulo=False),
-                 num(c["razao"], 4), pval(c["p"], rotulo=False),
-                 num(f["razao"] - c["razao"], 4)])
-A.tab("Razão de magnitude por categoria legal e janela de evento",
-      ["Janela", "Fato Relevante", "p", "Comunicado", "p", "Diferença"],
-      _lin, larguras=[0.9, 1.2, 1.0, 1.0, 1.0, 1.0],
-      nota=f"n = {num(MAG['[0,+1]']['Fato Relevante']['n'], 0)} Fatos Relevantes e "
-           f"{num(MAG['[0,+1]']['Comunicado ao Mercado']['n'], 0)} Comunicados na janela "
-           f"principal. Razão de 1,000 equivale a um dia comum do papel.")
+A.h2("5.1 A divulgação obrigatória move o preço — em magnitude e volume, não em direção")
+A.tab("Excesso sobre pregões sem divulgação na véspera",
+      ["Medida", "Sem divulgação", "Com divulgação", "Excesso", "p"],
+      [["Volatilidade", num(A1["vol"]["sem"], 4), num(A1["vol"]["com"], 4),
+        pct(A1["vol"]["exc"], 1, True), pval(A1["vol"]["p"], rotulo=False)],
+       ["Volume negociado", num(A1["qtd"]["sem"], 4), num(A1["qtd"]["com"], 4),
+        pct(A1["qtd"]["exc"], 1, True), pval(A1["qtd"]["p"], rotulo=False)],
+       ["Salto na abertura", num(A1["gap"]["sem"], 5), num(A1["gap"]["com"], 5),
+        "—", pval(A1["gap"]["p"], rotulo=False)],
+       ["**Direção (retorno médio)**", num(A1["dir"]["sem"], 5), num(A1["dir"]["com"], 5),
+        "**nula**", pval(A1["dir"]["p"], rotulo=False)]],
+      larguras=[1.7, 1.3, 1.3, 1.1, 1.2],
+      nota=f"Controle de {num(A1['n_controle'], 0)} pregões sem divulgação. As três primeiras "
+           f"medidas são razões sobre a média da semana anterior; a direção é o retorno médio.")
 
-A.p(f"**Resposta a Q1: sim.** Em todas as quatro janelas a razão do Fato Relevante supera a do "
-    f"Comunicado. Na janela principal, a diferença é de {num(FRCM['dif'], 4)}, com t = "
-    f"{num(FRCM['t'], 3)} e {pval(FRCM['p'])}. As duas categorias estão, cada uma, "
-    f"significativamente acima de 1,000 — ambas movem o preço — mas **a categoria que a lei "
-    f"reserva ao que é capaz de influir na cotação move sistematicamente mais**.")
-A.p("Note-se também o decaimento temporal: a razão é maior em [0,+1] e cai em [0,+5], o que é "
-    "compatível com absorção da informação em poucos pregões e não com deriva prolongada.")
+A.p("**O contraste desta tabela é a tese do artigo em uma linha.** As grandezas que medem "
+    "*quanto* o preço se movimenta — volatilidade, volume, salto na abertura — reagem de forma "
+    "inequívoca, com valores-p que não deixam margem. A grandeza que mede *para onde* o preço vai "
+    "não reage. O mercado reconhece que algo relevante ocorreu, sem que a divulgação permita "
+    "antecipar o sinal do ajuste.")
 
-A.h2("5.2 Direção: nula em todas as janelas")
-_lin2 = []
-for jan in ["[0]", "[0,+1]", "[-1,+1]", "[0,+5]"]:
-    f = DIR[jan]["Fato Relevante"]
-    c = DIR[jan]["Comunicado ao Mercado"]
-    _lin2.append([jan,
-                  num(f["car_medio_pct"], 4), pval(f["p"], rotulo=False),
-                  num(c["car_medio_pct"], 4), pval(c["p"], rotulo=False)])
-A.tab("Retorno anormal acumulado médio (%) por categoria legal e janela",
-      ["Janela", "CAR Fato Relevante", "p", "CAR Comunicado", "p"],
-      _lin2, larguras=[1.0, 1.6, 1.0, 1.5, 1.0],
-      nota="Valores em pontos percentuais. Os CAR do Comunicado atingem significância convencional "
-           "em três janelas, mas com magnitude inferior a um décimo de ponto percentual.")
+A.h2("5.2 A distinção legal se confirma, e com margem ampla")
+A.tab("Fato Relevante contra Comunicado ao Mercado",
+      ["Medida", "Fato Relevante", "Comunicado", "Razão FR/CM", "p"],
+      [["Excesso de volatilidade", f"**{pct(VC['exc_fr_pct'], 2, True)}**",
+        pct(VC["exc_cm_pct"], 2, True), f"**{num(VC['razao'], 2)}×**",
+        pval(VC["p"], rotulo=False)],
+       ["Excesso de volume negociado", f"**{pct(QC['exc_fr_pct'], 2, True)}**",
+        pct(QC["exc_cm_pct"], 2, True), f"**{num(QC['razao'], 2)}×**",
+        pval(QC["p"], rotulo=False)]],
+      larguras=[2.0, 1.4, 1.2, 1.1, 1.2],
+      nota=f"n = {num(VC['n_fr'], 0)} Fatos Relevantes e {num(VC['n_cm'], 0)} Comunicados na "
+           f"medida de volatilidade. O valor-p testa a diferença entre as duas categorias.")
 
-A.p(f"**Resposta a Q2: não.** No Fato Relevante, os valores-p vão de "
-    f"{num(DIR['[0,+1]']['Fato Relevante']['p'], 3)} a "
-    f"{num(DIR['[0,+5]']['Fato Relevante']['p'], 3)} — indistinguível de aleatoriedade.")
+A.p(f"**Resposta a Q1: sim, e de forma substancial.** Quando a companhia classifica o documento "
+    f"como Fato Relevante, a ação oscila {num(VC['razao'], 2)} vezes mais e é negociada "
+    f"{num(QC['razao'], 2)} vezes mais do que quando o classifica como simples Comunicado. **A "
+    f"categoria legal tem conteúdo informacional real** — não é formalidade burocrática. É, até "
+    f"onde a revisão alcançou, a primeira aferição empírica dessa classificação no mercado "
+    f"brasileiro.")
 
-A.caixa(f"**O Comunicado ao Mercado exige um cuidado de leitura, e o artigo deve enunciá-lo.** Em "
-        f"três janelas o CAR do Comunicado atinge significância convencional — na janela principal, "
-        f"{pct(DIR['[0,+1]']['Comunicado ao Mercado']['car_medio_pct'], 4, sinal=True)} com "
-        f"{pval(DIR['[0,+1]']['Comunicado ao Mercado']['p'])}. **Isso não constitui "
-        f"previsibilidade explorável**, por duas razões que devem ser apresentadas juntas: a "
-        f"magnitude é inferior a um décimo de ponto percentual, abaixo de qualquer custo de "
-        f"transação; e, em uma família de testes com múltiplas janelas e categorias, não sobrevive "
-        f"à correção de multiplicidade. **Significância sem magnitude não é achado.**")
+A.h2("5.3 O efeito em unidades do mercado")
+A.p("As razões da seção anterior são adimensionais. Traduzidas em grandezas que um participante do "
+    "mercado observa:")
+A.tab("Grandezas em unidades do mercado, com e sem divulgação na véspera",
+      ["Grandeza", "Sem divulgação", "Com divulgação", "Variação", "p"],
+      [["Oscilação intradiária", f"{num(CONC['oscilacao_dia']['sem'], 2)}%",
+        f"{num(CONC['oscilacao_dia']['com'], 2)}%",
+        pct(CONC["oscilacao_dia"]["bruto_pct"], 1, True),
+        pval(CONC["oscilacao_dia"]["p"], rotulo=False)],
+       ["Variação do fechamento", f"{num(CONC['variacao_fech']['sem'], 2)}%",
+        f"{num(CONC['variacao_fech']['com'], 2)}%",
+        pct(CONC["variacao_fech"]["bruto_pct"], 1, True),
+        pval(CONC["variacao_fech"]["p"], rotulo=False)],
+       ["**Salto na abertura**", f"{num(CONC['salto_abertura']['sem'], 2)}%",
+        f"{num(CONC['salto_abertura']['com'], 2)}%",
+        f"**{pct(CONC['salto_abertura']['bruto_pct'], 1, True)}**",
+        pval(CONC["salto_abertura"]["p"], rotulo=False)],
+       ["**Volume negociado**", f"{num(CONC['volume']['sem'], 2)} mi",
+        f"{num(CONC['volume']['com'], 2)} mi",
+        f"**{pct(CONC['volume']['bruto_pct'], 1, True)}**",
+        pval(CONC["volume"]["p"], rotulo=False)]],
+      larguras=[1.8, 1.4, 1.4, 1.1, 1.3])
 
-A.h2("5.3 A distribuição desmente a média — o achado central")
-_lin3 = [["Mediana (p50)", f"**{num(CAUDA['p50'], 4)}**",
-          "**o evento legalmente relevante típico move MENOS que um dia comum**"],
-         ["p75", num(CAUDA["p75"], 4), "a partir daqui, move mais"],
-         ["p90", num(CAUDA["p90"], 4), "mais que o dobro de um dia comum"],
-         ["p95", num(CAUDA["p95"], 4), "cerca de três vezes e meia"],
-         ["p99", f"**{num(CAUDA['p99'], 4)}**",
-          "**quase oito vezes — é aqui que reside o efeito**"],
-         ["Média", num(CAUDA["media"], 4), "puxada pela cauda, não representativa do caso típico"]]
-A.tab("Distribuição da razão de magnitude dos Fatos Relevantes, janela [0,+1]",
-      ["Estatística", "Razão", "Interpretação"], _lin3,
-      larguras=[1.3, 1.0, 4.3])
+A.p(f"**Duas linhas merecem destaque.** O **salto na abertura** cresce "
+    f"{pct(CONC['salto_abertura']['bruto_pct'], 1, True)} — e é a evidência mais direta de que a "
+    f"informação chegou com o mercado fechado e foi precificada na abertura seguinte, o que valida "
+    f"o desenho adotado. O **volume negociado** cresce "
+    f"{pct(CONC['volume']['bruto_pct'], 1, True)}, de "
+    f"{num(CONC['volume']['sem'], 2)} para {num(CONC['volume']['com'], 2)} milhões, com o menor "
+    f"valor-p de toda a tabela: o volume é a grandeza que responde com mais nitidez à divulgação "
+    f"obrigatória.")
 
-A.p(f"**Resposta a Q3, e é o resultado que dá título ao artigo.** A média de "
-    f"{num(CAUDA['media'], 4)} não descreve o caso típico. A mediana é "
-    f"{num(CAUDA['p50'], 4)}: **metade dos Fatos Relevantes é seguida de movimento menor que o de "
-    f"um dia comum daquele papel.** O efeito agregado provém de uma minoria de episódios "
-    f"concentrada na cauda superior, onde a razão chega a {num(CAUDA['p99'], 4)}.")
+A.h2("5.4 A distribuição qualifica a média — e esta é a contribuição central")
+A.tab("Distribuição da razão de magnitude, por categoria legal",
+      ["Estatística", "Fato Relevante", "Comunicado ao Mercado"],
+      [["n", num(DPC["Fato Relevante"]["n"], 0), num(DPC["Comunicado ao Mercado"]["n"], 0)],
+       ["Média", num(DPC["Fato Relevante"]["media"], 3),
+        num(DPC["Comunicado ao Mercado"]["media"], 3)],
+       ["**Mediana**", f"**{num(DPC['Fato Relevante']['mediana'], 3)}**",
+        f"**{num(DPC['Comunicado ao Mercado']['mediana'], 3)}**"],
+       ["p75", num(DPC["Fato Relevante"]["p75"], 3),
+        num(DPC["Comunicado ao Mercado"]["p75"], 3)],
+       ["p90", num(DPC["Fato Relevante"]["p90"], 3),
+        num(DPC["Comunicado ao Mercado"]["p90"], 3)],
+       ["p99", num(DPC["Fato Relevante"]["p99"], 3),
+        num(DPC["Comunicado ao Mercado"]["p99"], 3)],
+       ["**Não moveu acima do normal**",
+        f"**{num(DPC['Fato Relevante']['nao_moveu_pct'], 1)}%**",
+        f"**{num(DPC['Comunicado ao Mercado']['nao_moveu_pct'], 1)}%**"]],
+      larguras=[2.2, 1.6, 1.9],
+      nota="Razão de 1,000 equivale ao comportamento da semana anterior do próprio papel. "
+           "A última linha conta os eventos com razão igual ou inferior a 1,000.")
+
+A.p(f"**Resposta a Q3, e é o resultado que dá título ao artigo.** A média do Fato Relevante é "
+    f"{num(DPC['Fato Relevante']['media'], 3)}, mas a mediana é "
+    f"{num(DPC['Fato Relevante']['mediana'], 3)} e — o número decisivo — "
+    f"**{num(DPC['Fato Relevante']['nao_moveu_pct'], 1)}% dos Fatos Relevantes não deslocam o "
+    f"preço acima do comportamento normal do papel.** Praticamente metade dos documentos que a lei "
+    f"reserva ao que é capaz de influir na cotação não influi de forma detectável.")
+
+A.p(f"Note-se que o ordenamento entre categorias **persiste na distribuição**, e não apenas na "
+    f"média: a mediana do Fato Relevante ({num(DPC['Fato Relevante']['mediana'], 3)}) está acima "
+    f"de 1,000 e a do Comunicado ({num(DPC['Comunicado ao Mercado']['mediana'], 3)}) está abaixo; "
+    f"e a proporção de eventos sem movimento é menor no Fato Relevante "
+    f"({num(DPC['Fato Relevante']['nao_moveu_pct'], 1)}% contra "
+    f"{num(DPC['Comunicado ao Mercado']['nao_moveu_pct'], 1)}%). **A classificação legal acerta, "
+    f"mas acerta por margem estreita no caso individual.**")
 
 A.caixa("**A tese que decorre disso:** a presunção legal de relevância é **verdadeira em média e "
-        "falsa na maioria dos casos individuais**. A classificação funciona como instrumento "
-        "estatístico agregado e falha como previsor do caso particular. E convém sublinhar que "
-        "esse resultado foi obtido **sem empregar modelo de sentimento algum** — depende apenas da "
-        "categoria legal declarada pela companhia e do comportamento do preço.")
+        "falsa em cerca de metade dos casos individuais**. Funciona como instrumento estatístico "
+        "agregado e falha como previsor do caso particular. E convém sublinhar que o resultado foi "
+        "obtido **sem empregar modelo de sentimento algum** — depende apenas da categoria "
+        "declarada pela companhia e do comportamento do preço.")
 
-# ============================================================================
-A.h1("6 · Evidência complementar que depende da hora de entrega")
-A.alerta("**Esta seção é matéria de decisão dos orientadores.** Por decisão do mestrando, a "
-         "obtenção da hora oficial de entrega dos documentos foi retirada do escopo da dissertação "
-         "e da apresentação. Os números abaixo **dependem dela**: foram calculados apenas sobre os "
-         "documentos entregues às 17 horas ou depois, isto é, com o mercado fechado, de modo que a "
-         "reação se dá inequivocamente no pregão seguinte. **Incluí-los no artigo reintroduz o "
-         "método que foi posto de lado; excluí-los retira do artigo a evidência de volume "
-         "negociado, que é parte do tema proposto.** Registramos o conteúdo para que a decisão "
-         "seja informada.")
-
-A.p("Sobre o subconjunto de documentos divulgados com o mercado fechado, comparado a "
-    f"{num(A1['n_controle'], 0)} pregões sem qualquer divulgação, os efeitos são:")
-_lin4 = [["Volatilidade", pct(A1["vol"]["exc"], 1, sinal=True), pval(A1["vol"]["p"], rotulo=False)],
-         ["Volume negociado", pct(A1["qtd"]["exc"], 1, sinal=True),
-          pval(A1["qtd"]["p"], rotulo=False)],
-         ["Direção", "nula", pval(A1["dir"]["p"], rotulo=False)]]
-A.tab("Excesso sobre pregões sem divulgação (subconjunto com mercado fechado)",
-      ["Medida", "Excesso", "p"], _lin4, larguras=[2.0, 1.4, 1.6])
-
-_c = A1["concreto"]
-_lin5 = [["Oscilação intradiária", f"{num(_c['oscilacao_dia']['sem'], 2)}%",
-          f"{num(_c['oscilacao_dia']['com'], 2)}%", pct(_c["oscilacao_dia"]["bruto_pct"], 1, True)],
-         ["Variação do fechamento", f"{num(_c['variacao_fech']['sem'], 2)}%",
-          f"{num(_c['variacao_fech']['com'], 2)}%", pct(_c["variacao_fech"]["bruto_pct"], 1, True)],
-         ["Salto na abertura", f"{num(_c['salto_abertura']['sem'], 2)}%",
-          f"{num(_c['salto_abertura']['com'], 2)}%",
-          pct(_c["salto_abertura"]["bruto_pct"], 1, True)],
-         ["Volume negociado", f"{num(_c['volume']['sem'], 2)} mi",
-          f"{num(_c['volume']['com'], 2)} mi", pct(_c["volume"]["bruto_pct"], 1, True)]]
-A.tab("Grandezas em unidades do mercado, com e sem divulgação na véspera",
-      ["Grandeza", "Sem divulgação", "Com divulgação", "Variação"],
-      _lin5, larguras=[1.9, 1.5, 1.5, 1.2],
-      nota="O salto na abertura é a evidência mais direta de que a informação chega com o mercado "
-           "fechado e é precificada na abertura seguinte.")
-
-A.p("**E para a PETR4 isoladamente**, separando os quatro tipos de véspera — nada, apenas notícia "
-    "de imprensa, Comunicado ao Mercado, e Fato Relevante com repercussão de imprensa — mede-se "
-    "qual combinação efetivamente move o preço:")
+A.h2("5.5 Divulgação, imprensa, ou a conjunção? O caso da PETR4")
+A.p(f"Para o ativo central da pesquisa, é possível separar os quatro tipos de véspera e identificar "
+    f"qual combinação efetivamente move o preço. O piso de comparação são "
+    f"{num(MOV['n_piso'], 0)} vésperas sem divulgação e sem volume relevante de imprensa, em "
+    f"{num(MOV['n'], 0)} pregões.")
 _lin6 = []
 for g, v in MOV["grupos"].items():
     rot = g.replace("noite de ", "").replace("houve ", "")
-    _lin6.append([rot, num(v["vol"]["n"], 0),
+    neg = g.startswith("FATO")
+    _lin6.append([f"**{rot}**" if neg else rot, num(v["vol"]["n"], 0),
                   pct(v["vol"]["excesso_media_pct"], 1, True)
                   + ("*" if v["vol"]["p"] < 0.05 else ""),
                   pct(v["mov"]["excesso_media_pct"], 1, True)
@@ -244,64 +289,142 @@ for g, v in MOV["grupos"].items():
                   + ("*" if v["giro"]["p"] < 0.05 else "")])
 A.tab("PETR4: excesso por tipo de véspera, sobre o piso de vésperas sem nada",
       ["Tipo de véspera", "n", "Volatilidade", "Amplitude", "Volume"],
-      _lin6, larguras=[2.4, 0.7, 1.3, 1.2, 1.1],
-      nota=f"Piso de controle: {num(MOV['n_piso'], 0)} vésperas sem divulgação e sem volume "
-           f"relevante de imprensa, em {num(MOV['n'], 0)} pregões. * indica significância a 5% "
-           f"antes de correção de multiplicidade.")
+      _lin6, larguras=[2.5, 0.7, 1.3, 1.2, 1.1],
+      nota="* indica significância a 5%. 'Amplitude' é o valor absoluto da variação do fechamento.")
 
-A.p("**O padrão é informativo e merece destaque:** nem imprensa isolada nem Comunicado ao Mercado "
-    "produzem excesso positivo. Apenas o Fato Relevante move, e move mais quando acompanhado de "
-    "repercussão de imprensa. **É a conjunção que carrega informação** — fato sem repercussão e "
-    "repercussão sem fato não deslocam o preço.")
+A.p("**Resposta a Q4, e é um achado com conteúdo próprio: nenhum sinal isolado funciona.** Volume "
+    "elevado de imprensa, sem divulgação obrigatória, produz excesso **negativo** nas três "
+    "medidas. O Comunicado ao Mercado, isoladamente, também. Apenas o Fato Relevante produz "
+    "excesso positivo — e produz **mais** quando acompanhado de repercussão de imprensa.")
+
+A.caixa("**É a conjunção que carrega informação.** Fato sem repercussão não desloca o preço; "
+        "repercussão sem fato também não. A leitura econômica é direta: a imprensa amplifica a "
+        "divulgação obrigatória, mas não a substitui — e o seu volume, por si, é ruído.")
+
+A.h2("5.6 Confirmação independente, com outra normalização")
+A.p(f"As seções anteriores empregam a razão sobre a semana anterior. Um estudo de evento "
+    f"independente, sobre {num(EV['n_eventos'], 0)} eventos, com retorno anormal padronizado pelo "
+    f"modelo de mercado e **sem** o recorte horário, replica o ordenamento das categorias:")
+_lin = []
+for jan in ["[0]", "[0,+1]", "[-1,+1]", "[0,+5]"]:
+    f = MAG[jan]["Fato Relevante"]
+    c = MAG[jan]["Comunicado ao Mercado"]
+    _lin.append([jan, f"**{num(f['razao'], 4)}**", pval(f["p"], rotulo=False),
+                 num(c["razao"], 4), pval(c["p"], rotulo=False),
+                 num(f["razao"] - c["razao"], 4)])
+A.tab("Razão de magnitude por retorno anormal padronizado, por janela de evento",
+      ["Janela", "Fato Relevante", "p", "Comunicado", "p", "Diferença"],
+      _lin, larguras=[0.9, 1.2, 1.0, 1.0, 1.0, 1.0],
+      nota=f"Na janela principal, a diferença entre categorias é de {num(FRCM['dif'], 4)}, com "
+           f"t = {num(FRCM['t'], 3)} e {pval(FRCM['p'])}. A razão decai de [0,+1] para [0,+5], "
+           f"compatível com absorção em poucos pregões e não com deriva prolongada.")
+
+A.p(f"**A concordância é significativa porque as duas medidas diferem em três aspectos** — "
+    f"normalização, amostra e remoção do fator de mercado. Que ambas ordenem Fato Relevante acima "
+    f"de Comunicado, com {pval(FRCM['p'])} na segunda, afasta a hipótese de o resultado ser "
+    f"artefato de uma escolha de medida.")
+
+A.p("E a medida padronizada expõe a cauda com mais nitidez, por descontar o movimento do mercado:")
+_lin3 = [["Mediana (p50)", f"**{num(CAUDA['p50'], 4)}**",
+          "**o evento legalmente relevante típico move MENOS que um dia comum**"],
+         ["p75", num(CAUDA["p75"], 4), "a partir daqui, move mais"],
+         ["p90", num(CAUDA["p90"], 4), "mais que o dobro de um dia comum"],
+         ["p95", num(CAUDA["p95"], 4), "cerca de três vezes e meia"],
+         ["p99", f"**{num(CAUDA['p99'], 4)}**",
+          "**quase oito vezes — é aqui que reside o efeito**"],
+         ["Média", num(CAUDA["media"], 4), "puxada pela cauda, não representativa do caso típico"]]
+A.tab("Distribuição da razão padronizada dos Fatos Relevantes, janela [0,+1]",
+      ["Estatística", "Razão", "Interpretação"], _lin3, larguras=[1.3, 1.0, 4.3])
+
+A.h2("5.7 Direção: nula também na medida padronizada")
+_lin2 = []
+for jan in ["[0]", "[0,+1]", "[-1,+1]", "[0,+5]"]:
+    f = DIR[jan]["Fato Relevante"]
+    c = DIR[jan]["Comunicado ao Mercado"]
+    _lin2.append([jan, num(f["car_medio_pct"], 4), pval(f["p"], rotulo=False),
+                  num(c["car_medio_pct"], 4), pval(c["p"], rotulo=False)])
+A.tab("Retorno anormal acumulado médio (%) por categoria legal e janela",
+      ["Janela", "CAR Fato Relevante", "p", "CAR Comunicado", "p"],
+      _lin2, larguras=[1.0, 1.6, 1.0, 1.5, 1.0])
+
+A.p(f"**Resposta a Q2: não.** No Fato Relevante os valores-p vão de "
+    f"{num(DIR['[0,+1]']['Fato Relevante']['p'], 3)} a "
+    f"{num(DIR['[0,+5]']['Fato Relevante']['p'], 3)} — indistinguível de aleatoriedade, em "
+    f"concordância com o retorno médio nulo da seção 5.1.")
+
+A.caixa(f"**O Comunicado ao Mercado exige um cuidado de leitura que o artigo deve enunciar.** Em "
+        f"três janelas o seu CAR atinge significância convencional — na janela principal, "
+        f"{pct(DIR['[0,+1]']['Comunicado ao Mercado']['car_medio_pct'], 4, sinal=True)} com "
+        f"{pval(DIR['[0,+1]']['Comunicado ao Mercado']['p'])}. **Isso não constitui "
+        f"previsibilidade explorável**, por duas razões que devem ser apresentadas juntas: a "
+        f"magnitude é inferior a um décimo de ponto percentual, abaixo de qualquer custo de "
+        f"transação; e, numa família de testes com múltiplas janelas e categorias, não sobrevive à "
+        f"correção de multiplicidade. **Significância sem magnitude não é achado.**")
 
 # ============================================================================
-A.h1("7 · Discussão")
-A.p("**Para a regulação.** O resultado oferece uma avaliação empírica de um instrumento "
+A.h1("6 · Discussão")
+A.p("**Para a regulação.** O trabalho oferece uma avaliação empírica de um instrumento "
     "regulatório que, até onde apuramos, não havia sido testado dessa forma no mercado "
-    "brasileiro. A classificação binária funciona: separa, em média e com margem ampla, eventos "
-    "de maior e de menor impacto. Mas a sua taxa de acerto individual é modesta, o que é "
-    "relevante para quem a usa como gatilho de decisão.")
+    "brasileiro. A classificação binária funciona: separa, em média e com margem ampla, eventos de "
+    "maior e de menor impacto, tanto em volatilidade quanto em volume. Mas a sua taxa de acerto "
+    "individual é modesta — cerca de metade dos Fatos Relevantes não move o preço acima do normal "
+    "— o que importa a quem a utiliza como gatilho de decisão ou de supervisão.")
 A.p("**Para o desenho de estudos textuais.** A conclusão tem consequência prática direta. "
     "Construir um classificador sobre o conjunto de Fatos Relevantes significa treiná-lo num "
     "conjunto em que metade dos exemplos não exibe o fenômeno que se quer aprender. Isso ajuda a "
     "explicar por que filtros de relevância, repetidamente, não elevam a acurácia direcional: "
     "concentram a amostra sem concentrar o sinal.")
 A.p("**Para a hipótese de eficiência.** A ausência de previsibilidade direcional a partir de "
-    "documento público e legalmente relevante é a predição da forma semiforte de eficiência, aqui "
-    "verificada com uma definição de relevância que não é do pesquisador.", depois=4)
+    "documento público e legalmente relevante, divulgado com o mercado fechado e portanto "
+    "disponível a todos antes do pregão de reação, é a predição da forma semiforte de eficiência — "
+    "aqui verificada com uma definição de relevância que não é do pesquisador.", depois=4)
 A.cita("fama_efficient_1970", "malkiel_efficient_2003")
+A.p("**Para a leitura do volume.** O volume negociado é, nas nossas medidas, a grandeza que "
+    "responde com mais nitidez à divulgação obrigatória — mais que a volatilidade. Isso é "
+    "consistente com a interpretação de que o documento resolve desacordo entre participantes: "
+    "gera negociação sem gerar direção.", depois=4)
+A.cita("antweiler_is_2004", "garcia_sentiment_2013")
 A.p("**Convergência com a literatura.** A assimetria entre o alvo de volatilidade, em que o texto "
     "informa, e o alvo direcional, em que não informa, replica o padrão de trabalhos recentes em "
     "mercados desenvolvidos.", depois=4)
-A.cita("halouskova_forecasting_2025", "bodilsen_exploiting_2025", "gros-klusmann_when_2011",
-       "antweiler_is_2004")
+A.cita("halouskova_forecasting_2025", "bodilsen_exploiting_2025", "gros-klusmann_when_2011")
 
 # ============================================================================
-A.h1("8 · Limitações")
-A.marc("**Data e não hora, no corpo do artigo.** Não se distingue a divulgação intradiária da "
-       "noturna, o que dilui efeitos e torna a estimativa conservadora.")
+A.h1("7 · Limitações")
 A.marc("**A classificação é autodeclarada.** Mede-se o acerto da declaração da companhia, não a "
        "relevância verdadeira do fato, que é inobservável.")
-A.marc("**Modelo de mercado de um fator.** Não há controle por tamanho, valor ou setor; o β "
-       "captura apenas exposição ao índice.")
-A.marc("**Agregação diária.** Reação dissipada dentro do dia não é distinguível de ausência de "
+A.marc("**O recorte após o fechamento delimita o escopo.** As conclusões valem para divulgações "
+       "noturnas. Documentos divulgados com o mercado aberto não integram a amostra, e nada aqui "
+       "autoriza extrapolar para eles.")
+A.marc("**A medida principal não desconta o fator de mercado.** A razão sobre a semana anterior "
+       "normaliza pela história do papel, não pelo movimento do índice. A medida de confirmação "
+       "corrige isso, e as duas concordam.")
+A.marc("**Modelo de mercado de um fator**, na medida de confirmação. Não há controle por tamanho, "
+       "valor ou setor.")
+A.marc("**Agregação diária.** Reação dissipada dentro do pregão não é distinguível de ausência de "
        "reação.")
-A.marc("**Assunto, não corpo do documento.** A classificação textual, quando empregada em "
-       "trabalhos correlatos desta pesquisa, incide sobre o campo de assunto, de extensão "
-       "reduzida, e não sobre o inteiro teor do documento.")
+A.marc("**Assunto, não inteiro teor.** Quando a classificação textual é empregada em trabalhos "
+       "correlatos desta pesquisa, incide sobre o campo de assunto, de extensão reduzida.")
 
 # ============================================================================
-A.h1("9 · Conclusão")
+A.h1("8 · Conclusão")
 A.p(f"A distinção legal entre Fato Relevante e Comunicado ao Mercado tem conteúdo informacional "
-    f"verificável: em {num(EV['n_eventos'], 0)} divulgações de 54 companhias, o Fato Relevante "
-    f"produz magnitude de reação significativamente superior, em todas as quatro janelas testadas, "
-    f"com {pval(FRCM['p'])} na janela principal. A distinção não se traduz, porém, em "
-    f"previsibilidade de direção, que é nula ou economicamente irrelevante em todas as "
-    f"configurações. E a média não descreve o caso típico: com mediana de {num(CAUDA['p50'], 4)} "
-    f"contra percentil 99 de {num(CAUDA['p99'], 4)}, o efeito concentra-se numa minoria de "
-    f"episódios. **A presunção legal de relevância é válida em média e falsa na maioria dos casos "
-    f"individuais** — conclusão obtida sem recurso a modelo de sentimento, e que delimita o que "
-    f"se pode esperar de filtros de relevância em estudos textuais.")
+    f"verificável. Em {num(A1['n_eventos'], 0)} divulgações noturnas de {A1['n_papeis']} "
+    f"companhias, contra {num(A1['n_controle'], 0)} pregões sem evento, o Fato Relevante eleva a "
+    f"volatilidade em {pct(VC['exc_fr_pct'], 2, True)} e o volume em "
+    f"{pct(QC['exc_fr_pct'], 2, True)}, contra {pct(VC['exc_cm_pct'], 2, True)} e "
+    f"{pct(QC['exc_cm_pct'], 2, True)} do Comunicado — razões de {num(VC['razao'], 2)} e "
+    f"{num(QC['razao'], 2)} vezes. Um estudo de evento independente, com normalização distinta, "
+    f"confirma o ordenamento. A direção, em contraste, é nula em todas as configurações testadas. "
+    f"E a média não descreve o caso típico: "
+    f"{num(DPC['Fato Relevante']['nao_moveu_pct'], 1)}% dos Fatos Relevantes não deslocam o preço "
+    f"acima do normal, e na medida padronizada a mediana ({num(CAUDA['p50'], 4)}) contrasta com o "
+    f"percentil 99 ({num(CAUDA['p99'], 4)}). **A presunção legal de relevância é válida em média, "
+    f"informativa sobre magnitude e volume, silenciosa sobre direção, e falsa para cerca de metade "
+    f"dos casos individuais.** Acrescente-se que nenhum sinal isolado move o preço: é a conjunção "
+    f"entre divulgação obrigatória e repercussão de imprensa que carrega informação. Todo o "
+    f"resultado foi obtido sem recurso a modelo de sentimento, e delimita o que se pode esperar de "
+    f"filtros de relevância em estudos textuais.")
 
 # ============================================================================
 A.referencias()
@@ -311,26 +434,34 @@ A.tab("Seções do artigo e situação do material",
       ["Seção", "Material"],
       [["1 Introdução", "a escrever"],
        ["2 Perguntas de pesquisa", "**pronto** — neste documento"],
-       ["3 Dados", "**pronto**"],
-       ["4 Método", "**pronto**"],
-       ["5 Resultados (corpo, sem hora)", "**pronto** — tabelas 1 a 3"],
-       ["6 Evidência que depende da hora", "**medido**, porém pendente de decisão de escopo"],
-       ["7 Discussão", "a escrever"],
-       ["8 Limitações", "**pronto** — neste documento"],
-       ["9 Conclusão", "a escrever"]],
-      larguras=[2.4, 4.2])
+       ["3 Dados e desenho", "**pronto**"],
+       ["4 Método (duas medidas)", "**pronto**"],
+       ["5 Resultados", "**pronto** — tabelas 1 a 7, de resultado medido"],
+       ["6 Discussão", "a escrever"],
+       ["7 Limitações", "**pronto** — neste documento"],
+       ["8 Conclusão", "a escrever"]],
+      larguras=[2.3, 4.3],
+      nota="Nenhuma execução de modelo está pendente. Cinco das oito seções já se escrevem a "
+           "partir de material existente.")
 
-A.p("**Decisões que dependem dos orientadores:**")
-A.marc("**A mais importante: o que fazer com a seção 6.** Sem ela o artigo perde a evidência de "
-       "volume negociado, que é parte do tema proposto; com ela, reintroduz a obtenção da hora, "
-       "retirada de escopo. Há uma terceira via: recalcular volume e oscilação por **data** de "
-       "evento, sem usar a hora. Isso é estatística descritiva sobre dado já coletado, não "
-       "modelagem nova, mas não está executado.")
-A.marc("Se a janela principal deve ser [0,+1], como adotado pela limitação de data, ou [0].")
-A.marc("Veículo e idioma — o tema tem interesse para público de finanças e de regulação, não "
-       "apenas de computação.")
-A.marc("Como este artigo se relaciona com o já redigido sobre divulgação obrigatória, para evitar "
-       "sobreposição indevida.")
+A.alerta("**Uma decisão que precisa ser tomada antes de submeter, e não antes de apresentar.** O "
+         "artigo afirma que as divulgações analisadas foram disponibilizadas após o fechamento do "
+         "pregão, o que é o desenho da pesquisa. Mas **não descreve como a hora de divulgação foi "
+         "determinada** — por decisão de escopo dos orientadores. Em avaliação por pares essa "
+         "descrição será cobrada: é a condição de replicabilidade do recorte, e um parecerista "
+         "atento a formulará na primeira leitura. Para a apresentação ao programa a omissão é "
+         "inconsequente; para submissão, não. Três saídas possíveis: descrever o procedimento numa "
+         "subseção de dados; remeter a trabalho anterior que o descreva; ou reformular o artigo "
+         "sobre a amostra por data, abandonando a evidência de volume, que é parte do tema.")
+
+A.p("**Outras decisões que dependem dos orientadores:**")
+A.marc("Se a medida principal deve ser a razão sobre a semana anterior, como adotado — ela é a "
+       "única que fornece volume — ou o retorno anormal padronizado, que desconta o índice.")
+A.marc("Se a seção 5.5, restrita à PETR4, deve permanecer num artigo cujas demais seções cobrem "
+       "56 companhias. A favor: é a única evidência sobre a conjunção com imprensa. Contra: "
+       "quebra a unidade da amostra.")
+A.marc("Veículo e idioma — o tema interessa a público de finanças e de regulação, não apenas de "
+       "computação.")
 A.marc("A referência do critério de Bonferroni precisa ser acrescentada ao references.bib.")
 
 A.salvar("B_FATO_RELEVANTE_VOLATILIDADE_E_VOLUME.docx")

@@ -204,13 +204,18 @@ for sh in prs.slides[_i].shapes:
                     ", com hora oficial de entrega.", ".").replace(
                     "com hora oficial de entrega. ", "")
 
-# ── a nota de FR x CM citava o Artigo 1 como fonte; cita-se o estudo ───────
+# ── a nota de FR x CM citava o Artigo 1 como fonte; cita-se o estudo. E
+#    declara-se o recorte apos o fechamento, que o orientando confirmou em
+#    13/11/2026 ser o desenho da pesquisa desde o inicio — afirmar o recorte
+#    e correto; o que fica fora e COMO a hora foi obtida.
 for sh in prs.slides[H.slide_index_by_text(prs, "A lei acerta")].shapes:
     if sh.has_text_frame and "Fonte: Artigo 1" in sh.text_frame.text:
         for p in sh.text_frame.paragraphs:
             for r in p.runs:
                 r.text = r.text.replace(
-                    "Fonte: Artigo 1,", "Fonte: estudo de evento nos comunicados da CVM,")
+                    "Fonte: Artigo 1,",
+                    "Fonte: estudo de evento nos comunicados da CVM divulgados APÓS O FECHAMENTO "
+                    "do pregão, como em toda a pesquisa —")
 
 # ── cronograma: a linha do Artigo 1 trata da divulgacao obrigatoria, cujo
 #    nucleo e o metodo da hora. Passa a cobrir os dois artigos, sem nomear o

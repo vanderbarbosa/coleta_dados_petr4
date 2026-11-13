@@ -35,19 +35,42 @@ os havia agregado. São 40 (10 papéis × 2 modelos × 2 recortes de divulgaçã
 Usar este daqui em diante. Ver [[finbert-nao-acrescenta-nos-dois-times]], que
 guarda a versão fraca.
 
-**DOIS PROBLEMAS DO PEDIDO, que registrei nos documentos em vez de contornar:**
+**DOIS PROBLEMAS DO PEDIDO, levantados por mim e RESOLVIDOS pelo orientando no
+mesmo dia:**
 
 1. **O tema 3 foi enunciado como afirmação** ("usar FinBERT melhora o acerto") e
-   os dados refutam. O artigo C está formulado como **pergunta**. Não escrever
-   título afirmativo contrariado pelas próprias tabelas.
-2. **O tema 2 depende da hora**, retirada de escopo no mesmo dia (ver
-   [[seminario-novembro2026]]). Os números de volume e oscilação (+9,6%,
-   +16,5%, +18,22%, +36,42%) saem de `_gerar_artigo1.py`, que **retém só
-   documentos entregues às 17h ou depois** (linha 291). O corpo do artigo B foi
-   reconstruído sobre o estudo de evento por **DATA**
-   (`estudo_evento_resultado.json`, que não usa hora) e a evidência dependente
-   da hora ficou isolada na seção 6, sinalizada. Terceira via registrada e
-   **não executada**: recalcular volume e oscilação por data de evento.
+   os dados refutam. Escrevi como **pergunta**; ele confirmou que a intenção era
+   interrogativa. Não escrever título afirmativo contrariado pelas tabelas.
+2. **O tema 2 e a hora.** Ele decidiu: *"vamos tratar sempre das notícias e
+   comunicados disponibilizados depois do fechamento do pregão como estamos
+   fazendo desde o início da pesquisa."* **O recorte após o fechamento é o
+   DESENHO, não um complemento** — a sua justificativa é de identificação
+   (afasta a ambiguidade de ordem temporal entre informação e preço). O artigo B
+   foi **reestruturado**: a evidência de volatilidade e volume entrou no corpo e
+   a seção pendente foi eliminada. **O que fica fora é só o MÉTODO de
+   recuperação da hora** — o artigo afirma o recorte, não descreve como a hora
+   foi obtida.
+
+**DUAS MEDIDAS NO ARTIGO B, nunca intercambiáveis — conferi no código antes de
+escrever:**
+
+| | medida | fonte | fornece |
+|---|---|---|---|
+| **M1** principal | razão do dia de reação ÷ média da semana anterior (−6 a −2) | `numeros_artigo1.json`, recorte após 17h | volatilidade **e volume**, e unidades de mercado |
+| **M2** confirmação | \|AR\| ÷ (σ·√(2/π)), modelo de mercado, **sem** recorte horário | `estudo_evento_resultado.json` | a cauda e o recorte por papel |
+
+A convergência é o argumento de robustez (diferem em normalização, amostra e
+remoção do fator de mercado, e ambas ordenam FR acima de CM). **Nunca somar nem
+comparar número de M1 com número de M2** — M1 dá FR mediana 1,065 e 51,9% sem
+movimento; M2 dá mediana 0,9672 e p99 7,7116. São quantidades diferentes.
+
+**ALERTA REGISTRADO NO APÊNDICE DO ARTIGO B, e é a ponderação que importa:**
+para **apresentar ao programa** a omissão do método da hora é inconsequente;
+para **submeter a avaliação por pares, não** — a descrição é a condição de
+replicabilidade do recorte e um parecerista a cobrará na primeira leitura. Três
+saídas registradas: descrever numa subseção de dados; remeter a trabalho
+anterior; ou reformular sobre a amostra por data, abandonando a evidência de
+volume, que é parte do tema.
 
 **OBSERVAÇÃO QUE NÃO ESTAVA NO PEDIDO e é a mais importante:** agora existem
 **seis** artigos candidatos — os três pré-existentes (1 relógio da CVM, escrito

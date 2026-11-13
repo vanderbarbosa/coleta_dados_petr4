@@ -6,7 +6,7 @@ versão preliminar, para que eles avaliem **quais valem a pena publicar**.
 | Arquivo | Tema | Resposta que os dados sustentam |
 |---|---|---|
 | `A_COMPARACAO_PETR4_E_CINCO_PAPEIS.docx` | 1 · PETR4 contra cinco ações | a dissociação se reproduz; **e a cauda é heterogênea, com a PETR4 no extremo** |
-| `B_FATO_RELEVANTE_VOLATILIDADE_E_VOLUME.docx` | 2 · Fato Relevante × Comunicado × notícia | a distinção legal tem conteúdo **na média** e é **falsa na maioria dos casos** |
+| `B_FATO_RELEVANTE_VOLATILIDADE_E_VOLUME.docx` | 2 · Fato Relevante × Comunicado × notícia | distinção legal informativa sobre magnitude e volume, **silenciosa sobre direção**, e falsa em ~metade dos casos |
 | `C_O_SENTIMENTO_ACRESCENTA_PODER_PREDITIVO.docx` | 3 · o FinBERT melhora o acerto? | **não** — 40 testes pareados, menor p = 0,0768 |
 
 Geradores: `_art.py` (construtor e carga de dados), `gerar_artigo_A.py`,
@@ -34,35 +34,52 @@ Precisa ser acrescentado antes de submeter qualquer um deles.
 
 ## Três observações de orientação que os documentos registram
 
-### 1 · O tema 3 foi enunciado como afirmação, e os dados refutam
+### 1 · O tema 3 era, de fato, uma pergunta — confirmado pelo orientando
 
-O pedido dizia "USAR FINBERT MELHORA O ACERTO DA DIREÇÃO E VOLATILIDADE". Os
+O pedido dizia "USAR FINBERT MELHORA O ACERTO DA DIREÇÃO E VOLATILIDADE", e os
 nossos resultados dizem o contrário. O artigo C está formulado como
-**pergunta**, com a resposta medida. Sustentar o enunciado afirmativo seria
-insustentável diante das próprias tabelas do artigo — é o tipo de contradição
-que um parecerista encontra no primeiro exame.
+**pergunta**, com a resposta medida. O orientando confirmou em 13/11/2026 que a
+intenção era interrogativa.
 
 E o resultado é mais forte na forma negativa do que seria na positiva: **40
 testes pareados de McNemar, nenhum significativo a 5% nem antes de correção**,
 e no agregado 2.144 contra 2.131 acertos exclusivos — 13 casos de diferença em
 4.275 discordâncias, p = 0,854. Um empate medido em escala de milhares.
 
-### 2 · O tema 2 depende da hora, que foi posta fora de escopo
+### 2 · O tema 2 trata do recorte após o fechamento — que é o desenho
 
-Os números de volume e de oscilação (+9,6%, +16,5%, +18,22%, +36,42%) foram
-calculados **somente sobre os documentos entregues após as 17h** — portanto
-dependem da obtenção da hora, retirada do escopo em 13/11/2026.
+**Decisão do orientando (13/11/2026):** "vamos tratar sempre das notícias e
+comunicados disponibilizados depois do fechamento do pregão como estamos fazendo
+desde o início da pesquisa."
 
-O artigo B foi construído de modo a **não depender dela no corpo**: as seções
-1 a 5 usam o estudo de evento por **data**, que não emprega hora, e sustentam o
-achado central (FR 1,3253 × CM 1,1811, p = 4,4×10⁻¹⁰; mediana 0,9672 contra p99
-de 7,7116). A evidência que depende da hora está isolada na **seção 6**, com
-caixa de alerta.
+O artigo B foi, por isso, **reestruturado**: o recorte após o fechamento passou
+a ser apresentado como o **desenho** da pesquisa — com a sua justificativa de
+identificação, que é afastar a ambiguidade de ordem temporal entre informação e
+preço — e a evidência de volatilidade e volume entrou no **corpo**, não numa
+seção pendente.
 
-**Decisão necessária:** sem a seção 6 o artigo perde a evidência de volume
-negociado, que é parte do tema. Há uma terceira via — recalcular volume e
-oscilação por **data** de evento — que é estatística descritiva sobre dado já
-coletado, não modelagem nova, mas **não está executada**.
+O artigo emprega **duas medidas, deliberadamente separadas**, porque não são
+intercambiáveis:
+
+| | medida | o que fornece |
+|---|---|---|
+| **M1** principal | razão do dia de reação sobre a média da semana anterior (−6 a −2) | volatilidade **e volume**, e as unidades de mercado |
+| **M2** confirmação | \|AR\| ÷ (σ·√(2/π)), modelo de mercado, sem recorte horário | a cauda e o recorte por papel |
+
+A convergência das duas é o argumento de robustez: diferem em normalização,
+amostra e remoção do fator de mercado, e ambas ordenam Fato Relevante acima de
+Comunicado.
+
+**O que permanece fora: o método de recuperação da hora.** O artigo *afirma* o
+recorte; não descreve *como* a hora foi determinada.
+
+**E aqui há uma decisão que o apêndice do artigo B registra em caixa de
+alerta:** para apresentar ao programa, a omissão é inconsequente. **Para
+submeter a avaliação por pares, não** — a descrição é a condição de
+replicabilidade do recorte, e um parecerista a cobrará na primeira leitura. Três
+saídas: descrever o procedimento numa subseção de dados; remeter a trabalho
+anterior que o descreva; ou reformular sobre a amostra por data, abandonando a
+evidência de volume, que é parte do tema.
 
 ### 3 · Agora existem seis artigos candidatos, e a defesa é em março
 
