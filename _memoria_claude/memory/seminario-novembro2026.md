@@ -34,6 +34,33 @@ dos experimentos, as **conclusões**, o **cronograma** e a data de defesa.
   **10 perguntas prováveis com resposta pronta**.
 - `gerar_apresentacao.py`, `_gerar_guia.py`, `_ppt_nov.py`, `00_LEIA-ME.md`.
 
+**13/11/2026 — DECISÃO: apresentar SÓ as novidades.** Ele leu a documentação e
+decidiu levar aos professores apenas o que é novo; validado, entra na
+apresentação final. Gerado `Apresentacao_Novidades_Novembro2026.pptx`
+(**44 slides**, por `gerar_apresentacao_novidades.py`, que parte do deck
+completo, acrescenta slides e apaga o que é de julho). Nenhum slide de julho
+nela.
+
+**Dois slides existem só nesse deck:** (9 e 10) a explicação da correção para
+múltiplas comparações — escritos porque **ele leu o guia e não entendeu o
+Bonferroni**. A falha da minha redação era não mostrar que o limiar corrigido
+**não derruba tudo**: a magnitude passa por 49 ordens de grandeza
+(p=1,2×10⁻⁵³ contra limiar 0,000379) e o melhor de direção é 26× fraco demais
+(p=0,0100). Sem esse contraste o texto parecia dizer "inventamos uma régua dura
+e nada sobreviveu". **Lição: ao apresentar um critério que mata um resultado,
+mostrar na mesma tela um resultado que ele poupa** — ver
+[[entregar-pouco-e-compreensivel]].
+
+**13/11/2026 — A HORA DOS COMUNICADOS SAI** da apresentação e da dissertação,
+por decisão dele ("por hora"). Removidos do deck de novidades: o slide
+"O relógio da CVM", a linha "Marcação de hora" do quadro comparativo, a
+contribuição nº 2, a citação do Artigo 1 como fonte em FR × CM, e a linha
+nominal do Artigo 1 no cronograma (virou "Artigos — redação, revisão e
+submissão"). **MANTIDO, e eu avisei:** a atribuição do comunicado ao pregão
+correto, porque o *lead-lag* é estrutural ao método — sem ela o desenho não se
+defende. Isso NÃO foi revertido no deck completo nem na dissertação, só no deck
+de novidades. Ver [[artigo-1-relogio-da-cvm]], que fica em suspenso.
+
 **NENHUM número digitado à mão** — os dois geradores leem os JSON de
 `CVM/dados/`. O guia lê os números de slide do próprio `.pptx`, porque na
 primeira versão eu escrevi o roteiro com índices estimados e eles estavam

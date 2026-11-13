@@ -4,7 +4,9 @@
 
 | Arquivo | O que é |
 |---|---|
-| `Apresentacao_Seminario_Novembro2026.pptx` | a apresentação, **78 slides** |
+| `Apresentacao_Novidades_Novembro2026.pptx` | **APRESENTAR ESTA AGORA** — só as novidades, **44 slides**, para validação dos orientadores |
+| `gerar_apresentacao_novidades.py` | gera o deck das novidades a partir do completo |
+| `Apresentacao_Seminario_Novembro2026.pptx` | a apresentação completa, **78 slides** — para depois de validadas as novidades |
 | `01_GUIA_PARA_APRESENTAR.docx` | o guia em linguagem comum: cada número explicado, o roteiro de 20 min e as perguntas prováveis com resposta |
 | `02_NOTA_AOS_ORIENTADORES.docx` | **para enviar aos professores**: Parte I com o que foi acrescentado à apresentação, Parte II com a proposta do Artigo 2 |
 | `_gerar_nota_orientadores.py` | gera o `02_…docx` |
@@ -17,10 +19,41 @@ Para regerar tudo:
 
 ```
 python ../CVM/31_estudo_evento_por_papel.py   # recorte por papel, p/ o Artigo 2
-python gerar_apresentacao.py
-python _gerar_guia.py                         # lê o .pptx, então rode nesta ordem
+python gerar_apresentacao.py                  # deck completo (78)
+python gerar_apresentacao_novidades.py        # deck das novidades (44) - depende do completo
+python _gerar_guia.py                         # lê o deck completo, então rode depois dele
 python _gerar_nota_orientadores.py
 ```
+
+## Qual apresentação usar
+
+**Decisão do orientando (13/11/2026):** apresentar aos professores **somente as
+novidades**. Validadas, elas entram na apresentação final.
+
+`Apresentacao_Novidades_Novembro2026.pptx` tem **44 slides** e nenhum slide de
+julho: capa e agenda próprias, os 4 blocos novos, mais dois slides novos que só
+existem nela — a explicação da correção para múltiplas comparações (slides 9 e
+10) e os quatro slides da proposta do Artigo 2 (36 a 39).
+
+Os slides 9 e 10 foram escritos porque o orientando leu o guia e **não entendeu
+o Bonferroni**. A falha da redação original era não mostrar que o limiar
+corrigido **não derruba tudo**: a magnitude passa por 49 ordens de grandeza e só
+a direção morre. Sem isso o parágrafo parecia dizer "inventamos uma régua dura e
+nada sobreviveu".
+
+### O que ficou de fora, por decisão do orientando
+
+**A obtenção da hora dos comunicados** — o Protocolo de Entrega e o Artigo 1 —
+sai da apresentação e da dissertação por ora. Removidos: o slide dedicado, a
+linha "Marcação de hora" do quadro comparativo, a contribuição correspondente, a
+citação do Artigo 1 como fonte no slide de FR × CM, e a linha nominal do Artigo
+1 no cronograma (passou a "Artigos — redação, revisão e submissão").
+
+**O que foi mantido, e por quê:** a afirmação de que os comunicados são
+atribuídos ao pregão correto. O *lead-lag* — usar apenas informação anterior ao
+pregão que se tenta prever — é estrutural ao método e não se sustenta sem ela.
+Se a intenção for remover também isso, o desenho precisa ser rediscutido, não
+apenas editado.
 
 ## O Artigo 2 (Parte II da nota)
 
