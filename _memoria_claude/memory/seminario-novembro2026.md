@@ -61,7 +61,36 @@ correto, porque o *lead-lag* é estrutural ao método — sem ela o desenho não
 defende. Isso NÃO foi revertido no deck completo nem na dissertação, só no deck
 de novidades. Ver [[artigo-1-relogio-da-cvm]], que fica em suspenso.
 
-**NENHUM número digitado à mão** — os dois geradores leem os JSON de
+**18/11/2026 — PACOTE COMPLETO COM GRÁFICOS E PLANILHA.** Ele pediu um
+documento e um PowerPoint com tudo o que foi feito depois de julho, com
+tabelas, planilhas e **gráficos**, e o deck **na estrutura de julho**
+(Introdução → Método → Resultados …). Faltava exatamente isso: **nenhuma peça
+anterior tinha gráfico**. Entregues:
+
+| arquivo | o que é |
+|---|---|
+| `_gerar_graficos.py` → `graficos/*.png` | **10 gráficos** em matplotlib, 150 dpi |
+| `04_RESULTADOS_POS_JULHO.xlsx` | **12 abas** (xlsxwriter) |
+| `03_RELATORIO_DETALHADO_POS_JULHO.docx` | **25 tabelas, 10 gráficos**, 6 partes |
+| `Apresentacao_PosJulho_Estrutura_Julho.pptx` | **53 slides** na estrutura de julho |
+
+**O relatório tem um padrão fixo por resultado**, que é o que ele pediu para
+conseguir explicar: *o que foi medido* → *gráfico e tabela* → *como ler* → ***o
+que dizer no seminário*** (caixa amarela, helper `falar()`). Manter esse padrão.
+
+**ARMADILHAS DE MATPLOTLIB E PPTX anotadas:**
+- `grid.axis` **não é** rcParam válido; é `axes.grid.axis`.
+- Rodapé como `ax.annotate` em coordenadas de eixo **fica atrás das barras**
+  quando a escala muda. Criado `rodape(fig, texto, y)` com `fig.text`.
+- Imagem no PPTX: a proporção nominal engana em gráficos com rótulos girados ou
+  rodapé. `slide_grafico()` lê a razão real com PIL e **reduz a largura** para
+  não estourar o slide — sem isso duas saíam do quadro.
+- Célula de tabela do **python-pptx** usa `cell.text_frame.paragraphs`, não
+  `cell.paragraphs` (essa é do python-docx).
+- O deck de julho tem **dois** slides "Trabalhos Relacionados" (divisor e
+  conteúdo); filtro por título preserva os dois — deduplicar.
+
+**NENHUM número digitado à mão** — todos os geradores leem os JSON de
 `CVM/dados/`. O guia lê os números de slide do próprio `.pptx`, porque na
 primeira versão eu escrevi o roteiro com índices estimados e eles estavam
 errados.

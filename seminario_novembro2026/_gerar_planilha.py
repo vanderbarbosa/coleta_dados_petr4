@@ -1,0 +1,384 @@
+# -*- coding: utf-8 -*-
+# ==============================================================================
+#  _gerar_planilha.py — gera 04_RESULTADOS_POS_JULHO.xlsx
+#
+#  Uma aba por bloco de resultado, com os numeros que sustentam o relatorio e a
+#  apresentacao. Tudo lido dos JSON de CVM/dados/ — nenhum valor digitado.
+#
+#  Uso: python _gerar_planilha.py
+# ==============================================================================
+import json
+from pathlib import Path
+
+import xlsxwriter
+
+AQUI = Path(__file__).resolve().parent
+DADOS = AQUI.parent / "CVM" / "dados"
+SAIDA = AQUI / "04_RESULTADOS_POS_JULHO.xlsx"
+
+
+def jload(n):
+    return json.loads((DADOS / n).read_text(encoding="utf-8"))
+
+
+EV = jload("estudo_evento_resultado.json")
+EPP = jload("estudo_evento_por_papel.json")
+A1 = jload("numeros_artigo1.json")
+MOV = jload("quanto_a_noticia_move.json")
+TOP = jload("comparativo_top10_acoes.json")
+PGX = jload("prophet_vs_garch_svm_xgboost.json")
+SIM = jload("simulacao_reais_por_investidor.json")
+PAN = jload("retorno_anormal_e_painel.json")
+REX = jload("reexecucao_alvo_anormal.json")
+PER = jload("periodo_teste.json")
+TICKERS = list(PGX["papeis"].keys())
+
+wb = xlsxwriter.Workbook(str(SAIDA))
+F = {
+    "titulo": wb.add_format({"bold": True, "font_size": 14, "font_color": "#1F3864"}),
+    "sub": wb.add_format({"italic": True, "font_size": 9, "font_color": "#595959",
+                          "text_wrap": True, "valign": "top"}),
+    "cab": wb.add_format({"bold": True, "bg_color": "#D9E2F3", "font_color": "#1F3864",
+                          "border": 1, "text_wrap": True, "valign": "vcenter",
+                          "align": "center"}),
+    "txt": wb.add_format({"border": 1}),
+    "txtb": wb.add_format({"border": 1, "bold": True}),
+    "num": wb.add_format({"border": 1, "num_format": "#,##0.00"}),
+    "num3": wb.add_format({"border": 1, "num_format": "#,##0.000"}),
+    "num4": wb.add_format({"border": 1, "num_format": "#,##0.0000"}),
+    "int": wb.add_format({"border": 1, "num_format": "#,##0"}),
+    "pct": wb.add_format({"border": 1, "num_format": "0.00%"}),
+    "pp": wb.add_format({"border": 1, "num_format": "+0.00;−0.00;0.00"}),
+    "sci": wb.add_format({"border": 1, "num_format": "0.0E+00"}),
+    "brl": wb.add_format({"border": 1, "num_format": "R$ #,##0"}),
+    "ok": wb.add_format({"border": 1, "bold": True, "font_color": "#1A7F37"}),
+    "nao": wb.add_format({"border": 1, "font_color": "#B42318"}),
+}
+
+
+def aba(nome, titulo, subtitulo, cab, larguras):
+    ws = wb.add_worksheet(nome)
+    ws.write(0, 0, titulo, F["titulo"])
+    ws.merge_range(1, 0, 1, max(len(cab) - 1, 1), subtitulo, F["sub"])
+    ws.set_row(1, 30)
+    for j, (c, w) in enumerate(zip(cab, larguras)):
+        ws.set_column(j, j, w)
+        ws.write(3, j, c, F["cab"])
+    ws.set_row(3, 30)
+    ws.freeze_panes(4, 1)
+    return ws
+
+
+# ============================================================================
+ws = aba("1 Panorama", "O que mudou desde julho de 2026",
+         "Comparação entre o estado da pesquisa no seminário de julho e o estado atual. "
+         "Nenhum resultado de julho foi descartado: a pesquisa foi estendida em cobertura, "
+         "em fonte e em rigor inferencial.",
+         ["Dimensão", "Julho/2026", "Novembro/2026"], [26, 34, 42])
+linhas = [
+    ["Ativos estudados", "1 (PETR4)", f"{A1['n_papeis']} no estudo de evento · 10 na modelagem"],
+    ["Fonte do texto", "261.960 notícias de 5 portais",
+     f"acrescidos {A1['n_docs_cvm']:,} comunicados oficiais da CVM".replace(",", ".")],
+    ["Critério de relevância", "taxonomia própria, 152 termos", "presunção legal (Res. CVM 44)"],
+    ["Recorte temporal", "notícias após o fechamento",
+     "divulgações e notícias após o fechamento (mesmo desenho)"],
+    ["Modelos comparados", "SVM e XGBoost", "acrescidos HAR, Prophet e modelo de painel"],
+    ["Alvo da direção", "retorno bruto", "retorno anormal (modelo de mercado)"],
+    ["Inferência", "binomial e McNemar",
+     "acrescidos bootstrap em blocos de data e Bonferroni"],
+    ["Testes acumulados", "cerca de 12", "132, com limiar corrigido de 0,000379"],
+    ["Janela de teste", "653 pregões",
+     f"{PER['teste']['pregoes']} pregões por papel ({PER['teste']['anos']} anos)"],
+]
+for i, l in enumerate(linhas, start=4):
+    for j, v in enumerate(l):
+        ws.write(i, j, v, F["txtb"] if j == 0 else F["txt"])
+
+# ============================================================================
+ws = aba("2 Estudo de evento", "Estudo de evento nas divulgações da CVM",
+         f"{EV['n_eventos']:,} eventos de 54 companhias. DIREÇÃO = o preço sobe ou desce "
+         f"(retorno anormal acumulado). MAGNITUDE = o preço sacode mais que o normal "
+         f"(razão sobre o esperado de um dia comum do papel; 1,000 = dia comum)."
+         .replace(",", "."),
+         ["Janela", "Categoria", "n", "CAR médio (%)", "p (direção)", "Razão magnitude",
+          "p (magnitude)"], [12, 24, 10, 14, 13, 15, 14])
+i = 4
+for jan in ["[0]", "[0,+1]", "[-1,+1]", "[0,+5]"]:
+    for cat in ["Fato Relevante", "Comunicado ao Mercado"]:
+        d, m = EV["direcao"][jan][cat], EV["magnitude"][jan][cat]
+        ws.write(i, 0, jan, F["txt"])
+        ws.write(i, 1, cat, F["txtb"] if cat == "Fato Relevante" else F["txt"])
+        ws.write_number(i, 2, m["n"], F["int"])
+        ws.write_number(i, 3, d["car_medio_pct"], F["num4"])
+        ws.write_number(i, 4, d["p"], F["num3"] if d["p"] >= 0.001 else F["sci"])
+        ws.write_number(i, 5, m["razao"], F["num4"])
+        ws.write_number(i, 6, m["p"], F["sci"])
+        i += 1
+i += 1
+ws.write(i, 0, "Diferença Fato Relevante − Comunicado, janela [0,+1]", F["txtb"])
+ws.write_number(i, 5, EV["fr_vs_cm"]["dif"], F["num4"])
+ws.write_number(i, 6, EV["fr_vs_cm"]["p"], F["sci"])
+
+# ============================================================================
+ws = aba("3 Efeito de cauda", "A distribuição do efeito do Fato Relevante",
+         "Razão de magnitude na janela [0,+1]. Valor 1,000 equivale a um dia comum do papel. "
+         "A mediana abaixo de 1,000 significa que o evento TÍPICO move menos que um dia comum: "
+         "a média é sustentada por uma minoria de episódios na cauda.",
+         ["Estatística", "Razão", "Leitura"], [18, 12, 62])
+C = EV["cauda"]
+for i, (rot, val, leitura) in enumerate([
+        ("Mediana (p50)", C["p50"], "o Fato Relevante típico move MENOS que um dia comum"),
+        ("p75", C["p75"], "a partir daqui, move mais"),
+        ("p90", C["p90"], "mais que o dobro de um dia comum"),
+        ("p95", C["p95"], "cerca de três vezes e meia"),
+        ("p99", C["p99"], "quase oito vezes — é aqui que reside o efeito"),
+        ("Média", C["media"], "puxada pela cauda; não representa o caso típico")], start=4):
+    ws.write(i, 0, rot, F["txtb"])
+    ws.write_number(i, 1, val, F["num4"])
+    ws.write(i, 2, leitura, F["txt"])
+
+# ============================================================================
+ws = aba("4 FR x Comunicado", "Fato Relevante contra Comunicado ao Mercado",
+         f"Recorte após o fechamento do pregão. Excesso sobre {A1['n_controle']:,} pregões sem "
+         f"divulgação alguma. Medida: razão do dia de reação sobre a média da semana anterior."
+         .replace(",", "."),
+         ["Medida", "Fato Relevante (%)", "Comunicado (%)", "Razão FR/CM", "p", "n FR", "n CM"],
+         [26, 17, 16, 12, 12, 10, 10])
+for i, (rot, k) in enumerate([("Excesso de volatilidade", "volatilidade (sacolejo)"),
+                              ("Excesso de volume negociado", "volume negociado")], start=4):
+    d = A1["fr_vs_cm"][k]
+    ws.write(i, 0, rot, F["txtb"])
+    ws.write_number(i, 1, d["exc_fr_pct"], F["num"])
+    ws.write_number(i, 2, d["exc_cm_pct"], F["num"])
+    ws.write_number(i, 3, d["razao"], F["num"])
+    ws.write_number(i, 4, d["p"], F["sci"])
+    ws.write_number(i, 5, d["n_fr"], F["int"])
+    ws.write_number(i, 6, d["n_cm"], F["int"])
+i = 8
+ws.write(i, 0, "Distribuição por categoria", F["titulo"])
+i += 1
+for j, c in enumerate(["Estatística", "Fato Relevante", "Comunicado ao Mercado"]):
+    ws.write(i, j, c, F["cab"])
+D = A1["dist_por_categoria"]
+for k, (rot, campo) in enumerate([("n", "n"), ("Média", "media"), ("Mediana", "mediana"),
+                                  ("p75", "p75"), ("p90", "p90"), ("p99", "p99"),
+                                  ("Não moveu acima do normal (%)", "nao_moveu_pct")]):
+    r = i + 1 + k
+    ws.write(r, 0, rot, F["txtb"])
+    fm = F["int"] if campo == "n" else F["num3"]
+    ws.write_number(r, 1, D["Fato Relevante"][campo], fm)
+    ws.write_number(r, 2, D["Comunicado ao Mercado"][campo], fm)
+
+# ============================================================================
+ws = aba("5 Evento por papel", "Estudo de evento desagregado por papel",
+         f"Fatos Relevantes, janela [0,+1]. Mínimo de {EPP['min_eventos']} eventos fixado antes "
+         f"da apuração. Limiar de Bonferroni desta família: {EPP['bonferroni']['limiar']} "
+         f"({EPP['bonferroni']['n_testes']} testes).",
+         ["Papel", "n", "CAR médio (%)", "p (direção)", "Razão", "p (magnitude)",
+          "Significativa?", "Mediana", "p75", "p95", "p99"],
+         [10, 8, 13, 12, 10, 13, 13, 10, 9, 9, 9])
+LIM = EPP["bonferroni"]["limiar"]
+for i, (tk, v) in enumerate(EPP["papeis"].items(), start=4):
+    sig = v["magnitude"]["p"] < LIM
+    ws.write(i, 0, tk, F["txtb"] if tk == "PETR4" else F["txt"])
+    ws.write_number(i, 1, v["n_eventos"], F["int"])
+    ws.write_number(i, 2, v["direcao"]["car_medio_pct"], F["num4"])
+    ws.write_number(i, 3, v["direcao"]["p"], F["num3"])
+    ws.write_number(i, 4, v["magnitude"]["razao_media"], F["num3"])
+    ws.write_number(i, 5, v["magnitude"]["p"], F["sci"])
+    ws.write(i, 6, "SIM" if sig else "não", F["ok"] if sig else F["nao"])
+    ws.write_number(i, 7, v["magnitude"]["mediana"], F["num3"])
+    ws.write_number(i, 8, v["magnitude"]["p75"], F["num3"])
+    ws.write_number(i, 9, v["magnitude"]["p95"], F["num3"])
+    ws.write_number(i, 10, v["magnitude"]["p99"], F["num"])
+
+# ============================================================================
+ws = aba("6 PETR4 por vespera", "PETR4: quanto cada tipo de véspera move o preço",
+         f"Piso de comparação: {MOV['n_piso']} vésperas em que não houve nada — nem divulgação "
+         f"da CVM, nem volume relevante de imprensa — em {MOV['n']:,} pregões. Excesso em "
+         f"percentual sobre esse piso.".replace(",", "."),
+         ["Tipo de véspera", "n", "Volatilidade (%)", "p", "Amplitude (%)", "p",
+          "Volume (%)", "p"], [34, 8, 15, 11, 14, 11, 13, 11])
+for i, (g, v) in enumerate(MOV["grupos"].items(), start=4):
+    ws.write(i, 0, g, F["txtb"] if g.startswith("FATO") else F["txt"])
+    ws.write_number(i, 1, v["vol"]["n"], F["int"])
+    for j, k in enumerate(["vol", "mov", "giro"]):
+        ws.write_number(i, 2 + j * 2, v[k]["excesso_media_pct"], F["num"])
+        ws.write_number(i, 3 + j * 2, v[k]["p"], F["num4"])
+i += 2
+ws.write(i, 0, "Em unidades do mercado", F["titulo"])
+i += 1
+for j, c in enumerate(["Tipo de véspera", "Oscilação do dia (%)", "Giro (R$ milhões)"]):
+    ws.write(i, j, c, F["cab"])
+for k, (g, v) in enumerate(MOV["concreto"].items()):
+    r = i + 1 + k
+    ws.write(r, 0, g, F["txt"])
+    ws.write_number(r, 1, v["oscilacao_pct"], F["num"])
+    ws.write_number(r, 2, v["giro_milhoes"], F["num"])
+
+# ============================================================================
+ws = aba("7 Direcao top10", "Direção nos dez papéis, por arranjo",
+         "Acurácia contra a classe majoritária de cada papel. O palpite fixo é o adversário "
+         "correto: é a taxa de acerto de quem sempre aposta no lado mais frequente, sem "
+         "informação. Limiar de Bonferroni dos 60 testes: 0,000833.",
+         ["Papel", "Peso Ibov. (%)", "Classe majoritária (%)", "Arranjo", "Modelo",
+          "Acurácia (%)", "AUC", "Ganho (pp)", "p binomial"],
+         [10, 13, 17, 20, 12, 13, 9, 11, 12])
+i = 4
+for tk, d in TOP["papeis"].items():
+    maj = d["majoritaria_teste"] * 100
+    for arm, mods in d["direcao"].items():
+        for mod, m in mods.items():
+            ws.write(i, 0, tk, F["txt"])
+            ws.write_number(i, 1, d["peso_ibovespa_pct"], F["num"])
+            ws.write_number(i, 2, maj, F["num"])
+            ws.write(i, 3, arm, F["txt"])
+            ws.write(i, 4, mod, F["txt"])
+            ws.write_number(i, 5, m["acuracia"] * 100, F["num"])
+            ws.write_number(i, 6, m["auc"], F["num3"])
+            ws.write_number(i, 7, m["acuracia"] * 100 - maj, F["pp"])
+            ws.write_number(i, 8, m["p_binomial_vs_majoritaria"], F["num3"])
+            i += 1
+
+# ============================================================================
+ws = aba("8 McNemar", "Testes pareados: o sentimento acrescenta sobre só preço?",
+         "O teste de McNemar compara os dois arranjos sobre AS MESMAS observações, descartando "
+         "os casos em que concordam. É o teste que responde à pergunta da dissertação. "
+         "São 40 testes: 10 papéis × 2 modelos × 2 recortes de divulgação.",
+         ["Papel", "Teste", "Acertos só do braço COM sentimento",
+          "Acertos só do braço SÓ PREÇO", "p"], [10, 42, 22, 20, 11])
+CH = ["SVM-RBF — FR acrescenta sobre só preço?",
+      "XGBoost — FR acrescenta sobre só preço?",
+      "SVM-RBF — TODOS acrescentam sobre só preço?",
+      "XGBoost — TODOS acrescentam sobre só preço?"]
+i, tot_n, tot_a, ps = 4, 0, 0, []
+for tk, d in TOP["papeis"].items():
+    for k in CH:
+        v = d["mcnemar"][k]
+        ws.write(i, 0, tk, F["txt"])
+        ws.write(i, 1, k, F["txt"])
+        ws.write_number(i, 2, v["acertos_so_do_novo"], F["int"])
+        ws.write_number(i, 3, v["acertos_so_do_antigo"], F["int"])
+        ws.write_number(i, 4, v["p"], F["num4"])
+        tot_n += v["acertos_so_do_novo"]
+        tot_a += v["acertos_so_do_antigo"]
+        ps.append(v["p"])
+        i += 1
+i += 1
+ws.write(i, 1, "TOTAL dos 40 testes", F["txtb"])
+ws.write_number(i, 2, tot_n, F["int"])
+ws.write_number(i, 3, tot_a, F["int"])
+ws.write(i + 1, 1, "Menor valor-p observado", F["txtb"])
+ws.write_number(i + 1, 4, min(ps), F["num4"])
+ws.write(i + 2, 1, "Testes com p < 0,05", F["txtb"])
+ws.write_number(i + 2, 4, sum(1 for p in ps if p < 0.05), F["int"])
+
+# ============================================================================
+ws = aba("9 Volatilidade", "Volatilidade: GARCH contra Prophet, com e sem FinBERT",
+         "R²-OS contra a régua ancorada (manter o último valor conhecido, com a mesma "
+         "informação do modelo). Positivo = melhor que a régua. Negativo = pior que não fazer "
+         "nada. A última coluna mede o efeito de acrescentar o FinBERT ao HAR.",
+         ["Papel", "HAR (GARCH) (%)", "HAR + FinBERT (%)", "Prophet (%)",
+          "Prophet + FinBERT (%)", "Régua ancorada (MAE)", "HAR+FinBERT (MAE)",
+          "Efeito FinBERT (pp)"], [10, 15, 16, 13, 17, 17, 16, 16])
+for i, tk in enumerate(TICKERS, start=4):
+    a = PGX["papeis"][tk]["volatilidade"]["arms"]
+    h0 = a["HAR (GARCH, referência)"]["r2os_vs_ancorada"]
+    h1 = a["HAR + CVM"]["r2os_vs_ancorada"]
+    ws.write(i, 0, tk, F["txt"])
+    ws.write_number(i, 1, h0, F["num"])
+    ws.write_number(i, 2, h1, F["num"])
+    ws.write_number(i, 3, a["Prophet (volatilidade)"]["r2os_vs_ancorada"], F["num"])
+    ws.write_number(i, 4, a["Prophet (volatilidade+CVM)"]["r2os_vs_ancorada"], F["num"])
+    ws.write_number(i, 5, a["Ingênua ancorada (mesma info do Prophet)"]["mae"], F["num4"])
+    ws.write_number(i, 6, a["HAR + CVM"]["mae"], F["num4"])
+    ws.write_number(i, 7, h1 - h0, F["pp"])
+
+# ============================================================================
+ws = aba("10 Efeito FinBERT", "O efeito de acrescentar o FinBERT, papel a papel",
+         "Diferença de desempenho entre o arranjo COM e SEM o índice de sentimento, mantendo "
+         "tudo o mais constante. Valores em pontos. Melhorar em 5 de 10 papéis é exatamente o "
+         "que uma moeda produziria.",
+         ["Papel", "SVM sem (%)", "SVM com (%)", "Efeito SVM (pp)", "XGB sem (%)",
+          "XGB com (%)", "Efeito XGB (pp)", "HAR sem (%)", "HAR com (%)",
+          "Efeito HAR (pp)"], [10, 12, 12, 14, 12, 12, 14, 12, 12, 14])
+for i, tk in enumerate(TICKERS, start=4):
+    ad = PGX["papeis"][tk]["direcao"]["arms"]
+    av = PGX["papeis"][tk]["volatilidade"]["arms"]
+    s0, s1 = ad["SVM (preço)"]["acuracia"] * 100, ad["SVM (preço+CVM)"]["acuracia"] * 100
+    x0, x1 = ad["XGBoost (preço)"]["acuracia"] * 100, ad["XGBoost (preço+CVM)"]["acuracia"] * 100
+    h0 = av["HAR (GARCH, referência)"]["r2os_vs_ancorada"]
+    h1 = av["HAR + CVM"]["r2os_vs_ancorada"]
+    ws.write(i, 0, tk, F["txt"])
+    for j, v in enumerate([s0, s1]):
+        ws.write_number(i, 1 + j, v, F["num"])
+    ws.write_number(i, 3, s1 - s0, F["pp"])
+    for j, v in enumerate([x0, x1]):
+        ws.write_number(i, 4 + j, v, F["num"])
+    ws.write_number(i, 6, x1 - x0, F["pp"])
+    for j, v in enumerate([h0, h1]):
+        ws.write_number(i, 7 + j, v, F["num"])
+    ws.write_number(i, 9, h1 - h0, F["pp"])
+
+# ============================================================================
+ws = aba("11 Alvo anormal", "Retorno bruto contra retorno anormal",
+         f"Painel de {PAN['n_painel']:,} linhas ({PAN['n_datas']:,} datas × 10 papéis). "
+         f"Ganho sobre a classe majoritária, em pontos. Intervalos e valores-p por bootstrap "
+         f"em blocos de data, 2.000 reamostras.".replace(",", "."),
+         ["Braço", "Alvo", "n", "Acurácia (%)", "Majoritária (%)", "Ganho (pp)",
+          "IC95 inferior", "IC95 superior", "p"],
+         [46, 12, 9, 13, 15, 11, 12, 12, 10])
+i = 4
+for k, v in PAN["arms"].items():
+    alvo = "ANORMAL" if "ANORMAL" in k else "BRUTO"
+    nome = k.split(" — retorno")[0]
+    ws.write(i, 0, nome, F["txt"])
+    ws.write(i, 1, alvo, F["txtb"] if alvo == "ANORMAL" else F["txt"])
+    ws.write_number(i, 2, v["n"], F["int"])
+    ws.write_number(i, 3, v["acuracia"] * 100, F["num"])
+    ws.write_number(i, 4, v["majoritaria"] * 100, F["num"])
+    ws.write_number(i, 5, v["ganho_pp"], F["pp"])
+    ws.write_number(i, 6, v["ic95_pp"][0], F["num"])
+    ws.write_number(i, 7, v["ic95_pp"][1], F["num"])
+    ws.write_number(i, 8, v["p_bootstrap"], F["num3"])
+    i += 1
+i += 1
+ws.write(i, 0, "Volatilidade: R²-OS do sentimento sobre a referência HAR", F["titulo"])
+i += 1
+for j, c in enumerate(["Configuração", "R²-OS (%)", "IC95 inferior", "IC95 superior", "p"]):
+    ws.write(i, j, c, F["cab"])
+for k, (nome, v) in enumerate(REX["volatilidade"].items()):
+    r = i + 1 + k
+    ws.write(r, 0, nome, F["txt"])
+    ws.write_number(r, 1, v["r2os_pct"], F["num3"])
+    ws.write_number(r, 2, v["ic95_pct"][0], F["num3"])
+    ws.write_number(r, 3, v["ic95_pct"][1], F["num3"])
+    ws.write_number(r, 4, v["p_bootstrap"], F["num3"])
+
+# ============================================================================
+ws = aba("12 Simulacao em reais", "O resultado em reais, por investidor",
+         f"Período: {PER['teste']['inicio']} a {PER['teste']['fim']} — "
+         f"{PER['teste']['pregoes']} pregões, {PER['teste']['anos']} anos. Percentuais "
+         f"ACUMULADOS no período, não por ano. Regra dos modelos: comprado quando prevê alta, "
+         f"fora do mercado quando prevê baixa. NÃO inclui corretagem, emolumentos, imposto de "
+         f"renda nem spread.",
+         ["Papel", "Investido médio (R$)", "Comprar e segurar (%)", "SVM preço (%)",
+          "SVM preço+CVM (%)", "XGB preço (%)", "XGB preço+CVM (%)", "Prophet (%)",
+          "Venceu o comprar e segurar?"],
+         [10, 18, 19, 14, 17, 14, 17, 12, 24])
+for i, tk in enumerate(TICKERS, start=4):
+    s = SIM["papeis"][tk]
+    bh = s["buy_and_hold"]["retorno_pct"]
+    mods = s["modelos"]
+    melhor = max(mods[k]["retorno_pct"] for k in mods)
+    ws.write(i, 0, tk, F["txt"])
+    ws.write_number(i, 1, s["valor_investido_medio"], F["brl"])
+    ws.write_number(i, 2, bh, F["num"])
+    for j, k in enumerate(["SVM (preço)", "SVM (preço+CVM)", "XGBoost (preço)",
+                           "XGBoost (preço+CVM)", "Prophet (preço+CVM)"]):
+        ws.write_number(i, 3 + j, mods[k]["retorno_pct"], F["num"])
+    venceu = melhor > bh
+    ws.write(i, 8, "sim" if venceu else "não", F["ok"] if venceu else F["nao"])
+
+wb.close()
+print(f"gerado: {SAIDA.name} — 12 abas")

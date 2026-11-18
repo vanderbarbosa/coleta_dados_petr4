@@ -4,6 +4,10 @@
 
 | Arquivo | O que é |
 |---|---|
+| `Apresentacao_PosJulho_Estrutura_Julho.pptx` | **A APRESENTAR** — o pós-julho **na estrutura de julho** (Introdução → Fundamentação → Trabalhos Relacionados → Método → Resultados → Conclusões → Cronograma), **53 slides, 10 gráficos** |
+| `03_RELATORIO_DETALHADO_POS_JULHO.docx` | **LER ANTES** — o relatório detalhado: 25 tabelas, 10 gráficos, e em cada resultado "como ler" e "o que dizer no seminário" |
+| `04_RESULTADOS_POS_JULHO.xlsx` | a planilha, 12 abas com todas as tabelas completas |
+| `graficos/` | os 10 gráficos em PNG |
 | `Apresentacao_Novidades_Novembro2026.pptx` | **APRESENTAR ESTA AGORA** — só as novidades, **44 slides**, para validação dos orientadores |
 | `gerar_apresentacao_novidades.py` | gera o deck das novidades a partir do completo |
 | `Apresentacao_Seminario_Novembro2026.pptx` | a apresentação completa, **78 slides** — para depois de validadas as novidades |
@@ -19,11 +23,26 @@ Para regerar tudo:
 
 ```
 python ../CVM/31_estudo_evento_por_papel.py   # recorte por papel, p/ o Artigo 2
+python _gerar_graficos.py                     # os 10 PNG — rode ANTES do relatório e do deck
+python _gerar_planilha.py                     # a planilha de 12 abas
+python gerar_relatorio.py                     # o relatório detalhado
+python gerar_apresentacao_estrutura_julho.py  # o deck na estrutura de julho
 python gerar_apresentacao.py                  # deck completo (78)
 python gerar_apresentacao_novidades.py        # deck das novidades (44) - depende do completo
 python _gerar_guia.py                         # lê o deck completo, então rode depois dele
 python _gerar_nota_orientadores.py
 ```
+
+## As três apresentações, e qual usar
+
+| Deck | Slides | Organização | Para quê |
+|---|---|---|---|
+| **`Apresentacao_PosJulho_Estrutura_Julho.pptx`** | **53** | **estrutura de julho**, com gráficos | **o que apresentar** |
+| `Apresentacao_Novidades_Novembro2026.pptx` | 44 | por bloco de novidade, sem gráficos | versão anterior, superada |
+| `Apresentacao_Seminario_Novembro2026.pptx` | 78 | julho + novidades integradas | para depois de validadas as novidades |
+
+O deck de 53 slides **supera** o de 44: mesmo conteúdo, mas organizado nas seções
+de julho, como pedido, e com os dez gráficos embutidos.
 
 ## Qual apresentação usar
 
