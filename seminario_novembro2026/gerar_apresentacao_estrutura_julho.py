@@ -332,20 +332,26 @@ N.add_tabela(
          f"±2,9 pontos — e nenhum efeito medido na pesquisa chega perto de 2,9 pontos.")
 
 N.novo_conteudo(
-    "O alvo mudou: retorno anormal",
-    [("A inconsistência que encontramos em nós mesmos",
-      "o estudo de evento sempre descontou o Ibovespa, mas os experimentos de aprendizado de "
-      "máquina vinham prevendo o retorno BRUTO — que é cerca de metade movimento de mercado."),
-     ("Por que isso é pedir a coisa errada",
-      "um comunicado da Petrobras explica o que acontece com a Petrobras. Pedir que ele preveja o "
-      "movimento bruto é pedir que ele preveja a bolsa inteira."),
+    "A medição do alvo: também sobre o retorno anormal",
+    [("O que NÃO mudou — e convém dizer primeiro",
+      "o objetivo sempre foi a direção da PETR4, do ATIVO. Prever o índice nunca foi objetivo "
+      "desta pesquisa, em nenhum experimento."),
+     ("A inconsistência que encontramos em nós mesmos",
+      "o estudo de evento descontava o Ibovespa; os experimentos de aprendizado de máquina "
+      "avaliavam o acerto sobre o retorno BRUTO. As duas metades mediam coisas diferentes."),
+     ("Por que isso importa para a MEDIÇÃO",
+      "o retorno de qualquer ação tem uma parcela que acompanha o mercado. Avaliado sobre o "
+      "retorno bruto, parte do acerto vem de movimento do índice — que nenhum comunicado da "
+      "empresa poderia antecipar."),
      ("A correção",
-      "prever o retorno ANORMAL: R − (α + β·R_Ibovespa), com α e β estimados SÓ no treino."),
+      "avaliar o mesmo alvo também sobre o retorno ANORMAL: R − (α + β·R_Ibovespa), com α e β "
+      "estimados SÓ no treino. A pergunta continua a mesma; muda o que se desconta antes de "
+      "julgar o acerto."),
      ("O efeito, adiantado aqui",
-      "inverteu o sinal dos resultados — de 0 braços positivos para 5 de 8. Nenhum significativo, "
-      "mas os modelos deixaram de ser ativamente piores que o palpite fixo.")],
+      "inverteu o sinal dos resultados — de 0 braços positivos para 5 de 8. Nenhum significativo. "
+      "O resultado principal continua sendo o do retorno bruto, que é o objetivo declarado.")],
     depois_de="A janela de teste, e por que começa onde começa",
-    sz_label=16, sz_desc=14, space=13)
+    sz_label=15, sz_desc=13, space=9)
 
 # ============================================================================
 #  6) RESULTADOS
@@ -810,7 +816,7 @@ MANTER = [
     "O desenho: apenas o que foi divulgado após o fechamento",
     "De um ativo para dez",
     "A janela de teste, e por que começa onde começa",
-    "O alvo mudou: retorno anormal",
+    "A medição do alvo: também sobre o retorno anormal",
     "Resultados",
     "O estudo de evento: direção e magnitude",
     "A leitura do estudo de evento",

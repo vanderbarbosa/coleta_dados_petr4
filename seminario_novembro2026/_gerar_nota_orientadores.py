@@ -308,10 +308,13 @@ num_item("**O relógio da CVM** — o método de obtenção da hora oficial de e
 num_item("**De um ativo para dez** — o critério de seleção (peso na carteira teórica do Ibovespa, "
          "restrito aos papéis já cobertos), os dez escolhidos, e a declaração expressa dos cinco "
          "papéis de peso que ficaram fora por ausência de coleta.")
-num_item("**O alvo mudou: retorno anormal** — a identificação de que os experimentos de "
-         "aprendizado de máquina vinham prevendo retorno bruto enquanto o estudo de evento já "
-         "descontava o índice, e a correção pelo modelo de mercado com α e β estimados somente "
-         "em treino. Os betas estimados são reportados.")
+num_item("**A medição do alvo: também sobre o retorno anormal** — a identificação de uma "
+         "inconsistência interna de medição, não de objetivo: o estudo de evento descontava o "
+         "índice e os experimentos de aprendizado de máquina avaliavam o acerto sobre o retorno "
+         "bruto, de sorte que as duas metades da pesquisa mediam grandezas distintas. O objetivo "
+         "permanece a direção do ativo; passou-se a avaliá-lo também com o movimento do índice "
+         "descontado, por modelo de mercado com α e β estimados somente em treino. Os betas "
+         "estimados são reportados.")
 num_item("**Rigor estatístico** — o adversário correto (classe majoritária por papel), Bonferroni "
          "sobre a família acumulada de 132 testes, bootstrap em blocos de data, e a régua "
          "ancorada construída para a comparação com o Prophet.")

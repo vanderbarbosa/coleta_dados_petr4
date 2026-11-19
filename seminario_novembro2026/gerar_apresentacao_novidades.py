@@ -268,7 +268,7 @@ MANTER = [
     "O que mudou desde julho",
     "A nova fonte: dados abertos da CVM",
     "De um ativo para dez — e por quê",
-    "O alvo mudou: retorno anormal",
+    "A medição do alvo: também sobre o retorno anormal",
     "Rigor estatístico: o que foi endurecido",
     "Por que 132 testes mudam a régua",
     "E a régua corrigida não derruba tudo — é isso que dá força à conclusão",

@@ -148,24 +148,29 @@ novo_conteudo(
     sz_label=16, sz_desc=13, space=9)
 
 novo_conteudo(
-    "O alvo mudou: retorno anormal",
-    [("O problema encontrado",
-      "o estudo de evento sempre descontou o Ibovespa pelo modelo de mercado, mas os experimentos "
-      "de Machine Learning vinham prevendo o retorno BRUTO — que é cerca de metade mercado."),
+    "A medição do alvo: também sobre o retorno anormal",
+    [("O que NÃO mudou — e convém dizer primeiro",
+      "o objetivo sempre foi a direção da PETR4, do ATIVO. Prever o índice nunca foi objetivo "
+      "desta pesquisa, em nenhum experimento."),
+     ("O problema encontrado",
+      "o estudo de evento descontava o Ibovespa pelo modelo de mercado, mas os experimentos de "
+      "Machine Learning avaliavam o acerto sobre o retorno BRUTO: as duas metades da pesquisa "
+      "mediam coisas diferentes."),
      ("A correção",
-      "prever o retorno ANORMAL: R − α − β·R_Ibovespa, com α e β estimados SÓ no treino."),
-     ("Por que importa",
-      "um comunicado da Petrobras explica o que acontece com a Petrobras, não o que acontece com a "
-      "bolsa inteira. Pedir que ele preveja a bolsa é pedir a coisa errada."),
+      "avaliar o mesmo alvo também sobre o retorno ANORMAL: R − α − β·R_Ibovespa, com α e β "
+      "estimados SÓ no treino."),
+     ("Por que importa para a MEDIÇÃO",
+      "o retorno de qualquer ação tem uma parcela que acompanha o mercado. Avaliado sobre o bruto, "
+      "parte do acerto vem de movimento do índice — que nenhum comunicado da empresa explicaria."),
      ("Os betas estimados, todos plausíveis",
       f"PETR4 {num(PAN['betas']['PETR4'], 2)} · BPAC11 {num(PAN['betas']['BPAC11'], 2)} · "
       f"BBAS3 {num(PAN['betas']['BBAS3'], 2)} · ITUB4 {num(PAN['betas']['ITUB4'], 2)} · "
       f"VALE3 {num(PAN['betas']['VALE3'], 2)} · ABEV3 {num(PAN['betas']['ABEV3'], 2)} "
       f"(defensiva, como se espera)."),
      ("O efeito, adiantado aqui",
-      "inverteu o sinal dos resultados — de 0 braços positivos para 5 de 8. Nenhum significativo, "
-      "mas os modelos deixaram de ser ativamente piores que o palpite fixo.")],
-    depois_de="De um ativo para dez — e por quê", sz_label=16, sz_desc=13, space=9)
+      "inverteu o sinal dos resultados — de 0 braços positivos para 5 de 8. Nenhum significativo. "
+      "O resultado principal continua sendo o do retorno bruto, que é o objetivo declarado.")],
+    depois_de="De um ativo para dez — e por quê", sz_label=15, sz_desc=12.5, space=7)
 
 novo_conteudo(
     "Rigor estatístico: o que foi endurecido",
@@ -185,7 +190,7 @@ novo_conteudo(
      ("A régua justa para cada modelo",
       "comparar o Prophet (que vê 21 pregões atrás) com uma régua que vê ontem é desleal. Criamos "
       "a “ingênua ancorada”: mesma informação, comparação leal.")],
-    depois_de="O alvo mudou: retorno anormal", sz_label=16, sz_desc=13, space=9)
+    depois_de="A medição do alvo: também sobre o retorno anormal", sz_label=16, sz_desc=13, space=9)
 
 # ============================================================================
 #  4) RESULTADOS DOS EXPERIMENTOS

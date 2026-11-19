@@ -361,21 +361,38 @@ caixa("**Um detalhe técnico que vale saber responder.** Cada ação tem o **seu
       "adversário. Não se pode juntar as dez e comparar com uma régua só — cada ação sobe numa "
       "proporção diferente dos dias, então cada uma tem um adversário diferente.")
 
-h2("4.4 · O alvo mudou: retorno anormal")
+h2("4.4 · A medição do alvo: também sobre o retorno anormal")
 
-par("**O erro que encontramos na nossa própria pesquisa.** O estudo de evento sempre descontou o "
-    "Ibovespa — ou seja, mediu quanto a ação se moveu **além** do que a bolsa inteira se moveu. "
-    "Mas os experimentos de Machine Learning vinham tentando prever o movimento **bruto** da ação, "
-    "que é cerca de metade movimento da bolsa.")
+caixa("**Comece por aqui, porque é o que evita um mal-entendido:** o objetivo da pesquisa sempre "
+      "foi a direção da **PETR4** — do ativo. **Prever o Ibovespa nunca foi objetivo desta "
+      "pesquisa, em nenhum experimento.** O que muda nesta seção não é o objetivo: é a **forma de "
+      "medir o acerto**.")
 
-par("**Por que isso é pedir a coisa errada.** Um comunicado da Petrobras explica o que acontece "
-    "com a **Petrobras**. Não explica se a bolsa brasileira vai subir porque o Fed falou algo. "
-    "Pedir que o comunicado preveja o movimento bruto é pedir que ele preveja a bolsa inteira.")
+par("**A inconsistência que encontramos na nossa própria pesquisa.** O estudo de evento sempre "
+    "descontou o Ibovespa — mediu quanto a ação se moveu **além** do que se esperaria dela dado o "
+    "movimento do mercado. Já os experimentos de Machine Learning avaliavam o acerto sobre o "
+    "movimento **bruto** da ação. As duas metades da pesquisa mediam, portanto, coisas "
+    "ligeiramente diferentes.")
 
-par("**A correção.** Passamos a prever o **retorno anormal**: o movimento da ação menos o que se "
-    "esperaria dela dado o movimento da bolsa. A fórmula é "
+par("**Por que isso importa para a medição.** O retorno de qualquer ação tem duas parcelas: a que "
+    "acompanha o mercado e a que é própria da companhia. Quando o acerto é medido sobre o retorno "
+    "bruto, parte dele vem de movimento do índice — e um comunicado da Petrobras não tem como "
+    "antecipar que o Fed vai falar alguma coisa. Essa parcela entra na conta sem que haja sinal "
+    "capaz de explicá-la.")
+
+par("**A correção.** Passamos a avaliar o mesmo alvo **também** sobre o **retorno anormal**: o "
+    "movimento da ação menos o que se esperaria dela dado o movimento da bolsa. A fórmula é "
     "**retorno anormal = retorno da ação − (α + β × retorno do Ibovespa)**, com α e β estimados "
     "**só** nos dados de treino, nunca nos de teste.")
+
+caixa("**A pergunta continua a mesma: a direção da PETR4.** Muda apenas o que se desconta antes "
+      "de julgar o acerto — e isso alinha os experimentos de Machine Learning ao estudo de "
+      "evento, que já descontava o índice desde o início.")
+
+caixa("**Qual é o resultado principal, então?** O da **direção sobre o retorno bruto** — porque é "
+      "literalmente o objetivo declarado da dissertação. O retorno anormal entra como **análise "
+      "de diagnóstico**, que ajuda a explicar parte dos resultados negativos, e não como "
+      "substituto do alvo.")
 
 par(f"**O β é o quanto a ação amplifica a bolsa**, e os valores estimados fazem sentido: "
     f"PETR4 {num(PAN['betas']['PETR4'], 2)} (amplifica), "

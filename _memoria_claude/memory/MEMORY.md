@@ -50,3 +50,4 @@
 - [Seminário novembro/2026](seminario-novembro2026.md) — orientadores ENCERRARAM os experimentos; seminário 26/11 e DEFESA em março/2027; deck de 78 slides + guia; 3 bugs de PPTX documentados
 - [Artigo 2: comparação por papel](artigo-2-comparacao-por-papel.md) — pedido dos orientadores (PETR4 × 5 ações); a dissociação se reproduz em 5 de 9, mas a cauda é heterogênea e a PETR4 é o extremo
 - [Três propostas de artigo (nov/2026)](tres-propostas-de-artigo-nov2026.md) — o tema 3 foi pedido como afirmação e os dados refutam; 40 McNemar pareados dão o melhor nulo da pesquisa; e há SEIS artigos candidatos para março
+- [O objetivo é o ativo, não o índice](objetivo-e-o-ativo-nao-o-indice.md) — CORREÇÃO: prever o Ibovespa nunca foi objetivo; o retorno anormal é refinamento de MEDIÇÃO, não mudança de alvo

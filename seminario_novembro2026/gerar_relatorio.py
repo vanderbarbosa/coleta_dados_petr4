@@ -95,8 +95,8 @@ tab("As quatro frentes abertas depois de julho e a crítica que cada uma endere�
       "a relevância passa a ser definida **por lei**, não pelo pesquisador"],
      ["Ampliação", f"de 1 para {A1['n_papeis']} papéis no estudo de evento, e 10 na modelagem",
       "o resultado deixa de depender de um ativo atípico"],
-     ["Novo alvo", "previsão do retorno **anormal**, descontando o Ibovespa",
-      "o modelo deixa de ser cobrado por prever o mercado inteiro"],
+     ["Medição do alvo", "avaliação também sobre o retorno **anormal**, descontando o Ibovespa",
+      "o acerto deixa de incluir a parcela de mercado, que nenhum sinal de empresa explica"],
      ["Rigor", "Bonferroni sobre 132 testes e bootstrap em blocos de data",
       "o resultado deixa de poder ser garimpado"]],
     larguras=[1.1, 2.6, 2.9])
@@ -136,13 +136,29 @@ par("**Por que foi testado.** Para verificar se o arranjo da pesquisa — GARCH 
     "se foi escolhido por hábito.")
 
 h1("2.3 Modelo de mercado e retorno anormal")
-par("**O problema que resolve.** Quando a PETR4 sobe 2%, parte disso é a Petrobras e parte é a "
-    "bolsa inteira subindo. Um comunicado da Petrobras explica a primeira parte, não a segunda. "
-    "Pedir que ele preveja o movimento bruto é pedir que ele preveja a bolsa.")
-par("**Como funciona.** Estima-se, usando **apenas os dados de treino**, o quanto aquele papel "
-    "costuma amplificar o índice. A fórmula é **retorno anormal = retorno da ação − (α + β × "
-    "retorno do Ibovespa)**. O que sobra é o movimento próprio da companhia.")
-tab("Os betas estimados — quanto cada papel amplifica a bolsa",
+caixa("**Antes de tudo, o que NÃO mudou: o objetivo.** A pesquisa sempre teve por alvo a direção "
+      "da **PETR4** — do ativo, nunca a do índice. Prever o Ibovespa jamais foi objetivo desta "
+      "pesquisa, nem em nenhum dos seus experimentos. O que a troca de alvo corrige **não é o "
+      "objetivo: é a forma de medir o acerto.**")
+par("**O que se observou.** O retorno de qualquer ação se decompõe em duas parcelas: a que "
+    "acompanha o mercado e a que é própria da companhia. Na PETR4 o β estimado é "
+    f"{num(PAN['betas']['PETR4'], 2)}, o que indica parcela de mercado grande.")
+par("**A consequência para a medição.** Avaliando o modelo sobre o retorno **bruto**, parte do "
+    "que ele acerta ou erra vem de movimento do índice — que nenhum comunicado da Petrobras "
+    "poderia antecipar. Essa parcela entra na conta do acerto sem que haja sinal capaz de "
+    "explicá-la.")
+par("**Como funciona a correção.** Estima-se, usando **apenas os dados de treino**, o quanto "
+    "aquele papel costuma acompanhar o índice. A fórmula é **retorno anormal = retorno da ação − "
+    "(α + β × retorno do Ibovespa)**. O que sobra é o movimento próprio da companhia.")
+caixa("**A pergunta continua a mesma — a direção da PETR4.** O que muda é o que se desconta antes "
+      "de julgar o acerto. E isso **alinha os experimentos de aprendizado de máquina ao estudo de "
+      "evento**, que já descontava o índice desde o início: antes da correção, as duas metades da "
+      "pesquisa mediam coisas diferentes.")
+caixa("**Qual é o resultado principal, então?** O da **direção da PETR4 sobre o retorno bruto** — "
+      "porque é literalmente o objetivo declarado da dissertação. O retorno anormal entra como "
+      "**análise de diagnóstico**, que ajuda a explicar parte dos resultados negativos, e não "
+      "como substituto do alvo.", fill="FFF2CC", borda="BF8F00")
+tab("Os betas estimados — quanto cada papel acompanha o índice",
     ["Papel", "β", "Leitura"],
     [["PETR4", num(PAN["betas"]["PETR4"], 2), "amplifica fortemente o índice"],
      ["BPAC11", num(PAN["betas"]["BPAC11"], 2), "amplifica"],
@@ -261,11 +277,15 @@ falar("se perguntarem por que o teste começa só em maio de 2024: **a base tem 
       "erro de ±4,1 para ±2,9 pontos — nenhum efeito medido na pesquisa chega perto de 2,9 "
       "pontos, então nem com o dobro de dias a conclusão mudaria.")
 
-h1("3.5 O alvo mudou para retorno anormal")
-par("Identificamos uma inconsistência interna: o estudo de evento sempre descontou o Ibovespa, "
-    "mas os experimentos de aprendizado de máquina vinham prevendo o retorno **bruto**, que é "
-    "cerca de metade movimento de mercado. Corrigido conforme a seção 2.3. O efeito dessa "
-    "correção está medido na seção 4.9.")
+h1("3.5 A medição do alvo: também sobre o retorno anormal")
+par("Identificamos uma **inconsistência interna entre as duas metades da pesquisa**: o estudo de "
+    "evento sempre descontou o Ibovespa, enquanto os experimentos de aprendizado de máquina "
+    "avaliavam o acerto sobre o retorno **bruto**. As duas metades mediam, portanto, coisas "
+    "ligeiramente diferentes.")
+par("**O alvo da pesquisa continua sendo a direção da PETR4** — e dos dez papéis, na extensão. "
+    "O que passou a ser feito foi avaliar o mesmo alvo **também** com o movimento do índice "
+    "descontado, conforme a seção 2.3, para que as duas metades da pesquisa passassem a medir a "
+    "mesma coisa. O efeito está na seção 4.9.")
 
 # ============================================================================
 parte("Parte 4 · Resultados")
@@ -637,9 +657,12 @@ caixa("**E aqui a honestidade obrigatória, que você deve dizer sem que ningué
 par("**E o painel não mudou nada.** Treinar um único modelo com as dez ações empilhadas, com "
     "efeito de ativo, deu resultado equivalente a treinar um modelo por ação. Mais dados "
     "correlacionados não acrescentam informação proporcional — as dez sobem e caem muito juntas.")
-falar("a troca de alvo foi uma **correção de uma inconsistência nossa**, não uma tentativa de "
-      "melhorar o número. O estudo de evento sempre descontou o Ibovespa; os modelos não "
-      "descontavam. Corrigido, o sinal se inverteu — mas nenhum braço alcança significância.")
+falar("isto foi uma **correção de uma inconsistência nossa de medição**, não uma mudança de "
+      "objetivo nem uma tentativa de melhorar o número. **O objetivo sempre foi a direção da "
+      "PETR4, nunca a do índice.** O que acontecia é que o estudo de evento descontava o Ibovespa "
+      "e os modelos não descontavam — as duas metades da pesquisa mediam coisas diferentes. "
+      "Alinhadas, o sinal se inverteu; mas nenhum braço alcança significância, e o resultado "
+      "principal continua sendo o do retorno bruto.")
 
 # ── 4.10 ───────────────────────────────────────────────────────────────────
 h1("4.10 O que isso dá em dinheiro, por investidor")
