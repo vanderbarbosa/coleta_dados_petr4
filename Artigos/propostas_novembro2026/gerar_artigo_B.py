@@ -23,7 +23,7 @@
 #
 #  Uso: python gerar_artigo_B.py
 # ==============================================================================
-from _art import Artigo, EV, A1, MOV, num, pval, pct
+from _art import Artigo, EV, JAN, A1, MOV, num, pval, pct
 
 A = Artigo()
 MAG = EV["magnitude"]
@@ -167,6 +167,7 @@ A.tab("Excesso sobre pregões sem divulgação na véspera",
         "—", pval(A1["gap"]["p"], rotulo=False)],
        ["**Direção (retorno médio)**", num(A1["dir"]["sem"], 5), num(A1["dir"]["com"], 5),
         "**nula**", pval(A1["dir"]["p"], rotulo=False)]],
+      esc="A1",
       larguras=[1.7, 1.3, 1.3, 1.1, 1.2],
       nota=f"Controle de {num(A1['n_controle'], 0)} pregões sem divulgação. As três primeiras "
            f"medidas são razões sobre a média da semana anterior; a direção é o retorno médio.")
@@ -186,6 +187,7 @@ A.tab("Fato Relevante contra Comunicado ao Mercado",
        ["Excesso de volume negociado", f"**{pct(QC['exc_fr_pct'], 2, True)}**",
         pct(QC["exc_cm_pct"], 2, True), f"**{num(QC['razao'], 2)}×**",
         pval(QC["p"], rotulo=False)]],
+      esc="A1",
       larguras=[2.0, 1.4, 1.2, 1.1, 1.2],
       nota=f"n = {num(VC['n_fr'], 0)} Fatos Relevantes e {num(VC['n_cm'], 0)} Comunicados na "
            f"medida de volatilidade. O valor-p testa a diferença entre as duas categorias.")
@@ -218,6 +220,7 @@ A.tab("Grandezas em unidades do mercado, com e sem divulgação na véspera",
         f"{num(CONC['volume']['com'], 2)} mi",
         f"**{pct(CONC['volume']['bruto_pct'], 1, True)}**",
         pval(CONC["volume"]["p"], rotulo=False)]],
+      esc="A1",
       larguras=[1.8, 1.4, 1.4, 1.1, 1.3])
 
 A.p(f"**Duas linhas merecem destaque.** O **salto na abertura** cresce "
@@ -246,6 +249,7 @@ A.tab("Distribuição da razão de magnitude, por categoria legal",
        ["**Não moveu acima do normal**",
         f"**{num(DPC['Fato Relevante']['nao_moveu_pct'], 1)}%**",
         f"**{num(DPC['Comunicado ao Mercado']['nao_moveu_pct'], 1)}%**"]],
+      esc="A1",
       larguras=[2.2, 1.6, 1.9],
       nota="Razão de 1,000 equivale ao comportamento da semana anterior do próprio papel. "
            "A última linha conta os eventos com razão igual ou inferior a 1,000.")
@@ -289,7 +293,9 @@ for g, v in MOV["grupos"].items():
                   + ("*" if v["giro"]["p"] < 0.05 else "")])
 A.tab("PETR4: excesso por tipo de véspera, sobre o piso de vésperas sem nada",
       ["Tipo de véspera", "n", "Volatilidade", "Amplitude", "Volume"],
-      _lin6, larguras=[2.5, 0.7, 1.3, 1.2, 1.1],
+      _lin6,
+      esc="PETR4",
+      larguras=[2.5, 0.7, 1.3, 1.2, 1.1],
       nota="* indica significância a 5%. 'Amplitude' é o valor absoluto da variação do fechamento.")
 
 A.p("**Resposta a Q4, e é um achado com conteúdo próprio: nenhum sinal isolado funciona.** Volume "
@@ -314,7 +320,9 @@ for jan in ["[0]", "[0,+1]", "[-1,+1]", "[0,+5]"]:
                  num(f["razao"] - c["razao"], 4)])
 A.tab("Razão de magnitude por retorno anormal padronizado, por janela de evento",
       ["Janela", "Fato Relevante", "p", "Comunicado", "p", "Diferença"],
-      _lin, larguras=[0.9, 1.2, 1.0, 1.0, 1.0, 1.0],
+      _lin,
+      esc="EV",
+      larguras=[0.9, 1.2, 1.0, 1.0, 1.0, 1.0],
       nota=f"Na janela principal, a diferença entre categorias é de {num(FRCM['dif'], 4)}, com "
            f"t = {num(FRCM['t'], 3)} e {pval(FRCM['p'])}. A razão decai de [0,+1] para [0,+5], "
            f"compatível com absorção em poucos pregões e não com deriva prolongada.")
@@ -323,6 +331,69 @@ A.p(f"**A concordância é significativa porque as duas medidas diferem em três
     f"normalização, amostra e remoção do fator de mercado. Que ambas ordenem Fato Relevante acima "
     f"de Comunicado, com {pval(FRCM['p'])} na segunda, afasta a hipótese de o resultado ser "
     f"artefato de uma escolha de medida.")
+
+A.h2("5.6.1 O que cada janela mede, e a decomposição dia a dia")
+A.p("As quatro janelas da tabela anterior não são variações de uma mesma medida: **cada uma "
+    "responde a uma pergunta distinta**, e é a convergência entre elas que sustenta o resultado "
+    "contra a crítica de janela escolhida a posteriori.")
+_PJ = JAN["papel_da_janela"]
+A.tab("O que cada janela de evento mede",
+      ["Janela", "Dias que entram", "Pergunta que responde"],
+      [[f"**{j}**" + (" (principal)" if j == "[0,+1]" else ""), _PJ[j]["dias"],
+        _PJ[j]["pergunta"]] for j in ["[0]", "[0,+1]", "[-1,+1]", "[0,+5]"]],
+      esc="EV", larguras=[1.2, 2.0, 3.2],
+      nota="A janela [0,+1] é adotada como principal porque a hora de entrega do documento não é "
+           "controlada pelo emissor do dado: um protocolo matinal é precificado no próprio "
+           "pregão e um vespertino apenas no seguinte. A janela que contém os dois casos é a "
+           "única que não condiciona o resultado à hora da divulgação.")
+
+A.caixa("**Distinção de leitura entre as duas colunas, exigida pela construção das medidas:** o "
+        "retorno anormal acumulado é uma **soma** sobre a janela e cresce em módulo com a sua "
+        "extensão; a razão de magnitude é uma **média por pregão** e, portanto, **dilui** quando "
+        "a janela se estende sobre pregões comuns. A queda de "
+        f"{num(JAN['por_categoria']['Fato Relevante']['razao_por_janela']['[0,+1]'], 4)} em "
+        f"[0,+1] para "
+        f"{num(JAN['por_categoria']['Fato Relevante']['razao_por_janela']['[0,+5]'], 4)} em "
+        "[0,+5] é efeito de diluição, não de atenuação do impacto ao longo da semana.")
+
+A.p("Por ser média por pregão, o conjunto das quatro janelas constitui um sistema linear que "
+    "admite solução para cada pregão isoladamente, sem reestimação de modelo:")
+_FRD = JAN["por_categoria"]["Fato Relevante"]["razao_por_dia"]
+_CMD = JAN["por_categoria"]["Comunicado ao Mercado"]["razao_por_dia"]
+A.tab("Razão de magnitude por pregão, isolada do sistema das quatro janelas",
+      ["Pregão", "Fato Relevante", "Comunicado ao Mercado", "Leitura"],
+      [["−1 (véspera)", num(_FRD["dia -1"], 4), num(_CMD["dia -1"], 4),
+        "estatisticamente indistinguível de pregão comum"],
+       ["0 (dia da divulgação)", num(_FRD["dia 0"], 4), num(_CMD["dia 0"], 4),
+        "excesso já presente"],
+       ["+1 (pregão seguinte)", f"**{num(_FRD['dia +1'], 4)}**", num(_CMD["dia +1"], 4),
+        "**máximo do Fato Relevante**"],
+       ["+2 a +5 (média)", num(_FRD["dias +2 a +5 (media)"], 4),
+        num(_CMD["dias +2 a +5 (media)"], 4), "retorno ao patamar comum"]],
+      esc=f"**Papéis:** as mesmas {JAN['n_companhias']} companhias da tabela anterior, a "
+          f"**PETR4** entre elas. **Amostra:** subconjunto com as quatro janelas completas — "
+          f"{num(JAN['por_categoria']['Fato Relevante']['n'], 0)} Fatos Relevantes e "
+          f"{num(JAN['por_categoria']['Comunicado ao Mercado']['n'], 0)} Comunicados ao Mercado.",
+      larguras=[1.6, 1.3, 1.6, 2.4],
+      nota="Identidades: dia +1 = 2×[0,+1] − [0]; véspera = 3×[−1,+1] − 2×[0,+1]; média de +2 a "
+           "+5 = (6×[0,+5] − 2×[0,+1]) ÷ 4. Calculadas no subconjunto comum, condição para a "
+           "validade das identidades. A rotina confere as quatro razões médias contra os valores "
+           "reportados na tabela anterior antes de gravar; a maior divergência é de 0,0008. "
+           "Fonte: CVM/33_janelas_do_evento.py.")
+
+A.p(f"**Três leituras decorrem da decomposição.** Primeira: a véspera do Fato Relevante marca "
+    f"{num(_FRD['dia -1'], 4)}, sem excesso apreciável — não há evidência de vazamento "
+    f"sistemático anterior à divulgação, que é exatamente o que a janela [−1,+1] testa. Segunda: "
+    f"o máximo não ocorre no dia da divulgação ({num(_FRD['dia 0'], 4)}) e sim no pregão seguinte "
+    f"({num(_FRD['dia +1'], 4)}), ordenamento previsto pelo horário de entrega e que justifica a "
+    f"escolha de [0,+1]. Terceira: de +2 a +5 a razão retorna a "
+    f"{num(_FRD['dias +2 a +5 (media)'], 4)} — o excesso se esgota em dois pregões, sem deriva "
+    f"prolongada, que é o que a janela [0,+5] testa.")
+
+A.caixa("**O ordenamento inverso no Comunicado ao Mercado corrobora o mecanismo.** Nele o máximo "
+        f"está no dia 0 ({num(_CMD['dia 0'], 4)}) e não em +1 ({num(_CMD['dia +1'], 4)}), "
+        "compatível com a sua distribuição horária menos concentrada após o fechamento. A "
+        "inversão entre as duas categorias é prevista pelo desenho e não foi imposta a ele.")
 
 A.p("E a medida padronizada expõe a cauda com mais nitidez, por descontar o movimento do mercado:")
 _lin3 = [["Mediana (p50)", f"**{num(CAUDA['p50'], 4)}**",
@@ -334,7 +405,10 @@ _lin3 = [["Mediana (p50)", f"**{num(CAUDA['p50'], 4)}**",
           "**quase oito vezes — é aqui que reside o efeito**"],
          ["Média", num(CAUDA["media"], 4), "puxada pela cauda, não representativa do caso típico"]]
 A.tab("Distribuição da razão padronizada dos Fatos Relevantes, janela [0,+1]",
-      ["Estatística", "Razão", "Interpretação"], _lin3, larguras=[1.3, 1.0, 4.3])
+      ["Estatística", "Razão", "Interpretação"], _lin3,
+      esc="**Papéis:** as 54 companhias do estudo de evento, a **PETR4** entre elas. "
+          "**Amostra:** só os Fatos Relevantes, janela [0,+1], sem recorte de horário.",
+      larguras=[1.3, 1.0, 4.3])
 
 A.h2("5.7 Direção: nula também na medida padronizada")
 _lin2 = []
@@ -345,7 +419,9 @@ for jan in ["[0]", "[0,+1]", "[-1,+1]", "[0,+5]"]:
                   num(c["car_medio_pct"], 4), pval(c["p"], rotulo=False)])
 A.tab("Retorno anormal acumulado médio (%) por categoria legal e janela",
       ["Janela", "CAR Fato Relevante", "p", "CAR Comunicado", "p"],
-      _lin2, larguras=[1.0, 1.6, 1.0, 1.5, 1.0])
+      _lin2,
+      esc="EV",
+      larguras=[1.0, 1.6, 1.0, 1.5, 1.0])
 
 A.p(f"**Resposta a Q2: não.** No Fato Relevante os valores-p vão de "
     f"{num(DIR['[0,+1]']['Fato Relevante']['p'], 3)} a "
@@ -440,6 +516,7 @@ A.tab("Seções do artigo e situação do material",
        ["6 Discussão", "a escrever"],
        ["7 Limitações", "**pronto** — neste documento"],
        ["8 Conclusão", "a escrever"]],
+      esc="META",
       larguras=[2.3, 4.3],
       nota="Nenhuma execução de modelo está pendente. Cinco das oito seções já se escrevem a "
            "partir de material existente.")

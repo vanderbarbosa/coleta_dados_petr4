@@ -20,6 +20,8 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Pt, RGBColor, Inches
 
+from _escopo import escopo_de
+
 AQUI = Path(__file__).resolve().parent
 DADOS = AQUI.parent / "CVM" / "dados"
 SAIDA = AQUI / "01_GUIA_PARA_APRESENTAR.docx"
@@ -43,6 +45,7 @@ REX = jload("reexecucao_alvo_anormal.json")
 PER = jload("periodo_teste.json")
 FUN = jload("funil_de_dados.json")
 EPP = jload("estudo_evento_por_papel.json")
+JAN = jload("janelas_do_evento.json")      # as 4 janelas, decompostas dia a dia
 TICKERS = list(PGX["papeis"].keys())
 
 
@@ -158,7 +161,31 @@ def caixa(t):
     return p
 
 
-def tabela(cab, linhas, larguras=None):
+def linha_escopo(esc):
+    """Diz A QUE PAPEL OU PAPEIS a tabela se refere. Obrigatoria.
+
+    `esc="META"` e a unica forma de omitir, e declara de proposito que a tabela
+    nao traz dado de papel nenhum (cronograma, roteiro, glossario).
+    """
+    texto = escopo_de(esc)
+    if not texto:
+        return None
+    p = doc.add_paragraph()
+    p.paragraph_format.space_before = Pt(2)
+    p.paragraph_format.space_after = Pt(4)
+    for i, pedaco in enumerate(texto.split("**")):
+        if not pedaco:
+            continue
+        r = p.add_run(pedaco)
+        r.bold = (i % 2 == 1)
+        r.italic = True
+        r.font.size = Pt(8.5)
+        r.font.color.rgb = VINHO if (i % 2 == 1) else CINZA
+    return p
+
+
+def tabela(cab, linhas, esc, larguras=None):
+    linha_escopo(esc)
     t = doc.add_table(rows=1, cols=len(cab))
     t.style = "Table Grid"
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -311,6 +338,8 @@ tabela(["Onde usamos", "Nº de testes", "Limiar corrigido"],
         ["Estudo de evento por papel", "2 perguntas × 9 papéis = **18**",
          f"**{num(EPP['bonferroni']['limiar'], 6)}**"],
         ["Família acumulada da pesquisa", "**132**", f"**{num(0.05 / 132, 6)}**"]],
+       esc="**Papéis:** a primeira linha são os dez papéis da modelagem; a segunda, os nove do estudo de "
+       "evento desagregado; a terceira, a família acumulada da pesquisa. A **PETR4** entra nas três.",
        larguras=[2.3, 2.6, 1.7])
 
 par("**O que ele respondeu nos seus dados.** Nos 60 testes de direção apareceram **9** com "
@@ -375,6 +404,7 @@ tabela(["Etapa", "Total", "Fatos Relev.", "Comunicados", "O que foi exigido"],
          f"**{num(FUN['amostras_de_analise']['recorte_apos_o_fechamento']['fato_relevante'], 0)}**",
          f"**{num(FUN['amostras_de_analise']['recorte_apos_o_fechamento']['comunicado_ao_mercado'], 0)}**",
          "as duas exigências juntas"]],
+       esc="CVM",
        larguras=[1.5, 0.8, 1.0, 1.0, 2.3])
 
 caixa("**Atenção a isto, porque é uma armadilha de leitura.** As etapas **4a e 4b são duas "
@@ -490,6 +520,8 @@ tabela(["O que foi acrescentado", "Para que serve"],
          "sem isso a comparação era desleal com o Prophet"],  # noqa: E501
         ["**Palpite fixo por ação**",
          "cada ação julgada contra o seu próprio adversário, não contra 50%"]],
+       esc="**Papéis:** o rigor vale para os dez papéis da modelagem, **PETR4** incluída, e para as 54 "
+       "companhias do estudo de evento.",
        larguras=[2.3, 4.6])
 
 par("**E uma correção que fizemos em nós mesmos**, que convém mencionar porque mostra cuidado: "
@@ -516,7 +548,67 @@ tabela(["Pergunta", "O que medimos", "Resposta"],
          "quanto a ação oscila comparada a um dia normal",
          f"**{num(_mag['Fato Relevante']['razao'], 3)}×**, com p na casa de 10⁻⁵³ — sacode "
          f"{num((_mag['Fato Relevante']['razao'] - 1) * 100, 1)}% mais que o normal"]],
+       esc="EV",
        larguras=[1.9, 2.6, 2.4])
+
+h2("5.1.1 · As quatro janelas, e por que todas estão na tabela")
+
+par("Na tabela completa de resultados do estudo de evento cada linha traz uma **janela**: "
+    "**[0]**, **[0,+1]**, **[−1,+1]** e **[0,+5]**. A janela diz **quantos pregões ao redor do "
+    "comunicado entram na conta**. Elas não são variações decorativas: **cada uma responde a uma "
+    "pergunta diferente.**")
+
+_PJ = JAN["papel_da_janela"]
+tabela(["Janela", "Dias que entram", "A pergunta que responde"],
+       [[f"**{j}**" + (" ⟵ principal" if j == "[0,+1]" else ""), _PJ[j]["dias"],
+         _PJ[j]["pergunta"]] for j in ["[0]", "[0,+1]", "[-1,+1]", "[0,+5]"]],
+       esc="EV", larguras=[1.3, 2.0, 3.4])
+
+par("**Por que [0,+1] é a principal, e não por dar o número maior:** a CVM não controla a hora "
+    "da entrega. Um documento das 8h é precificado no mesmo dia; um das 17h50 só na manhã "
+    "seguinte. Esta janela contém a reação **nos dois casos**.")
+
+caixa("**A pegadinha de leitura, que vale decorar: o CAR é uma SOMA e a razão de magnitude é uma "
+      "MÉDIA POR DIA.** Janela maior acumula mais dias no CAR e o número cresce por construção. "
+      "Na razão, janela maior não acumula — **dilui**, porque entram dias comuns no meio. É por "
+      f"isso que a razão cai de "
+      f"{num(JAN['por_categoria']['Fato Relevante']['razao_por_janela']['[0,+1]'], 4)} em [0,+1] "
+      f"para {num(JAN['por_categoria']['Fato Relevante']['razao_por_janela']['[0,+5]'], 4)} em "
+      f"[0,+5]. **Não é o efeito enfraquecendo:** é a média sendo puxada por quatro dias normais.")
+
+_FRD = JAN["por_categoria"]["Fato Relevante"]["razao_por_dia"]
+_CMD = JAN["por_categoria"]["Comunicado ao Mercado"]["razao_por_dia"]
+par("E justamente porque é média por dia, as quatro janelas podem ser resolvidas **dia a dia**. "
+    "Nada foi reestimado — é aritmética sobre os mesmos números:")
+tabela(["Dia", "Fato Relevante", "Comunicado ao Mercado", "Leitura"],
+       [["**−1** (a véspera)", num(_FRD["dia -1"], 4), num(_CMD["dia -1"], 4),
+         "praticamente **um dia comum** — nada de vazamento"],
+        ["**0** (o dia do comunicado)", num(_FRD["dia 0"], 4), num(_CMD["dia 0"], 4),
+         "já sacode mais que o normal"],
+        ["**+1** (o pregão seguinte)", f"**{num(_FRD['dia +1'], 4)}**", num(_CMD["dia +1"], 4),
+         "**é aqui o pico do Fato Relevante**"],
+        ["**+2 a +5** (média)", num(_FRD["dias +2 a +5 (media)"], 4),
+         num(_CMD["dias +2 a +5 (media)"], 4), "voltou ao normal — **acabou**"]],
+       esc=f"**Papéis:** as mesmas {JAN['n_companhias']} companhias, a **PETR4** entre elas. "
+           f"**Amostra:** os eventos com as quatro janelas completas — "
+           f"{num(JAN['por_categoria']['Fato Relevante']['n'], 0)} Fatos Relevantes e "
+           f"{num(JAN['por_categoria']['Comunicado ao Mercado']['n'], 0)} Comunicados.",
+       larguras=[1.7, 1.3, 1.7, 2.3])
+
+par("**Três frases prontas, e todas as três se defendem:**")
+marc(f"**A véspera é um dia comum** ({num(_FRD['dia -1'], 4)}): não há vazamento. O preço se mexe "
+     f"quando o documento sai, não antes — e é isso que a janela [−1,+1] foi posta ali para "
+     f"testar.")
+marc(f"**O pico é no dia seguinte** ({num(_FRD['dia +1'], 4)}), não no dia do comunicado "
+     f"({num(_FRD['dia 0'], 4)}): é o que a hora de entrega prevê, e é a razão de [0,+1] ser a "
+     f"janela principal.")
+marc(f"**Em dois pregões acabou** ({num(_FRD['dias +2 a +5 (media)'], 4)} de +2 a +5): não há "
+     f"arrastamento — e é isso que a janela [0,+5] foi posta ali para testar.")
+
+caixa("**E a relevância das quatro juntas é uma só: robustez.** É a defesa contra *“você escolheu "
+      "a janela que dava o resultado que queria”*. A direção não aparece em **nenhuma** das "
+      "quatro; a magnitude aparece em **todas** as quatro. A conclusão não depende de escolha "
+      "nenhuma.", )
 
 par("**Um detalhe que você precisa saber responder, porque um examinador atento vai perguntar.** "
     "No *Comunicado ao Mercado* o valor-p da direção é **0,016** — abaixo de 5%. Isso não muda a "
@@ -550,6 +642,7 @@ tabela(["Medida", "Fato Relevante", "Comunicado ao Mercado", "Quantas vezes mais
          f"**+{num(A1['fr_vs_cm']['volume negociado']['exc_fr_pct'], 2)}%**",
          f"+{num(A1['fr_vs_cm']['volume negociado']['exc_cm_pct'], 2)}%",
          f"**{num(A1['fr_vs_cm']['volume negociado']['razao'], 2)}×**"]],
+       esc="A1",
        larguras=[2.2, 1.6, 2.0, 1.5])
 
 par("**O que dizer:** quando a empresa classifica o documento como Fato Relevante, a ação sacode "
@@ -570,6 +663,8 @@ tabela(["Percentil", "Razão", "O que significa na prática"],
         ["90% dos casos abaixo de", f"{num(EV['cauda']['p90'], 3)}×", "mais que o dobro"],
         ["99% dos casos abaixo de", f"**{num(EV['cauda']['p99'], 3)}×**",
          "**quase oito vezes — é aqui que o efeito vive**"]],
+       esc="**Papéis:** as 54 companhias do estudo de evento, a **PETR4** entre elas — não é um resultado "
+       "só da PETR4. **Amostra:** só os Fatos Relevantes, janela [0,+1].",
        larguras=[2.1, 1.1, 3.7])
 
 caixa("**A frase que resume, e é a tese do Artigo 1:** a presunção legal de relevância é "
@@ -598,6 +693,7 @@ tabela(["Tipo de noite", "Volatilidade", "Tamanho da variação", "Volume"],
          f"{num(abs(v['giro']['excesso_media_pct']), 1)}%"
          + ("  *" if v["giro"]["p"] < 0.05 else "")]
         for g, v in MOV["grupos"].items()],
+       esc="PETR4",
        larguras=[2.6, 1.4, 1.8, 1.2])
 nota("* indica significância a 5% (antes da correção de Bonferroni).")
 
@@ -633,6 +729,7 @@ tabela(["O que aconteceu", "Número"],
         ["Testes com p < 0,05 (o limiar ingênuo)", "9"],
         ["Falsos positivos esperados por puro acaso, a 5%", "cerca de 3"],
         ["**Testes que sobrevivem a Bonferroni** (limiar 0,000833)", "**ZERO**"]],
+       esc="TOP10",
        larguras=[4.6, 1.6])
 
 par("**E agora o detalhe que desarma qualquer otimismo sobre os 9:** a maioria deles é **pior** "
@@ -665,6 +762,8 @@ tabela(["Quem previu o tamanho do sacolejo", "Erro típico por dia", "R²-OS"],
          f"**+{num(_a['HAR + CVM']['r2os_vs_ancorada'], 1)}%**"],
         ["FinBERT + Prophet", num(_a["Prophet (volatilidade+CVM)"]["mae"], 4),
          f"−{num(abs(_a['Prophet (volatilidade+CVM)']['r2os_vs_ancorada']), 1)}%"]],
+       esc="**Papel:** **VALE3** apenas, tomada como exemplo por ser o maior R²-OS dos dez. A PETR4 e os "
+       "outros oito estão na planilha, aba 9.",
        larguras=[3.4, 1.9, 1.5])
 
 par("**Como explicar os 88,3%:** onde a régua erra 0,1958, o GARCH erra 0,0681 — **cerca de um "
@@ -718,6 +817,7 @@ tabela(["Modelo", "Alvo", "O FinBERT melhorou em", "Efeito médio nos 10"],
          f"{_mv('HAR (GARCH, referência)', 'HAR + CVM')} de 10", "−0,07 ponto"],
         ["Prophet", "volatilidade",
          f"{_mv('Prophet (volatilidade)', 'Prophet (volatilidade+CVM)')} de 10", "−0,70 ponto"]],
+       esc="TOP10",
        larguras=[1.8, 1.4, 2.0, 1.8])
 
 caixa("**“Melhorou em 5 de 10” é exatamente o que uma moeda produz.** Jogue uma moeda uma vez para "
@@ -764,6 +864,7 @@ tabela(["Ação", "Investido (médio)", "Comprar e segurar", "Melhor modelo"],
          else f"−{num(abs(SIM['papeis'][t]['buy_and_hold']['retorno_pct']), 1)}%",
          f"+{num(max(SIM['papeis'][t]['modelos'][k]['retorno_pct'] for k in ('SVM (preço+CVM)', 'XGBoost (preço+CVM)')), 1)}%"]
         for t in TICKERS],
+       esc="SIM",
        larguras=[1.0, 1.7, 1.8, 1.8])
 
 par(f"**Comprar e segurar venceu os modelos em {_nbh} dos 10 papéis.** O motivo é simples e vale "
@@ -789,6 +890,8 @@ tabela(["Tentativa", "O que foi feito", "Resultado"],
          "**piorou em 6 dos 7** com treino suficiente"],
         ["4 · Só dias com tom declarado", "descartar os pregões 100% neutros",
          "**8 dos 10 papéis** ficaram sem amostra"]],
+       esc="**Papéis:** a tentativa 1 foi feita **só na PETR4**, sobre o corpus de imprensa. As tentativas "
+       "2, 3 e 4, nos dez papéis da modelagem, PETR4 incluída.",
        larguras=[1.8, 2.6, 2.3])
 
 par("**O padrão das quatro, e é a conclusão metodológica da pesquisa:** cada filtro **troca sinal "
@@ -816,6 +919,7 @@ _best = max(_an, key=lambda x: x["ganho_pp"])
 tabela(["Alvo", "Ganho médio dos 8 arranjos", "Arranjos positivos", "Melhor arranjo"],
        [["Retorno BRUTO", f"−{num(abs(_mb), 2)} pp", "**0 de 8**", f"−{num(abs(max(x['ganho_pp'] for x in _br)), 2)} pp"],
         ["**Retorno ANORMAL**", f"**+{num(_ma, 2)} pp**", "**5 de 8**", f"**+{num(_best['ganho_pp'], 2)} pp**"]],
+       esc="PAINEL",
        larguras=[1.7, 2.2, 1.5, 1.7])
 
 par("**O que isso significa:** os modelos deixaram de ser **ativamente piores** que o palpite fixo "
@@ -861,6 +965,8 @@ tabela(["Pergunta", "Resposta", "Em que se apoia"],
         ["**Secundária 3** — o mercado precifica de forma assimétrica?",
          "**SIM**",
          "regressão quantílica: +261 bps no quantil dos piores dias (τ=0,05), p = 0,034"]],
+       esc="**Papéis:** a principal e a Secundária 1 apoiam-se nas 54 companhias do estudo de evento e nos "
+       "dez papéis da modelagem; as Secundárias 2 e 3, **somente na PETR4**.",
        larguras=[2.3, 2.1, 2.5])
 
 h2("6.2 · O veredito das hipóteses")
@@ -879,6 +985,8 @@ tabela(["Hipótese", "Veredito", "Por quê"],
         ["**H3** — há VIÉS DE NEGATIVIDADE",
          "**SUSTENTADA**",
          "o efeito concentra-se nos piores dias e enfraquece nos dias comuns"]],
+       esc="**Papéis:** a H1 foi testada nos dez papéis, PETR4 incluída; a H2, no estudo de evento (54 "
+       "companhias) e na PETR4; a **H3 é somente da PETR4**.",
        larguras=[2.3, 1.6, 3.0])
 
 caixa("**A H2 é a hipótese central da pesquisa, e a ressalva é obrigatória:** **antecipar não é o "
@@ -959,6 +1067,7 @@ tabela(["Etapa", "Quando"],
         ["7 · Revisão geral e formatação ABNT", "janeiro a fevereiro/2027"],
         ["8 · Entrega à comissão e agendamento", "fevereiro/2027"],
         ["9 · **DEFESA DA DISSERTAÇÃO**", "**março/2027**"]],
+       esc="META",
        larguras=[4.3, 2.3])
 
 par("**O que já está escrito:** os Capítulos 1 a 3 estão consolidados. O Capítulo 4 tem as seções "
@@ -1034,6 +1143,7 @@ tabela(["Bloco", "Slides", "Min."],
             "Mensagem central"), "3"],
         ["**Cronograma e defesa**", sl("Cronograma até a defesa", "Defesa prevista"), "1"],
         ["Encerramento", sl("Obrigado"), "0,5"]],
+       esc="META",
        larguras=[2.6, 3.1, 0.8])
 
 nota("Os números acima foram lidos do próprio arquivo da apresentação no momento em que este guia "
@@ -1141,6 +1251,7 @@ tabela(["Termo", "O que é, em uma frase"],
         ["**ISM**", "índice de sentimento do dia: as notícias do pregão resumidas em um número."],
         ["**Efeito de cauda**", "o efeito vem de uma minoria de casos extremos; o caso típico não "
                                 "mostra nada."]],
+       esc="META",
        larguras=[2.1, 4.5])
 
 doc.save(str(SAIDA))

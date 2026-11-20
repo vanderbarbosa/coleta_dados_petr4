@@ -102,7 +102,9 @@ for tk in ["PETR4", "VALE3", "ITUB4", "SBSP3", "BBDC4", "B3SA3"]:
                   num(d["majoritaria_teste"] * 100, 2) + "%"])
 A.tab("Papéis do estudo: peso no índice, contagem de divulgações e classe majoritária no teste",
       ["Papel", "Peso Ibov. (%)", "Fatos Relevantes", "Divulgações totais", "Classe majoritária"],
-      _rows, larguras=[0.9, 1.3, 1.4, 1.4, 1.5],
+      _rows,
+      esc="TOP10",
+      larguras=[0.9, 1.3, 1.4, 1.4, 1.5],
       nota="A classe majoritária é o adversário correto de qualquer classificador de direção: "
            "é a taxa de acerto de quem sempre aposta no lado mais frequente, sem informação.")
 
@@ -167,7 +169,9 @@ for tk, v in EPP["papeis"].items():
 A.tab("Estudo de evento por papel, Fatos Relevantes, janela do dia do evento e do seguinte",
       ["Papel", "n", "CAR médio (%)", "p (direção)", "Razão", "p (magnitude)",
        "Magnitude significativa?"],
-      _lin, larguras=[0.75, 0.5, 1.0, 0.85, 0.65, 0.95, 1.4],
+      _lin,
+      esc="EPP",
+      larguras=[0.75, 0.5, 1.0, 0.85, 0.65, 0.95, 1.4],
       nota=f"Limiar de Bonferroni: {num(LIM, 6)}. ABEV3 foi excluída por dispor de apenas "
            f"{EPP['nao_avaliaveis']['ABEV3']['n_eventos']} Fatos Relevantes, abaixo do mínimo de "
            f"{EPP['min_eventos']} fixado antes da apuração. O recorte reproduz o agregado do "
@@ -189,6 +193,7 @@ for tk in SIG:
                   num(v["p75"], 3), num(v["p95"], 3), num(v["p99"], 2)])
 A.tab("Distribuição da razão de magnitude, nos papéis com efeito significativo",
       ["Papel", "Média", "Mediana", "p75", "p95", "p99"], _lin2,
+      esc="**Papéis:** os papéis do estudo de evento desagregado com magnitude significativa após Bonferroni, **PETR4** entre eles. Janela [0,+1], só Fatos Relevantes.",
       larguras=[1.0, 0.9, 0.9, 0.9, 0.9, 0.9],
       nota="Razão de 1,000 equivale a um dia comum do próprio papel. Mediana abaixo de 1,000 "
            "significa que o evento típico move MENOS que um dia comum, e que a média é sustentada "
@@ -229,7 +234,9 @@ for tk in ["PETR4", "VALE3", "ITUB4", "SBSP3", "BBDC4", "B3SA3"]:
                   pct(vol, 1, sinal=True)])
 A.tab("Melhor arranjo de direção contra a classe majoritária, e R²-OS da volatilidade",
       ["Papel", "Classe majoritária", "Melhor arranjo", "Ganho", "R²-OS volatilidade"],
-      _lin3, larguras=[1.0, 1.4, 1.3, 1.0, 1.6],
+      _lin3,
+      esc="TOP10",
+      larguras=[1.0, 1.4, 1.3, 1.0, 1.6],
       nota="O R²-OS da volatilidade é medido contra a régua de manter o último valor conhecido com "
            "a mesma informação do modelo. Nenhum ganho direcional desta tabela é significativo; o "
            "conjunto completo de 60 testes nos dez papéis não produz nenhum resultado que "
@@ -299,6 +306,7 @@ A.tab("Seções do artigo e situação do material",
        ["6 Discussão", "a escrever"],
        ["7 Limitações", "**pronto** — neste documento"],
        ["8 Conclusão", "a escrever"]],
+      esc="META",
       larguras=[2.2, 4.4],
       nota="Cinco das oito seções já se escrevem a partir de material existente. Nenhuma execução "
            "de modelo está pendente.")

@@ -21,6 +21,7 @@ from pptx.dml.color import RGBColor
 from pptx.enum.text import MSO_AUTO_SIZE
 
 import _ppt as H   # toolkit do deck de julho (duplicate_slide, fill_definitions, ...)
+from _escopo import curto_de
 
 AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parent
@@ -191,7 +192,82 @@ def novo_conteudo(titulo, blocos, depois_de, nota=None, **kw):
     return slide
 
 
-def add_tabela(titulo, como_ler, cabecalho, linhas, depois_de, larguras=None,
+def faixa_escopo(slide, esc, top=1.32):
+    """Diz, no proprio slide, A QUE PAPEL OU PAPEIS os numeros se referem.
+
+    Um slide e visto sozinho na tela: sem esta faixa, a plateia nao tem como
+    saber se a tabela e da PETR4, dos dez papeis ou das 54 companhias da CVM.
+    `esc="META"` e a unica forma de omitir, e declara de proposito que o slide
+    nao traz dado de papel nenhum (cronograma, agenda, roteiro).
+    """
+    texto = curto_de(esc)
+    if not texto:
+        return None
+    # 1,32 e o piso seguro: um titulo de 32pt que quebra em DUAS linhas termina
+    # por volta de 1,29, e o bloco "Como ler" comeca em 1,62.
+    tb = slide.shapes.add_textbox(Inches(0.9), Inches(top), Inches(11.5), Inches(0.24))
+    tf = tb.text_frame
+    tf.word_wrap = True
+    r = tf.paragraphs[0].add_run()
+    r.text = texto
+    r.font.size = Pt(11.5)
+    r.font.bold = True
+    r.font.italic = True
+    r.font.color.rgb = VINHO
+    return tb
+
+
+def marca_escopo(slide, esc):
+    """Estampa o escopo num slide QUE JA EXISTE, sem saber o seu leiaute.
+
+    Serve para os slides herdados do deck de julho, cujo conteudo nao foi
+    montado aqui: calcula o espaco livre no pe do slide e, se nao houver,
+    acrescenta o escopo como paragrafo da caixa de texto mais baixa — que e
+    justamente a da fonte, onde o escopo deve mesmo ficar.
+    """
+    texto = curto_de(esc)
+    if not texto:
+        return None
+    ALTURA_SLIDE = 7.5
+    fundo = 0.0
+    mais_baixa = None
+    for sh in slide.shapes:
+        if sh.top is None or sh.height is None:
+            continue
+        base = Inches(sh.top).inches + Inches(sh.height).inches
+        if base > fundo:
+            fundo = base
+        if sh.has_text_frame and (mais_baixa is None
+                                  or Inches(sh.top).inches > Inches(mais_baixa.top).inches):
+            mais_baixa = sh
+    if ALTURA_SLIDE - fundo >= 0.30:
+        tb = slide.shapes.add_textbox(Inches(0.9), Inches(fundo + 0.04),
+                                      Inches(11.5), Inches(0.26))
+        par = tb.text_frame.paragraphs[0]
+        tb.text_frame.word_wrap = True
+    elif mais_baixa is not None:
+        par = mais_baixa.text_frame.add_paragraph()
+    else:
+        return None
+    r = par.add_run()
+    r.text = texto
+    r.font.size = Pt(11)
+    r.font.bold = True
+    r.font.italic = True
+    r.font.color.rgb = VINHO
+    return par
+
+
+def marca_escopo_por_titulo(titulo, esc):
+    i = idx_titulo(titulo)
+    if i < 0:
+        i = H.slide_index_by_text(prs, titulo)
+    if i < 0:
+        raise SystemExit(f"marca_escopo_por_titulo: slide nao encontrado: {titulo!r}")
+    return marca_escopo(prs.slides[i], esc)
+
+
+def add_tabela(titulo, como_ler, cabecalho, linhas, depois_de, esc, larguras=None,
                nota=None, destaque=None, top_tab=2.75, alt_tab=3.7, sz=13,
                size_titulo=32):
     """Slide com tabela nativa. `destaque` = indices (1-based) de linhas em negrito."""
@@ -200,6 +276,7 @@ def add_tabela(titulo, como_ler, cabecalho, linhas, depois_de, larguras=None,
     title = H.clear_body(slide)
     H.set_title_text(title, titulo)
     fmt_titulo(slide, size_titulo)
+    faixa_escopo(slide, esc)
     if como_ler:
         tb = slide.shapes.add_textbox(Inches(0.9), Inches(1.62), Inches(11.5), Inches(1.0))
         H.fill_definitions(tb.text_frame, [("Como ler", como_ler)],

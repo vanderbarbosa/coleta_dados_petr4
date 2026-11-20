@@ -19,6 +19,8 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Pt, RGBColor, Inches
 
+from _escopo import escopo_de
+
 AQUI = Path(__file__).resolve().parent
 DADOS = AQUI.parent / "CVM" / "dados"
 GRAF = AQUI / "graficos"
@@ -34,6 +36,7 @@ def jload(n):
 
 
 EV = jload("estudo_evento_resultado.json")
+JAN = jload("janelas_do_evento.json")      # as 4 janelas, decompostas dia a dia
 EPP = jload("estudo_evento_por_papel.json")
 A1 = jload("numeros_artigo1.json")
 MOV = jload("quanto_a_noticia_move.json")
@@ -232,20 +235,48 @@ def falar(t):
     return p
 
 
-def fig(nome, legenda, largura=6.3):
+def _linha_escopo(esc, antes=2, depois=4):
+    """A linha que diz A QUE PAPEL OU PAPEIS o numero se refere.
+
+    Obrigatoria em toda tabela e todo grafico. `esc="META"` e a unica forma de
+    omiti-la, e declara de proposito que a tabela nao traz dado de papel
+    nenhum (cronograma, glossario, lista de abas).
+    """
+    texto = escopo_de(esc)
+    if not texto:
+        return None
+    p = doc.add_paragraph()
+    p.paragraph_format.space_before = Pt(antes)
+    p.paragraph_format.space_after = Pt(depois)
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    for i, pedaco in enumerate(texto.split("**")):
+        if not pedaco:
+            continue
+        r = p.add_run(pedaco)
+        r.bold = (i % 2 == 1)
+        r.italic = True
+        r.font.size = Pt(8.5)
+        r.font.color.rgb = VINHO if (i % 2 == 1) else CINZA
+    return p
+
+
+def fig(nome, legenda, esc, largura=6.3):
     _fig[0] += 1
     doc.add_picture(str(GRAF / nome), width=Inches(largura))
     doc.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.space_after = Pt(10)
+    p.paragraph_format.space_after = Pt(2)
     r = p.add_run(f"Figura {_fig[0]} — {legenda}")
     r.italic = True
     r.font.size = Pt(9)
     r.font.color.rgb = CINZA
+    e = _linha_escopo(esc, antes=0, depois=10)
+    if e is not None:
+        e.alignment = WD_ALIGN_PARAGRAPH.CENTER
 
 
-def tab(legenda, cab, linhas, larguras=None, sz=9, nt=None):
+def tab(legenda, cab, linhas, esc, larguras=None, sz=9, nt=None):
     _tab[0] += 1
     if legenda:
         p = doc.add_paragraph()
@@ -254,6 +285,7 @@ def tab(legenda, cab, linhas, larguras=None, sz=9, nt=None):
         r = p.add_run(f"Tabela {_tab[0]} — {legenda}")
         r.bold = True
         r.font.size = Pt(9.5)
+    _linha_escopo(esc)
     t = doc.add_table(rows=1, cols=len(cab))
     t.style = "Table Grid"
     t.alignment = WD_TABLE_ALIGNMENT.CENTER

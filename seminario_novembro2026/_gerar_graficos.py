@@ -9,12 +9,15 @@
 #  Uso: python _gerar_graficos.py
 # ==============================================================================
 import json
+import textwrap
 from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
+
+from _escopo import curto_de  # noqa: E402
 
 AQUI = Path(__file__).resolve().parent
 DADOS = AQUI.parent / "CVM" / "dados"
@@ -57,21 +60,37 @@ def br(x, c=1):
     return f"{x:,.{c}f}".replace(",", "@").replace(".", ",").replace("@", ".")
 
 
-def rodape(fig, texto, y=-0.04):
-    """Nota abaixo da area do grafico.
+def _quebra(texto, largura=116):
+    return "\n".join(textwrap.wrap(texto, largura)) if texto else texto
 
-    Posta como texto da FIGURA, nunca como anotacao dentro dos eixos: dentro,
-    ela fica atras das barras sempre que a escala muda.
+
+def salva(fig, nome, titulo, esc, nota=None, y=-0.04):
+    """Grava a PNG com a linha de ESCOPO estampada na propria imagem.
+
+    O escopo tem de viver dentro do PNG, e nao so na legenda do .docx, porque
+    o mesmo arquivo entra tambem no .pptx e e la que o slide aparece sozinho
+    na tela. Um grafico sem dizer de que papel e so engana.
+
+    `esc` e uma chave de _escopo.CURTO e e OBRIGATORIA. `nota` e a observacao
+    de leitura, que vem abaixo do escopo. Ambas sao postas como texto da
+    FIGURA, nunca como anotacao dentro dos eixos: dentro, ficam atras das
+    barras sempre que a escala muda.
     """
-    fig.text(0.5, y, texto, ha="center", va="top", fontsize=8.3,
-             color=CINZA, style="italic")
-
-
-def salva(fig, nome, titulo):
+    txt = curto_de(esc)
+    yy = y
+    if txt:
+        fig.text(0.5, yy, _quebra(txt), ha="center", va="top",
+                 fontsize=8.5, color=VINHO, style="italic", fontweight="bold")
+        yy -= 0.055 * (1 + _quebra(txt).count("\n"))
+    if nota:
+        q = _quebra(nota)
+        fig.text(0.5, yy, q, ha="center", va="top", fontsize=8.3,
+                 color=CINZA, style="italic")
     f = SAI / nome
     fig.savefig(f)
     plt.close(fig)
     print(f"  {nome:42} {titulo}")
+    print(f"  {'':42} {txt or '(sem dado de papel)'}")
 
 
 # ============================================================================
@@ -94,9 +113,9 @@ ax.set_ylim(44, 58)
 ax.set_ylabel("Acurácia (%)")
 ax.set_title("Direção: o melhor modelo contra o palpite fixo, nos dez papéis")
 ax.legend(frameon=False, loc="upper left", fontsize=9)
-rodape(fig, "Os números acima das barras azuis são o ganho em pontos. Nenhuma das diferenças "
-            "sobrevive à correção de Bonferroni (60 testes, limiar 0,000833).")
-salva(fig, "g1_direcao_top10.png", "direção: modelo × palpite fixo")
+salva(fig, "g1_direcao_top10.png", "direção: modelo × palpite fixo", "TOP10",
+      nota="Os números acima das barras azuis são o ganho em pontos. Nenhuma das diferenças "
+           "sobrevive à correção de Bonferroni (60 testes, limiar 0,000833).")
 
 # ============================================================================
 # G2 — volatilidade: GARCH contra Prophet
@@ -113,11 +132,15 @@ ax.set_xticklabels(TICKERS, rotation=30, ha="right")
 ax.set_ylabel("R²-OS contra a régua ancorada (%)")
 ax.set_title("Volatilidade: o GARCH vence o Prophet em dez de dez papéis")
 ax.legend(frameon=False, loc="center left", fontsize=9)
-ax.annotate("acima de zero = melhor que a régua", xy=(0.02, 0.93),
+# as duas legendas de leitura ficavam em 0,93 e 0,06 da altura dos eixos e
+# sumiam atras das barras. Abrir folga no topo e no fundo resolve sem mover a
+# escala dos dados.
+ax.set_ylim(min(pro) * 1.16, max(har) * 1.62)
+ax.annotate("acima de zero = melhor que a régua", xy=(0.02, 0.96),
             xycoords="axes fraction", fontsize=8, color=VERDE, style="italic")
-ax.annotate("abaixo de zero = PIOR que não fazer nada", xy=(0.02, 0.06),
+ax.annotate("abaixo de zero = PIOR que não fazer nada", xy=(0.02, 0.03),
             xycoords="axes fraction", fontsize=8, color=VERM, style="italic")
-salva(fig, "g2_volatilidade_garch_prophet.png", "volatilidade: GARCH × Prophet")
+salva(fig, "g2_volatilidade_garch_prophet.png", "volatilidade: GARCH × Prophet", "TOP10")
 
 # ============================================================================
 # G3 — efeito do FinBERT, papel a papel, nos tres arranjos
@@ -152,7 +175,7 @@ for ax_, dados, tit in zip(axes, [ef_svm, ef_xgb, ef_har],
 axes[0].invert_yaxis()
 fig.suptitle("O efeito de acrescentar o FinBERT: cada papel, nos três arranjos",
              fontsize=12, fontweight="bold", y=1.02)
-salva(fig, "g3_efeito_finbert.png", "efeito do FinBERT por papel")
+salva(fig, "g3_efeito_finbert.png", "efeito do FinBERT por papel", "TOP10", y=-0.21)
 
 # ============================================================================
 # G4 — a cauda do Fato Relevante
@@ -164,8 +187,12 @@ fig, ax = plt.subplots(figsize=(7.6, 4.2))
 cores = [VERM if v < 1 else (AREIA if v < 2.6 else VINHO) for v in val]
 b = ax.bar(rot, val, color=cores, width=0.62)
 ax.axhline(1.0, color=AZUL, lw=1.6, ls="--")
-ax.annotate("1,000 = move como um dia comum", xy=(4.42, 1.08), ha="right",
-            fontsize=8.5, color=AZUL, style="italic")
+# a anotacao ficava em xy=(4.42, 1.08), alinhada a direita, e sumia atras das
+# barras de p95 e p99; encostada a esquerda, batia no rotulo da mediana. Vai
+# para a area vazia do meio, com seta ate a linha.
+ax.annotate("1,000 = move como um dia comum", xy=(2.0, 1.02), xytext=(1.55, 5.0),
+            ha="left", fontsize=8.5, color=AZUL, style="italic",
+            arrowprops=dict(arrowstyle="->", color=AZUL, lw=1.0, alpha=0.7))
 ax.bar_label(b, labels=[br(v, 3) for v in val], padding=3, fontsize=9.5,
              fontweight="bold")
 ax.set_ylabel("razão de magnitude")
@@ -174,7 +201,10 @@ ax.set_title("O efeito de cauda: a mediana desmente a média")
 ax.annotate(f"média = {br(C['media'], 3)} — puxada pela cauda,\n"
             f"não representa o caso típico",
             xy=(0.03, 0.80), xycoords="axes fraction", fontsize=9, color=VINHO)
-salva(fig, "g4_cauda_fato_relevante.png", "efeito de cauda do Fato Relevante")
+salva(fig, "g4_cauda_fato_relevante.png", "efeito de cauda do Fato Relevante",
+      esc=f"Papéis: 54 companhias da B3 (PETR4 incluída) · só os "
+          f"{EV['n_fato_relevante']:,} Fatos Relevantes · janela [0,+1]".replace(",", "."),
+      nota="Os Comunicados ao Mercado não entram nesta distribuição. Sem recorte de horário.")
 
 # ============================================================================
 # G5 — Fato Relevante contra Comunicado ao Mercado
@@ -200,7 +230,7 @@ ax.annotate(f"razão {br(VC['razao'], 2)}×", xy=(0, 23), ha="center", fontsize=
             color=AZUL, fontweight="bold")
 ax.annotate(f"razão {br(QC['razao'], 2)}×", xy=(1, 41), ha="center", fontsize=9,
             color=AZUL, fontweight="bold")
-salva(fig, "g5_fr_vs_cm.png", "Fato Relevante × Comunicado")
+salva(fig, "g5_fr_vs_cm.png", "Fato Relevante × Comunicado", "A1")
 
 # ============================================================================
 # G6 — quanto cada tipo de vespera move a PETR4
@@ -226,7 +256,7 @@ ax.set_xticklabels(rots, fontsize=9)
 ax.set_ylabel("excesso sobre a véspera sem nada (%)")
 ax.set_title("PETR4: só a conjunção de Fato Relevante com imprensa move o preço")
 ax.legend(frameon=False, fontsize=9, loc="upper left")
-salva(fig, "g6_vespera_petr4.png", "PETR4 por tipo de véspera")
+salva(fig, "g6_vespera_petr4.png", "PETR4 por tipo de véspera", "PETR4")
 
 # ============================================================================
 # G7 — heterogeneidade da cauda: mediana contra p99, por papel
@@ -258,9 +288,9 @@ ax.annotate("menor mediana E maior cauda:\no efeito vem todo de poucos episódio
             arrowprops=dict(arrowstyle="->", color=VINHO, lw=1.2,
                             connectionstyle="arc3,rad=0.18"))
 ax.set_xlim(0.80, 1.44)   # sem folga a direita o rotulo de BBDC4 sai do quadro
-rodape(fig, "Azul = magnitude significativa após Bonferroni; cinza = não. Mediana acima de 1,000 "
-            "significa que o evento típico daquele papel já move mais que um dia comum.")
-salva(fig, "g7_heterogeneidade_cauda.png", "heterogeneidade da cauda por papel")
+salva(fig, "g7_heterogeneidade_cauda.png", "heterogeneidade da cauda por papel", "EPP",
+      nota="Azul = magnitude significativa após Bonferroni; cinza = não. Mediana acima de 1,000 "
+           "significa que o evento típico daquele papel já move mais que um dia comum.")
 
 # ============================================================================
 # G8 — a simulacao em reais
@@ -279,9 +309,9 @@ ax.set_xticklabels(TICKERS, rotation=30, ha="right")
 ax.set_ylabel("retorno acumulado no período (%)")
 ax.set_title("Em reais: comprar e segurar vence os modelos em 7 dos 10 papéis")
 ax.legend(frameon=False, fontsize=9, loc="upper right")
-rodape(fig, "Período: 23/05/2024 a 15/09/2026 — 579 pregões, 2,31 anos. Regra dos modelos: "
-            "comprado quando prevê alta, fora do mercado quando prevê baixa. Sem custos.")
-salva(fig, "g8_reais_por_investidor.png", "simulação em reais")
+salva(fig, "g8_reais_por_investidor.png", "simulação em reais", "SIM",
+      nota="Regra dos modelos: comprado quando prevê alta, fora do mercado quando prevê baixa. "
+           "Um investidor hipotético por papel, sem carteira conjunta.")
 
 # ============================================================================
 # G9 — alvo bruto contra alvo anormal
@@ -312,10 +342,10 @@ ax.set_ylim(-1.25, 1.35)
 ax.set_ylabel("ganho sobre o palpite fixo (pontos)")
 ax.set_title("Trocar o alvo para retorno anormal inverte o sinal dos oito braços")
 ax.legend(frameon=False, fontsize=9, loc="upper left", ncol=2)
-rodape(fig, y=-0.13, texto=f"Bruto: média {np.mean(vb):+.2f} pp, 0 de 8 positivos. "
-            f"Anormal: média {np.mean(va):+.2f} pp, {sum(1 for v in va if v > 0)} de 8 positivos "
-            f"— e nenhum deles é estatisticamente significativo.")
-salva(fig, "g9_bruto_vs_anormal.png", "alvo bruto × anormal")
+salva(fig, "g9_bruto_vs_anormal.png", "alvo bruto × anormal", "PAINEL", y=-0.19,
+      nota=f"Bruto: média {np.mean(vb):+.2f} pp, 0 de 8 positivos. "
+           f"Anormal: média {np.mean(va):+.2f} pp, {sum(1 for v in va if v > 0)} de 8 positivos "
+           f"— e nenhum deles é estatisticamente significativo.")
 
 # ============================================================================
 # G10 — os 40 testes pareados de McNemar
@@ -349,11 +379,13 @@ axB.bar_label(b, labels=[br(novo, 0), br(ant, 0)], padding=3, fontsize=11,
 axB.set_ylim(0, max(novo, ant) * 1.2)
 axB.set_ylabel("acertos exclusivos")
 axB.set_title("Agregado das discordâncias", fontsize=11)
-axB.annotate(f"diferença de {novo - ant} em {novo + ant}\n(p = 0,854)",
-             xy=(0.5, 0.06), xycoords="axes fraction", ha="center", fontsize=9,
-             color=CINZA)
 fig.suptitle("O sentimento acrescenta? O teste pareado diz que não",
              fontsize=12, fontweight="bold", y=1.02)
-salva(fig, "g10_mcnemar.png", "40 testes pareados de McNemar")
+# a diferenca agregada ficava anotada DENTRO do painel da direita, em
+# xy=(0.5, 0.06), e o numero sumia atras da barra cinza. Vai para o rodape.
+salva(fig, "g10_mcnemar.png", "40 testes pareados de McNemar", "TOP10", y=-0.09,
+      nota=f"Diferença de {br(novo - ant, 0)} acertos exclusivos em "
+           f"{br(novo + ant, 0)} discordâncias (p = 0,854) — um empate medido em escala de "
+           f"milhares de observações.")
 
 print(f"\n{len(list(SAI.glob('*.png')))} gráficos em {SAI.name}/")

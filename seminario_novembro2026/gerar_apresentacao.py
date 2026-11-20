@@ -14,7 +14,8 @@ from pptx.util import Pt, Inches
 from _ppt_nov import (prs, OUT, A1, EV, MOV, TOP, PGX, SIM, PAN, REX, PER,
                       TICKERS, JANELA, N_TESTE, ANOS, num, pc, pp, pval, dbr,
                       CINZA, troca_corpo, novo_conteudo, add_tabela, add_divisor,
-                      nota_rodape)
+                      nota_rodape, marca_escopo_por_titulo)
+from _escopo import N_CIAS_EV
 
 # ============================================================================
 #  1) CAPA E AGENDA
@@ -87,6 +88,7 @@ add_tabela(
      ["Inferência", "binomial e McNemar", "+ bootstrap em blocos de data e Bonferroni"],
      ["Testes acumulados", "cerca de 12", "132 — limiar corrigido para 0,000379"]],
     depois_de="A Evolução desde Julho de 2026",
+    esc="**Papéis:** à esquerda, só a PETR4; à direita, 56 companhias no estudo de evento e dez na modelagem",
     larguras=[2.5, 4.2, 4.8], sz=12, alt_tab=4.0,
     nota="Fonte: elaborado pelo autor. Nenhum resultado de julho foi descartado: a pesquisa foi "
          "estendida e submetida a testes mais exigentes.")
@@ -205,7 +207,10 @@ __import__("_ppt").set_title_text(__import__("_ppt").find_title(_div),
 _mag = EV["magnitude"]["[0,+1]"]
 add_tabela(
     "Estudo de evento na CVM — o que o comunicado faz com o preço",
-    f"{num(EV['n_eventos'], 0)} eventos, {A1['n_papeis']} papéis, modelo de mercado (desconta o "
+    # dizia "{A1['n_papeis']} papéis" — e A1['n_papeis'] e 56, que e a contagem da COLETA.
+    # O estudo de evento roda em 54 companhias: as que tem preco e janela de estimacao
+    # utilizaveis. Conferido em 20/11/2026 contra _ar_por_evento.csv.
+    f"{num(EV['n_eventos'], 0)} eventos, {N_CIAS_EV} companhias, modelo de mercado (desconta o "
     f"Ibovespa). DIREÇÃO = o preço sobe ou desce? MAGNITUDE = o preço sacode mais que o normal?",
     ["Pergunta", "Fato Relevante", "Comunicado ao Mercado", "Veredito"],
     [["Direção — o preço sobe?",
@@ -219,6 +224,7 @@ add_tabela(
       f"{num(_mag['Comunicado ao Mercado']['razao'], 3)}× · {pval(_mag['Comunicado ao Mercado']['p'])}",
       "FORTE"]],
     depois_de="Sentimento × Volatilidade",
+    esc="EV",
     larguras=[3.0, 3.3, 3.3, 1.5], sz=13, alt_tab=1.5, top_tab=2.9,
     nota="Fonte: CVM/03_estudo_de_evento.py. Janela [0,+1]: o dia do comunicado e o seguinte. "
          "ATENÇÃO ao p=0,016 do Comunicado ao Mercado: é estatisticamente detectável, mas o efeito "
@@ -259,6 +265,7 @@ add_tabela(
       f"{num(A1['fr_vs_cm']['volume negociado']['razao'], 2)}×",
       pval(A1["fr_vs_cm"]["volume negociado"]["p"])]],
     depois_de="A leitura do estudo de evento",
+    esc="A1",
     larguras=[3.0, 2.1, 2.5, 1.1, 2.2], sz=13, alt_tab=1.5, top_tab=2.9,
     nota=f"Fonte: Artigo 1, {num(A1['n_fr'], 0)} Fatos Relevantes contra {num(A1['n_cm'], 0)} "
          f"Comunicados ao Mercado, com hora oficial de entrega. Controle: "
@@ -276,6 +283,7 @@ add_tabela(
      ["p95", f"{num(EV['cauda']['p95'], 3)}×", "três vezes e meia"],
      ["p99", f"{num(EV['cauda']['p99'], 3)}×", "quase oito vezes — é aqui que o efeito vive"]],
     depois_de="A lei acerta: Fato Relevante × Comunicado ao Mercado",
+    esc="**Papéis:** 54 companhias da B3 (PETR4 incluída) · só os Fatos Relevantes · janela [0,+1]",
     larguras=[2.2, 2.6, 5.6], sz=13, alt_tab=2.9, destaque={1, 5},
     nota="Fonte: CVM/03_estudo_de_evento.py. A média de 1,33× é puxada por uma minoria de eventos: "
          "a presunção legal de relevância é válida EM MÉDIA e falsa na MAIORIA dos casos individuais.")
@@ -294,6 +302,7 @@ add_tabela(
       + ("  *" if v["giro"]["p"] < 0.05 else "")]
      for g, v in MOV["grupos"].items()],
     depois_de="O efeito de cauda — a mediana desmente a média",
+    esc="PETR4",
     larguras=[4.3, 2.1, 2.7, 1.8], sz=13, alt_tab=2.5, destaque={4},
     nota="* = significativo a 5% (antes da correção de Bonferroni). Em números concretos: a PETR4 "
          f"oscila {num(MOV['concreto']['noite em que não houve nada']['oscilacao_pct'], 2)}% após "
@@ -343,6 +352,7 @@ add_tabela(
     ["Ação", "Palpite fixo", "Melhor modelo", "Ganho", "Superou?"],
     _lin_dir,
     depois_de="Nenhum sinal isolado funciona — só a combinação",
+    esc="TOP10",
     larguras=[1.5, 2.0, 2.2, 1.8, 3.4], sz=12, alt_tab=4.0, top_tab=2.7,
     nota="Fonte: CVM/22_comparativo_top10_acoes.py. Protocolo do Cap. 3: GARCH(1,1) por papel, "
          "SVM-RBF e XGBoost, split cronológico 60/15/25, McNemar.")
@@ -382,6 +392,7 @@ add_tabela(
       pc(PGX["papeis"][t]["volatilidade"]["arms"]["Prophet (volatilidade+CVM)"]["r2os_vs_ancorada"],
          1, True), "GARCH"] for t in TICKERS],
     depois_de="Sessenta testes, e o que sobra depois da correção",
+    esc="TOP10",
     larguras=[1.6, 3.5, 3.2, 1.8], sz=12, alt_tab=4.0, top_tab=2.8,
     nota=f"Fonte: CVM/23_prophet_vs_garch_svm_xgboost.py. {N_TESTE} pregões de teste por papel. "
          f"GARCH de {pc(min(_har), 1, True)} a {pc(max(_har), 1, True)}; "
@@ -439,6 +450,7 @@ add_tabela(
      ["Prophet", "volatilidade",
       f"{_melhorou_vol('Prophet (volatilidade)', 'Prophet (volatilidade+CVM)')} de 10", "−0,70 ponto"]],
     depois_de="Por que o Prophet falha — e por que isso FORTALECE o método",
+    esc="TOP10",
     larguras=[2.8, 2.2, 3.0, 2.9], sz=13, alt_tab=2.9,
     nota="Fonte: CVM/23_prophet_vs_garch_svm_xgboost.py. O sinal é COM o FinBERT menos SEM: "
          "positivo = ajudou. Sentimento = comunicados da CVM após as 17h, classificados pelo "
@@ -483,6 +495,7 @@ add_tabela(
       pc(SIM["papeis"][t]["modelos"]["Prophet (preço+CVM)"]["retorno_pct"], 1, True)]
      for t in TICKERS],
     depois_de="“Melhorou em 5 de 10” é exatamente o que uma moeda produz",
+    esc="SIM",
     larguras=[1.5, 2.3, 2.4, 3.0, 2.3], sz=12, alt_tab=4.0, top_tab=2.9,
     nota=f"Regra: comprado quando o modelo prevê alta, fora do mercado quando prevê baixa. "
          f"Comprar e segurar venceu em {_n_bh} dos 10 papéis. NÃO inclui corretagem, emolumentos, "
@@ -504,6 +517,7 @@ add_tabela(
      ["4 · Só dias com tom declarado", "descartar os pregões 100% neutros",
       "8 dos 10 papéis ficaram sem amostra"]],
     depois_de="O que isso dá em dinheiro, por investidor",
+    esc="**Papéis:** a tentativa 1 só na PETR4; as outras três, nos dez papéis (PETR4 incluída)",
     larguras=[2.9, 4.4, 3.4], sz=12, alt_tab=2.8,
     nota="Fontes: datasets_refino/, CVM/25_dias_com_evento.py, CVM/26_so_dias_com_tom.py.")
 
@@ -542,6 +556,7 @@ add_tabela(
     [["Retorno BRUTO", pp(_mb), "0 de 8", pp(max(x["ganho_pp"] for x in _br))],
      ["Retorno ANORMAL", pp(_ma), "5 de 8", pp(_melhor_an["ganho_pp"])]],
     depois_de="O padrão das quatro tentativas — e a lição que fica",
+    esc="PAINEL",
     larguras=[2.8, 3.3, 2.3, 2.3], sz=14, alt_tab=1.5, top_tab=2.9, destaque={2},
     nota=f"Fonte: CVM/27_retorno_anormal_e_painel.py. Painel de {num(PAN['n_painel'], 0)} linhas "
          f"({num(PAN['n_datas'], 0)} datas × 10 papéis). Intervalos e valores-p por bootstrap em "
@@ -595,6 +610,7 @@ add_tabela(
       "SIM",
       "quantílica τ=0,05: +261 bps, p=0,034"]],
     depois_de="Conclusões",
+    esc="**Papéis:** principal e Secundária 1, nas 54 companhias e nos dez papéis; Secundárias 2 e 3, SÓ na PETR4",
     larguras=[4.2, 3.6, 3.1], sz=12, alt_tab=3.6, top_tab=2.6,
     nota="Fonte: elaborado pelo autor a partir dos resultados dos Capítulos 4 da dissertação.")
 
@@ -614,6 +630,7 @@ add_tabela(
       "SUSTENTADA",
       "regressão quantílica: o efeito concentra-se nos piores dias e enfraquece nos quantis centrais"]],
     depois_de="Resposta a cada pergunta de pesquisa",
+    esc="**Papéis:** H1 nos dez papéis · H2 no estudo de evento e na PETR4 · H3 SÓ na PETR4",
     larguras=[3.4, 2.4, 5.1], sz=12, alt_tab=3.4, top_tab=2.6,
     nota="H2 é a hipótese central da pesquisa. A ressalva é essencial e será declarada na defesa: "
          "antecipar não é o mesmo que prever com utilidade prática.")
@@ -733,6 +750,7 @@ add_tabela(
     ["Etapa"] + _M,
     [[nome] + [(_C if m else "") for m in meses] for nome, meses in _etapas],
     depois_de="Cronograma e Defesa",
+    esc="META",
     larguras=[5.3, 1.2, 1.2, 1.2, 1.2, 1.2], sz=12, alt_tab=4.0, top_tab=2.7,
     destaque={9},
     nota="Fonte: elaborado pelo autor, com os orientadores Prof. Dr. Julio Cesar Nievola e "
@@ -781,6 +799,34 @@ if _k >= 0:
 while [__import__("_ppt").title_text(s) for s in prs.slides].count("Lacunas da Literatura") > 1:
     _k = _H.slide_index_by_text(prs, "Lacunas da Literatura")
     _H.delete_slide(prs, _k)
+
+# ============================================================================
+#  ESCOPO nos slides HERDADOS de julho
+#
+#  Os slides montados aqui recebem a faixa de escopo em add_tabela. Os que vem
+#  do deck de julho nao passam por ali, e sao justamente os que mais confundem:
+#  trazem tabela, sao TODOS da PETR4 e nada no slide diz isso. Pedido do
+#  mestrando em 20/11/2026.
+# ============================================================================
+for _tit, _esc in [
+    ("Objetivos e Hipóteses",
+     "Papel: a dissertação tem por alvo a PETR4; as hipóteses foram depois testadas "
+     "também nos dez papéis"),
+    ("Contribuições",
+     "Papéis: contribuições formuladas sobre a PETR4 em julho, e estendidas depois aos "
+     "dez papéis e às 56 companhias da CVM"),
+    ("Dados: Preços da PETR4 (B3)",
+     "Papel: PETR4, e somente a PETR4 — base de preços do ativo da dissertação"),
+    ("Dados: Corpus de Notícias",
+     "Papel: PETR4 — as 261.960 manchetes são do corpus de imprensa do ativo da dissertação"),
+    ("Taxonomia Temática das Notícias (7 categorias)",
+     "Papel: PETR4 — taxonomia aplicada ao corpus de imprensa do ativo da dissertação"),
+    ("Experimentos e Resultados: Direção",
+     "Papel: PETR4, e somente a PETR4 — o resultado nos outros nove papéis vem adiante"),
+    ("Ablação por categoria temática",
+     "Papel: PETR4, e somente a PETR4 — ablação sobre o corpus de imprensa"),
+]:
+    marca_escopo_por_titulo(_tit, _esc)
 
 prs.save(str(OUT))
 print(f"gerado: {OUT.name} — {len(prs.slides._sldIdLst)} slides")

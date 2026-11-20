@@ -2,13 +2,15 @@
 
 Este capítulo apresenta e discute os resultados obtidos sobre o corpus completo, dotado de marcação temporal real. A exposição segue a ordem do método. Inicia pela descrição exploratória do corpus de notícias e pela distribuição do sentimento. Passa à modelagem econométrica do risco e ao seu diagnóstico. Chega à previsão de direção, acompanhada de linhas de base e de testes de significância, e aprofunda-se nas análises de robustez: o efeito da ponderação do sentimento, a causalidade de Granger, a avaliação da volatilidade, o estudo de refinamento e a análise de ablação. Encerra com a discussão da distinção entre mercado e ativo, com os estudos de refinamento e validação do componente de sentimento, e com a verificação das hipóteses. Todos os números provêm de execução reproduzível, e a sua interpretação é conduzida com a cautela que a quase-eficiência do mercado impõe.
 
+\textbf{Convenção de leitura adotada neste capítulo e nos seguintes.} Três recortes amostrais distintos convivem na pesquisa: o ativo da dissertação, a PETR4; os dez ativos de maior peso no Ibovespa com divulgação coletada, utilizados nas análises de extensão; e as 54 companhias com ação negociada na B3 cujas divulgações obrigatórias à CVM compõem o estudo de evento. Confundi-los altera o alcance de qualquer afirmação. Por essa razão, \textbf{toda tabela e toda figura declara, ao final da sua legenda, a que ativo ou conjunto de ativos os números se referem}. A ausência dessa indicação ocorre apenas nas figuras de revisão da literatura e nos quadros de método, que não apresentam dado de ativo.
+
 \section{Análise Exploratória do Corpus}
 
 A coleta por meio das interfaces de programação dos cinco portais resultou em um corpus de duzentas e cinco mil seiscentas e noventa e sete notícias, referentes ao período de 2018 a 2025, com a totalidade dos registros dotada de data e hora de publicação. Essa é a diferença fundamental em relação à versão de qualificação, na qual o volume era de pouco mais de nove mil notícias sem horário confiável. A Figura~\ref{fig:eda_ano} mostra a distribuição anual das notícias.
 
 \begin{figure}[htpb]
 \centering
-\caption{Distribuição anual das notícias coletadas, que evidencia uma cobertura equilibrada do período de 2018 a 2025.}
+\caption{Distribuição anual das notícias coletadas, que evidencia uma cobertura equilibrada do período de 2018 a 2025. Ativo: PETR4.}
 \vspace{0.2cm}
 \includegraphics[width=0.85\textwidth]{figuras/eda_noticias_ano.png}
 \label{fig:eda_ano}
@@ -20,7 +22,7 @@ A cobertura ao longo dos anos é relativamente equilibrada, o que é desejável 
 
 \begin{figure}[htpb]
 \centering
-\caption{Distribuição das notícias por portal de origem, evidenciando o uso de múltiplas fontes que reduz o viés de veículo único.}
+\caption{Distribuição das notícias por portal de origem, evidenciando o uso de múltiplas fontes que reduz o viés de veículo único. Ativo: PETR4.}
 \vspace{0.2cm}
 \includegraphics[width=0.85\textwidth]{figuras/eda_noticias_portal.png}
 \label{fig:eda_portal}
@@ -32,7 +34,7 @@ Do total de notícias, vinte e seis vírgula quatro por cento foram publicadas a
 
 \begin{table}[htpb]
 \centering
-\caption{Distribuição do corpus pelas categorias temáticas da taxonomia supervisionada.}
+\caption{Distribuição do corpus pelas categorias temáticas da taxonomia supervisionada. Ativo: PETR4.}
 \label{tab:corpus_categoria}
 \begin{tabular}{lrr}
 \hline
@@ -56,7 +58,7 @@ Uma leitura complementar diz respeito ao tom de cada categoria temática. A Figu
 
 \begin{figure}[htpb]
 \centering
-\caption{Sentimento médio por categoria temática. Todas as categorias apresentam tom médio negativo, com a geopolítica como a mais pessimista.}
+\caption{Sentimento médio por categoria temática. Todas as categorias apresentam tom médio negativo, com a geopolítica como a mais pessimista. Ativo: PETR4.}
 \vspace{0.2cm}
 \includegraphics[width=0.75\textwidth]{figuras/fig_sent_categoria.png}
 \label{fig:sent_categoria}
@@ -80,7 +82,7 @@ A aplicação do FinBERT-PT-BR às duzentas e cinco mil notícias produziu a dis
 
 \begin{figure}[htpb]
 \centering
-\caption{Distribuição dos rótulos de sentimento atribuídos pelo FinBERT-PT-BR ao corpus, com forte predominância de notícias negativas.}
+\caption{Distribuição dos rótulos de sentimento atribuídos pelo FinBERT-PT-BR ao corpus, com forte predominância de notícias negativas. Ativo: PETR4.}
 \vspace{0.2cm}
 \includegraphics[width=0.6\textwidth]{figuras/eda_sentimento_dist.png}
 \label{fig:eda_sent}
@@ -90,7 +92,7 @@ A aplicação do FinBERT-PT-BR às duzentas e cinco mil notícias produziu a dis
 
 \begin{table}[htpb]
 \centering
-\caption{Distribuição de sentimento do corpus, classificada pelo FinBERT-PT-BR.}
+\caption{Distribuição de sentimento do corpus, classificada pelo FinBERT-PT-BR. Ativo: PETR4.}
 \label{tab:sentimento_dist}
 \begin{tabular}{lrr}
 \hline
@@ -108,7 +110,7 @@ O dado mais notável é o forte predomínio de notícias negativas, que represen
 
 \begin{figure}[htpb]
 \centering
-\caption{Evolução do Índice de Sentimento da Mídia em média mensal, com destaque para os períodos de predomínio negativo, em vermelho, e positivo, em verde.}
+\caption{Evolução do Índice de Sentimento da Mídia em média mensal, com destaque para os períodos de predomínio negativo, em vermelho, e positivo, em verde. Ativo: PETR4.}
 \vspace{0.2cm}
 \includegraphics[width=0.9\textwidth]{figuras/eda_ism_serie.png}
 \label{fig:eda_ism}
@@ -122,7 +124,7 @@ Antes de modelar, convém caracterizar as séries quantitativas que alimentam o 
 
 \begin{table}[htpb]
 \centering
-\caption{Estatística descritiva das séries diárias (2018--2025).}
+\caption{Estatística descritiva das séries diárias (2018--2025). Ativo: PETR4.}
 \label{tab:descritiva}
 \resizebox{0.95\textwidth}{!}{%
 \begin{tabular}{lccc}
@@ -181,7 +183,7 @@ A Tabela~\ref{tab:por_ano} desagrega as séries por ano e revela a heterogeneida
 
 \begin{table}[htpb]
 \centering
-\caption{Estatística descritiva anual: pregões, retorno médio e seu desvio-padrão, volatilidade média, sentimento médio e proporção de pregões de alta.}
+\caption{Estatística descritiva anual: pregões, retorno médio e seu desvio-padrão, volatilidade média, sentimento médio e proporção de pregões de alta. Ativo: PETR4.}
 \label{tab:por_ano}
 \resizebox{0.98\textwidth}{!}{%
 \begin{tabular}{ccccccc}
@@ -233,7 +235,7 @@ A adequação do ajuste foi avaliada pelos testes sobre os resíduos padronizado
 
 \begin{table}[htpb]
 \centering
-\caption{Diagnóstico dos resíduos padronizados do modelo GARCH(1,1).}
+\caption{Diagnóstico dos resíduos padronizados do modelo GARCH(1,1). Ativo: PETR4.}
 \label{tab:garch_diag}
 \begin{tabular}{lcc}
 \hline
@@ -260,7 +262,7 @@ A adequação do ajuste é verificada pela análise dos resíduos padronizados. 
 
 \begin{figure}[htpb]
 \centering
-\caption{Correlograma dos resíduos padronizados do modelo GARCH(1,1), no qual a contenção das autocorrelações dentro das bandas de confiança indica ajuste adequado.}
+\caption{Correlograma dos resíduos padronizados do modelo GARCH(1,1), no qual a contenção das autocorrelações dentro das bandas de confiança indica ajuste adequado. Ativo: PETR4.}
 \vspace{0.2cm}
 \includegraphics[width=0.8\textwidth]{figuras/garch_correlograma.png}
 \label{fig:garch_acf}
@@ -274,7 +276,7 @@ Antes de apresentar os modelos, a Figura~\ref{fig:correlacao} mostra a matriz de
 
 \begin{figure}[htpb]
 \centering
-\caption{Matriz de correlação de Pearson entre os atributos defasados e o retorno do dia. As correlações fracas evidenciam a baixa previsibilidade linear, coerente com a eficiência do mercado.}
+\caption{Matriz de correlação de Pearson entre os atributos defasados e o retorno do dia. As correlações fracas evidenciam a baixa previsibilidade linear, coerente com a eficiência do mercado. Ativo: PETR4.}
 \vspace{0.2cm}
 \includegraphics[width=0.6\textwidth]{figuras/fig_correlacao.png}
 \label{fig:correlacao}
@@ -313,7 +315,7 @@ Para caracterizar com mais detalhe o comportamento do classificador de fusão, a
 
 \begin{figure}[htpb]
 \centering
-\caption{Curva ROC do modelo Data Fusion no conjunto de teste, situada acima da diagonal do acaso, com área sob a curva de zero vírgula cinco quatro cinco.}
+\caption{Curva ROC do modelo Data Fusion no conjunto de teste, situada acima da diagonal do acaso, com área sob a curva de zero vírgula cinco quatro cinco. Ativo: PETR4.}
 \vspace{0.2cm}
 \includegraphics[width=0.55\textwidth]{figuras/fig_roc.png}
 \label{fig:roc}
@@ -323,7 +325,7 @@ Para caracterizar com mais detalhe o comportamento do classificador de fusão, a
 
 \begin{figure}[htpb]
 \centering
-\caption{Matriz de confusão do modelo Data Fusion no conjunto de teste, com duzentos e setenta e um acertos em quatrocentos e noventa e sete pregões.}
+\caption{Matriz de confusão do modelo Data Fusion no conjunto de teste, com duzentos e setenta e um acertos em quatrocentos e noventa e sete pregões. Ativo: PETR4.}
 \vspace{0.2cm}
 \includegraphics[width=0.5\textwidth]{figuras/fig_matriz_confusao.png}
 \label{fig:cm}
@@ -339,7 +341,7 @@ Uma questão metodológica relevante é se a forma de construir o índice de sen
 
 \begin{table}[htpb]
 \centering
-\caption{Efeito da construção do índice de sentimento sobre a acurácia da previsão de direção.}
+\caption{Efeito da construção do índice de sentimento sobre a acurácia da previsão de direção. Ativo: PETR4.}
 \label{tab:ism_ponderado}
 \begin{tabular}{lcc}
 \hline
@@ -361,7 +363,7 @@ A marcação temporal precisa, viabilizada pela coleta, permite testar de forma 
 
 \begin{table}[htpb]
 \centering
-\caption{Valores de probabilidade do teste de causalidade de Granger do sentimento sobre o retorno e sobre a volatilidade, em que valores inferiores a zero vírgula zero cinco indicam causalidade preditiva.}
+\caption{Valores de probabilidade do teste de causalidade de Granger do sentimento sobre o retorno e sobre a volatilidade, em que valores inferiores a zero vírgula zero cinco indicam causalidade preditiva. Ativo: PETR4.}
 \label{tab:granger}
 \begin{tabular}{ccc}
 \hline
@@ -386,7 +388,7 @@ Dado que o objeto da pesquisa inclui explicitamente a volatilidade, avaliou-se a
 
 \begin{table}[htpb]
 \centering
-\caption{Métricas de avaliação da previsão de volatilidade do GARCH(1,1) contra a volatilidade realizada.}
+\caption{Métricas de avaliação da previsão de volatilidade do GARCH(1,1) contra a volatilidade realizada. Ativo: PETR4.}
 \label{tab:volatilidade}
 \begin{tabular}{lcl}
 \hline
@@ -483,7 +485,7 @@ Quantílico, pesos variáveis, sem sentimento & 0,761 & $+10{,}9\%$ \\
 
 \begin{figure}[htpb]
 \centering
-\caption{Coeficiente de determinação fora da amostra dos modelos de previsão de volatilidade, em relação ao HAR linear de referência. A combinação quantílica com pesos variáveis supera amplamente o modelo linear, mas o acréscimo do sentimento não altera o resultado.}
+\caption{Coeficiente de determinação fora da amostra dos modelos de previsão de volatilidade, em relação ao HAR linear de referência. A combinação quantílica com pesos variáveis supera amplamente o modelo linear, mas o acréscimo do sentimento não altera o resultado. Ativo: PETR4.}
 \vspace{0.2cm}
 \includegraphics[width=0.7\textwidth]{figuras/fig_vol_quantilica.png}
 \label{fig:vol_quantilica}
@@ -505,7 +507,7 @@ Uma vez estabelecido o desempenho do modelo de fusão, conduziu-se um estudo sis
 
 \begin{table}[htpb]
 \centering
-\caption{Resultados dos experimentos de refinamento, com a acurácia na validação, sobre a qual se tomam as decisões, e a acurácia no teste, único critério de êxito.}
+\caption{Resultados dos experimentos de refinamento, com a acurácia na validação, sobre a qual se tomam as decisões, e a acurácia no teste, único critério de êxito. Ativo: PETR4.}
 \label{tab:refinamento}
 \resizebox{0.98\textwidth}{!}{%
 \begin{tabular}{clccc}
@@ -538,7 +540,7 @@ A Figura~\ref{fig:tuning} ilustra visualmente a sensibilidade do modelo aos hipe
 
 \begin{figure}[htpb]
 \centering
-\caption{Acurácia de validação do modelo Data Fusion para diferentes combinações de profundidade das árvores e taxa de aprendizado do XGBoost. As células mais escuras indicam maior acurácia na validação.}
+\caption{Acurácia de validação do modelo Data Fusion para diferentes combinações de profundidade das árvores e taxa de aprendizado do XGBoost. As células mais escuras indicam maior acurácia na validação. Ativo: PETR4.}
 \vspace{0.2cm}
 \includegraphics[width=0.6\textwidth]{figuras/fig_tuning.png}
 \label{fig:tuning}
@@ -552,7 +554,7 @@ O estudo de refinamento sugeriu que a mudança de regime entre períodos afeta o
 
 \begin{table}[htpb]
 \centering
-\caption{Acurácia do modelo Data Fusion por ano, no esquema \textit{walk-forward}, comparada à da classe majoritária do respectivo ano.}
+\caption{Acurácia do modelo Data Fusion por ano, no esquema \textit{walk-forward}, comparada à da classe majoritária do respectivo ano. Ativo: PETR4.}
 \label{tab:subperiodo}
 \begin{tabular}{cccc}
 \hline
@@ -570,7 +572,7 @@ O estudo de refinamento sugeriu que a mudança de regime entre períodos afeta o
 
 \begin{figure}[htpb]
 \centering
-\caption{Acurácia anual do modelo Data Fusion no esquema \textit{walk-forward}, com a linha da classe majoritária para referência, evidenciando a instabilidade do sinal entre regimes.}
+\caption{Acurácia anual do modelo Data Fusion no esquema \textit{walk-forward}, com a linha da classe majoritária para referência, evidenciando a instabilidade do sinal entre regimes. Ativo: PETR4.}
 \vspace{0.2cm}
 \includegraphics[width=0.8\textwidth]{figuras/fig_subperiodo.png}
 \label{fig:subperiodo}
@@ -586,7 +588,7 @@ A análise de ablação mede a contribuição de cada categoria temática ao rem
 
 \begin{table}[htpb]
 \centering
-\caption{Análise de ablação por categoria, com a acurácia obtida ao remover cada categoria e o respectivo impacto em pontos percentuais.}
+\caption{Análise de ablação por categoria, com a acurácia obtida ao remover cada categoria e o respectivo impacto em pontos percentuais. Ativo: PETR4.}
 \label{tab:ablacao}
 \begin{tabular}{lcc}
 \hline
@@ -619,7 +621,7 @@ A acurácia direcional é uma medida estatística, mas não responde, por si só
 
 \begin{figure}[htpb]
 \centering
-\caption{Retorno acumulado da estratégia guiada pelo modelo, do tipo comprado ou fora do mercado, comparado ao da estratégia passiva de comprar e manter, no período de teste, líquido de custos de transação.}
+\caption{Retorno acumulado da estratégia guiada pelo modelo, do tipo comprado ou fora do mercado, comparado ao da estratégia passiva de comprar e manter, no período de teste, líquido de custos de transação. Ativo: PETR4.}
 \vspace{0.2cm}
 \includegraphics[width=0.85\textwidth]{figuras/fig_backtest.png}
 \label{fig:backtest}
@@ -637,7 +639,7 @@ Para situar os resultados desta dissertação no contexto da área, a Tabela~\re
 
 \begin{table}[htpb]
 \centering
-\caption{Comparação do desempenho desta dissertação com o de trabalhos correlatos, conforme reportado pelos autores.}
+\caption{Comparação do desempenho desta dissertação com o de trabalhos correlatos, conforme reportado pelos autores. Ativo: PETR4.}
 \label{tab:comparacao}
 \resizebox{0.98\textwidth}{!}{%
 \begin{tabular}{lll}

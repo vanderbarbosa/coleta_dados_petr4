@@ -8,6 +8,7 @@
 #  references.bib — a lista CHAVES_OK abaixo foi conferida contra o arquivo.
 # ==============================================================================
 import json
+import sys
 from pathlib import Path
 
 from docx import Document
@@ -21,6 +22,12 @@ AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parent.parent
 DADOS = RAIZ / "CVM" / "dados"
 
+# o modulo de escopo vive no pacote do seminario, que e a fonte unica de
+# verdade sobre a que papel cada resultado se refere. Importa de la em vez de
+# duplicar os textos aqui: se a amostra mudar, muda nos dois lugares de uma vez.
+sys.path.insert(0, str(RAIZ / "seminario_novembro2026"))
+from _escopo import escopo_de  # noqa: E402
+
 AZUL = RGBColor(0x1F, 0x38, 0x64)
 CINZA = RGBColor(0x59, 0x59, 0x59)
 VINHO = RGBColor(0x81, 0x05, 0x39)
@@ -31,6 +38,7 @@ def jload(n):
 
 
 EV = jload("estudo_evento_resultado.json")        # 16.437 eventos, por DATA
+JAN = jload("janelas_do_evento.json")             # as 4 janelas, decompostas dia a dia
 EPP = jload("estudo_evento_por_papel.json")       # recorte por papel
 A1 = jload("numeros_artigo1.json")                # subconjunto APOS 17h
 MOV = jload("quanto_a_noticia_move.json")         # PETR4, por tipo de noite
@@ -360,7 +368,31 @@ class Artigo:
         pPr.append(bd)
         return self
 
-    def tab(self, legenda, cab, linhas, larguras=None, sz=9, nota=None):
+    def linha_escopo(self, esc):
+        """Diz A QUE PAPEL OU PAPEIS a tabela se refere. Obrigatoria.
+
+        Um artigo circula fora do contexto da dissertacao: o leitor nao tem
+        como saber se a tabela e da PETR4, dos dez papeis ou das 54 companhias
+        da CVM. `esc="META"` e a unica forma de omitir, e declara de proposito
+        que a tabela nao traz dado de papel nenhum.
+        """
+        texto = escopo_de(esc)
+        if not texto:
+            return None
+        par = self.doc.add_paragraph()
+        par.paragraph_format.space_before = Pt(2)
+        par.paragraph_format.space_after = Pt(4)
+        for i, pedaco in enumerate(texto.split("**")):
+            if not pedaco:
+                continue
+            r = par.add_run(pedaco)
+            r.bold = (i % 2 == 1)
+            r.italic = True
+            r.font.size = Pt(8.5)
+            r.font.color.rgb = VINHO if (i % 2 == 1) else CINZA
+        return par
+
+    def tab(self, legenda, cab, linhas, esc, larguras=None, sz=9, nota=None):
         self._tab += 1
         if legenda:
             par = self.doc.add_paragraph()
@@ -369,6 +401,7 @@ class Artigo:
             r = par.add_run(f"Tabela {self._tab} — {legenda}")
             r.bold = True
             r.font.size = Pt(9.5)
+        self.linha_escopo(esc)
         t = self.doc.add_table(rows=1, cols=len(cab))
         t.style = "Table Grid"
         t.alignment = WD_TABLE_ALIGNMENT.CENTER

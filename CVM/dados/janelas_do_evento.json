@@ -1,0 +1,140 @@
+{
+ "fonte": "dados/_ar_por_evento.csv, gravado por 03_estudo_de_evento.py",
+ "nota": "decomposicao dia a dia da razao de magnitude, obtida do sistema linear das quatro janelas. Nenhum modelo foi reestimado: a razao de magnitude e uma media POR DIA, e isso basta para resolver cada dia separadamente.",
+ "n_companhias": 54,
+ "n_eventos_arquivo": 16437,
+ "n_subamostra_comum": 16407,
+ "k_sqrt_2_sobre_pi": 0.797885,
+ "papel_da_janela": {
+  "[0]": {
+   "dias": "só o dia da divulgação",
+   "pergunta": "o mercado reage no mesmo pregão?",
+   "porque": "É a janela mais estreita possível, e serve de piso: qualquer reação que apareça aqui não pode ser atribuída a nada que tenha acontecido depois. O limite dela é o horário de entrega — num documento entregue depois das 17h, o pregão do dia já fechou antes de a informação existir."
+  },
+  "[0,+1]": {
+   "dias": "o dia da divulgação e o pregão seguinte",
+   "pergunta": "qual é a reação, sem depender da hora em que o documento foi entregue?",
+   "porque": "É a janela PRINCIPAL do trabalho. A CVM não controla a hora da entrega: um documento das 8h é precificado no próprio dia, e um das 17h50 só na manhã seguinte. Esta janela contém a reação nos dois casos, e é por isso que foi adotada como principal — não por dar o número mais alto."
+  },
+  "[-1,+1]": {
+   "dias": "a véspera, o dia da divulgação e o pregão seguinte",
+   "pergunta": "o preço já havia se mexido ANTES de o documento sair?",
+   "porque": "É o teste de vazamento e de antecipação. Se a informação escapasse antes da divulgação oficial, o movimento começaria no dia −1 e esta janela mediria MAIS que a principal. Mede menos."
+  },
+  "[0,+5]": {
+   "dias": "o dia da divulgação e a semana seguinte de pregões",
+   "pergunta": "o efeito persiste, ou acaba logo?",
+   "porque": "É o teste de persistência, o análogo do drift pós-anúncio da literatura de resultados contábeis. Se houvesse arrastamento, a razão por dia se manteria ao longo da semana. Ela cai."
+  }
+ },
+ "por_categoria": {
+  "Fato Relevante": {
+   "n": 4465,
+   "razao_por_janela": {
+    "[0]": 1.287,
+    "[0,+1]": 1.3259,
+    "[-1,+1]": 1.2346,
+    "[0,+5]": 1.1427
+   },
+   "car_medio_pct_por_janela": {
+    "[0]": 0.0064,
+    "[0,+1]": -0.0412,
+    "[-1,+1]": -0.0456,
+    "[0,+5]": 0.0016
+   },
+   "razao_por_dia": {
+    "dia -1": 1.0519,
+    "dia 0": 1.287,
+    "dia +1": 1.3648,
+    "dias +2 a +5 (media)": 1.0511
+   },
+   "dia_de_pico": "dia +1"
+  },
+  "Comunicado ao Mercado": {
+   "n": 11942,
+   "razao_por_janela": {
+    "[0]": 1.213,
+    "[0,+1]": 1.1812,
+    "[-1,+1]": 1.1661,
+    "[0,+5]": 1.0748
+   },
+   "car_medio_pct_por_janela": {
+    "[0]": -0.06,
+    "[0,+1]": -0.094,
+    "[-1,+1]": -0.0663,
+    "[0,+5]": -0.1222
+   },
+   "razao_por_dia": {
+    "dia -1": 1.1357,
+    "dia 0": 1.213,
+    "dia +1": 1.1495,
+    "dias +2 a +5 (media)": 1.0216
+   },
+   "dia_de_pico": "dia 0"
+  }
+ },
+ "conferencia": {
+  "Fato Relevante": {
+   "[0]": {
+    "subamostra_comum": 1.287,
+    "publicado": 1.2862,
+    "diferenca": 0.00081
+   },
+   "[0,+1]": {
+    "subamostra_comum": 1.3259,
+    "publicado": 1.3253,
+    "diferenca": 0.00062
+   },
+   "[-1,+1]": {
+    "subamostra_comum": 1.2346,
+    "publicado": 1.2343,
+    "diferenca": 0.00029
+   },
+   "[0,+5]": {
+    "subamostra_comum": 1.1427,
+    "publicado": 1.1428,
+    "diferenca": 7e-05
+   }
+  },
+  "Comunicado ao Mercado": {
+   "[0]": {
+    "subamostra_comum": 1.213,
+    "publicado": 1.2129,
+    "diferenca": 0.0001
+   },
+   "[0,+1]": {
+    "subamostra_comum": 1.1812,
+    "publicado": 1.1811,
+    "diferenca": 0.00013
+   },
+   "[-1,+1]": {
+    "subamostra_comum": 1.1661,
+    "publicado": 1.166,
+    "diferenca": 6e-05
+   },
+   "[0,+5]": {
+    "subamostra_comum": 1.0748,
+    "publicado": 1.0748,
+    "diferenca": 2e-05
+   }
+  }
+ },
+ "leitura": {
+  "car_e_soma_razao_e_media": "O CAR e uma SOMA: janela maior acumula mais dias e o numero cresce de tamanho por construcao. A razao de magnitude e uma MEDIA POR DIA: janela maior nao acumula, DILUI, porque entram dias comuns no meio. E por isso que a razao cai de 1.3259 em [0,+1] para 1.1427 em [0,+5]. Nao e o efeito enfraquecendo ao longo da semana: e a media sendo puxada para baixo por quatro dias normais.",
+  "vespera_e_dia_comum": "No Fato Relevante a vespera marca 1.0519 — praticamente um dia comum. Nao ha evidencia de vazamento sistematico: o preco se mexe quando o documento sai, nao antes.",
+  "pico_no_dia_seguinte": "O pico do Fato Relevante nao esta no dia da divulgacao (1.2870) e sim no pregao seguinte (1.3648), exatamente o que o horario de entrega preve, e a razao de [0,+1] ser a janela principal.",
+  "efeito_de_dois_dias": "De +2 a +5 a razao volta para 1.0511. O sacolejo e um assunto de dois pregoes: nao ha arrastamento.",
+  "robustez": "As quatro janelas juntas servem de teste de robustez, e e essa a defesa contra a critica de janela escolhida a dedo: a direcao nao aparece em nenhuma das quatro e a magnitude aparece em todas as quatro."
+ },
+ "bonferroni_da_tabela": {
+  "n_testes": 8,
+  "limiar": 0.00625,
+  "direcao_abaixo_de_005": {
+   "[0] · Comunicado ao Mercado": 0.02714,
+   "[0,+1] · Comunicado ao Mercado": 0.01582,
+   "[0,+5] · Comunicado ao Mercado": 0.04675
+  },
+  "direcao_abaixo_do_limiar": {},
+  "magnitude_pior_p": 4.186039699998972e-25
+ }
+}

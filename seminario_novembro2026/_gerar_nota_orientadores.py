@@ -21,12 +21,15 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Pt, RGBColor, Inches
 
+from _escopo import escopo_de
+
 AQUI = Path(__file__).resolve().parent
 DADOS = AQUI.parent / "CVM" / "dados"
 SAIDA = AQUI / "02_NOTA_AOS_ORIENTADORES.docx"
 
 AZUL = RGBColor(0x1F, 0x38, 0x64)
 CINZA = RGBColor(0x59, 0x59, 0x59)
+VINHO = RGBColor(0x81, 0x05, 0x39)
 
 
 def jload(n):
@@ -158,7 +161,31 @@ def num_item(t, size=10.5):
         r.font.size = Pt(size)
 
 
-def tabela(cab, linhas, larguras=None, sz=9):
+def linha_escopo(esc):
+    """Diz A QUE PAPEL OU PAPEIS a tabela se refere. Obrigatoria.
+
+    `esc="META"` e a unica forma de omitir, e declara de proposito que a tabela
+    nao traz dado de papel nenhum (identificacao, cronograma, desenho).
+    """
+    texto = escopo_de(esc)
+    if not texto:
+        return None
+    p = doc.add_paragraph()
+    p.paragraph_format.space_before = Pt(2)
+    p.paragraph_format.space_after = Pt(4)
+    for i, pedaco in enumerate(texto.split("**")):
+        if not pedaco:
+            continue
+        r = p.add_run(pedaco)
+        r.bold = (i % 2 == 1)
+        r.italic = True
+        r.font.size = Pt(8.5)
+        r.font.color.rgb = VINHO if (i % 2 == 1) else CINZA
+    return p
+
+
+def tabela(cab, linhas, esc, larguras=None, sz=9):
+    linha_escopo(esc)
     t = doc.add_table(rows=1, cols=len(cab))
     t.style = "Table Grid"
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -243,6 +270,7 @@ tabela(["", ""],
         ["Dissertação", "O Impacto do Sentimento de Notícias Financeiras na Previsão de "
                         "Direção e Volatilidade do Ativo PETR4"],
         ["Defesa prevista", "**março de 2027**"]],
+       esc="META",
        larguras=[1.3, 5.3], sz=9.5)
 
 par("Esta nota tem duas partes. A **Parte I** relaciona o que foi acrescentado à apresentação do "
@@ -284,6 +312,8 @@ tabela(["Dimensão", "Seminário de julho/2026", "Seminário de novembro/2026"],
         ["Inferência", "binomial e McNemar",
          "acrescidos bootstrap em blocos de data e Bonferroni"],
         ["Testes acumulados", "cerca de 12", "132, com limiar corrigido de 0,000379"]],
+       esc="**Papéis:** a coluna de julho refere-se **somente à PETR4**; a de novembro, às 56 companhias "
+       "do estudo de evento e aos dez papéis da modelagem, PETR4 entre eles.",
        larguras=[1.5, 2.5, 2.6])
 
 caixa("**Nenhum resultado de julho foi descartado.** A pesquisa foi estendida em cobertura, em "
@@ -359,6 +389,8 @@ tabela(["Slide", "Conteúdo", "Resultado reportado"],
          "todas negativas; o gargalo é a raridade do evento"],
         ["65–66", "Troca do alvo para retorno anormal",
          "braços positivos passam de 0 de 8 para 5 de 8, nenhum significativo"]],
+       esc="**Papéis:** os slides 50 a 54 reportam as 54 a 56 companhias da CVM (PETR4 incluída); os "
+       "slides 55 em diante, os dez papéis da modelagem; o slide da véspera, **só a PETR4**.",
        larguras=[0.7, 2.3, 3.6])
 
 h2("1.5 Bloco novo C — Conclusões (slides 67 a 73)")
@@ -380,6 +412,8 @@ tabela(["Hipótese", "Veredito proposto", "Fundamento"],
         ["**H3** — há viés de negatividade", "**sustentada**",
          "regressão quantílica: +261 bps em τ=0,05, p=0,034, com enfraquecimento nos quantis "
          "centrais"]],
+       esc="**Papéis:** a H1 foi testada nos dez papéis, PETR4 incluída; a H2, no estudo de evento (54 "
+       "companhias) e na PETR4; a **H3 é somente da PETR4**.",
        larguras=[2.0, 1.5, 3.1])
 
 caixa("A ressalva da **H2** é a formulação que consideramos mais defensável e pedimos que avaliem: "
@@ -400,6 +434,7 @@ tabela(["Etapa", "Período"],
         ["Revisão geral e formatação ABNT", "janeiro a fevereiro/2027"],
         ["Entrega à comissão e agendamento", "fevereiro/2027"],
         ["**Defesa da dissertação**", "**março/2027**"]],
+       esc="META",
        larguras=[3.6, 2.6])
 
 h2("1.7 Slides de julho que foram suprimidos")
@@ -484,7 +519,10 @@ for tk, setor in _sel:
                   "**indicado**" if tk in ("VALE3", "ITUB4", "SBSP3", "BBDC4", "B3SA3")
                   else "alternativa"])
 tabela(["Papel", "Setor", "Peso Ibov. (%)", "Fatos Relev.", "Situação"],
-       _rows, larguras=[0.8, 1.9, 1.1, 1.0, 1.2])
+       _rows,
+       esc="**Papéis:** os dez da modelagem mais os candidatos do Artigo 2. A **PETR4** é o termo "
+           "de comparação, e não entra na lista de candidatos por já ser o ativo da dissertação.",
+       larguras=[0.8, 1.9, 1.1, 1.0, 1.2])
 
 par("**Seleção indicada, por peso:** VALE3, ITUB4, SBSP3, BBDC4 e B3SA3. É a aplicação direta do "
     "critério já em uso, portanto a mais fácil de defender e a mais difícil de acusar de escolha "
@@ -526,6 +564,7 @@ tabela(["Dimensão", "Fonte", "Situação"],
          "`comparativo_top10_acoes.json`", "**medido**"],
         ["Estudo de evento **por papel** (direção e magnitude)",
          "`estudo_evento_por_papel.json`", "**recortado agora** — ver 2.4"]],
+       esc="TOP10",
        larguras=[2.8, 2.3, 1.1])
 
 caixa("O único item que faltava era o estudo de evento **desagregado por papel**. Ele foi obtido "
@@ -561,7 +600,8 @@ for tk, v in EPP["papeis"].items():
     ])
 tabela(["Papel", "n", "CAR (%)", "p dir.", "Razão", "p magn.", "Magn. signif.?",
         "Mediana", "p99"],
-       _lin, larguras=[0.72, 0.42, 0.68, 0.55, 0.52, 0.78, 0.82, 0.66, 0.5], sz=8.5)
+       _lin, esc="EPP",
+       larguras=[0.72, 0.42, 0.68, 0.55, 0.52, 0.78, 0.82, 0.66, 0.5], sz=8.5)
 nota(f"Limiar de Bonferroni desta família: {num(EPP['bonferroni']['limiar'], 6)} "
      f"({EPP['bonferroni']['n_testes']} testes — duas perguntas × "
      f"{len(EPP['papeis'])} papéis avaliáveis). ABEV3 foi excluída por ter apenas "
@@ -618,6 +658,7 @@ tabela(["Seção", "Conteúdo", "Origem"],
          "a heterogeneidade da cauda e o que ela implica para a escolha do ativo", "a escrever"],
         ["8 · Limitações e conclusão",
          "potência desigual; concentração setorial; alvo diário", "a escrever"]],
+       esc="META",
        larguras=[1.8, 3.1, 1.1])
 
 par("**Estimativa de esforço:** quatro seções já se escrevem a partir de material existente; três "

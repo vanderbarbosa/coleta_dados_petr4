@@ -64,6 +64,7 @@ N.add_tabela(
      ["Em palavras: a chance de ser sorte tem de ser menor que", f"**1 em {round(1 / _LIM):,}**"
       .replace(",", ".")]],
     depois_de="Rigor estatístico: o que foi endurecido",
+    esc="**Papéis:** dez papéis na modelagem, nove no estudo de evento por papel — PETR4 em ambos",
     larguras=[6.4, 2.9], sz=13, alt_tab=3.1, top_tab=2.8, destaque={5, 6},
     nota="Comprar um bilhete de loteria e ganhar é um milagre; comprar 2.640 e ganhar uma vez é o "
          "esperado. O valor-p mede o espanto de UM bilhete.")
@@ -79,6 +80,7 @@ N.add_tabela(
      ["Melhor resultado de direção (ABEV3, entre os 60 testes)", "0,0100",
       "**não passa — é 26 vezes fraco demais**"]],
     depois_de="Por que 132 testes mudam a régua",
+    esc="**Papéis:** magnitude, nas 54 companhias do estudo de evento; direção, na ABEV3, melhor dos 60 testes",
     larguras=[4.6, 1.9, 3.8], sz=13, alt_tab=1.5, top_tab=2.9,
     nota="Se a correção derrubasse todos os resultados, a crítica cabível seria que o critério é "
          "severo demais. Ela deixa passar a volatilidade sem esforço e derruba só a direção.")
@@ -124,6 +126,7 @@ N.add_tabela(
     ["Papel", "n", "p direção", "Razão", "Magnitude significativa?", "Mediana", "p99"],
     _lin,
     depois_de="O artigo pedido: a PETR4 contra cinco papéis influentes",
+    esc="EPP",
     larguras=[1.1, 0.8, 1.3, 1.1, 2.6, 1.3, 1.0], sz=12, alt_tab=3.9, top_tab=2.8,
     nota=f"Limiar de Bonferroni desta família: {num(EPP['bonferroni']['limiar'], 6)} "
          f"({EPP['bonferroni']['n_testes']} testes). ABEV3 excluída: só "

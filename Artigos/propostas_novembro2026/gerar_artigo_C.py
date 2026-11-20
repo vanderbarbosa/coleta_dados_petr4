@@ -168,6 +168,7 @@ A.tab("Os três arranjos comparados, cada um com e sem o índice de sentimento",
         "retorno e volatilidade da véspera", "índice e contagem de divulgações"],
        ["GARCH + XGBoost", "direção", "gradient boosting de árvores",
         "retorno e volatilidade da véspera", "índice e contagem de divulgações"]],
+      esc="TOP10",
       larguras=[1.2, 0.9, 1.4, 1.7, 1.4], sz=8.5)
 A.cita("corsi_simple_2009", "cortes_support_1995", "chen_xgboost_2016")
 
@@ -200,7 +201,9 @@ for t in TICKERS:
                 pct(a["HAR + CVM"]["r2os_vs_HAR"], 2, sinal=True)])
 A.tab("Volatilidade: R²-OS contra a régua ancorada, sem e com o índice de sentimento",
       ["Papel", "GARCH → HAR", "+ sentimento", "Efeito", "R²-OS sobre o HAR"],
-      _lv, larguras=[0.9, 1.3, 1.3, 1.0, 1.6],
+      _lv,
+      esc="TOP10",
+      larguras=[0.9, 1.3, 1.3, 1.0, 1.6],
       nota=f"Efeito médio nos dez papéis: {pp(M_HAR, 3)}; melhora em {POS_HAR} de 10. A última "
            f"coluna mede o ganho do arranjo com sentimento tomando o arranjo sem sentimento como "
            f"referência, e não a régua.")
@@ -237,7 +240,9 @@ for t in TICKERS:
                 num(x0, 2), num(x1, 2), pp(x1 - x0)])
 A.tab("Direção: acurácia (%) sem e com o índice de sentimento, por papel",
       ["Papel", "Majorit.", "SVM sem", "SVM com", "Efeito", "XGB sem", "XGB com", "Efeito"],
-      _ld, larguras=[0.75, 0.75, 0.75, 0.75, 0.8, 0.75, 0.75, 0.8], sz=8.5,
+      _ld,
+      esc="TOP10",
+      larguras=[0.75, 0.75, 0.75, 0.75, 0.8, 0.75, 0.75, 0.8], sz=8.5,
       nota=f"Efeito médio: {pp(M_SVM, 3)} no SVM, com melhora em {POS_SVM} de 10 papéis; "
            f"{pp(M_XGB, 3)} no XGBoost, com melhora em {POS_XGB} de 10. A coluna 'Majorit.' é a "
            f"taxa de acerto de quem sempre aposta no lado mais frequente, sem informação alguma.")
@@ -254,7 +259,9 @@ for tk, d in TOP["papeis"].items():
     _lm.append([tk] + [num(m[k]["p"], 3) for k in CHAVES_MC])
 A.tab("Testes pareados de McNemar: o sentimento acrescenta sobre o arranjo de preço?",
       ["Papel", "SVM · só FR", "XGB · só FR", "SVM · todas", "XGB · todas"],
-      _lm, larguras=[1.0, 1.4, 1.4, 1.4, 1.4],
+      _lm,
+      esc="TOP10",
+      larguras=[1.0, 1.4, 1.4, 1.4, 1.4],
       nota="Cada célula é o valor-p de McNemar entre o arranjo com sentimento e o arranjo de preço "
            "sobre as mesmas observações. 'só FR' usa apenas Fatos Relevantes; 'todas' usa todas as "
            "divulgações.")
@@ -362,6 +369,7 @@ A.tab("Seções do artigo e situação do material",
        ["6 Discussão", "a escrever"],
        ["7 Limitações", "**pronto** — neste documento"],
        ["8 Conclusão", "a escrever"]],
+      esc="META",
       larguras=[2.2, 4.4],
       nota="Nenhuma execução de modelo está pendente. Os testes de McNemar, que são o resultado "
            "central, já constam dos arquivos de resultado do projeto.")

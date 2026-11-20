@@ -12,6 +12,8 @@ from pathlib import Path
 
 import xlsxwriter
 
+from _escopo import escopo_de
+
 AQUI = Path(__file__).resolve().parent
 DADOS = AQUI.parent / "CVM" / "dados"
 SAIDA = AQUI / "04_RESULTADOS_POS_JULHO.xlsx"
@@ -53,14 +55,29 @@ F = {
     "brl": wb.add_format({"border": 1, "num_format": "R$ #,##0"}),
     "ok": wb.add_format({"border": 1, "bold": True, "font_color": "#1A7F37"}),
     "nao": wb.add_format({"border": 1, "font_color": "#B42318"}),
+    # a linha de escopo: a que papel ou papeis a aba se refere
+    "esc": wb.add_format({"italic": True, "bold": True, "font_size": 9,
+                          "font_color": "#810539", "bg_color": "#FBF2F6",
+                          "text_wrap": True, "valign": "top", "border": 1}),
 }
 
 
-def aba(nome, titulo, subtitulo, cab, larguras):
+def aba(nome, titulo, subtitulo, cab, larguras, esc):
+    """Cria a aba. `esc` e OBRIGATORIO e diz a que papel ou papeis a aba se refere.
+
+    A linha 3 da aba (indice 2) e reservada a esse escopo. Sem ela, uma aba
+    recortada e colada noutro documento perde a informacao de qual papel os
+    numeros descrevem — que e justamente o erro que esta linha existe para
+    impedir.
+    """
     ws = wb.add_worksheet(nome)
     ws.write(0, 0, titulo, F["titulo"])
     ws.merge_range(1, 0, 1, max(len(cab) - 1, 1), subtitulo, F["sub"])
     ws.set_row(1, 30)
+    texto = escopo_de(esc).replace("**", "")
+    if texto:
+        ws.merge_range(2, 0, 2, max(len(cab) - 1, 1), texto, F["esc"])
+        ws.set_row(2, 26)
     for j, (c, w) in enumerate(zip(cab, larguras)):
         ws.set_column(j, j, w)
         ws.write(3, j, c, F["cab"])
@@ -74,7 +91,8 @@ ws = aba("1 Panorama", "O que mudou desde julho de 2026",
          "Comparação entre o estado da pesquisa no seminário de julho e o estado atual. "
          "Nenhum resultado de julho foi descartado: a pesquisa foi estendida em cobertura, "
          "em fonte e em rigor inferencial.",
-         ["Dimensão", "Julho/2026", "Novembro/2026"], [26, 34, 42])
+         ["Dimensão", "Julho/2026", "Novembro/2026"], [26, 34, 42],
+         esc="**Papéis:** a coluna de julho refere-se somente à PETR4; a de novembro, às 56 companhias do estudo de evento e aos dez papéis da modelagem, PETR4 entre eles.")
 linhas = [
     ["Ativos estudados", "1 (PETR4)", f"{A1['n_papeis']} no estudo de evento · 10 na modelagem"],
     ["Fonte do texto", "261.960 notícias de 5 portais",
@@ -146,7 +164,8 @@ ws = aba("2 Estudo de evento", "Estudo de evento nas divulgações da CVM",
          f"(razão sobre o esperado de um dia comum do papel; 1,000 = dia comum)."
          .replace(",", "."),
          ["Janela", "Categoria", "n", "CAR médio (%)", "p (direção)", "Razão magnitude",
-          "p (magnitude)"], [12, 24, 10, 14, 13, 15, 14])
+          "p (magnitude)"], [12, 24, 10, 14, 13, 15, 14],
+         esc="EV")
 i = 4
 for jan in ["[0]", "[0,+1]", "[-1,+1]", "[0,+5]"]:
     for cat in ["Fato Relevante", "Comunicado ao Mercado"]:
@@ -164,12 +183,70 @@ ws.write(i, 0, "Diferença Fato Relevante − Comunicado, janela [0,+1]", F["txt
 ws.write_number(i, 5, EV["fr_vs_cm"]["dif"], F["num4"])
 ws.write_number(i, 6, EV["fr_vs_cm"]["p"], F["sci"])
 
+# ── o que cada janela mede, e a decomposicao dia a dia ──────────────────────
+# A tabela acima tem quatro janelas e o leitor nao tem como saber por que elas
+# estao ali. As duas tabelas abaixo respondem, na mesma aba.
+JAN = jload("janelas_do_evento.json")
+i += 3
+ws.write(i, 0, "O que cada janela mede", F["titulo"])
+i += 1
+ws.merge_range(i, 0, i, 6,
+               "As quatro janelas nao sao variacoes da mesma medida: cada uma responde a uma "
+               "pergunta diferente. Juntas, sao o teste de robustez — a direcao nao aparece em "
+               "nenhuma das quatro e a magnitude aparece em todas as quatro.", F["sub"])
+ws.set_row(i, 30)
+i += 2
+for j, c in enumerate(["Janela", "Dias que entram", "A pergunta que responde", "Por que está aqui"]):
+    ws.write(i, j, c, F["cab"])
+ws.set_row(i, 30)
+i += 1
+_PJ = JAN["papel_da_janela"]
+for jan in ["[0]", "[0,+1]", "[-1,+1]", "[0,+5]"]:
+    ws.write(i, 0, jan + ("  ← principal" if jan == "[0,+1]" else ""),
+             F["txtb"] if jan == "[0,+1]" else F["txt"])
+    ws.write(i, 1, _PJ[jan]["dias"], F["txt"])
+    ws.write(i, 2, _PJ[jan]["pergunta"], F["txt"])
+    ws.write(i, 3, _PJ[jan]["porque"], F["txt"])
+    i += 1
+
+i += 2
+ws.write(i, 0, "A razão de magnitude de cada dia, isolada", F["titulo"])
+i += 1
+ws.merge_range(i, 0, i, 6, JAN["leitura"]["car_e_soma_razao_e_media"], F["sub"])
+ws.set_row(i, 44)
+i += 2
+for j, c in enumerate(["Dia", "Fato Relevante", "Comunicado ao Mercado", "Leitura"]):
+    ws.write(i, j, c, F["cab"])
+i += 1
+_FRD = JAN["por_categoria"]["Fato Relevante"]["razao_por_dia"]
+_CMD = JAN["por_categoria"]["Comunicado ao Mercado"]["razao_por_dia"]
+for rot, chave, leitura in [
+        ("−1 (a véspera)", "dia -1", "praticamente um dia comum — nada de vazamento"),
+        ("0 (o dia da divulgação)", "dia 0", "já sacode mais que o normal"),
+        ("+1 (o pregão seguinte)", "dia +1", "é aqui o pico do Fato Relevante"),
+        ("+2 a +5 (média)", "dias +2 a +5 (media)", "voltou ao normal — acabou")]:
+    ws.write(i, 0, rot, F["txtb"])
+    ws.write_number(i, 1, _FRD[chave], F["num4"])
+    ws.write_number(i, 2, _CMD[chave], F["num4"])
+    ws.write(i, 3, leitura, F["txt"])
+    i += 1
+i += 1
+ws.merge_range(i, 0, i, 6,
+               "Obtida do sistema das quatro janelas: dia +1 = 2×[0,+1] − [0]; véspera = "
+               "3×[−1,+1] − 2×[0,+1]; dias +2 a +5 = (6×[0,+5] − 2×[0,+1]) ÷ 4. Calculada na "
+               f"subamostra com as quatro janelas completas ({JAN['por_categoria']['Fato Relevante']['n']} "
+               f"Fatos Relevantes e {JAN['por_categoria']['Comunicado ao Mercado']['n']} "
+               "Comunicados). A rotina confere as quatro razões contra os valores publicados "
+               "antes de gravar. Fonte: CVM/33_janelas_do_evento.py.", F["sub"])
+ws.set_row(i, 44)
+
 # ============================================================================
 ws = aba("3 Efeito de cauda", "A distribuição do efeito do Fato Relevante",
          "Razão de magnitude na janela [0,+1]. Valor 1,000 equivale a um dia comum do papel. "
          "A mediana abaixo de 1,000 significa que o evento TÍPICO move menos que um dia comum: "
          "a média é sustentada por uma minoria de episódios na cauda.",
-         ["Estatística", "Razão", "Leitura"], [18, 12, 62])
+         ["Estatística", "Razão", "Leitura"], [18, 12, 62],
+         esc="**Papéis:** as 54 companhias do estudo de evento, PETR4 entre elas. Amostra: só os Fatos Relevantes, janela [0,+1].")
 C = EV["cauda"]
 for i, (rot, val, leitura) in enumerate([
         ("Mediana (p50)", C["p50"], "o Fato Relevante típico move MENOS que um dia comum"),
@@ -188,7 +265,8 @@ ws = aba("4 FR x Comunicado", "Fato Relevante contra Comunicado ao Mercado",
          f"divulgação alguma. Medida: razão do dia de reação sobre a média da semana anterior."
          .replace(",", "."),
          ["Medida", "Fato Relevante (%)", "Comunicado (%)", "Razão FR/CM", "p", "n FR", "n CM"],
-         [26, 17, 16, 12, 12, 10, 10])
+         [26, 17, 16, 12, 12, 10, 10],
+         esc="A1")
 for i, (rot, k) in enumerate([("Excesso de volatilidade", "volatilidade (sacolejo)"),
                               ("Excesso de volume negociado", "volume negociado")], start=4):
     d = A1["fr_vs_cm"][k]
@@ -221,7 +299,8 @@ ws = aba("5 Evento por papel", "Estudo de evento desagregado por papel",
          f"({EPP['bonferroni']['n_testes']} testes).",
          ["Papel", "n", "CAR médio (%)", "p (direção)", "Razão", "p (magnitude)",
           "Significativa?", "Mediana", "p75", "p95", "p99"],
-         [10, 8, 13, 12, 10, 13, 13, 10, 9, 9, 9])
+         [10, 8, 13, 12, 10, 13, 13, 10, 9, 9, 9],
+         esc="EPP")
 LIM = EPP["bonferroni"]["limiar"]
 for i, (tk, v) in enumerate(EPP["papeis"].items(), start=4):
     sig = v["magnitude"]["p"] < LIM
@@ -243,7 +322,8 @@ ws = aba("6 PETR4 por vespera", "PETR4: quanto cada tipo de véspera move o pre�
          f"da CVM, nem volume relevante de imprensa — em {MOV['n']:,} pregões. Excesso em "
          f"percentual sobre esse piso.".replace(",", "."),
          ["Tipo de véspera", "n", "Volatilidade (%)", "p", "Amplitude (%)", "p",
-          "Volume (%)", "p"], [34, 8, 15, 11, 14, 11, 13, 11])
+          "Volume (%)", "p"], [34, 8, 15, 11, 14, 11, 13, 11],
+         esc="PETR4")
 for i, (g, v) in enumerate(MOV["grupos"].items(), start=4):
     ws.write(i, 0, g, F["txtb"] if g.startswith("FATO") else F["txt"])
     ws.write_number(i, 1, v["vol"]["n"], F["int"])
@@ -268,7 +348,8 @@ ws = aba("7 Direcao top10", "Direção nos dez papéis, por arranjo",
          "informação. Limiar de Bonferroni dos 60 testes: 0,000833.",
          ["Papel", "Peso Ibov. (%)", "Classe majoritária (%)", "Arranjo", "Modelo",
           "Acurácia (%)", "AUC", "Ganho (pp)", "p binomial"],
-         [10, 13, 17, 20, 12, 13, 9, 11, 12])
+         [10, 13, 17, 20, 12, 13, 9, 11, 12],
+         esc="TOP10")
 i = 4
 for tk, d in TOP["papeis"].items():
     maj = d["majoritaria_teste"] * 100
@@ -291,7 +372,8 @@ ws = aba("8 McNemar", "Testes pareados: o sentimento acrescenta sobre só preço
          "os casos em que concordam. É o teste que responde à pergunta da dissertação. "
          "São 40 testes: 10 papéis × 2 modelos × 2 recortes de divulgação.",
          ["Papel", "Teste", "Acertos só do braço COM sentimento",
-          "Acertos só do braço SÓ PREÇO", "p"], [10, 42, 22, 20, 11])
+          "Acertos só do braço SÓ PREÇO", "p"], [10, 42, 22, 20, 11],
+         esc="TOP10")
 CH = ["SVM-RBF — FR acrescenta sobre só preço?",
       "XGBoost — FR acrescenta sobre só preço?",
       "SVM-RBF — TODOS acrescentam sobre só preço?",
@@ -325,7 +407,8 @@ ws = aba("9 Volatilidade", "Volatilidade: GARCH contra Prophet, com e sem FinBER
          "nada. A última coluna mede o efeito de acrescentar o FinBERT ao HAR.",
          ["Papel", "HAR (GARCH) (%)", "HAR + FinBERT (%)", "Prophet (%)",
           "Prophet + FinBERT (%)", "Régua ancorada (MAE)", "HAR+FinBERT (MAE)",
-          "Efeito FinBERT (pp)"], [10, 15, 16, 13, 17, 17, 16, 16])
+          "Efeito FinBERT (pp)"], [10, 15, 16, 13, 17, 17, 16, 16],
+         esc="TOP10")
 for i, tk in enumerate(TICKERS, start=4):
     a = PGX["papeis"][tk]["volatilidade"]["arms"]
     h0 = a["HAR (GARCH, referência)"]["r2os_vs_ancorada"]
@@ -346,7 +429,8 @@ ws = aba("10 Efeito FinBERT", "O efeito de acrescentar o FinBERT, papel a papel"
          "que uma moeda produziria.",
          ["Papel", "SVM sem (%)", "SVM com (%)", "Efeito SVM (pp)", "XGB sem (%)",
           "XGB com (%)", "Efeito XGB (pp)", "HAR sem (%)", "HAR com (%)",
-          "Efeito HAR (pp)"], [10, 12, 12, 14, 12, 12, 14, 12, 12, 14])
+          "Efeito HAR (pp)"], [10, 12, 12, 14, 12, 12, 14, 12, 12, 14],
+         esc="TOP10")
 for i, tk in enumerate(TICKERS, start=4):
     ad = PGX["papeis"][tk]["direcao"]["arms"]
     av = PGX["papeis"][tk]["volatilidade"]["arms"]
@@ -372,7 +456,8 @@ ws = aba("11 Alvo anormal", "Retorno bruto contra retorno anormal",
          f"em blocos de data, 2.000 reamostras.".replace(",", "."),
          ["Braço", "Alvo", "n", "Acurácia (%)", "Majoritária (%)", "Ganho (pp)",
           "IC95 inferior", "IC95 superior", "p"],
-         [46, 12, 9, 13, 15, 11, 12, 12, 10])
+         [46, 12, 9, 13, 15, 11, 12, 12, 10],
+         esc="PAINEL")
 i = 4
 for k, v in PAN["arms"].items():
     alvo = "ANORMAL" if "ANORMAL" in k else "BRUTO"
@@ -410,7 +495,8 @@ ws = aba("12 Simulacao em reais", "O resultado em reais, por investidor",
          ["Papel", "Investido médio (R$)", "Comprar e segurar (%)", "SVM preço (%)",
           "SVM preço+CVM (%)", "XGB preço (%)", "XGB preço+CVM (%)", "Prophet (%)",
           "Venceu o comprar e segurar?"],
-         [10, 18, 19, 14, 17, 14, 17, 12, 24])
+         [10, 18, 19, 14, 17, 14, 17, 12, 24],
+         esc="SIM")
 for i, tk in enumerate(TICKERS, start=4):
     s = SIM["papeis"][tk]
     bh = s["buy_and_hold"]["retorno_pct"]

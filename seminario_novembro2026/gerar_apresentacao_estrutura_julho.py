@@ -160,6 +160,7 @@ N.add_tabela(
      ["Rigor", "Bonferroni sobre 132 testes e bootstrap por data",
       "o resultado deixa de poder ser garimpado"]],
     depois_de="Onde parávamos em julho",
+    esc="**Papéis:** 56 companhias da B3 no estudo de evento e dez na modelagem — PETR4 em todas",
     larguras=[1.9, 4.3, 4.2], sz=13, alt_tab=2.9,
     nota="A conclusão da pesquisa NÃO mudou depois de julho. O que mudou foi a força da "
          "evidência que a sustenta.")
@@ -209,6 +210,7 @@ N.add_tabela(
      ["VALE3", num(PAN["betas"]["VALE3"], 2), "acompanha o índice"],
      ["ABEV3", num(PAN["betas"]["ABEV3"], 2), "defensiva — sobe e cai menos que a bolsa"]],
     depois_de="Os cinco conceitos que entraram",
+    esc="PAINEL",
     larguras=[1.6, 1.3, 6.0], sz=13, alt_tab=3.2,
     nota="Os betas serem plausíveis — a Ambev defensiva, a Petrobras amplificadora — é a primeira "
          "conferência de um modelo de mercado.")
@@ -281,6 +283,7 @@ N.add_tabela(
      ["4b · Após o fechamento", num(_AF["total"], 0), num(_AF["fato_relevante"], 0),
       num(_AF["comunicado_ao_mercado"], 0), "as duas exigências juntas"]],
     depois_de="Método da Pesquisa",
+    esc="CVM",
     larguras=[2.2, 1.2, 1.3, 1.5, 3.1], sz=11.5, alt_tab=3.4, top_tab=2.7, destaque={5},
     nota=f"4a e 4b são duas AMOSTRAS de análise, não etapas sucessivas. Controle: "
          f"{num(FUN['controle']['pregoes_sem_divulgacao'], 0)} pregões sem divulgação alguma. "
@@ -317,6 +320,7 @@ N.add_tabela(
       num(TOP["papeis"][tk]["n_eventos_cvm"]["todos"], 0),
       num(TOP["papeis"][tk]["majoritaria_teste"] * 100, 2) + "%"] for tk in TICKERS],
     depois_de="O desenho: apenas o que foi divulgado após o fechamento",
+    esc="TOP10",
     larguras=[1.3, 2.0, 2.1, 1.8, 2.3], sz=12, alt_tab=4.1, top_tab=2.6,
     nota="A classe majoritária varia de papel para papel — por isso cada um é julgado contra a "
          "SUA própria majoritária, com GARCH próprio e divisão cronológica própria.")
@@ -332,6 +336,7 @@ N.add_tabela(
       num(PER["treino_mais_validacao"]["pregoes"], 0), "o modelo APRENDE aqui"],
      ["Teste", "23/05/2024", "15/09/2026", f"{N_TESTE}", "o modelo é COBRADO aqui"]],
     depois_de="De um ativo para dez",
+    esc="BASE",
     larguras=[2.1, 1.4, 1.4, 1.2, 3.2], sz=13, alt_tab=2.0, top_tab=2.9, destaque={3},
     nota=f"A janela de teste cobre {ANOS} anos. Dobrá-la levaria a margem de erro de ±4,1 para "
          f"±2,9 pontos — e nenhum efeito medido na pesquisa chega perto de 2,9 pontos.")
@@ -381,6 +386,7 @@ N.add_tabela(
       f"{num(MAGCM['razao'], 3)}× · {pval(MAGCM['p'])}",
       "FORTE"]],
     depois_de="Resultados",
+    esc="EV",
     larguras=[3.0, 3.3, 3.3, 1.5], sz=13, alt_tab=1.5, top_tab=2.9,
     nota="ATENÇÃO ao p=0,016 do Comunicado: é detectável, mas o efeito é de −0,09% — "
          "economicamente nulo, e não sobrevive à correção de multiplicidade. Significância sem "
@@ -425,6 +431,7 @@ N.add_tabela(
      ["Volume negociado", f"{num(CONC['volume']['sem'], 2)} mi",
       f"{num(CONC['volume']['com'], 2)} mi", pc(CONC["volume"]["bruto_pct"], 1, True)]],
     depois_de="A lei acerta: Fato Relevante × Comunicado ao Mercado",
+    esc="A1",
     larguras=[2.8, 2.2, 2.2, 1.8], sz=13, alt_tab=2.5, destaque={3, 4},
     nota="O salto na abertura é a evidência mais direta de que a informação chegou com o mercado "
          "fechado e foi precificada na abertura seguinte.")
@@ -492,6 +499,7 @@ N.add_tabela(
       num(v["magnitude"]["mediana"], 3), num(v["magnitude"]["p99"], 2)]
      for tk, v in EPP["papeis"].items()],
     depois_de="Nenhum sinal isolado funciona — só a conjunção",
+    esc="EPP",
     larguras=[1.1, 0.8, 1.4, 1.1, 2.4, 1.3, 1.0], sz=12, alt_tab=3.9, top_tab=2.7,
     nota=f"Limiar de Bonferroni: {num(LIMEPP, 6)} ({EPP['bonferroni']['n_testes']} testes). "
          f"ABEV3 excluída: só {EPP['nao_avaliaveis']['ABEV3']['n_eventos']} Fatos Relevantes, "
@@ -538,6 +546,7 @@ N.add_tabela(
      ["Falsos positivos esperados por puro acaso, a 5%", "cerca de 3"],
      ["Testes que sobrevivem a Bonferroni (limiar 0,000833)", "ZERO"]],
     depois_de="Direção: o melhor modelo contra o palpite fixo",
+    esc="TOP10",
     larguras=[6.6, 2.7], sz=14, alt_tab=2.3, top_tab=2.9, destaque={4},
     nota="E a maioria dos 9 é PIOR que o palpite fixo, não melhor: ITUB4 e SBSP3 com só preço, no "
          "XGBoost, caem abaixo da majoritária com p<0,05. A única exceção acima foi ABEV3, que "
@@ -566,6 +575,7 @@ N.add_tabela(
       pc(PGX["papeis"]["VALE3"]["volatilidade"]["arms"]
          ["Prophet (volatilidade+CVM)"]["r2os_vs_ancorada"], 1, True)]],
     depois_de="Volatilidade: GARCH × Prophet, dez a zero",
+    esc="**Papel:** VALE3 apenas, como exemplo · os dez estão na planilha",
     larguras=[5.0, 2.6, 1.7], sz=13, alt_tab=2.0, top_tab=2.9, destaque={2},
     nota="Onde a régua erra 0,1958, o GARCH erra 0,0681 — cerca de um terço do erro. O Prophet "
          "erra 0,3104: cerca de 59% MAIS que simplesmente repetir o último valor.")
@@ -658,6 +668,7 @@ N.add_tabela(
      ["Secundária 3 — o mercado precifica de forma assimétrica?", "SIM",
       "quantílica τ=0,05: +261 bps, p=0,034"]],
     depois_de="Conclusões",
+    esc="**Papéis:** principal e Secundária 1, nas 54 companhias e nos dez papéis; Secundárias 2 e 3, SÓ na PETR4",
     larguras=[4.2, 3.6, 3.1], sz=12, alt_tab=3.6, top_tab=2.6)
 
 N.add_tabela(
@@ -671,6 +682,7 @@ N.add_tabela(
      ["H3 — há VIÉS DE NEGATIVIDADE", "SUSTENTADA",
       "o efeito concentra-se nos piores dias e enfraquece nos dias comuns"]],
     depois_de="Resposta a cada pergunta de pesquisa",
+    esc="**Papéis:** H1 nos dez papéis · H2 no estudo de evento e na PETR4 · H3 SÓ na PETR4",
     larguras=[3.4, 2.4, 5.1], sz=12, alt_tab=3.2, top_tab=2.6,
     nota="A ressalva da H2 é obrigatória: ANTECIPAR não é o mesmo que PREVER COM UTILIDADE "
          "PRÁTICA. Dizer apenas a primeira metade seria vender mais e ser menos verdadeiro.")
@@ -778,6 +790,7 @@ N.add_tabela(
     ["Etapa"] + _M,
     [[nome] + [("■" if m else "") for m in meses] for nome, meses in _etapas],
     depois_de="Cronograma de Execução",
+    esc="META",
     larguras=[5.3, 1.2, 1.2, 1.2, 1.2, 1.2], sz=12, alt_tab=4.0, top_tab=2.7,
     destaque={9})
 
