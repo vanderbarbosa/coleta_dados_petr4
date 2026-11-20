@@ -457,8 +457,8 @@ caixa("**O CAR é uma SOMA; a razão de magnitude é uma MÉDIA POR DIA.** Janel
       "dias no CAR, e o número cresce de tamanho por construção. Na razão, janela maior não "
       "acumula: **dilui**, porque entram dias comuns no meio.")
 par("É por isso que a razão do Fato Relevante **cai** de "
-    f"{num(JAN['por_categoria']['Fato Relevante']['razao_por_janela']['[0,+1]'], 4)} em [0,+1] "
-    f"para {num(JAN['por_categoria']['Fato Relevante']['razao_por_janela']['[0,+5]'], 4)} em "
+    f"{num(EV['magnitude']['[0,+1]']['Fato Relevante']['razao'], 4)} em [0,+1] "
+    f"para {num(EV['magnitude']['[0,+5]']['Fato Relevante']['razao'], 4)} em "
     f"[0,+5]. **Não é o efeito enfraquecendo ao longo da semana:** é a média sendo puxada para "
     f"baixo por quatro dias normais.")
 

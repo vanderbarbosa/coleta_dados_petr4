@@ -351,9 +351,9 @@ A.caixa("**Distinção de leitura entre as duas colunas, exigida pela construç�
         "retorno anormal acumulado é uma **soma** sobre a janela e cresce em módulo com a sua "
         "extensão; a razão de magnitude é uma **média por pregão** e, portanto, **dilui** quando "
         "a janela se estende sobre pregões comuns. A queda de "
-        f"{num(JAN['por_categoria']['Fato Relevante']['razao_por_janela']['[0,+1]'], 4)} em "
+        f"{num(MAG['[0,+1]']['Fato Relevante']['razao'], 4)} em "
         f"[0,+1] para "
-        f"{num(JAN['por_categoria']['Fato Relevante']['razao_por_janela']['[0,+5]'], 4)} em "
+        f"{num(MAG['[0,+5]']['Fato Relevante']['razao'], 4)} em "
         "[0,+5] é efeito de diluição, não de atenuação do impacto ao longo da semana.")
 
 A.p("Por ser média por pregão, o conjunto das quatro janelas constitui um sistema linear que "

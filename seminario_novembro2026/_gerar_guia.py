@@ -572,8 +572,8 @@ caixa("**A pegadinha de leitura, que vale decorar: o CAR é uma SOMA e a razão 
       "MÉDIA POR DIA.** Janela maior acumula mais dias no CAR e o número cresce por construção. "
       "Na razão, janela maior não acumula — **dilui**, porque entram dias comuns no meio. É por "
       f"isso que a razão cai de "
-      f"{num(JAN['por_categoria']['Fato Relevante']['razao_por_janela']['[0,+1]'], 4)} em [0,+1] "
-      f"para {num(JAN['por_categoria']['Fato Relevante']['razao_por_janela']['[0,+5]'], 4)} em "
+      f"{num(EV['magnitude']['[0,+1]']['Fato Relevante']['razao'], 4)} em [0,+1] "
+      f"para {num(EV['magnitude']['[0,+5]']['Fato Relevante']['razao'], 4)} em "
       f"[0,+5]. **Não é o efeito enfraquecendo:** é a média sendo puxada por quatro dias normais.")
 
 _FRD = JAN["por_categoria"]["Fato Relevante"]["razao_por_dia"]
