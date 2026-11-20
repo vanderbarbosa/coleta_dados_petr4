@@ -191,8 +191,8 @@ i += 3
 ws.write(i, 0, "O que cada janela mede", F["titulo"])
 i += 1
 ws.merge_range(i, 0, i, 6,
-               "As quatro janelas nao sao variacoes da mesma medida: cada uma responde a uma "
-               "pergunta diferente. Juntas, sao o teste de robustez — a direcao nao aparece em "
+               "As quatro janelas não são variações da mesma medida: cada uma responde a uma "
+               "pergunta diferente. Juntas, são o teste de robustez — a direção não aparece em "
                "nenhuma das quatro e a magnitude aparece em todas as quatro.", F["sub"])
 ws.set_row(i, 30)
 i += 2

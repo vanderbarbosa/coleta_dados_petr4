@@ -188,31 +188,36 @@ def main() -> None:
         print(f"    pico: {res['por_categoria'][cat]['dia_de_pico']}")
 
     # ── a leitura que nao pode faltar nos documentos ─────────────────────────
+    #  ACENTUADO de proposito: estes textos sao copiados tal e qual para o
+    #  relatorio, a planilha e o artigo, que vao para os orientadores. O resto
+    #  do arquivo e comentario de codigo e pode ficar sem acento.
     fr = res["por_categoria"]["Fato Relevante"]["razao_por_dia"]
+    # cita a razao PUBLICADA, nao a da subamostra: esta frase acompanha sempre a
+    # tabela das quatro janelas, e as duas tem de exibir o mesmo numero. A
+    # decomposicao por dia continua na subamostra, como tem de ser.
+    pub_j = {x: pub["magnitude"][x]["Fato Relevante"]["razao"] for x in JANELAS}
     res["leitura"] = {
         "car_e_soma_razao_e_media": (
-            "O CAR e uma SOMA: janela maior acumula mais dias e o numero cresce de tamanho por "
-            "construcao. A razao de magnitude e uma MEDIA POR DIA: janela maior nao acumula, "
-            "DILUI, porque entram dias comuns no meio. E por isso que a razao cai de "
-            f"{res['por_categoria']['Fato Relevante']['razao_por_janela']['[0,+1]']:.4f} em "
-            f"[0,+1] para "
-            f"{res['por_categoria']['Fato Relevante']['razao_por_janela']['[0,+5]']:.4f} em "
-            "[0,+5]. Nao e o efeito enfraquecendo ao longo da semana: e a media sendo puxada "
-            "para baixo por quatro dias normais."),
+            "O CAR é uma SOMA: janela maior acumula mais dias e o número cresce de tamanho por "
+            "construção. A razão de magnitude é uma MÉDIA POR DIA: janela maior não acumula, "
+            "DILUI, porque entram dias comuns no meio. É por isso que a razão cai de "
+            f"{pub_j['[0,+1]']:.4f} em [0,+1] para {pub_j['[0,+5]']:.4f} em [0,+5]. "
+            "Não é o efeito enfraquecendo ao longo da semana: é a média sendo puxada para baixo "
+            "por quatro dias normais."),
         "vespera_e_dia_comum": (
-            f"No Fato Relevante a vespera marca {fr['dia -1']:.4f} — praticamente um dia comum. "
-            "Nao ha evidencia de vazamento sistematico: o preco se mexe quando o documento sai, "
-            "nao antes."),
+            f"No Fato Relevante a véspera marca {fr['dia -1']:.4f} — praticamente um dia comum. "
+            "Não há evidência de vazamento sistemático: o preço se mexe quando o documento sai, "
+            "não antes."),
         "pico_no_dia_seguinte": (
-            f"O pico do Fato Relevante nao esta no dia da divulgacao ({fr['dia 0']:.4f}) e sim "
-            f"no pregao seguinte ({fr['dia +1']:.4f}), exatamente o que o horario de entrega "
-            "preve, e a razao de [0,+1] ser a janela principal."),
+            f"O pico do Fato Relevante não está no dia da divulgação ({fr['dia 0']:.4f}) e sim "
+            f"no pregão seguinte ({fr['dia +1']:.4f}), exatamente o que o horário de entrega "
+            "prevê — e é essa a razão de [0,+1] ser a janela principal."),
         "efeito_de_dois_dias": (
-            f"De +2 a +5 a razao volta para {fr['dias +2 a +5 (media)']:.4f}. O sacolejo e um "
-            "assunto de dois pregoes: nao ha arrastamento."),
+            f"De +2 a +5 a razão volta para {fr['dias +2 a +5 (media)']:.4f}. O sacolejo é um "
+            "assunto de dois pregões: não há arrastamento."),
         "robustez": (
-            "As quatro janelas juntas servem de teste de robustez, e e essa a defesa contra a "
-            "critica de janela escolhida a dedo: a direcao nao aparece em nenhuma das quatro e "
+            "As quatro janelas juntas servem de teste de robustez, e é essa a defesa contra a "
+            "crítica de janela escolhida a dedo: a direção não aparece em nenhuma das quatro e "
             "a magnitude aparece em todas as quatro."),
     }
 
