@@ -57,3 +57,6 @@ seminario_julho2026/luciano_bianchi.pptx
 CVM/dados/cvm_comunicados_2018_2026.csv
 CVM/_tmp/
 CVM/dados/noticias_3ativos.csv
+
+# previas de slide, geradas sob demanda por seminario_novembro2026/_previa_slide.py
+seminario_novembro2026/_previa_s*.png

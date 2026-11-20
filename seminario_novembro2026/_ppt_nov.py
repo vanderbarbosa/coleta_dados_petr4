@@ -16,7 +16,7 @@ import json
 from pathlib import Path
 
 from pptx import Presentation
-from pptx.util import Pt, Inches
+from pptx.util import Pt, Inches, Emu
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_AUTO_SIZE, MSO_ANCHOR, PP_ALIGN
@@ -249,15 +249,19 @@ def marca_escopo(slide, esc):
     for sh in slide.shapes:
         if sh.top is None or sh.height is None:
             continue
-        base = Inches(sh.top).inches + Inches(sh.height).inches
+        # Inches(x) CONSTROI um comprimento de x polegadas; sh.top ja vem em
+        # EMU. Inches(sh.top) dava 914.400 polegadas e o calculo de espaco
+        # livre nunca encontrava folga — a linha caia sempre colada na caixa
+        # mais baixa. Emu(x).inches e a conversao correta.
+        base = Emu(sh.top).inches + Emu(sh.height).inches
         if base > fundo:
             fundo = base
         if sh.has_text_frame and (mais_baixa is None
-                                  or Inches(sh.top).inches > Inches(mais_baixa.top).inches):
+                                  or Emu(sh.top).inches > Emu(mais_baixa.top).inches):
             mais_baixa = sh
-    if ALTURA_SLIDE - fundo >= 0.30:
+    if ALTURA_SLIDE - fundo >= 0.34:
         tb = slide.shapes.add_textbox(Inches(0.9), Inches(fundo + 0.04),
-                                      Inches(11.5), Inches(0.26))
+                                      Inches(11.5), Inches(0.30))
         par = tb.text_frame.paragraphs[0]
         tb.text_frame.word_wrap = True
     elif mais_baixa is not None:

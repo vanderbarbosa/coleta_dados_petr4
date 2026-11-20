@@ -23,7 +23,7 @@ from pathlib import Path
 
 from pptx import Presentation
 from pptx.dml.color import RGBColor
-from pptx.util import Inches, Pt
+from pptx.util import Emu, Inches, Pt
 
 import _ppt as H
 from _escopo import curto_de
@@ -77,10 +77,10 @@ def primeiro_conteudo_abaixo(slide, topo: float) -> float:
     for sh in slide.shapes:
         if sh.top is None or sh.height is None:
             continue
-        t = Inches(sh.top).inches
+        t = Emu(sh.top).inches
         if t <= topo - 0.01:
             continue
-        if Inches(sh.height).inches < 0.10:   # as barras decorativas
+        if Emu(sh.height).inches < 0.10:      # as barras decorativas
             continue
         menor = min(menor, t)
     return menor

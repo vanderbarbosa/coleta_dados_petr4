@@ -86,6 +86,30 @@ def main() -> None:
         "controle": {"pregoes_sem_divulgacao": a1["n_controle"]},
     }
 
+    # ── o corpus da CVM na PETR4, e uma amostra real de documentos ──────────
+    #  O slide "Dados" da apresentacao descrevia so os precos e o corpus de
+    #  imprensa; faltava dizer o que e o corpus da CVM e com que cara ele vem.
+    #  Uma amostra digitada a mao seria invencao: sai daqui, do proprio
+    #  arquivo coletado.
+    p4 = doc[doc["Ticker"] == "PETR4"]
+    v4 = p4["Categoria"].value_counts()
+    #  a amostra traz as DUAS categorias de proposito: e a estrutura da fonte
+    #  que o slide precisa mostrar, e um recorte so de Comunicados esconderia
+    #  o Fato Relevante, que e a categoria que carrega o efeito.
+    _ord = p4.sort_values("Data_Entrega").drop_duplicates(subset=["Assunto"])
+    amostra = (pd.concat([_ord[_ord["Categoria"] == "Fato Relevante"].tail(1),
+                          _ord[_ord["Categoria"] == "Comunicado ao Mercado"].tail(2)])
+               .sort_values("Data_Entrega")[["Data_Entrega", "Categoria", "Assunto"]])
+    res["petr4"] = {
+        "total": int(len(p4)),
+        "fato_relevante": int(v4.get("Fato Relevante", 0)),
+        "comunicado_ao_mercado": int(v4.get("Comunicado ao Mercado", 0)),
+        "amostra": [{"data": str(r["Data_Entrega"])[:10],
+                     "categoria": r["Categoria"],
+                     "assunto": str(r["Assunto"])}
+                    for _, r in amostra.iterrows()],
+    }
+
     (DADOS / "funil_de_dados.json").write_text(
         json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
 

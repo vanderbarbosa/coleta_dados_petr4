@@ -77,6 +77,31 @@ def main() -> None:
         except Exception:
             pass
 
+        if sh.has_table:
+            t = sh.table
+            larg = [pol(c.width) for c in t.columns]
+            alt = h / max(len(t.rows), 1)
+            yy = y
+            for ri, row in enumerate(t.rows):
+                xx = x
+                for ci, cel in enumerate(row.cells):
+                    cw = larg[ci] if ci < len(larg) else w / len(row.cells)
+                    ax.add_patch(mpatches.Rectangle(
+                        (xx, yy), cw, alt, facecolor="#D9E2F3" if ri == 0 else "white",
+                        edgecolor="#9aa4b8", lw=0.7))
+                    sz = max((r.font.size.pt for p_ in cel.text_frame.paragraphs
+                              for r in p_.runs if r.font.size), default=11)
+                    cols = max(int((cw - 0.16) / (CHAR * sz)), 6)
+                    for k, linha in enumerate(textwrap.wrap(cel.text.strip(), cols)[:2]):
+                        ax.text(xx + 0.08, yy + 0.17 + k * (sz / 72 * 1.25), linha,
+                                fontsize=sz * 0.96, va="baseline", ha="left",
+                                color="#1F3864" if ri == 0 else "#303030",
+                                fontweight="bold" if ri == 0 else "normal",
+                                family="DejaVu Sans")
+                    xx += cw
+                yy += alt
+            continue
+
         if not sh.has_text_frame or not sh.text_frame.text.strip():
             if not sh.has_text_frame:
                 ax.plot([x, x + w], [y, y + h], color="#1F3864", lw=1.2)

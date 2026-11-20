@@ -800,6 +800,7 @@ novo_conteudo(
 #  6) CRONOGRAMA E DEFESA
 # ============================================================================
 _H = __import__("_ppt")
+N = __import__("_ppt_nov")
 _i = _H.slide_index_by_text(prs, "Cronograma de Execução")
 _H.set_title_text(_H.find_title(prs.slides[_i]), "Cronograma e Defesa")
 
@@ -923,6 +924,92 @@ if _k >= 0:
     _H.delete_slide(prs, _k)
 
 # ============================================================================
+#  DADOS — o slide do corpus passa a cobrir as DUAS fontes de texto
+#
+#  Pedido do mestrando em 20/11/2026: os slides de dados nao diziam nada sobre
+#  as divulgacoes da CVM, que sao a maior adicao desde julho. Ele tem 15
+#  minutos, entao a correcao NAO pode ser um slide a mais: o slide do corpus
+#  de imprensa vira um slide de duas colunas, imprensa e CVM lado a lado.
+#
+#  O contraste entre as colunas e, ele proprio, o argumento metodologico do
+#  trabalho: na imprensa a relevancia e definida por NOS, por uma taxonomia de
+#  152 termos; na CVM e definida por LEI. Por isso as duas colunas trazem a
+#  mesma linha "Relevancia definida por".
+# ============================================================================
+_FUN = N.jload("funil_de_dados.json")
+_E1 = _FUN["etapas_da_coleta"]["1_coletados"]
+_P4 = _FUN["petr4"]
+
+_sl = troca_corpo(
+    "Dados: Corpus de Notícias",
+    [("IMPRENSA — desde o início", ""),
+     ("O que é:",
+      "261.960 manchetes datadas, de 5 portais (InfoMoney, Exame, MoneyTimes, "
+      "Petronotícias, Poder360), 2016–2026."),
+     ("Cada registro traz:",
+      "data e hora exatas, fonte, título, resumo, URL e categoria temática."),
+     ("Relevância definida por:", "NÓS — taxonomia própria de 152 termos.")],
+    novo_titulo="Dados: as duas fontes de texto",
+    top_corpo=1.42, alt_corpo=2.45, sz_label=14, sz_desc=13, space=5,
+    size_titulo=28)
+
+# a coluna da esquerda e reposicionada e estreitada; a da direita e nova
+for _sh in _sl.shapes:
+    if _sh.has_text_frame and _sh.text_frame.text.strip().startswith("IMPRENSA"):
+        _sh.left, _sh.width = Inches(0.60), Inches(6.05)
+
+_tb = _sl.shapes.add_textbox(Inches(6.95), Inches(1.42), Inches(5.85), Inches(2.45))
+_H.fill_definitions(_tb.text_frame, [
+    ("CVM — nova desde julho", ""),
+    ("O que é:",
+     f"{num(_E1['total'], 0)} documentos de {A1['n_papeis']} companhias da B3, "
+     f"{A1['periodo']}, do portal de dados abertos do regulador."),
+    ("Duas categorias, e só duas:",
+     f"{num(_E1['fato_relevante'], 0)} Fatos Relevantes e "
+     f"{num(_E1['comunicado_ao_mercado'], 0)} Comunicados ao Mercado."),
+    ("Relevância definida por:", "LEI — Resolução CVM 44; hora pelo recibo oficial."),
+], sz_label=14, sz_desc=13, space=5)
+N.normaliza_corpo(_tb)
+
+_cab = ["Data de entrega", "Categoria", "Assunto"]
+def _corta(t, n=76):
+    """Corta no limite de palavra: cortar no meio de uma palavra parece erro."""
+    return t if len(t) <= n else t[:t.rfind(" ", 0, n)].rstrip(" ,;") + "…"
+
+
+_lin = [[N.dbr(a["data"]), a["categoria"], _corta(a["assunto"])] for a in _P4["amostra"]]
+_gt = _sl.shapes.add_table(len(_lin) + 1, 3, Inches(0.60), Inches(4.12),
+                           Inches(12.2), Inches(1.42)).table
+for _j, _w in enumerate([1.9, 2.6, 7.7]):
+    _gt.columns[_j].width = Inches(_w)
+for _j, _c in enumerate(_cab):
+    _cel = _gt.cell(0, _j)
+    _cel.text = _c
+    for _p in _cel.text_frame.paragraphs:
+        for _r in _p.runs:
+            _r.font.bold = True
+            _r.font.size = Pt(12)
+for _i, _l in enumerate(_lin, start=1):
+    for _j, _v in enumerate(_l):
+        _cel = _gt.cell(_i, _j)
+        _cel.text = str(_v)
+        for _p in _cel.text_frame.paragraphs:
+            for _r in _p.runs:
+                _r.font.size = Pt(11.5)
+                _r.font.bold = (_j == 1 and _v == "Fato Relevante")
+
+faixa_destaque(
+    _sl,
+    "O recorte, igual nas duas fontes:",
+    f"só entra o que foi divulgado **após o fechamento (17h)**. Na PETR4: "
+    f"{num(_P4['total'], 0)} documentos da CVM, dos quais "
+    f"**{num(_P4['fato_relevante'], 0)} Fatos Relevantes**.",
+    top=5.72, altura=0.80, sz_rotulo=14, sz_texto=14.5)
+
+nota_rodape(_sl, "Amostra real de divulgações da PETR4 (cvm_para_classificar.csv). "
+                 "Fonte: elaborado pelo autor.", top=6.62)
+
+# ============================================================================
 #  ESCOPO nos slides HERDADOS de julho
 #
 #  Os slides montados aqui recebem a faixa de escopo em add_tabela. Os que vem
@@ -939,8 +1026,9 @@ for _tit, _esc in [
      "dez papéis e às 56 companhias da CVM"),
     ("Dados: Preços da PETR4 (B3)",
      "Papel: PETR4, e somente a PETR4 — base de preços do ativo da dissertação"),
-    ("Dados: Corpus de Notícias",
-     "Papel: PETR4 — as 261.960 manchetes são do corpus de imprensa do ativo da dissertação"),
+    ("Dados: as duas fontes de texto",
+     "Papéis: o corpus de imprensa é do ativo da dissertação, a PETR4; o corpus da CVM cobre "
+     "56 companhias da B3, a PETR4 entre elas"),
     ("Taxonomia Temática das Notícias (7 categorias)",
      "Papel: PETR4 — taxonomia aplicada ao corpus de imprensa do ativo da dissertação"),
     ("Experimentos e Resultados: Direção",

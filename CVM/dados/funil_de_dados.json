@@ -38,5 +38,27 @@
   },
   "controle": {
     "pregoes_sem_divulgacao": 105896
+  },
+  "petr4": {
+    "total": 2193,
+    "fato_relevante": 537,
+    "comunicado_ao_mercado": 1656,
+    "amostra": [
+      {
+        "data": "2026-07-28",
+        "categoria": "Fato Relevante",
+        "assunto": "Relatório de Produção e Vendas 2T26"
+      },
+      {
+        "data": "2026-08-14",
+        "categoria": "Comunicado ao Mercado",
+        "assunto": "Petrobras recebe pagamento de novas parcelas do Programa de Subvenção Econômica da gasolina e do GLP"
+      },
+      {
+        "data": "2026-08-21",
+        "categoria": "Comunicado ao Mercado",
+        "assunto": "Petrobras inicia negociação para blocos exploratórios em Gana"
+      }
+    ]
   }
 }
