@@ -18,7 +18,8 @@ from pathlib import Path
 from pptx import Presentation
 from pptx.util import Pt, Inches
 from pptx.dml.color import RGBColor
-from pptx.enum.text import MSO_AUTO_SIZE
+from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.text import MSO_AUTO_SIZE, MSO_ANCHOR, PP_ALIGN
 
 import _ppt as H   # toolkit do deck de julho (duplicate_slide, fill_definitions, ...)
 from _escopo import curto_de
@@ -342,7 +343,51 @@ def add_divisor(titulo, depois_de):
     return slide
 
 
-def troca_corpo(sub_titulo, blocos, novo_titulo=None, nota=None, **kw):
+def faixa_destaque(slide, rotulo, texto, top=5.42, altura=1.08,
+                   fundo="FBF2F6", borda=VINHO, sz_rotulo=15, sz_texto=17):
+    """Faixa com borda, no pe do slide, para a frase que a plateia deve levar.
+
+    Quatro paragrafos de mesmo peso nao tem hierarquia: o olho nao sabe onde
+    pousar. A faixa cria o ponto de pouso — e e o que faltava nos slides de
+    contextualizacao, que eram quatro blocos iguais ocupando cinco polegadas.
+    """
+    cx = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.9), Inches(top),
+                                Inches(11.5), Inches(altura))
+    cx.fill.solid()
+    cx.fill.fore_color.rgb = RGBColor.from_string(fundo)
+    cx.line.color.rgb = borda
+    cx.line.width = Pt(1.5)
+    cx.shadow.inherit = False
+    tf = cx.text_frame
+    tf.word_wrap = True
+    tf.margin_left = tf.margin_right = Inches(0.22)
+    tf.margin_top = tf.margin_bottom = Inches(0.1)
+    try:
+        tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    except Exception:
+        pass
+    p = tf.paragraphs[0]
+    p.alignment = PP_ALIGN.LEFT
+    if rotulo:
+        r = p.add_run()
+        r.text = rotulo + "  "
+        r.font.bold = True
+        r.font.size = Pt(sz_rotulo)
+        r.font.color.rgb = borda
+    # o texto aceita **negrito**, como o resto do projeto
+    for i, pedaco in enumerate(texto.split("**")):
+        if not pedaco:
+            continue
+        r = p.add_run()
+        r.text = pedaco
+        r.font.size = Pt(sz_texto)
+        r.font.bold = (i % 2 == 1)
+        r.font.color.rgb = CORPO
+    return cx
+
+
+def troca_corpo(sub_titulo, blocos, novo_titulo=None, nota=None,
+                top_corpo=1.7, alt_corpo=4.9, **kw):
     """Reescreve o corpo de um slide que JA existe no deck de julho."""
     i = H.slide_index_by_text(prs, sub_titulo)
     if i < 0:
@@ -352,7 +397,8 @@ def troca_corpo(sub_titulo, blocos, novo_titulo=None, nota=None, **kw):
     if novo_titulo:
         H.set_title_text(title, novo_titulo)
     fmt_titulo(slide, kw.pop("size_titulo", 32))
-    tb = slide.shapes.add_textbox(Inches(0.9), Inches(1.7), Inches(11.5), Inches(4.9))
+    tb = slide.shapes.add_textbox(Inches(0.9), Inches(top_corpo), Inches(11.5),
+                                  Inches(alt_corpo))
     H.fill_definitions(tb.text_frame, blocos, **kw)
     normaliza_corpo(tb)
     if nota:

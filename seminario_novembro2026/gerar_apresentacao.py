@@ -14,7 +14,8 @@ from pptx.util import Pt, Inches
 from _ppt_nov import (prs, OUT, A1, EV, MOV, TOP, PGX, SIM, PAN, REX, PER,
                       TICKERS, JANELA, N_TESTE, ANOS, num, pc, pp, pval, dbr,
                       CINZA, troca_corpo, novo_conteudo, add_tabela, add_divisor,
-                      nota_rodape, marca_escopo_por_titulo)
+                      nota_rodape, marca_escopo_por_titulo, faixa_destaque,
+                      idx_titulo)
 from _escopo import N_CIAS_EV
 FOCO = __import__("_ppt_nov").FOCO
 
@@ -870,6 +871,55 @@ if _k >= 0:
 # (1 lacuna, 2 lacunas, 3 lacunas). Mantem-se so o completo, que e o ultimo.
 while [__import__("_ppt").title_text(s) for s in prs.slides].count("Lacunas da Literatura") > 1:
     _k = _H.slide_index_by_text(prs, "Lacunas da Literatura")
+    _H.delete_slide(prs, _k)
+
+# ============================================================================
+#  CONTEXTUALIZACAO — dois slides viram um
+#
+#  Pedido do mestrando em 20/11/2026: o tempo de apresentacao caiu para 15
+#  minutos, e os slides "Introdução" (divisor vazio) e "Contextualização — o
+#  problema" nao estavam bons nem no texto nem na forma.
+#
+#  O QUE ESTAVA RUIM, e e util registrar para nao repetir:
+#   - o divisor gastava um slide inteiro para dizer uma palavra;
+#   - o corpo eram QUATRO blocos de mesmo peso ocupando cinco polegadas: sem
+#     hierarquia, o olho nao sabe onde pousar e a plateia le tudo ou nada;
+#   - as quatro frases diziam o obvio ("mercados sao dinamicos e volateis")
+#     sem chegar a pergunta da pesquisa, que ficava para outro slide.
+#
+#  O QUE FICOU: um slide so, com tres blocos em vez de quatro — cada um com
+#  uma funcao distinta (o que se preve, por que o texto entra, por que e
+#  dificil) — e, no pe, a faixa com a pergunta da dissertacao, que e o fio que
+#  a plateia precisa levar da introducao.
+# ============================================================================
+troca_corpo(
+    "Contextualização — o problema",
+    [("O que se quer prever.",
+      "A direção e o risco de um ativo — as duas decisões que orientam investimento e gestão "
+      "de risco."),
+     ("Por que o texto entra.",
+      "O preço reflete o passado, mas também a notícia. Parte da informação que move a cotação "
+      "não está nos números: está no texto, antes de virar preço."),
+     ("Por que é difícil.",
+      "O sinal é fraco e os episódios que movem o preço são raros. Por isso, nesta pesquisa, "
+      "nenhum resultado é comparado com o acaso: cada um enfrenta um adversário declarado.")],
+    novo_titulo="Introdução: o problema",
+    top_corpo=1.70, alt_corpo=3.45, sz_label=19, sz_desc=16.5, space=16)
+
+# idx_titulo casa o TITULO exato. slide_index_by_text faria busca por
+# substring e acharia primeiro a agenda do slide 2, que lista "Introdução".
+faixa_destaque(
+    prs.slides[idx_titulo("Introdução: o problema")],
+    "A pergunta desta dissertação:",
+    "o sentimento das notícias melhora a previsão de direção e de volatilidade da **PETR4**?",
+    # 16 pt porque a frase e longa e a faixa tem margem interna: a 17 pt ela
+    # passava de duas linhas em fontes mais largas que a Arial.
+    top=5.42, altura=0.95, sz_rotulo=14.5, sz_texto=16)
+
+# o divisor "Introdução" sai por ultimo, e por titulo EXATO: o seu conteudo
+# agora vive no slide unico acima.
+_k = idx_titulo("Introdução")
+if _k >= 0:
     _H.delete_slide(prs, _k)
 
 # ============================================================================
