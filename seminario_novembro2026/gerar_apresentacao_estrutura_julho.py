@@ -41,8 +41,10 @@ num, pc, pp, pval = N.num, N.pc, N.pp, N.pval
 JANELA, N_TESTE, ANOS = N.JANELA, N.N_TESTE, N.ANOS
 MOV = N.jload("quanto_a_noticia_move.json")
 EPP = N.jload("estudo_evento_por_papel.json")
+FUN = N.jload("funil_de_dados.json")
 
 LIM132 = 0.05 / 132
+LIM60 = 0.05 / 60
 LIMEPP = EPP["bonferroni"]["limiar"]
 SIG = [t for t, v in EPP["papeis"].items() if v["magnitude"]["p"] < LIMEPP]
 MAGFR = EV["magnitude"]["[0,+1]"]["Fato Relevante"]
@@ -211,36 +213,28 @@ N.add_tabela(
     nota="Os betas serem plausíveis — a Ambev defensiva, a Petrobras amplificadora — é a primeira "
          "conferência de um modelo de mercado.")
 
-N.add_tabela(
-    "Por que 132 testes mudam a régua",
-    "o valor-p é a chance de o resultado ser sorte. O limiar usual de 5% aceita 1 chance em 20 — "
-    "e isso vale para UM teste.",
-    ["A aritmética do problema", "Número"],
-    [["Testes acumulados na pesquisa", "132"],
-     ["Falsos alarmes esperados a 5%, mesmo que NADA funcione", "132 × 5% = 6,6"],
-     ["Nos dez papéis: falsos esperados em 60 testes", "cerca de 3"],
-     ["Nos dez papéis: resultados com p < 0,05 que apareceram", "9"],
-     ["Limiar corrigido (Bonferroni): 0,05 ÷ 132", f"{num(LIM132, 6)}"],
-     ["Em palavras: a chance de ser sorte tem de ser menor que",
-      f"1 em {num(round(1 / LIM132), 0)}"]],
+N.novo_conteudo(
+    "Bonferroni: por que 132 testes mudam a régua",
+    [("O valor-p", "a chance de o resultado ser sorte. O limiar de 5% aceita 1 erro em 20 — "
+                   "e isso vale para UM teste."),
+     ("O problema, numa imagem",
+      "peça a 20 pessoas que joguem uma moeda 5 vezes. Alguém vai tirar 5 caras — e não tem poder "
+      "nenhum. É só a que teve sorte entre vinte."),
+     ("A correção", "sobe a barra na proporção das tentativas:  limiar = 0,05 ÷ nº de testes."),
+     ("Na nossa pesquisa",
+      f"60 testes de direção → limiar {num(LIM60, 6)}. Família acumulada de 132 → "
+      f"{num(LIM132, 6)}."),
+     ("O que respondeu",
+      "dos 60 testes, 9 deram p < 0,05 — mas 3 eram esperados do nada. Depois da correção: ZERO "
+      "sobrevive."),
+     ("E — o essencial — ele NÃO derruba tudo",
+      f"a magnitude do Fato Relevante passa com {pval(MAGFR['p'])}, 49 ordens de grandeza de "
+      f"folga. O melhor de direção, p = 0,0100, é {num(0.01 / LIM132, 0)}× fraco demais. "
+      f"Mesmo critério, dois destinos: quem decide é o dado.")],
     depois_de="Retorno anormal: os betas estimados",
-    larguras=[6.4, 2.9], sz=13, alt_tab=3.1, destaque={5, 6},
-    nota="Comprar um bilhete de loteria e ganhar é um milagre; comprar 2.640 e ganhar uma vez é o "
-         "esperado. O valor-p mede o espanto de UM bilhete.")
-
-N.add_tabela(
-    "E a régua corrigida não derruba tudo",
-    "o mesmo limiar aplicado aos dois alvos da pesquisa. Quem decide o destino de cada um é o "
-    "dado, não o critério.",
-    ["Resultado", "valor-p", f"Contra o limiar {num(LIM132, 6)}"],
-    [["Magnitude do Fato Relevante (volatilidade)", pval(MAGFR["p"]),
-      "passa — por 49 ordens de grandeza"],
-     ["Melhor resultado de direção (ABEV3, entre 60 testes)", "0,0100",
-      "não passa — é 26 vezes fraco demais"]],
-    depois_de="Por que 132 testes mudam a régua",
-    larguras=[4.6, 1.9, 3.8], sz=13, alt_tab=1.5, top_tab=2.9,
-    nota="Se a correção derrubasse todos os resultados, a crítica cabível seria que o critério é "
-         "severo demais. Ela deixa passar a volatilidade sem esforço e derruba só a direção.")
+    sz_label=15, sz_desc=13, space=9,
+    nota="Aplicar Bonferroni é opcional — boa parte da literatura da área não aplica. É escolha "
+         "de rigor, e protege da pergunta “quantas combinações vocês testaram até achar essa?”.")
 
 # ============================================================================
 #  4) TRABALHOS RELACIONADOS
@@ -265,22 +259,33 @@ N.novo_conteudo(
 # ============================================================================
 #  5) MÉTODO DA PESQUISA
 # ============================================================================
+_E = FUN["etapas_da_coleta"]
+_AD = FUN["amostras_de_analise"]["estudo_de_evento_por_data"]
+_AF = FUN["amostras_de_analise"]["recorte_apos_o_fechamento"]
 N.add_tabela(
     "A nova fonte: divulgações obrigatórias à CVM",
-    "toda companhia aberta é obrigada por lei (Resolução CVM 44) a divulgar fato capaz de influir "
-    "na cotação. Dados abertos do próprio regulador, sem raspagem de tela.",
-    ["Item", "Quantidade"],
-    [["Documentos coletados", f"{num(A1['n_docs_cvm'], 0)}"],
-     ["Companhias com papel negociado na B3", f"{A1['n_papeis']}"],
-     ["Fatos Relevantes", num(A1["n_fr"], 0)],
-     ["Comunicados ao Mercado", num(A1["n_cm"], 0)],
-     ["Período", A1["periodo"]],
-     ["Eventos no estudo por data", num(EV["n_eventos"], 0)],
-     ["Pregões de controle, sem divulgação alguma", num(A1["n_controle"], 0)]],
+    f"a CVM usa apenas DUAS categorias — Fato Relevante e Comunicado ao Mercado. "
+    f"{A1['n_papeis']} companhias, {A1['periodo']}, dados abertos do regulador.",
+    ["Etapa", "Total", "Fatos Relev.", "Comunicados", "O que foi exigido"],
+    [["1 · Coletados", num(_E["1_coletados"]["total"], 0),
+      num(_E["1_coletados"]["fato_relevante"], 0),
+      num(_E["1_coletados"]["comunicado_ao_mercado"], 0), "tudo o que a CVM publicou"],
+     ["2 · Com hora oficial", num(_E["2_com_hora_oficial"]["total"], 0),
+      num(_E["2_com_hora_oficial"]["fato_relevante"], 0),
+      num(_E["2_com_hora_oficial"]["comunicado_ao_mercado"], 0), "recibo localizado"],
+     ["3 · Após o fechamento", num(_E["3_apos_o_fechamento"]["total"], 0),
+      num(_E["3_apos_o_fechamento"]["fato_relevante"], 0),
+      num(_E["3_apos_o_fechamento"]["comunicado_ao_mercado"], 0), "entregue às 17h ou depois"],
+     ["4a · Estudo por data", num(_AD["total"], 0), num(_AD["fato_relevante"], 0),
+      num(_AD["comunicado_ao_mercado"], 0), "preço utilizável, sem recorte de horário"],
+     ["4b · Após o fechamento", num(_AF["total"], 0), num(_AF["fato_relevante"], 0),
+      num(_AF["comunicado_ao_mercado"], 0), "as duas exigências juntas"]],
     depois_de="Método da Pesquisa",
-    larguras=[6.2, 3.1], sz=13, alt_tab=3.5,
-    nota="Três vantagens sobre o corpus de imprensa: a relevância vem da lei; a atribuição à "
-         "empresa é exata, por CNPJ; e o poder estatístico sobe de 1 para 56 papéis.")
+    larguras=[2.2, 1.2, 1.3, 1.5, 3.1], sz=11.5, alt_tab=3.4, top_tab=2.7, destaque={5},
+    nota=f"4a e 4b são duas AMOSTRAS de análise, não etapas sucessivas. Controle: "
+         f"{num(FUN['controle']['pregoes_sem_divulgacao'], 0)} pregões sem divulgação alguma. "
+         f"Vantagens sobre o corpus de imprensa: relevância vem da lei, atribuição exata por "
+         f"CNPJ, e o poder sobe de 1 para {A1['n_papeis']} papéis.")
 
 N.novo_conteudo(
     "O desenho: apenas o que foi divulgado após o fechamento",
@@ -807,8 +812,7 @@ MANTER = [
     "Fundamentação Teórica",
     "Os cinco conceitos que entraram",
     "Retorno anormal: os betas estimados",
-    "Por que 132 testes mudam a régua",
-    "E a régua corrigida não derruba tudo",
+    "Bonferroni: por que 132 testes mudam a régua",
     "Trabalhos Relacionados",
     "Onde a nossa evidência se situa",
     "Método da Pesquisa",

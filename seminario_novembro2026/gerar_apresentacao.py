@@ -96,8 +96,9 @@ novo_conteudo(
     [("O que é", "toda companhia aberta é obrigada por lei (Resolução CVM 44) a divulgar qualquer "
                  "fato capaz de influir na cotação. Esses documentos são públicos e estruturados."),
      ("O que coletamos",
-      f"{num(A1['n_docs_cvm'], 0)} documentos de {A1['periodo']}, de {A1['n_papeis']} companhias com "
-      f"papel na B3 — {num(A1['n_fr'], 0)} Fatos Relevantes e {num(A1['n_cm'], 0)} Comunicados ao Mercado."),
+      f"{num(A1['n_docs_cvm'], 0)} documentos COLETADOS de {A1['periodo']}, de {A1['n_papeis']} "
+      f"companhias com papel na B3 — 5.628 Fatos Relevantes e 14.793 Comunicados ao Mercado. "
+      f"Dos coletados, {num(A1['n_eventos'], 0)} entram na análise após o recorte de desenho."),
      ("Por que é superior ao corpus de jornal",
       "a relevância vem da LEI, não de um filtro nosso; a atribuição à empresa é exata, por CNPJ; "
       "e o poder estatístico sobe de 1 para 56 papéis — que era a nossa fraqueza frente à literatura."),

@@ -1,0 +1,42 @@
+{
+  "nota": "as categorias da CVM são apenas DUAS — Fato Relevante e Comunicado ao Mercado. Não há terceira categoria. O que varia entre as etapas é quantos documentos sobrevivem aos filtros de desenho, não a sua classificação.",
+  "etapas_da_coleta": {
+    "1_coletados": {
+      "total": 20421,
+      "fato_relevante": 5628,
+      "comunicado_ao_mercado": 14793
+    },
+    "2_com_hora_oficial": {
+      "total": 20419,
+      "fato_relevante": 5628,
+      "comunicado_ao_mercado": 14791
+    },
+    "3_apos_o_fechamento": {
+      "total": 13178,
+      "fato_relevante": 3850,
+      "comunicado_ao_mercado": 9328
+    }
+  },
+  "distribuicao_por_horario": {
+    "antes da abertura (até 09h59)": 4878,
+    "com o pregão aberto (10h–16h59)": 2363,
+    "após o fechamento (17h em diante)": 13178
+  },
+  "amostras_de_analise": {
+    "estudo_de_evento_por_data": {
+      "total": 16437,
+      "fato_relevante": 4470,
+      "comunicado_ao_mercado": 11967,
+      "filtro": "sem recorte de horário; exige preço e janela de estimação utilizáveis para o papel na data"
+    },
+    "recorte_apos_o_fechamento": {
+      "total": 11161,
+      "fato_relevante": 3292,
+      "comunicado_ao_mercado": 7869,
+      "filtro": "apenas documentos entregues às 17h ou depois, e com preço e janela de estimação utilizáveis"
+    }
+  },
+  "controle": {
+    "pregoes_sem_divulgacao": 105896
+  }
+}

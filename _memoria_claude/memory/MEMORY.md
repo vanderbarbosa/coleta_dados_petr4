@@ -51,3 +51,5 @@
 - [Artigo 2: comparação por papel](artigo-2-comparacao-por-papel.md) — pedido dos orientadores (PETR4 × 5 ações); a dissociação se reproduz em 5 de 9, mas a cauda é heterogênea e a PETR4 é o extremo
 - [Três propostas de artigo (nov/2026)](tres-propostas-de-artigo-nov2026.md) — o tema 3 foi pedido como afirmação e os dados refutam; 40 McNemar pareados dão o melhor nulo da pesquisa; e há SEIS artigos candidatos para março
 - [O objetivo é o ativo, não o índice](objetivo-e-o-ativo-nao-o-indice.md) — CORREÇÃO: prever o Ibovespa nunca foi objetivo; o retorno anormal é refinamento de MEDIÇÃO, não mudança de alvo
+- [O funil de dados da CVM](funil-de-dados-da-cvm.md) — ERRO MEU: 3.292+7.869 não somava 20.421; são etapas de filtro, e só há DUAS categorias
+- [Bonferroni explicado](bonferroni-explicado.md) — a sequência que funcionou: moeda com 20 pessoas, remédio de açúcar, e mostrar que o limiar NÃO derruba tudo

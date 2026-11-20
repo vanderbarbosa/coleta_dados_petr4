@@ -94,6 +94,51 @@ for i, l in enumerate(linhas, start=4):
     for j, v in enumerate(l):
         ws.write(i, j, v, F["txtb"] if j == 0 else F["txt"])
 
+# ── funil dos dados, na mesma aba ───────────────────────────────────────────
+FUN = jload("funil_de_dados.json")
+i = 15
+ws.write(i, 0, "O funil dos dados da CVM", F["titulo"])
+i += 1
+ws.merge_range(i, 0, i, 4, FUN["nota"], F["sub"])
+ws.set_row(i, 30)
+i += 2
+for j, c in enumerate(["Etapa", "Total", "Fatos Relevantes", "Comunicados ao Mercado",
+                       "O que foi exigido"]):
+    ws.write(i, j, c, F["cab"])
+_E, _A = FUN["etapas_da_coleta"], FUN["amostras_de_analise"]
+_fun = [
+    ("1 · Documentos coletados", _E["1_coletados"], "nada — é tudo o que a CVM publicou"),
+    ("2 · Com hora oficial", _E["2_com_hora_oficial"], "o recibo de entrega localizado"),
+    ("3 · Após o fechamento", _E["3_apos_o_fechamento"], "entregue às 17h ou depois"),
+    ("4a · Estudo de evento por data", _A["estudo_de_evento_por_data"],
+     _A["estudo_de_evento_por_data"]["filtro"]),
+    ("4b · Recorte após o fechamento", _A["recorte_apos_o_fechamento"],
+     _A["recorte_apos_o_fechamento"]["filtro"]),
+]
+for k, (rot, v, filtro) in enumerate(_fun):
+    r = i + 1 + k
+    ws.write(r, 0, rot, F["txtb"])
+    ws.write_number(r, 1, v["total"], F["int"])
+    ws.write_number(r, 2, v["fato_relevante"], F["int"])
+    ws.write_number(r, 3, v["comunicado_ao_mercado"], F["int"])
+    ws.write(r, 4, filtro, F["txt"])
+r = i + 1 + len(_fun) + 1
+ws.write(r, 0, "ATENÇÃO", F["txtb"])
+ws.merge_range(r, 1, r, 4,
+               "4a e 4b são duas AMOSTRAS de análise distintas, não etapas sucessivas: a 4a não "
+               "aplica recorte de horário e a 4b aplica. Ao citar uma contagem, dizer de que "
+               "etapa ela é.", F["sub"])
+ws.set_row(r, 30)
+r += 2
+ws.write(r, 0, "Distribuição por horário de entrega", F["titulo"])
+r += 1
+for j, c in enumerate(["Faixa de horário", "Documentos"]):
+    ws.write(r, j, c, F["cab"])
+for k, (rot, v) in enumerate(FUN["distribuicao_por_horario"].items()):
+    ws.write(r + 1 + k, 0, rot, F["txt"])
+    ws.write_number(r + 1 + k, 1, v, F["int"])
+ws.set_column(4, 4, 46)
+
 # ============================================================================
 ws = aba("2 Estudo de evento", "Estudo de evento nas divulgações da CVM",
          f"{EV['n_eventos']:,} eventos de 54 companhias. DIREÇÃO = o preço sobe ou desce "

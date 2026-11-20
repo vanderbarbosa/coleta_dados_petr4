@@ -41,6 +41,8 @@ SIM = jload("simulacao_reais_por_investidor.json")
 PAN = jload("retorno_anormal_e_painel.json")
 REX = jload("reexecucao_alvo_anormal.json")
 PER = jload("periodo_teste.json")
+FUN = jload("funil_de_dados.json")
+EPP = jload("estudo_evento_por_papel.json")
 TICKERS = list(PGX["papeis"].keys())
 
 
@@ -276,19 +278,56 @@ caixa("**Por isso “o modelo acertou 52%” pode ser um fracasso.** Se o palpit
       "modelo de 52% **perdeu** — mesmo parecendo que acertou mais da metade. Metade (50%) é a "
       "régua errada. A régua certa é o palpite fixo de cada ação.")
 
-h2("E por que 132 testes mudam a conversa")
+h2("E por que 132 testes mudam a conversa — o Bonferroni")
 
-par("Se você fizer **um** teste e achar um resultado com 5% de chance de ser sorte, é interessante. "
-    "Se você fizer **132** testes, é esperado que uns 6 ou 7 pareçam bons só por sorte. É como "
-    "jogar dado muitas vezes e comemorar o 6.")
+par("**Primeiro, o que é o valor-p.** Imagine que você quer saber se uma moeda é viciada. Joga 5 "
+    "vezes e dá **cara nas cinco**. O valor-p responde a uma pergunta só: *se a moeda fosse "
+    "honesta, qual a chance de eu ver um resultado tão bom quanto esse, por pura sorte?* Cara "
+    "cinco vezes seguidas acontece em 1 de cada 32 tentativas — **p ≈ 0,03**.")
 
-par("A correção para isso chama-se **Bonferroni**: divide-se o limiar de 5% pelo número de testes. "
-    f"Com 132 testes, o limiar deixa de ser 0,05 e passa a ser **0,000379**. Nenhum resultado de "
-    "direção desta pesquisa passa por esse limiar.")
+caixa("**O limiar de 5% é uma aposta declarada:** aceito correr **1 chance em 20** de estar sendo "
+      "enganado pelo acaso. Para **um** teste, é risco aceitável.")
 
-nota("Se a banca perguntar por que ser tão rigoroso: porque sem isso qualquer pesquisa que teste "
-     "muitas combinações acha “descobertas” que não existem. Aplicar Bonferroni é o que separa um "
-     "resultado honesto de um resultado garimpado.")
+par("**Agora o problema, com dois exemplos.**")
+
+par("**Exemplo 1 — a mesma moeda, com vinte pessoas.** Peça a **20 pessoas** que joguem uma moeda "
+    "cinco vezes cada. Todas as moedas são honestas. Como a chance de cinco caras é 1 em 32, com "
+    "vinte pessoas **é quase certo que alguém consiga**. Se você olhar só para essa pessoa e "
+    "anunciar *“achei alguém com poder sobrenatural, p = 0,03!”*, está errado: ela é apenas **a "
+    "que teve sorte entre vinte**.")
+
+par("**Exemplo 2 — o remédio que não funciona.** Um laboratório testa uma pílula de açúcar. Cura "
+    "dor de cabeça? Não. Dor nas costas? Não. Insônia? Não… Testa **vinte doenças**. Com limiar de "
+    "5%, é esperado que **uma** dê p < 0,05 por acaso. Manchete: *“Pílula cura insônia!”* A pílula "
+    "é açúcar — testaram vinte coisas e publicaram a única que deu sorte.")
+
+caixa("**O que o Bonferroni faz:** sobe a barra na proporção das tentativas. "
+      "**limiar novo = 0,05 ÷ número de testes.** O limiar de 5% protege **um** teste; quem faz "
+      "vinte precisa de régua vinte vezes mais exigente para manter a mesma proteção sobre a "
+      "pesquisa inteira.")
+
+tabela(["Onde usamos", "Nº de testes", "Limiar corrigido"],
+       [["Direção nos dez papéis", "10 × 3 arranjos × 2 modelos = **60**", f"**{num(0.05 / 60, 6)}**"],
+        ["Estudo de evento por papel", "2 perguntas × 9 papéis = **18**",
+         f"**{num(EPP['bonferroni']['limiar'], 6)}**"],
+        ["Família acumulada da pesquisa", "**132**", f"**{num(0.05 / 132, 6)}**"]],
+       larguras=[2.3, 2.6, 1.7])
+
+par("**O que ele respondeu nos seus dados.** Nos 60 testes de direção apareceram **9** com "
+    "p < 0,05 — mas **cerca de 3 eram esperados do nada**, pelo mesmo motivo da moeda com vinte "
+    "pessoas. Depois da correção, **ZERO sobrevive**. O melhor deles, ABEV3 com p = 0,0100, "
+    f"precisaria de {num(0.05 / 60, 6)}: está **{num(0.01 / (0.05 / 60), 0)} vezes fraco demais**.")
+
+caixa("**E agora o ponto mais importante — ele não mata tudo.** O **mesmo** limiar, aplicado ao "
+      "outro alvo da pesquisa: a magnitude do Fato Relevante passa com folga de **49 ordens de "
+      "grandeza**. A chance de aquilo ser sorte é **menor que ganhar a Mega-Sena seis vezes "
+      "seguidas**. O critério é o mesmo para os dois — **quem decide o destino de cada um é o "
+      "dado, não o critério.** Se derrubasse tudo, a crítica cabível seria que ele é severo demais.")
+
+nota("Aplicar Bonferroni é opcional: boa parte da literatura da área não aplica. Aplicar protege "
+     "você da pergunta mais perigosa — “quantas combinações vocês testaram até achar essa?” — e "
+     "transforma o resultado negativo em achado: não é “não conseguimos”, é “medimos com rigor e "
+     "demonstramos que não há”.")
 
 # ============================================================================
 h1("4 · A evolução desde julho, explicada")
@@ -302,9 +341,47 @@ par("**O que é.** Toda empresa de capital aberto é obrigada **por lei** (Resol
     "divulgar qualquer fato capaz de influir na cotação da sua ação. Esses documentos são "
     "públicos, e a CVM os distribui num portal de dados abertos.")
 
-par(f"**O que coletamos.** {num(A1['n_docs_cvm'], 0)} documentos de {A1['periodo']}, de "
-    f"{A1['n_papeis']} empresas com ação na B3 — sendo {num(A1['n_fr'], 0)} **Fatos Relevantes** e "
-    f"{num(A1['n_cm'], 0)} **Comunicados ao Mercado**.")
+caixa("**A CVM usa apenas DUAS categorias** — Fato Relevante e Comunicado ao Mercado. Não existe "
+      "uma terceira. Tudo o que foi coletado cai numa dessas duas.")
+
+par(f"**O que coletamos, e por que os números mudam de uma tabela para outra.** Foram "
+    f"**{num(FUN['etapas_da_coleta']['1_coletados']['total'], 0)} documentos** de "
+    f"{A1['periodo']}, de {A1['n_papeis']} empresas com ação na B3. Desses, nem todos entram em "
+    f"todas as análises — cada filtro do desenho derruba uma parte:")
+
+tabela(["Etapa", "Total", "Fatos Relev.", "Comunicados", "O que foi exigido"],
+       [["1 · Coletados",
+         f"**{num(FUN['etapas_da_coleta']['1_coletados']['total'], 0)}**",
+         num(FUN["etapas_da_coleta"]["1_coletados"]["fato_relevante"], 0),
+         num(FUN["etapas_da_coleta"]["1_coletados"]["comunicado_ao_mercado"], 0),
+         "nada — é tudo o que a CVM publicou"],
+        ["2 · Com hora oficial",
+         num(FUN["etapas_da_coleta"]["2_com_hora_oficial"]["total"], 0),
+         num(FUN["etapas_da_coleta"]["2_com_hora_oficial"]["fato_relevante"], 0),
+         num(FUN["etapas_da_coleta"]["2_com_hora_oficial"]["comunicado_ao_mercado"], 0),
+         "o recibo de entrega localizado"],
+        ["3 · Após o fechamento",
+         num(FUN["etapas_da_coleta"]["3_apos_o_fechamento"]["total"], 0),
+         num(FUN["etapas_da_coleta"]["3_apos_o_fechamento"]["fato_relevante"], 0),
+         num(FUN["etapas_da_coleta"]["3_apos_o_fechamento"]["comunicado_ao_mercado"], 0),
+         "entregue às 17h ou depois"],
+        ["4a · Estudo por data",
+         num(FUN["amostras_de_analise"]["estudo_de_evento_por_data"]["total"], 0),
+         num(FUN["amostras_de_analise"]["estudo_de_evento_por_data"]["fato_relevante"], 0),
+         num(FUN["amostras_de_analise"]["estudo_de_evento_por_data"]["comunicado_ao_mercado"], 0),
+         "preço utilizável, sem recorte de horário"],
+        ["**4b · Após o fechamento**",
+         f"**{num(FUN['amostras_de_analise']['recorte_apos_o_fechamento']['total'], 0)}**",
+         f"**{num(FUN['amostras_de_analise']['recorte_apos_o_fechamento']['fato_relevante'], 0)}**",
+         f"**{num(FUN['amostras_de_analise']['recorte_apos_o_fechamento']['comunicado_ao_mercado'], 0)}**",
+         "as duas exigências juntas"]],
+       larguras=[1.5, 0.8, 1.0, 1.0, 2.3])
+
+caixa("**Atenção a isto, porque é uma armadilha de leitura.** As etapas **4a e 4b são duas "
+      "amostras de análise diferentes**, não etapas sucessivas: a 4a não aplica recorte de "
+      "horário e a 4b aplica. Por isso 4a tem mais eventos que 4b. **Ao citar um número, diga "
+      "sempre de que etapa ele é** — foi exatamente aí que uma versão anterior deste guia "
+      "errou, somando os Fatos Relevantes da 4b como se fossem os da etapa 1.")
 
 par("**Por que isso é melhor que notícia de jornal — e é aqui que está o ganho:**")
 marc("**A relevância vem da lei, não de nós.** A crítica mais dura que a pesquisa recebia era: "

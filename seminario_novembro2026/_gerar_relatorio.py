@@ -43,6 +43,7 @@ SIM = jload("simulacao_reais_por_investidor.json")
 PAN = jload("retorno_anormal_e_painel.json")
 REX = jload("reexecucao_alvo_anormal.json")
 PER = jload("periodo_teste.json")
+FUN = jload("funil_de_dados.json")
 TICKERS = list(PGX["papeis"].keys())
 
 CH_MC = ["SVM-RBF — FR acrescenta sobre só preço?",

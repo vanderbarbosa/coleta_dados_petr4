@@ -297,8 +297,9 @@ par("Sete slides, destinados a tornar explícito o que mudou e por que cada muda
 
 num_item("**O que mudou desde julho** — o quadro-resumo da seção 1.2 acima.")
 num_item(f"**A nova fonte: dados abertos da CVM** — {num(A1['n_docs_cvm'], 0)} documentos de "
-         f"{A1['periodo']}, {A1['n_papeis']} companhias, dos quais {num(A1['n_fr'], 0)} Fatos "
-         f"Relevantes e {num(A1['n_cm'], 0)} Comunicados ao Mercado. O argumento central é que a "
+         f"{A1['periodo']}, {A1['n_papeis']} companhias — 5.628 Fatos Relevantes e 14.793 "
+         f"Comunicados ao Mercado, que são as duas únicas categorias da CVM. Destes, "
+         f"{num(A1['n_eventos'], 0)} entram na análise após o recorte de desenho. O argumento é que a "
          f"relevância passa a ser definida por lei e não pelo pesquisador, e a atribuição à "
          f"companhia passa a ser exata, por CNPJ.")
 num_item("**O relógio da CVM** — o método de obtenção da hora oficial de entrega pelo Protocolo "

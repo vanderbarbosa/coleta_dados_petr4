@@ -11,7 +11,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Pt
 
 from _gerar_relatorio import (doc, SAIDA, AZUL, CINZA, EV, EPP, A1, MOV, TOP, PGX, SIM,
-                              PAN, REX, PER, TICKERS, CH_MC, _ps, _novo, _ant,
+                              PAN, REX, PER, FUN, TICKERS, CH_MC, _ps, _novo, _ant,
                               num, pval, pct, pp, JANELA, N_TESTE, ANOS,
                               parte, h1, h2, par, nota, marc, caixa, falar, fig, tab)
 
@@ -184,25 +184,93 @@ caixa("**Uma correção que fizemos em nós mesmos**, que convém mencionar se p
       "havíamos reportado estavam substancialmente corretos.")
 
 h1("2.5 Bonferroni — a correção para múltiplas comparações")
-par("**O problema.** O limiar usual de 5% significa aceitar 1 chance em 20 de ser enganado pela "
-    "sorte. Isso é razoável para **um** teste. Fizemos **132**.")
-tab("A aritmética do problema",
-    ["A conta", "Resultado"],
-    [["Testes acumulados na pesquisa", "**132**"],
-     ["Falsos alarmes esperados a 5%, mesmo que NADA funcione", "**132 × 5% = 6,6**"],
-     ["Nos dez papéis: falsos esperados em 60 testes", "cerca de 3"],
-     ["Nos dez papéis: resultados com p < 0,05 que apareceram", "9"],
-     ["**Limiar corrigido: 0,05 ÷ 132**", f"**{num(LIM132, 6)}**"],
-     ["Em palavras: a chance de ser sorte precisa ser menor que",
-      f"**1 em {num(round(1 / LIM132), 0)}**"]],
+par("Esta seção é mais longa que as outras de propósito. O Bonferroni é o conceito que mais "
+    "aparece nos resultados, e ele só faz sentido depois que o **problema** que ele resolve "
+    "ficar claro. Vamos do zero.")
+
+h2("Primeiro: o que é o valor-p")
+par("Imagine que você quer saber se uma moeda é viciada. Joga 5 vezes e dá **cara nas cinco**.")
+par("O valor-p responde a **uma pergunta só**: *se a moeda fosse honesta, qual a chance de eu ver "
+    "um resultado tão bom quanto esse, por pura sorte?*")
+par("Cara cinco vezes seguidas numa moeda honesta acontece em 1 de cada 32 tentativas — ou seja, "
+    "**p ≈ 0,03**. Como 0,03 é menor que 0,05, a convenção diz: “isso provavelmente não foi sorte”.")
+caixa("**O limiar de 5% é uma aposta declarada:** aceito correr **1 chance em 20** de estar sendo "
+      "enganado pelo acaso.")
+
+h2("Agora o problema — e aqui está tudo")
+par("Para **um** teste, 1 em 20 é risco aceitável. Veja o que acontece quando se testa muita coisa.")
+
+par("**Exemplo 1 — a mesma moeda, com vinte pessoas.** Peça a **20 pessoas** que joguem uma moeda "
+    "cinco vezes cada. Todas as moedas são honestas. Quantas vão tirar cinco caras seguidas? Como "
+    "a chance é 1 em 32 para cada uma, com vinte pessoas **é quase certo que alguém consiga**.")
+par("Se você olhar só para essa pessoa e anunciar *“encontrei alguém com poder sobrenatural, "
+    "p = 0,03!”*, estará errado. Ela não tem poder nenhum: é **a que teve sorte entre vinte**.")
+
+par("**Exemplo 2 — o remédio que não funciona.** Um laboratório testa uma pílula de açúcar. Cura "
+    "dor de cabeça? Não. Dor nas costas? Não. Insônia? Não. Ansiedade? Não… Testa **vinte doenças**. "
+    "Com limiar de 5%, é esperado que **uma delas** dê p < 0,05 por puro acaso.")
+par("Manchete no jornal: **“Pílula cura insônia! p = 0,04!”** A pílula é açúcar. O que houve foi "
+    "que testaram vinte coisas e publicaram a única que deu sorte.")
+
+h2("O que o Bonferroni faz")
+caixa("Ele **sobe a barra na proporção do número de tentativas**. A regra é uma divisão:\n"
+      "**limiar novo = 0,05 ÷ número de testes**")
+par("Voltando à moeda com vinte pessoas: em vez de aceitar “cinco caras”, exija algo bem mais "
+    "difícil — algo cuja chance seja 0,05 ÷ 20. Aí, se alguém conseguir, pode acreditar.")
+par("**A ideia em uma frase:** o limiar de 5% protege **um** teste. Quem faz vinte precisa de uma "
+    "régua vinte vezes mais exigente para manter a mesma proteção **sobre a pesquisa inteira**.")
+
+h2("Onde isso entra na nossa pesquisa")
+tab("Os três limiares corrigidos usados no trabalho",
+    ["Onde", "Nº de testes", "A conta", "Limiar"],
+    [["Direção nos dez papéis", "10 papéis × 3 arranjos × 2 modelos = **60**", "0,05 ÷ 60",
+      f"**{num(LIM60, 6)}**"],
+     ["Estudo de evento por papel", f"2 perguntas × {len(EPP['papeis'])} papéis = **18**",
+      "0,05 ÷ 18", f"**{num(LIMEPP, 6)}**"],
+     ["Família acumulada da pesquisa", "**132**", "0,05 ÷ 132", f"**{num(LIM132, 6)}**"]],
+    larguras=[1.9, 2.3, 1.1, 1.1])
+
+h2("O que ele respondeu — e isso aconteceu com os seus dados")
+tab("Os 60 testes de direção nos dez papéis",
+    ["O que aconteceu", "Número"],
+    [["Testes com p < 0,05, o limiar ingênuo", "**9**"],
+     ["Falsos alarmes esperados por puro acaso (60 × 5%)", "**cerca de 3**"],
+     [f"Sobreviveram ao limiar corrigido de {num(LIM60, 6)}", "**ZERO**"]],
     larguras=[4.4, 2.0])
-par("**A analogia:** comprar um bilhete de loteria e ganhar é um milagre; comprar 2.640 e ganhar "
-    "uma vez é o esperado. O valor-p mede o espanto de **um** bilhete.")
-caixa("**E o essencial, que impede a crítica de que o critério é severo demais:** o limiar "
-      "corrigido **não derruba tudo**. A magnitude do Fato Relevante passa por ele com "
-      f"{pval(MAGFR['p'])} — 49 ordens de grandeza de folga. O melhor resultado de direção, "
-      f"p = 0,0100, é **26 vezes fraco demais**. O mesmo critério, aplicado aos dois alvos: quem "
-      f"decide o destino de cada um é o dado, não o critério.")
+par("Nove parece promissor. Mas três eram esperados do nada — é exatamente a moeda com vinte "
+    "pessoas. E ao olhar os nove de perto, **a maioria era *pior* que o palpite fixo, não "
+    "melhor**. O melhor deles, ABEV3 com p = 0,0100, precisaria de "
+    f"{num(LIM60, 6)}: está **{num(0.01 / LIM60, 0)} vezes fraco demais** — e "
+    f"{num(0.01 / LIM132, 0)} vezes, contra a família acumulada.")
+caixa("**Em resumo, o Bonferroni respondeu:** *nenhum dos sinais de direção que apareceram é "
+      "distinguível de sorte.*")
+
+h2("E agora o ponto mais importante: ele não mata tudo")
+par("Sem o que vem a seguir, o Bonferroni parece uma régua inventada para destruir resultados. "
+    "O **mesmo limiar**, aplicado ao outro alvo da pesquisa:")
+tab("O mesmo critério, aplicado aos dois alvos",
+    ["Resultado", "valor-p", f"Contra o limiar {num(LIM132, 6)}"],
+    [["Magnitude do Fato Relevante (volatilidade)", pval(MAGFR["p"], rot=False),
+      "**passa — por 49 ordens de grandeza**"],
+     ["Melhor resultado de direção (ABEV3)", "0,0100",
+      f"**não passa — {num(0.01 / LIM132, 0)} vezes fraco demais**"]],
+    larguras=[2.9, 1.6, 2.4])
+par("Para dar escala ao primeiro: a chance de aquele resultado ser sorte é **menor do que ganhar "
+    "a Mega-Sena seis vezes seguidas** — cerca de cinco milhões de vezes menor.")
+caixa("**É isso que dá força à conclusão.** O critério é o mesmo para os dois alvos. Se "
+      "derrubasse tudo, a crítica cabível seria que ele é severo demais. Ele deixa a volatilidade "
+      "passar sem esforço e derruba só a direção: **quem decide o destino de cada um é o dado, "
+      "não o critério.**")
+
+h2("Por que isso é bom para você na defesa")
+marc("**Protege da pergunta mais perigosa** — *“vocês testaram quantas combinações até achar "
+     "essa?”*. Você testou 132 e já descontou isso.", n=True)
+marc("**Transforma o resultado negativo em achado** — não é “não conseguimos”, é “medimos com "
+     "rigor e demonstramos que não há”.", n=True)
+marc("**Dá credibilidade ao resultado positivo** — a magnitude passa por um critério que você "
+     "mesmo endureceu.", n=True)
+nota("Aplicar Bonferroni é opcional: boa parte da literatura da área não aplica. Aplicar é uma "
+     "escolha de rigor, e convém dizer isso na apresentação.")
 
 # ============================================================================
 parte("Parte 3 · Método — o que mudou no desenho")
@@ -212,16 +280,55 @@ par("**O que é.** Toda companhia de capital aberto é obrigada por lei — Reso
     "divulgar qualquer fato capaz de influir na cotação da sua ação. Esses documentos são "
     "públicos e distribuídos pelo próprio regulador, em portal de dados abertos, sem necessidade "
     "de raspagem de tela.")
-tab("O que foi coletado",
-    ["Item", "Quantidade"],
-    [["Documentos coletados", f"**{num(A1['n_docs_cvm'], 0)}**"],
-     ["Companhias com papel negociado na B3", f"**{A1['n_papeis']}**"],
-     ["Fatos Relevantes", num(A1["n_fr"], 0)],
-     ["Comunicados ao Mercado", num(A1["n_cm"], 0)],
-     ["Período", A1["periodo"]],
-     ["Eventos no estudo por data", num(EV["n_eventos"], 0)],
-     ["Pregões de controle, sem divulgação alguma", f"**{num(A1['n_controle'], 0)}**"]],
-    larguras=[4.0, 2.4])
+caixa("**A CVM usa apenas DUAS categorias** — Fato Relevante e Comunicado ao Mercado. Não existe "
+      "uma terceira. Tudo o que foi coletado cai numa dessas duas.")
+_E = FUN["etapas_da_coleta"]
+_AD = FUN["amostras_de_analise"]["estudo_de_evento_por_data"]
+_AF = FUN["amostras_de_analise"]["recorte_apos_o_fechamento"]
+tab("O funil dos dados, etapa por etapa",
+    ["Etapa", "Total", "Fatos Relevantes", "Comunicados", "O que foi exigido"],
+    [["1 · Documentos coletados", f"**{num(_E['1_coletados']['total'], 0)}**",
+      num(_E["1_coletados"]["fato_relevante"], 0),
+      num(_E["1_coletados"]["comunicado_ao_mercado"], 0), "nada — é tudo o que a CVM publicou"],
+     ["2 · Com hora oficial", num(_E["2_com_hora_oficial"]["total"], 0),
+      num(_E["2_com_hora_oficial"]["fato_relevante"], 0),
+      num(_E["2_com_hora_oficial"]["comunicado_ao_mercado"], 0),
+      "o recibo de entrega localizado"],
+     ["3 · Após o fechamento", num(_E["3_apos_o_fechamento"]["total"], 0),
+      num(_E["3_apos_o_fechamento"]["fato_relevante"], 0),
+      num(_E["3_apos_o_fechamento"]["comunicado_ao_mercado"], 0),
+      "entregue às 17h ou depois"],
+     ["**4a · Estudo de evento por data**", f"**{num(_AD['total'], 0)}**",
+      num(_AD["fato_relevante"], 0), num(_AD["comunicado_ao_mercado"], 0),
+      "preço e janela de estimação utilizáveis (sem recorte de horário)"],
+     ["**4b · Recorte após o fechamento**", f"**{num(_AF['total'], 0)}**",
+      f"**{num(_AF['fato_relevante'], 0)}**", f"**{num(_AF['comunicado_ao_mercado'], 0)}**",
+      "as duas exigências juntas: após as 17h **e** com preço utilizável"]],
+    larguras=[1.8, 0.9, 1.2, 1.1, 1.6], sz=8.5,
+    nt=f"As etapas 4a e 4b são duas amostras de análise distintas, não etapas sucessivas: a 4a "
+       f"não aplica recorte de horário, a 4b aplica. O controle de "
+       f"{num(FUN['controle']['pregoes_sem_divulgacao'], 0)} pregões sem divulgação alguma é "
+       f"comparado contra a amostra 4b.")
+
+caixa("**Por que esta tabela está aqui, e é uma correção.** Versões anteriores deste relatório "
+      f"diziam “{num(_E['1_coletados']['total'], 0)} documentos coletados, dos quais "
+      f"{num(_AF['fato_relevante'], 0)} Fatos Relevantes e {num(_AF['comunicado_ao_mercado'], 0)} "
+      f"Comunicados” — e a conta não fecha, porque esses dois números são da **etapa 4b**, não da "
+      f"etapa 1. Os números da etapa 1 são "
+      f"{num(_E['1_coletados']['fato_relevante'], 0)} e "
+      f"{num(_E['1_coletados']['comunicado_ao_mercado'], 0)}, que somam exatamente "
+      f"{num(_E['1_coletados']['total'], 0)}. **Ao citar uma contagem, dizer sempre de que etapa "
+      f"ela é.**", fill="FFF2CC", borda="BF8F00")
+
+tab("Onde as divulgações chegam, pela hora oficial de entrega",
+    ["Faixa de horário", "Documentos", "% do total"],
+    [[k, num(v, 0), num(v / sum(FUN["distribuicao_por_horario"].values()) * 100, 1) + "%"]
+     for k, v in FUN["distribuicao_por_horario"].items()],
+    larguras=[3.2, 1.6, 1.6],
+    nt=f"Período: {A1['periodo']}. Companhias: {A1['n_papeis']} com papel negociado na B3. "
+       f"Aba 1 da planilha.")
+par("**A maior parte das divulgações sai com o mercado fechado** — é esse o grupo que o desenho "
+    "da pesquisa utiliza, e a seção 3.2 explica por quê.")
 par("**Por que é superior ao corpus de imprensa**, e são três razões independentes:")
 marc("**A relevância vem da lei.** Não somos nós que decidimos o que importa.")
 marc("**A atribuição à empresa é exata**, pela inscrição no cadastro nacional de pessoa jurídica. "
