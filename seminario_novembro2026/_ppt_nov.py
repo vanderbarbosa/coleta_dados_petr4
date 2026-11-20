@@ -53,6 +53,7 @@ SIM = jload("simulacao_reais_por_investidor.json")
 PAN = jload("retorno_anormal_e_painel.json")  # retorno anormal + painel
 REX = jload("reexecucao_alvo_anormal.json")
 PER = jload("periodo_teste.json")             # janela de teste derivada do split
+FOCO = jload("petr4_em_foco.json")            # o ativo central ao lado de cada agregado
 
 TICKERS = list(PGX["papeis"].keys())
 
@@ -131,6 +132,20 @@ def normaliza_corpo(tb, cor=CORPO):
                 r.font.color.rgb = cor
 
 
+# Slide-molde: add_tabela e novo_conteudo duplicam um slide existente para
+# herdar o leiaute. No deck completo e "Perguntas de Pesquisa"; num deck
+# aparado a mao esse slide pode nao existir, e entao quem chama troca este
+# valor por um titulo que exista ali.
+MOLDE = "Perguntas de Pesquisa"
+
+
+def idx_molde():
+    i = H.slide_index_by_text(prs, MOLDE)
+    if i < 0:
+        raise SystemExit(f"slide-molde nao encontrado no deck: {MOLDE!r}")
+    return i
+
+
 def idx_titulo(txt):
     """Indice do slide cujo TITULO e exatamente `txt`.
 
@@ -178,8 +193,7 @@ def nota_rodape(slide, texto, top=6.75):
 
 def novo_conteudo(titulo, blocos, depois_de, nota=None, **kw):
     """Slide de topicos no padrao 'rotulo em negrito + descricao'."""
-    ref = H.slide_index_by_text(prs, "Perguntas de Pesquisa")
-    slide = H.duplicate_slide(prs, ref)
+    slide = H.duplicate_slide(prs, idx_molde())
     title = H.clear_body(slide)
     H.set_title_text(title, titulo)
     fmt_titulo(slide, kw.pop("size_titulo", 32))
@@ -271,8 +285,7 @@ def add_tabela(titulo, como_ler, cabecalho, linhas, depois_de, esc, larguras=Non
                nota=None, destaque=None, top_tab=2.75, alt_tab=3.7, sz=13,
                size_titulo=32):
     """Slide com tabela nativa. `destaque` = indices (1-based) de linhas em negrito."""
-    ref = H.slide_index_by_text(prs, "Perguntas de Pesquisa")
-    slide = H.duplicate_slide(prs, ref)
+    slide = H.duplicate_slide(prs, idx_molde())
     title = H.clear_body(slide)
     H.set_title_text(title, titulo)
     fmt_titulo(slide, size_titulo)

@@ -115,7 +115,7 @@ treinamento --- por ativo e em painel com efeito de ativo.
 
 \begin{table}[htpb]
 \centering
-\caption{Ganho sobre a classe majoritária, em pontos percentuais, por definição de alvo. Intervalos por reamostragem em blocos de data.}
+\caption{Ganho sobre a classe majoritária, em pontos percentuais, por definição de alvo. Intervalos por reamostragem em blocos de data. Ativos: os dez de maior peso no Ibovespa, entre os quais a PETR4.}
 \label{tab:alvo_direcao}
 \begin{tabular}{l c c c}
 \hline
@@ -157,7 +157,7 @@ sentimento sobre o HAR isolado.
 
 \begin{table}[htpb]
 \centering
-\caption{Ganho de erro quadrático fora da amostra do HAR acrescido de sentimento sobre o HAR isolado, por definição de alvo e subconjunto.}
+\caption{Ganho de erro quadrático fora da amostra do HAR acrescido de sentimento sobre o HAR isolado, por definição de alvo e subconjunto. Ativos: os dez de maior peso no Ibovespa, entre os quais a PETR4.}
 \label{tab:alvo_vol}
 \begin{tabular}{l c c c}
 \hline

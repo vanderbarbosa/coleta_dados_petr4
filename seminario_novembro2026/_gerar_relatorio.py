@@ -37,6 +37,7 @@ def jload(n):
 
 EV = jload("estudo_evento_resultado.json")
 JAN = jload("janelas_do_evento.json")      # as 4 janelas, decompostas dia a dia
+FOCO = jload("petr4_em_foco.json")         # o ativo central ao lado de cada agregado
 EPP = jload("estudo_evento_por_papel.json")
 A1 = jload("numeros_artigo1.json")
 MOV = jload("quanto_a_noticia_move.json")
@@ -257,6 +258,33 @@ def _linha_escopo(esc, antes=2, depois=4):
         r.italic = True
         r.font.size = Pt(8.5)
         r.font.color.rgb = VINHO if (i % 2 == 1) else CINZA
+    return p
+
+
+def petr4(t):
+    """O valor do ATIVO CENTRAL, destacado ao lado do agregado.
+
+    Pedido do mestrando em 20/11/2026: uma tabela cuja unica linha e a media de
+    dez papeis deixa invisivel o ativo do titulo da dissertacao. A caixa e
+    vinho para se distinguir da caixa azul (leitura) e da amarela (o que
+    dizer), e o rotulo diz PETR4 para que o olho a encontre folheando.
+    """
+    p = doc.add_paragraph()
+    p.paragraph_format.space_before = Pt(8)
+    p.paragraph_format.space_after = Pt(10)
+    p.paragraph_format.left_indent = Inches(0.1)
+    p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    r = p.add_run("PETR4, O ATIVO DA DISSERTAÇÃO:  ")
+    r.bold = True
+    r.font.size = Pt(9.5)
+    r.font.color.rgb = VINHO
+    for i, parte_ in enumerate(t.split("**")):
+        if not parte_:
+            continue
+        r = p.add_run(parte_)
+        r.bold = (i % 2 == 1)
+        r.font.size = Pt(10.5)
+    _shade(p, "FBF2F6", "810539")
     return p
 
 

@@ -103,7 +103,7 @@ atributos de preço.
 
 \begin{table}[htpb]
 \centering
-\caption{Acerto direcional no pregão seguinte: melhor modelo clássico contra o \textit{Prophet}, nas dez maiores ações do Ibovespa.}
+\caption{Acerto direcional no pregão seguinte: melhor modelo clássico contra o \textit{Prophet}. Ativos: os dez de maior peso no Ibovespa, entre os quais a PETR4.}
 \label{tab:prophet_direcao}
 \begin{tabular}{l c c c c}
 \hline
@@ -126,7 +126,7 @@ amostra contra a referência ancorada.
 
 \begin{table}[htpb]
 \centering
-\caption{Ganho de erro quadrático fora da amostra sobre a referência ancorada, que dispõe da mesma informação do \textit{Prophet}. Valores negativos indicam desempenho pior que simplesmente manter o último valor conhecido.}
+\caption{Ganho de erro quadrático fora da amostra sobre a referência ancorada, que dispõe da mesma informação do \textit{Prophet}. Valores negativos indicam desempenho pior que simplesmente manter o último valor conhecido. Ativos: os dez de maior peso no Ibovespa, entre os quais a PETR4.}
 \label{tab:prophet_continuos}
 \begin{tabular}{l c c c}
 \hline

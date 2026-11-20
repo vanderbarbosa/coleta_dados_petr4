@@ -10,10 +10,13 @@
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Pt
 
-from _gerar_relatorio import (doc, SAIDA, AZUL, CINZA, EV, JAN, EPP, A1, MOV, TOP, PGX, SIM,
+from _gerar_relatorio import (doc, SAIDA, AZUL, CINZA, EV, JAN, FOCO, EPP, A1, MOV, TOP, PGX, SIM,
                               PAN, REX, PER, FUN, TICKERS, CH_MC, _ps, _novo, _ant,
                               num, pval, pct, pp, JANELA, N_TESTE, ANOS,
-                              parte, h1, h2, par, nota, marc, caixa, falar, fig, tab)
+                              parte, h1, h2, par, nota, marc, caixa, falar, petr4, fig, tab)
+
+_FB = FOCO["blocos"]
+_FF = _FB["efeito_finbert"]["linhas"]
 
 LIM132 = 0.05 / 132
 LIM60 = 0.05 / 60
@@ -544,6 +547,12 @@ caixa("**Um cuidado de leitura que um examinador atento vai cobrar.** O Comunica
       f"{pct(EV['direcao']['[0,+1]']['Comunicado ao Mercado']['car_medio_pct'], 4, True)}, menos "
       f"de um décimo de ponto percentual, abaixo de qualquer custo de transação; e não sobrevive "
       f"à correção de multiplicidade. **Significância sem magnitude não é achado.**")
+_E4 = _FB["estudo_de_evento"]["petr4"]
+petr4(f"nos **{num(_E4['n'], 0)} Fatos Relevantes da própria PETR4** a dissociação se repete: a "
+      f"magnitude é **{num(_E4['razao'], 3)}** com {pval(_E4['p_magnitude'])} — significativa "
+      f"mesmo contra o limiar corrigido de {num(_FB['estudo_de_evento']['limiar_bonferroni'], 6)} "
+      f"— e a direção fica em {pval(_E4['p_direcao'])}, que **não** sobrevive ao mesmo limiar. "
+      f"**O resultado do agregado vale para o ativo da dissertação, e não só na média.**")
 falar("o comunicado avisa que **algo importante aconteceu**, e o mercado reage com agitação. Mas "
       "ele não avisa **para que lado**. É como ouvir um estrondo: você sabe que algo grande "
       "aconteceu, não sabe se é bom ou ruim. E o detalhe que torna isso forte: **nem o documento "
@@ -741,6 +750,13 @@ par("**A única exceção acima do palpite fixo** foi ABEV3, com preço mais só
     "XGBoost: 55,44% contra 50,09%, p = 0,0100. Não passa no limiar corrigido — e, mais "
     "importante, **a ABEV3 tem apenas 11 Fatos Relevantes em nove anos**. Amostra pequena demais "
     "para confiar.")
+_D4 = _FB["direcao"]["petr4"]
+petr4(f"o melhor de **todos** os arranjos da PETR4 acerta **{num(_D4['melhor_arranjo_pct'], 2)}%** "
+      f"nos {num(_D4['n_teste'], 0)} pregões de teste, contra **{num(_D4['majoritaria_pct'], 2)}%** "
+      f"do seu próprio palpite fixo: **{pp(_D4['ganho_pp'])}**. A PETR4 **não supera** o palpite "
+      f"fixo em nenhum dos seis arranjos. Mas repare na margem de erro de um papel só, "
+      f"**±{num(_D4['margem_pp'], 2)} pontos**: a diferença cabe inteira dentro dela, de modo "
+      f"que a frase correta é **empate**, não derrota.")
 falar("é um achado, não um fracasso: **a imprevisibilidade da direção diária foi estabelecida em "
       "dez dos papéis mais líquidos do Ibovespa, com correção para múltiplas comparações.** Esse "
       "é um padrão de rigor que boa parte da literatura da área não aplica.")
@@ -792,6 +808,13 @@ caixa("**Um achado colateral que responde a uma pergunta do Prof. Julio sobre es
       "**+90% a +94%** de R²-OS. Nesta base, a **frequência** de reancoragem vale muito mais que "
       "a **sofisticação** do modelo. Reajustar o Prophet diariamente custaria 21 vezes mais "
       "processamento para disputar com uma régua de custo zero.")
+_V4 = _FB["volatilidade"]["petr4"]
+petr4(f"**é aqui que a PETR4 tem o seu melhor resultado em toda a pesquisa.** O GARCH prevê o "
+      f"tamanho do sacolejo da PETR4 com R²-OS de **{pct(_V4['har'], 2, True)}**: onde a régua "
+      f"erra {num(_V4['mae_regua'], 4)} por dia, ele erra **{num(_V4['mae_har'], 4)}** — cerca de "
+      f"um terço do erro. O Prophet, com a mesma informação, erra {num(_V4['mae_prophet'], 4)}, "
+      f"**pior que não fazer nada** ({pct(_V4['prophet'], 1, True)}). O resultado positivo da "
+      f"pesquisa vale para o ativo central, não apenas para a média dos dez.")
 falar("isso **fortalece** o arranjo da dissertação em vez de enfraquecê-lo. O GARCH não foi "
       "escolhido por elegância: foi escolhido porque opera sobre o dado da véspera em vez de "
       "projetar tendência — e é por isso que funciona onde o Prophet fracassa. **Dez a zero.**")
@@ -811,17 +834,24 @@ _md = lambda s, c: sum(1 for t in TICKERS  # noqa: E731
 _mv = lambda s, c: sum(1 for t in TICKERS  # noqa: E731
                        if PGX["papeis"][t]["volatilidade"]["arms"][c]["r2os_vs_ancorada"]
                        > PGX["papeis"][t]["volatilidade"]["arms"][s]["r2os_vs_ancorada"])
-tab("O efeito do FinBERT nos três arranjos",
-    ["Arranjo", "Alvo", "O FinBERT melhorou em", "Efeito médio nos 10"],
-    [["GARCH + SVM", "direção", f"{_md('SVM (preço)', 'SVM (preço+CVM)')} de 10", "−0,14 ponto"],
-     ["GARCH + XGBoost", "direção",
-      f"{_md('XGBoost (preço)', 'XGBoost (preço+CVM)')} de 10", "+0,07 ponto"],
-     ["GARCH → HAR", "volatilidade",
-      f"{_mv('HAR (GARCH, referência)', 'HAR + CVM')} de 10", "−0,07 ponto"]],
+tab("O efeito do FinBERT nos três arranjos — a média dos dez e, ao lado, a PETR4",
+    ["Arranjo", "Alvo", "Melhorou em", "Efeito médio nos 10", "**Efeito na PETR4**"],
+    [[L["arranjo"], L["alvo"], f"{L['melhorou_em']} de 10",
+      pp(L["efeito_medio_10_pp"]), f"**{pp(L['efeito_petr4_pp'])}**"] for L in _FF],
     esc="TOP10",
-    larguras=[1.6, 1.2, 1.9, 1.7],
-    nt="A última coluna é a MÉDIA dos dez papéis — nenhuma ação teve exatamente esse valor. O "
-       "sinal é COM o FinBERT menos SEM: positivo significa que ajudou. Aba 10 da planilha.")
+    larguras=[1.5, 1.1, 1.0, 1.6, 1.4],
+    nt=f"A quarta coluna é a MÉDIA dos dez papéis — nenhuma ação teve exatamente esse valor. A "
+       f"quinta é a **PETR4**, o ativo da dissertação, acrescentada a pedido. O sinal é COM o "
+       f"FinBERT menos SEM: positivo significa que ajudou. Margem de erro de um único papel: "
+       f"±{num(_FB['efeito_finbert']['margem_pp'], 2)} pontos. Aba 10 da planilha.")
+petr4("**este é o exemplo que mostra por que a coluna importa.** Na média dos dez o efeito do "
+      f"FinBERT na direção é {pp(_FF[0]['efeito_medio_10_pp'])} no SVM e "
+      f"{pp(_FF[1]['efeito_medio_10_pp'])} no XGBoost. **Na PETR4 ele é "
+      f"{pp(_FF[0]['efeito_petr4_pp'])} no SVM e {pp(_FF[1]['efeito_petr4_pp'])} no XGBoost** — "
+      f"ou seja, **o sinal se inverte entre dois modelos, no mesmo papel, com os mesmos dados**. "
+      f"Isso, por si só, já caracteriza ruído. E os dois valores são uma ordem de grandeza "
+      f"menores que a margem de ±{num(_FB['efeito_finbert']['margem_pp'], 2)} pontos. "
+      f"**Nenhum dos dois é evidência de nada.**")
 caixa("**Atenção a dois pontos, porque é fácil errar na hora de falar.** Primeiro: a coluna do "
       "efeito médio é média dos dez; para a PETR4, o efeito no SVM é **+0,35 ponto** e no XGBoost "
       "é **−0,17 ponto** — vão em direções opostas, o que já é sinal de ruído. Segundo: o palpite "
@@ -844,6 +874,14 @@ tab("O resultado dos 40 testes pareados",
                    f"(p = 0,854)"]],
     esc="TOP10",
     larguras=[3.4, 3.0], nt="Aba 8 da planilha, com os 40 testes.")
+_M4 = _FB["mcnemar"]["petr4"]
+petr4(f"na PETR4 são **{_M4['n_testes']} testes pareados** e o menor valor-p é "
+      f"**{num(_M4['menor_p'], 4)}** — nenhum chega perto de 5%. Nas discordâncias, "
+      f"**{num(_M4['acertos_novo'], 0)}** acertos exclusivos do braço com sentimento contra "
+      f"**{num(_M4['acertos_antigo'], 0)}** do braço de preço: diferença de "
+      f"{num(_M4['acertos_novo'] - _M4['acertos_antigo'], 0)} em "
+      f"{num(_M4['acertos_novo'] + _M4['acertos_antigo'], 0)}. **O veredito do agregado vale, "
+      f"com a mesma clareza, para o ativo central.**")
 falar("**“melhorou em 5 de 10” é exatamente o que uma moeda produz.** E o teste pareado é ainda "
       f"mais claro: em 40 testes, o menor p é {num(min(_ps), 4)} — nenhum chega a 5%. No "
       f"agregado, {num(_novo, 0)} contra {num(_ant, 0)} acertos exclusivos: **um empate medido em "
@@ -936,6 +974,14 @@ tab("O resultado por papel",
 par(f"**Comprar e segurar venceu os modelos em {_nbh} dos 10 papéis.** O motivo é simples e vale "
     f"dizer: o período foi de **alta forte** em quase todos os papéis. Cada dia em que um modelo "
     f"previu baixa e ficou fora do mercado foi um dia de alta que ele não pegou.")
+_S4 = _FB["simulacao"]["petr4"]
+petr4(f"na PETR4, comprar e segurar rendeu **{pct(_S4['buy_and_hold_pct'], 2, True)}** no "
+      f"período, contra **{pct(_S4['melhor_modelo_pct'], 2, True)}** do melhor modelo "
+      f"({_S4['melhor_modelo']}): o modelo ficou **{num(abs(_S4['diferenca_pct']), 2)} pontos "
+      f"atrás**, o equivalente a R$ {num(abs(_S4['diferenca_reais']), 0)} sobre o investimento "
+      f"médio de R$ {num(_S4['investido_medio'], 0)} por investidor. "
+      f"**A PETR4 está entre os {_FB['simulacao']['agregado']['comprar_e_segurar_vence_em']} "
+      f"papéis em que o comprar e segurar venceu.**")
 caixa("**A ressalva obrigatória, a dizer junto do número:** a simulação **não inclui** "
       "corretagem, emolumentos, imposto de renda nem spread. E com acerto direcional perto de "
       "cara-ou-coroa, **o resultado em reais é em boa parte sorte** — não é mérito nem demérito "
@@ -946,6 +992,120 @@ caixa("**Uma correção de cálculo que fizemos e que convém declarar.** A colu
       "**+83,4%**, e o buy-and-hold passou a vencer em 7 papéis em vez de 8 ou 9. **Nenhuma "
       "conclusão qualitativa mudou.** Resta recalcular o backtest do Capítulo 4, que depende de "
       "um arquivo de base ausente na máquina de trabalho.", fill="FFF2CC", borda="BF8F00")
+
+# ── 4.11 ───────────────────────────────────────────────────────────────────
+h1("4.11 PETR4 em foco — o ativo da dissertação, bloco a bloco")
+h2("Por que esta seção existe")
+par("As dez seções anteriores reportam o agregado: a média dos dez papéis, ou das 54 companhias. "
+    "**A dissertação, porém, se chama “…na Previsão de Direção e Volatilidade do Ativo PETR4”.** "
+    "Uma tabela cujo único número é a média de dez papéis deixa o ativo do título invisível — e "
+    "é a primeira pergunta que um arguidor faz. Esta seção reúne, num lugar só, o que cada bloco "
+    "diz **sobre a PETR4**.")
+caixa("**Antes dos números, a declaração que precisa acompanhá-los: isto não é escolha a "
+      "posteriori.** A PETR4 é o objeto declarado no título, fixado antes de qualquer apuração. "
+      "Destacar o papel que tivesse dado o melhor número seria garimpo; destacar o papel do "
+      "título não é. E os valores dos outros nove permanecem integralmente reportados nas seções "
+      "anteriores e na planilha — nada foi suprimido.")
+caixa(f"**A ressalva de potência, que vale para toda esta seção.** O destaque é de **um** papel, "
+      f"e a margem de erro de um papel é larga: **±{num(_FB['direcao']['petr4']['margem_pp'], 2)} "
+      f"pontos** em todos os pregões, e "
+      f"**±{num(_FB['dias_com_evento']['petr4']['arms']['SVM — só preço']['evento_margem_pp'], 2)} "
+      f"pontos** nos pregões com divulgação na véspera. **Diferença menor que a margem não se "
+      f"distingue de ruído**, e é assim que ela deve ser lida aqui.",
+      fill="FFF2CC", borda="BF8F00")
+
+h2("O painel consolidado")
+fig("g11_petr4_em_foco.png", "PETR4 em foco: o ativo central ao lado do agregado, em quatro "
+    "blocos de resultado", "Papel em destaque: PETR4, comparada ao agregado de cada bloco", 6.5)
+
+_EA = _FB["estudo_de_evento"]["agregado"]
+_EP = _FB["estudo_de_evento"]["petr4"]
+_DA = _FB["direcao"]["agregado"]
+_VA = _FB["volatilidade"]["agregado"]
+_VP = _FB["volatilidade"]["petr4"]
+_MA = _FB["mcnemar"]["agregado"]
+_MP = _FB["mcnemar"]["petr4"]
+_SA = _FB["simulacao"]["agregado"]
+_SP = _FB["simulacao"]["petr4"]
+tab("Cada bloco de resultado: o agregado e, ao lado, a PETR4",
+    ["Bloco", "O agregado", "**A PETR4**", "A PETR4 confirma?"],
+    [["Magnitude do Fato Relevante",
+      f"{num(_EA['razao'], 4)} ({pval(_EA['p_magnitude'], rot=False)})",
+      f"**{num(_EP['razao'], 3)}** ({pval(_EP['p_magnitude'], rot=False)})",
+      "**sim** — significativa após Bonferroni"],
+     ["Direção do Fato Relevante",
+      f"{num(_EA['car_medio_pct'], 4)}% ({pval(_EA['p_direcao'], rot=False)})",
+      f"**{num(_EP['car_medio_pct'], 4)}%** ({pval(_EP['p_direcao'], rot=False)})",
+      "**sim** — nula nos dois"],
+     ["Forma do efeito (mediana · p99)",
+      f"{num(_EA['mediana'], 3)} · {num(_EA['p99'], 2)}",
+      f"**{num(_EP['mediana'], 3)} · {num(_EP['p99'], 2)}**",
+      "**não** — a PETR4 é o extremo da cauda"],
+     ["Direção, melhor arranjo",
+      f"{pp(_DA['ganho_medio_pp'])} em média; {_DA['papeis_que_superam']} de "
+      f"{_DA['n_papeis']} superam",
+      f"**{pp(_D4['ganho_pp'])}** (±{num(_D4['margem_pp'], 2)})",
+      "**sim** — não supera o palpite fixo"],
+     ["Volatilidade, GARCH × Prophet",
+      f"GARCH vence em {_VA['garch_vence_em']} de {_VA['n_papeis']}",
+      f"**{pct(_VP['har'], 2, True)} contra {pct(_VP['prophet'], 1, True)}**",
+      "**sim** — e é o melhor resultado da PETR4"],
+     ["O FinBERT acrescenta? (McNemar)",
+      f"menor p = {num(_MA['menor_p'], 4)} em {_MA['n_testes']} testes",
+      f"**menor p = {num(_MP['menor_p'], 4)}** em {_MP['n_testes']} testes",
+      "**sim** — nenhum chega a 5%"],
+     ["Em dinheiro",
+      f"comprar e segurar vence em {_SA['comprar_e_segurar_vence_em']} de {_SA['n_papeis']}",
+      f"**{pct(_SP['buy_and_hold_pct'], 1, True)} contra "
+      f"{pct(_SP['melhor_modelo_pct'], 1, True)}**",
+      "**sim** — está entre os que o buy-and-hold vence"]],
+    esc="**Papéis:** a coluna do agregado traz as 54 companhias nos três primeiros blocos e os "
+        "dez papéis nos quatro últimos; a coluna ao lado traz **somente a PETR4**. Os números "
+        "são recortes dos mesmos resultados das seções 4.1 a 4.10 — nenhum experimento novo.",
+    larguras=[2.0, 1.9, 1.6, 1.8], sz=8.5,
+    nt="Fonte: CVM/34_petr4_em_foco.py, que extrai de cada arquivo de resultado o valor da "
+       "PETR4 ao lado do agregado correspondente. Aba 13 da planilha.")
+
+h2("Como ler")
+par("**Em seis dos sete blocos a PETR4 confirma o agregado.** O resultado da pesquisa não é um "
+    "artefato de média: ele se verifica no ativo que dá nome ao trabalho.")
+par(f"**O bloco em que ela não confirma é o mais interessante, e é preciso dizê-lo primeiro.** "
+    f"A PETR4 tem a **menor mediana** ({num(_EP['mediana'], 3)}, contra "
+    f"{num(_EA['mediana'], 4)} do agregado) e a **maior cauda** ({num(_EP['p99'], 2)}, contra "
+    f"{num(_EA['p99'], 4)}). O Fato Relevante típico da PETR4 move **menos** que um dia comum; "
+    f"o efeito médio vem de poucos episódios.")
+caixa("**E isso tem uma consequência que o trabalho deve enunciar por iniciativa própria:** a "
+      "dissertação elegeu justamente o ativo em que o efeito é mais concentrado na cauda. Isso "
+      "**ajuda a explicar** por que a previsão direcional diária fracassou de forma tão limpa na "
+      "PETR4 — e é uma ressalva de validade externa, não um defeito de execução.")
+_DE = _FB["dias_com_evento"]["petr4"]
+par(f"**E o gargalo aparece no próprio ativo central.** Dos {num(_DE['n_teste'], 0)} pregões de "
+    f"teste da PETR4, apenas **{num(_DE['n_com_evento'], 0)}** ({num(_DE['pct_com_evento'], 1)}%) "
+    f"têm divulgação na véspera. Restringir a eles estreita a amostra sem concentrar o sinal: a "
+    f"margem sobe de ±{num(_DE['arms']['SVM — só preço']['todos_margem_pp'], 2)} para "
+    f"±{num(_DE['arms']['SVM — só preço']['evento_margem_pp'], 2)} pontos, e o efeito procurado é "
+    f"de 2 a 3 pontos. **É instrumento sem precisão para a pergunta — e isso é visível na PETR4, "
+    f"não apenas na média.**")
+
+h2("O que não é desagregável, e por quê")
+caixa(f"**O painel de retorno anormal não tem “o número da PETR4”, e inventar um seria erro.** "
+      f"Ele treina um modelo **único** sobre os dez papéis empilhados "
+      f"({num(PAN['n_painel'], 0)} observações em {num(PAN['n_datas'], 0)} datas), com efeito de "
+      f"ativo. O que existe da PETR4 nesse arranjo é o seu **β = "
+      f"{num(FOCO['nao_desagregavel']['beta_petr4'], 3)}**, usado para descontar o Ibovespa. "
+      f"Reportar um ganho “da PETR4” ali seria fabricar uma desagregação que o desenho não "
+      f"produz.")
+par("**E há blocos em que o destaque seria redundante**, porque já são exclusivamente da PETR4 "
+    "por construção: a seção 4.4 (tipos de véspera), a causalidade de Granger, a regressão "
+    "quantílica e todo o Capítulo 4 da dissertação sobre o corpus de imprensa. Nesses, a linha de "
+    "escopo da própria tabela já diz “PETR4, e somente a PETR4”.")
+falar("**a pesquisa é sobre a PETR4, e o resultado se verifica na PETR4.** Em seis dos sete "
+      "blocos o ativo central confirma o agregado: a magnitude existe e é significativa, a "
+      "direção é nula, o sentimento não acrescenta, e a volatilidade é previsível com R²-OS de "
+      f"{pct(_VP['har'], 1, True)}. **No sétimo ela diverge — e a divergência é a favor do "
+      f"rigor do trabalho:** a PETR4 é o papel em que o efeito mais se concentra na cauda, o que "
+      f"explica por que a previsão diária falha nela de forma tão limpa. Dizer isso antes que "
+      f"perguntem é o que distingue um trabalho maduro.")
 
 # ============================================================================
 parte("Parte 5 · Conclusões")

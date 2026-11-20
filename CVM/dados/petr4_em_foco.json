@@ -1,0 +1,200 @@
+{
+ "alvo": "PETR4",
+ "declaracao_de_nao_selecao": "A PETR4 é o objeto declarado no título da dissertação, fixado antes da apuração de qualquer resultado. O destaque do seu valor ao lado do agregado não constitui seleção a posteriori: nenhum papel foi escolhido por apresentar o melhor número, e os valores dos demais papéis permanecem integralmente reportados.",
+ "ressalva_de_potencia": "O destaque é de UM papel, e a margem de erro de um papel é larga. No conjunto de teste da PETR4 ela é de ±4,07 pontos percentuais em todos os pregões e de ±7,63 pontos nos pregões com divulgação na véspera. Diferenças menores que essa margem não se distinguem de ruído, e assim devem ser lidas.",
+ "blocos": {
+  "estudo_de_evento": {
+   "titulo": "Estudo de evento: a divulgação move o preço da PETR4?",
+   "agregado": {
+    "rotulo": "média das 4.470 divulgações, 54 companhias",
+    "razao": 1.3253,
+    "mediana": 0.9672,
+    "p99": 7.7116,
+    "car_medio_pct": -0.0413,
+    "p_direcao": 0.63898,
+    "p_magnitude": 1.221384009029301e-53
+   },
+   "petr4": {
+    "rotulo": "537 Fatos Relevantes da PETR4",
+    "n": 537,
+    "razao": 1.268,
+    "mediana": 0.86,
+    "p99": 10.11,
+    "car_medio_pct": -0.2551,
+    "p_direcao": 0.09267722188835321,
+    "p_magnitude": 0.00012422433464691707,
+    "magnitude_significativa": true,
+    "direcao_significativa": false
+   },
+   "limiar_bonferroni": 0.002778,
+   "leitura": "A dissociação do agregado se reproduz na PETR4: a magnitude é significativa (1.268, p = 1.24e-04, abaixo do limiar de 0.002778) e a direção não é (p = 0.0927). Mas a FORMA do efeito é diferente, e esta é a ressalva de validade externa do trabalho: a PETR4 tem a MENOR mediana (0.860, contra 0.9672 do agregado) e a MAIOR cauda (10.11, contra 7.7116). O Fato Relevante típico da PETR4 move MENOS que um dia comum; o efeito médio vem de poucos episódios. Entre os 5 papéis com magnitude significativa, a PETR4 é o extremo."
+  },
+  "direcao": {
+   "titulo": "Direção: o melhor arranjo contra o palpite fixo",
+   "agregado": {
+    "rotulo": "os dez papéis",
+    "ganho_medio_pp": 0.4,
+    "papeis_que_superam": 5,
+    "n_papeis": 10,
+    "sobrevivem_a_bonferroni": 0
+   },
+   "petr4": {
+    "rotulo": "PETR4",
+    "n_teste": 579,
+    "majoritaria_pct": 53.2,
+    "melhor_arranjo_pct": 52.33,
+    "ganho_pp": -0.87,
+    "margem_pp": 4.07,
+    "supera": false
+   },
+   "leitura": "O melhor de todos os arranjos da PETR4 acerta 52.33%, contra 53.20% de quem aposta sempre no lado mais frequente sem ler nada: -0.87 ponto. A PETR4 NÃO supera o seu próprio palpite fixo em nenhum dos seis arranjos testados. E a margem de erro de um papel é de ±4.07 pontos — a diferença está dentro do ruído, de modo que o enunciado correto é de empate, não de derrota."
+  },
+  "efeito_finbert": {
+   "titulo": "O efeito do FinBERT nos três arranjos",
+   "linhas": [
+    {
+     "arranjo": "GARCH + SVM",
+     "alvo": "direção",
+     "efeito_medio_10_pp": -0.138,
+     "melhorou_em": 5,
+     "efeito_petr4_pp": 0.35,
+     "petr4_melhorou": true
+    },
+    {
+     "arranjo": "GARCH + XGBoost",
+     "alvo": "direção",
+     "efeito_medio_10_pp": 0.069,
+     "melhorou_em": 5,
+     "efeito_petr4_pp": -0.17,
+     "petr4_melhorou": false
+    },
+    {
+     "arranjo": "GARCH → HAR",
+     "alvo": "volatilidade",
+     "efeito_medio_10_pp": -0.066,
+     "melhorou_em": 4,
+     "efeito_petr4_pp": -0.03,
+     "petr4_melhorou": false
+    }
+   ],
+   "margem_pp": 4.07,
+   "leitura": "É o exemplo citado no pedido, e mostra por que o destaque importa: na PETR4 o FinBERT dá +0.35 ponto no SVM e -0.17 no XGBoost — **direções opostas no mesmo papel, com os mesmos dados**, o que por si já caracteriza ruído. Os dois valores são uma ordem de grandeza menores que a margem de ±4.07 pontos. E ambos partem de uma base abaixo do palpite fixo da PETR4: discutir qual é maior é discutir qual dos dois perde menos."
+  },
+  "volatilidade": {
+   "titulo": "Volatilidade: GARCH contra Prophet",
+   "agregado": {
+    "rotulo": "os dez papéis",
+    "har_medio": 87.24,
+    "prophet_medio": -126.39,
+    "garch_vence_em": 10,
+    "n_papeis": 10
+   },
+   "petr4": {
+    "rotulo": "PETR4",
+    "har": 87.73,
+    "prophet": -159.4,
+    "mae_regua": 0.1996,
+    "mae_har": 0.0692,
+    "mae_prophet": 0.3611
+   },
+   "leitura": "**É aqui que a PETR4 tem o seu melhor resultado, e o destaque mostra isso.** O GARCH prevê o tamanho do sacolejo da PETR4 com R²-OS de 87.73%: onde a régua erra 0.1996 por dia, ele erra 0.0692 — cerca de um terço do erro. O Prophet, com a mesma informação, erra 0.3611, pior que não fazer nada. O resultado positivo da pesquisa também vale para o ativo central, e não só na média dos dez."
+  },
+  "mcnemar": {
+   "titulo": "O teste pareado: o sentimento acrescenta?",
+   "agregado": {
+    "rotulo": "os dez papéis",
+    "n_testes": 40,
+    "menor_p": 0.0768,
+    "abaixo_de_005": 0,
+    "acertos_novo": 2144,
+    "acertos_antigo": 2131
+   },
+   "petr4": {
+    "rotulo": "PETR4",
+    "n_testes": 4,
+    "menor_p": 0.4684,
+    "abaixo_de_005": 0,
+    "acertos_novo": 195,
+    "acertos_antigo": 201
+   },
+   "leitura": "Na PETR4 são 4 testes pareados e o menor valor-p é 0.4684 — nenhum chega perto de 5%. Nas discordâncias, 195 acertos exclusivos do braço com sentimento contra 201 do braço de preço: diferença de -6 em 396. O veredito do agregado vale, com a mesma clareza, para o ativo central."
+  },
+  "simulacao": {
+   "titulo": "O resultado em dinheiro",
+   "agregado": {
+    "rotulo": "os dez papéis",
+    "comprar_e_segurar_vence_em": 7,
+    "n_papeis": 10
+   },
+   "petr4": {
+    "rotulo": "PETR4",
+    "investido_medio": 336097.94,
+    "buy_and_hold_pct": 83.44,
+    "melhor_modelo": "SVM (preço+CVM)",
+    "melhor_modelo_pct": 79.42,
+    "diferenca_pct": -4.02,
+    "diferenca_reais": -13497.850000000035
+   },
+   "leitura": "Na PETR4, comprar e segurar rendeu 83.44% no período de teste, contra 79.42% do melhor modelo (SVM (preço+CVM)): o modelo ficou 4.02 pontos atrás. A ressalva obrigatória vale aqui como no agregado: sem custos, e com acerto direcional perto de cara-ou-coroa o resultado em reais é em boa parte sorte."
+  },
+  "dias_com_evento": {
+   "titulo": "Restringir aos dias com divulgação na véspera",
+   "petr4": {
+    "rotulo": "PETR4",
+    "n_teste": 579,
+    "n_com_evento": 165,
+    "pct_com_evento": 28.5,
+    "arms": {
+     "SVM — só preço": {
+      "todos_pp": -1.38,
+      "todos_margem_pp": 4.07,
+      "evento_pp": -1.21,
+      "evento_margem_pp": 7.63
+     },
+     "XGBoost — só preço": {
+      "todos_pp": -1.38,
+      "todos_margem_pp": 4.07,
+      "evento_pp": -4.24,
+      "evento_margem_pp": 7.63
+     },
+     "SVM — preço + sentimento (A: p_pos − p_neg)": {
+      "todos_pp": -1.04,
+      "todos_margem_pp": 4.07,
+      "evento_pp": -3.03,
+      "evento_margem_pp": 7.63
+     },
+     "XGBoost — preço + sentimento (A: p_pos − p_neg)": {
+      "todos_pp": -1.55,
+      "todos_margem_pp": 4.07,
+      "evento_pp": -3.03,
+      "evento_margem_pp": 7.63
+     },
+     "SVM — preço + sentimento (B: polaridade × confiança)": {
+      "todos_pp": -0.86,
+      "todos_margem_pp": 4.07,
+      "evento_pp": -2.42,
+      "evento_margem_pp": 7.63
+     },
+     "XGBoost — preço + sentimento (B: polaridade × confiança)": {
+      "todos_pp": -0.35,
+      "todos_margem_pp": 4.07,
+      "evento_pp": 1.82,
+      "evento_margem_pp": 7.63
+     }
+    }
+   },
+   "leitura": "Dos 579 pregões de teste da PETR4, apenas 165 (28.5%) têm divulgação na véspera. Restringir a eles **estreita a amostra sem concentrar o sinal**: a margem de erro sobe de ±4.07 para ±7.63 pontos, e o efeito procurado é de 2 a 3 pontos. É instrumento sem precisão para a pergunta — e é esta a conclusão metodológica do trabalho, visível no próprio ativo central."
+  }
+ },
+ "nao_desagregavel": {
+  "painel_de_retorno_anormal": "O painel treina um modelo único sobre os dez papéis empilhados (23.010 observações em 2.301 datas), com efeito de ativo. Não existe 'o número da PETR4' nesse arranjo: o que existe é o beta do papel, 1,366, usado para descontar o Ibovespa. Reportar um valor da PETR4 ali seria inventar desagregação onde o desenho não a produz.",
+  "beta_petr4": 1.366
+ },
+ "ja_exclusivo_da_petr4": {
+  "vespera": "Quanto cada tipo de véspera move a PETR4 (2.309 pregões)",
+  "granger": "Causalidade de Granger do sentimento sobre retorno e volatilidade",
+  "quantilica": "Regressão quantílica do retorno sobre o sentimento defasado",
+  "corpus": "Todo o Capítulo 4 sobre o corpus de 261.960 notícias",
+  "nota": "Nestes blocos o destaque seria redundante: já são, por construção, exclusivamente da PETR4, e a linha de escopo da tabela diz isso."
+ }
+}

@@ -16,6 +16,7 @@ from _ppt_nov import (prs, OUT, A1, EV, MOV, TOP, PGX, SIM, PAN, REX, PER,
                       CINZA, troca_corpo, novo_conteudo, add_tabela, add_divisor,
                       nota_rodape, marca_escopo_por_titulo)
 from _escopo import N_CIAS_EV
+FOCO = __import__("_ppt_nov").FOCO
 
 # ============================================================================
 #  1) CAPA E AGENDA
@@ -588,10 +589,81 @@ novo_conteudo(
       "proporcional.")],
     depois_de="Trocar o alvo inverte o sinal dos resultados", sz_label=16, sz_desc=13, space=8)
 
+# ──────────────────────────────────────────────────────────────────────────
+#  PETR4 EM FOCO — pedido do mestrando em 20/11/2026
+#
+#  Os slides anteriores reportam o agregado. A dissertacao se chama "...do
+#  Ativo PETR4": um slide cujo unico numero e a media de dez papeis deixa o
+#  ativo do titulo invisivel, e e a primeira pergunta que a banca faz.
+# ──────────────────────────────────────────────────────────────────────────
+_FB = FOCO["blocos"]
+_EA, _EP = _FB["estudo_de_evento"]["agregado"], _FB["estudo_de_evento"]["petr4"]
+_DA, _DP = _FB["direcao"]["agregado"], _FB["direcao"]["petr4"]
+_VA, _VP = _FB["volatilidade"]["agregado"], _FB["volatilidade"]["petr4"]
+_MA, _MP = _FB["mcnemar"]["agregado"], _FB["mcnemar"]["petr4"]
+_SA, _SP = _FB["simulacao"]["agregado"], _FB["simulacao"]["petr4"]
+
+add_tabela(
+    "PETR4 em foco: o ativo da dissertação, bloco a bloco",
+    "os blocos anteriores reportam o agregado. A dissertação é sobre a PETR4 — esta tabela diz, "
+    "em cada bloco, quanto deu no ativo central.",
+    ["Bloco", "O agregado", "A PETR4", "Confirma?"],
+    [["Magnitude do Fato Relevante", f"{num(_EA['razao'], 3)}×", f"{num(_EP['razao'], 3)}×",
+      "sim"],
+     ["Direção do Fato Relevante", f"{pc(_EA['car_medio_pct'], 3, True)} · nula",
+      f"{pc(_EP['car_medio_pct'], 3, True)} · nula", "sim"],
+     ["Mediana · cauda (p99)", f"{num(_EA['mediana'], 3)} · {num(_EA['p99'], 2)}",
+      f"{num(_EP['mediana'], 3)} · {num(_EP['p99'], 2)}", "NÃO"],
+     ["Direção: melhor arranjo",
+      f"{_DA['papeis_que_superam']} de {_DA['n_papeis']} superam",
+      f"{pp(_DP['ganho_pp'])}  (±{num(_DP['margem_pp'], 2)})", "sim"],
+     ["Volatilidade: GARCH × Prophet",
+      f"GARCH vence {_VA['garch_vence_em']} de {_VA['n_papeis']}",
+      f"{pc(_VP['har'], 1, True)} × {pc(_VP['prophet'], 1, True)}", "sim"],
+     ["O FinBERT acrescenta?", f"menor p = {num(_MA['menor_p'], 4)}",
+      f"menor p = {num(_MP['menor_p'], 4)}", "sim"],
+     ["Em dinheiro", f"segurar vence em {_SA['comprar_e_segurar_vence_em']} de "
+                     f"{_SA['n_papeis']}",
+      f"{pc(_SP['buy_and_hold_pct'], 1, True)} × {pc(_SP['melhor_modelo_pct'], 1, True)}",
+      "sim"]],
+    depois_de="O que a troca de alvo significa — e o que NÃO significa",
+    esc="**Papéis:** o agregado traz as 54 companhias nos três primeiros blocos e os dez papéis "
+        "nos quatro últimos; a coluna seguinte, SOMENTE a PETR4",
+    larguras=[3.3, 3.2, 2.8, 1.3], sz=12, alt_tab=3.7, top_tab=2.8, destaque={3},
+    size_titulo=28,
+    nota=f"Em 6 dos 7 blocos a PETR4 confirma o agregado. A PETR4 é o ativo do TÍTULO, fixado "
+         f"antes de qualquer resultado: o destaque não é escolha a posteriori. Margem de um "
+         f"único papel: ±{num(_DP['margem_pp'], 2)} pontos.")
+
+novo_conteudo(
+    "O que o foco na PETR4 revela — e o que ele não permite dizer",
+    [("Confirma em 6 de 7",
+      "a magnitude existe e é significativa, a direção é nula, o sentimento não acrescenta e a "
+      "volatilidade é previsível. O resultado não é artefato de média."),
+     ("Diverge em 1, e é o mais importante",
+      f"a PETR4 tem a MENOR mediana ({num(_EP['mediana'], 3)}) e a MAIOR cauda "
+      f"({num(_EP['p99'], 2)}): o Fato Relevante típico dela move MENOS que um dia comum."),
+     ("A consequência, que declaramos nós mesmos",
+      "a dissertação elegeu justamente o ativo em que o efeito é mais concentrado na cauda — e "
+      "isso ajuda a explicar por que a previsão diária fracassou nela de forma tão limpa."),
+     ("Não é escolha a posteriori",
+      "a PETR4 é o ativo do título, fixado antes da apuração. Os outros nove permanecem "
+      "integralmente reportados."),
+     ("A ressalva de potência",
+      f"é UM papel: margem de ±{num(_DP['margem_pp'], 2)} pontos em todos os pregões e de "
+      f"±{num(_FB['dias_com_evento']['petr4']['arms']['SVM — só preço']['evento_margem_pp'], 2)} "
+      f"nos dias com divulgação. Diferença menor que isso é ruído."),
+     ("O que não é desagregável",
+      f"o painel treina um modelo único sobre as dez ações empilhadas. O que a PETR4 tem ali é o "
+      f"seu β = {num(FOCO['nao_desagregavel']['beta_petr4'], 3)}.")],
+    depois_de="PETR4 em foco: o ativo da dissertação, bloco a bloco",
+    sz_label=16, sz_desc=13, space=7)
+
 # ============================================================================
 #  5) CONCLUSOES — substitui o slide "Discussao dos Resultados" de julho
 # ============================================================================
-add_divisor("Conclusões", depois_de="O que a troca de alvo significa — e o que NÃO significa")
+add_divisor("Conclusões",
+            depois_de="O que o foco na PETR4 revela — e o que ele não permite dizer")
 
 add_tabela(
     "Resposta a cada pergunta de pesquisa",

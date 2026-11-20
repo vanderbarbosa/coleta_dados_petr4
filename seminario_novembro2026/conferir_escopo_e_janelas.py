@@ -195,7 +195,9 @@ for nome in ["Apresentacao_PosJulho_Estrutura_Julho.pptx",
 # os dez graficos tem de ter o escopo DENTRO do PNG: conferido pelo gerador,
 # aqui so confirmamos que todos existem e foram regravados
 pngs = sorted((AQUI / "graficos").glob("*.png"))
-checa(len(pngs) == 10, f"{len(pngs)} graficos em graficos/")
+checa(len(pngs) == 11, f"{len(pngs)} graficos em graficos/ (10 + o painel da PETR4)")
+checa((AQUI / "graficos" / "g11_petr4_em_foco.png").exists(),
+      "o painel da PETR4 existe (g11_petr4_em_foco.png)")
 
 print("\n" + "=" * 78)
 print("5. A DISSERTACAO: TODA LEGENDA COM DADO DE ATIVO DECLARA O ATIVO")
@@ -221,6 +223,104 @@ for a in sorted(BASE.glob("capitulos/*.tex")) + sorted(BASE.glob("apendices/*.te
             print(f"       {a.name}: {texto[:70]}")
 checa(sem == 0, f"{tot} legendas com dado de ativo, todas declaram o ativo",
       f"{sem} sem declaracao")
+
+print("\n" + "=" * 78)
+print("6. O RECORTE DA PETR4, CONTRA AS FONTES")
+print("=" * 78)
+FOCO = j("petr4_em_foco.json")
+TOPJ = j("comparativo_top10_acoes.json")
+PGXJ = j("prophet_vs_garch_svm_xgboost.json")
+SIMJ = j("simulacao_reais_por_investidor.json")
+DCEJ = j("dias_com_evento.json")
+BF = FOCO["blocos"]
+
+_e = EPP["papeis"]["PETR4"]
+checa(BF["estudo_de_evento"]["petr4"]["razao"] == _e["magnitude"]["razao_media"],
+      f"PETR4 · magnitude {_e['magnitude']['razao_media']} bate com estudo_evento_por_papel")
+checa(BF["estudo_de_evento"]["petr4"]["p99"] == _e["magnitude"]["p99"],
+      f"PETR4 · percentil 99 = {_e['magnitude']['p99']}")
+checa(BF["estudo_de_evento"]["petr4"]["magnitude_significativa"] is True
+      and _e["magnitude"]["p"] < EPP["bonferroni"]["limiar"],
+      "PETR4 · magnitude significativa apos Bonferroni")
+checa(BF["estudo_de_evento"]["petr4"]["direcao_significativa"] is False,
+      "PETR4 · direcao NAO significativa apos Bonferroni")
+checa(BF["estudo_de_evento"]["petr4"]["mediana"] < EV["cauda"]["p50"]
+      and BF["estudo_de_evento"]["petr4"]["p99"] > EV["cauda"]["p99"],
+      "PETR4 · menor mediana E maior cauda que o agregado — e o extremo")
+
+_mel = max(m["acuracia"] for arm in TOPJ["papeis"]["PETR4"]["direcao"].values()
+           for m in arm.values()) * 100
+_maj = TOPJ["papeis"]["PETR4"]["majoritaria_teste"] * 100
+checa(abs(BF["direcao"]["petr4"]["melhor_arranjo_pct"] - _mel) < 1e-6,
+      f"PETR4 · melhor arranjo {_mel:.2f}%, recalculado dos seis")
+checa(abs(BF["direcao"]["petr4"]["majoritaria_pct"] - _maj) < 1e-6,
+      f"PETR4 · classe majoritaria {_maj:.2f}%")
+checa(BF["direcao"]["petr4"]["supera"] is False,
+      "PETR4 · nenhum arranjo supera a propria majoritaria")
+checa(abs(BF["direcao"]["petr4"]["ganho_pp"]) < BF["direcao"]["petr4"]["margem_pp"],
+      f"PETR4 · o ganho ({BF['direcao']['petr4']['ganho_pp']}) cabe na margem "
+      f"(±{BF['direcao']['petr4']['margem_pp']}): e empate, nao derrota")
+
+_a = PGXJ["papeis"]["PETR4"]
+_svm = (_a["direcao"]["arms"]["SVM (preço+CVM)"]["acuracia"]
+        - _a["direcao"]["arms"]["SVM (preço)"]["acuracia"]) * 100
+_xgb = (_a["direcao"]["arms"]["XGBoost (preço+CVM)"]["acuracia"]
+        - _a["direcao"]["arms"]["XGBoost (preço)"]["acuracia"]) * 100
+_L = BF["efeito_finbert"]["linhas"]
+checa(abs(_L[0]["efeito_petr4_pp"] - _svm) < 1e-6, f"PETR4 · FinBERT no SVM {_svm:+.3f} pp")
+checa(abs(_L[1]["efeito_petr4_pp"] - _xgb) < 1e-6, f"PETR4 · FinBERT no XGBoost {_xgb:+.3f} pp")
+checa(_svm * _xgb < 0, "PETR4 · o sinal do FinBERT se INVERTE entre SVM e XGBoost")
+checa(max(abs(_svm), abs(_xgb)) < BF["efeito_finbert"]["margem_pp"],
+      "PETR4 · os dois efeitos sao menores que a margem de erro do papel")
+
+_v = _a["volatilidade"]["arms"]
+checa(BF["volatilidade"]["petr4"]["har"] == _v["HAR + CVM"]["r2os_vs_ancorada"],
+      f"PETR4 · R2-OS do GARCH = {_v['HAR + CVM']['r2os_vs_ancorada']}%")
+checa(BF["volatilidade"]["petr4"]["prophet"] < 0,
+      "PETR4 · o Prophet fica abaixo de zero, pior que a regua")
+
+_s = SIMJ["papeis"]["PETR4"]
+checa(BF["simulacao"]["petr4"]["buy_and_hold_pct"] == _s["buy_and_hold"]["retorno_pct"],
+      f"PETR4 · comprar e segurar {_s['buy_and_hold']['retorno_pct']}%")
+checa(BF["simulacao"]["petr4"]["melhor_modelo_pct"]
+      == max(v["retorno_pct"] for v in _s["modelos"].values()),
+      "PETR4 · melhor modelo recalculado dos seis")
+checa(BF["simulacao"]["petr4"]["diferenca_pct"] < 0,
+      "PETR4 · o comprar e segurar vence o melhor modelo")
+
+_d4 = DCEJ["papeis"]["PETR4"]
+checa(BF["dias_com_evento"]["petr4"]["n_com_evento"] == _d4["n_com_evento"],
+      f"PETR4 · {_d4['n_com_evento']} de {_d4['n_teste']} pregoes com divulgacao na vespera")
+_arm = BF["dias_com_evento"]["petr4"]["arms"]["SVM — só preço"]
+checa(_arm["evento_margem_pp"] > _arm["todos_margem_pp"],
+      "PETR4 · restringir aos dias com evento AUMENTA a margem de erro")
+
+checa(FOCO["nao_desagregavel"]["beta_petr4"] == PAN["betas"]["PETR4"],
+      f"PETR4 · painel declarado nao desagregavel; beta = {PAN['betas']['PETR4']}")
+
+_rel = Document(str(AQUI / "03_RELATORIO_DETALHADO_POS_JULHO.docx"))
+_cx = sum(1 for p in _rel.paragraphs
+          if p.text.strip().startswith("PETR4, O ATIVO DA DISSERTAÇÃO:"))
+checa(_cx >= 6, f"o relatorio traz {_cx} caixas de destaque da PETR4")
+
+import openpyxl as _ox  # noqa: E402
+_wb = _ox.load_workbook(AQUI / "04_RESULTADOS_POS_JULHO.xlsx")
+checa("13 PETR4 em foco" in _wb.sheetnames, "a planilha tem a aba '13 PETR4 em foco'")
+
+for _nome in ["Apresentacao_PosJulho_Estrutura_Julho.pptx",
+              "Apresentacao_Seminario_Novembro2026.pptx",
+              "Apresentacao_Novidades_Novembro2026.pptx",
+              "Apresentacao_Novidades_Novembro2026_v2.pptx"]:
+    _p = Presentation(str(AQUI / _nome))
+    _t = [sh.text_frame.text for s in _p.slides for sh in s.shapes if sh.has_text_frame]
+    checa(any("PETR4 em foco" in x for x in _t), f"{_nome[:44]}: tem o slide PETR4 em foco")
+
+_CAPS = AQUI.parent / "Exame_qualificacao" / "PesquisaMestrado_Qualificacao" / "capitulos"
+checa((_CAPS / "4s-petr4-em-foco.tex").exists(),
+      "a dissertacao tem a secao 4s-petr4-em-foco.tex")
+checa("input{capitulos/4s-petr4-em-foco}" in
+      (_CAPS / "4-resultados.tex").read_text(encoding="utf-8"),
+      "a secao da PETR4 esta incluida em 4-resultados.tex")
 
 print("\n" + "=" * 78)
 print(f"  {ok} conferencias OK, {len(falhas)} falha(s)")

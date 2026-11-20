@@ -46,6 +46,7 @@ PER = jload("periodo_teste.json")
 FUN = jload("funil_de_dados.json")
 EPP = jload("estudo_evento_por_papel.json")
 JAN = jload("janelas_do_evento.json")      # as 4 janelas, decompostas dia a dia
+FOCO = jload("petr4_em_foco.json")         # o ativo central ao lado de cada agregado
 TICKERS = list(PGX["papeis"].keys())
 
 
@@ -945,6 +946,73 @@ caixa("**E aqui a honestidade obrigatória, que você deve dizer sem que ningué
 par("**O painel não mudou nada.** Treinar um único modelo com as dez ações empilhadas, com efeito "
     "de ativo, deu resultado equivalente a treinar um modelo por ação. **Mais dados correlacionados "
     "não acrescentam informação proporcional** — as dez ações sobem e caem muito juntas.")
+
+h2("5.11 · PETR4 em foco — o seu ativo, bloco a bloco")
+
+par("As seções anteriores dão o **agregado**: a média dos dez papéis, ou das 54 companhias. Mas "
+    "a sua dissertação se chama **“…do Ativo PETR4”**. Se um professor perguntar *“e na PETR4, "
+    "quanto deu?”* — e vão perguntar — esta é a tabela que responde.")
+
+_FB = FOCO["blocos"]
+_EA, _EP = _FB["estudo_de_evento"]["agregado"], _FB["estudo_de_evento"]["petr4"]
+_DA, _DP = _FB["direcao"]["agregado"], _FB["direcao"]["petr4"]
+_VA, _VP = _FB["volatilidade"]["agregado"], _FB["volatilidade"]["petr4"]
+_MA, _MP = _FB["mcnemar"]["agregado"], _FB["mcnemar"]["petr4"]
+_SA, _SP = _FB["simulacao"]["agregado"], _FB["simulacao"]["petr4"]
+
+tabela(["Bloco", "O agregado", "**A PETR4**", "Confirma?"],
+       [["Magnitude do Fato Relevante", f"{num(_EA['razao'], 3)}×",
+         f"**{num(_EP['razao'], 3)}×**", "**sim**"],
+        ["Direção do Fato Relevante", f"{num(_EA['car_medio_pct'], 3)}% (nula)",
+         f"**{num(_EP['car_medio_pct'], 3)}%** (nula)", "**sim**"],
+        ["Mediana · cauda (p99)", f"{num(_EA['mediana'], 3)} · {num(_EA['p99'], 2)}",
+         f"**{num(_EP['mediana'], 3)} · {num(_EP['p99'], 2)}**", "**NÃO**"],
+        ["Direção: melhor arranjo", f"{_DA['papeis_que_superam']} de {_DA['n_papeis']} superam",
+         f"**{num(_DP['ganho_pp'], 2)} pp** (±{num(_DP['margem_pp'], 2)})", "**sim**"],
+        ["Volatilidade: GARCH × Prophet", f"GARCH vence {_VA['garch_vence_em']} de "
+                                          f"{_VA['n_papeis']}",
+         f"**+{num(_VP['har'], 1)}% × {num(_VP['prophet'], 1)}%**", "**sim**"],
+        ["O FinBERT acrescenta?", f"menor p = {num(_MA['menor_p'], 4)}",
+         f"**menor p = {num(_MP['menor_p'], 4)}**", "**sim**"],
+        ["Em dinheiro", f"segurar vence em {_SA['comprar_e_segurar_vence_em']} de "
+                        f"{_SA['n_papeis']}",
+         f"**+{num(_SP['buy_and_hold_pct'], 1)}% × +{num(_SP['melhor_modelo_pct'], 1)}%**",
+         "**sim**"]],
+       esc="**Papéis:** a coluna do agregado traz as 54 companhias nos três primeiros blocos e "
+           "os dez papéis nos quatro últimos; a coluna seguinte traz **somente a PETR4**.",
+       larguras=[2.0, 1.9, 1.7, 1.0])
+
+caixa("**Se perguntarem se você escolheu a PETR4 por dar o melhor número, a resposta é curta:** "
+      "a PETR4 é o ativo do **título** da dissertação, fixado antes de qualquer resultado. "
+      "Destacar o papel que desse o melhor número seria garimpo; destacar o papel do título, "
+      "não. E os outros nove continuam todos reportados.")
+
+par("**Em seis dos sete blocos a PETR4 confirma o agregado.** Essa é a frase a dizer: o "
+    "resultado da pesquisa não é um artefato de média — ele se verifica no ativo que dá nome ao "
+    "trabalho.")
+
+par(f"**E o bloco em que ela NÃO confirma é o mais interessante.** A PETR4 tem a **menor "
+    f"mediana** ({num(_EP['mediana'], 3)}, contra {num(_EA['mediana'], 3)} do agregado) e a "
+    f"**maior cauda** ({num(_EP['p99'], 2)}, contra {num(_EA['p99'], 2)}). Em português: o Fato "
+    f"Relevante **típico** da PETR4 mexe **menos** que um dia comum, e o efeito médio vem todo "
+    f"de poucos episódios grandes.")
+
+caixa("**Diga isso antes que perguntem, porque é o que distingue um trabalho maduro:** a "
+      "dissertação elegeu justamente o ativo em que o efeito é mais concentrado na cauda. Isso "
+      "**ajuda a explicar** por que a previsão da direção diária fracassou de forma tão limpa na "
+      "PETR4. Não é defeito de execução — é uma ressalva de validade externa.")
+
+caixa(f"**A ressalva que vale para a tabela inteira:** é **um** papel só, e a margem de erro de "
+      f"um papel é larga — **±{num(_DP['margem_pp'], 2)} pontos**. O "
+      f"{num(_DP['ganho_pp'], 2)} pp da PETR4 na direção cabe inteiro dentro dessa margem: a "
+      f"palavra certa é **empate**, não derrota. Se alguém tentar ler o {num(_DP['ganho_pp'], 2)} "
+      f"como “o modelo é pior”, essa é a sua correção.", )
+
+par("**Onde o destaque não faz sentido, e convém saber dizer:** a seção 5.5 (tipos de véspera), "
+    "a causalidade de Granger e a regressão quantílica **já são só da PETR4** — destacar seria "
+    "repetir. E o **painel** de retorno anormal não tem “número da PETR4”: ele treina um modelo "
+    "único sobre as dez ações empilhadas. O que a PETR4 tem ali é o seu **β = "
+    f"{num(FOCO['nao_desagregavel']['beta_petr4'], 3)}**.")
 
 # ============================================================================
 h1("6 · As conclusões")

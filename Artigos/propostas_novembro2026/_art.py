@@ -39,6 +39,7 @@ def jload(n):
 
 EV = jload("estudo_evento_resultado.json")        # 16.437 eventos, por DATA
 JAN = jload("janelas_do_evento.json")             # as 4 janelas, decompostas dia a dia
+FOCO = jload("petr4_em_foco.json")                # o ativo central ao lado do agregado
 EPP = jload("estudo_evento_por_papel.json")       # recorte por papel
 A1 = jload("numeros_artigo1.json")                # subconjunto APOS 17h
 MOV = jload("quanto_a_noticia_move.json")         # PETR4, por tipo de noite

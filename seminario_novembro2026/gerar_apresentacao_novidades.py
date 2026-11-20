@@ -161,6 +161,11 @@ N.novo_conteudo(
       "novo; veículo e idioma; autoria; e como os dois artigos se citam.")],
     depois_de="O resultado preliminar, por papel", sz_label=15, sz_desc=12.5, space=7)
 
+# Os dois slides da PETR4 NAO sao criados aqui: este deck deriva de
+# Apresentacao_Seminario_Novembro2026.pptx, onde eles ja existem. Cria-los de
+# novo os duplicaria. O que este arquivo precisa fazer e inclui-los na lista
+# branca MANTER, mais abaixo, para que nao sejam apagados.
+
 # ============================================================================
 #  2) EDICOES — capa, agenda e remocao das referencias ao metodo da hora
 # ============================================================================
@@ -294,6 +299,9 @@ MANTER = [
     "O padrão das quatro tentativas — e a lição que fica",
     "Trocar o alvo inverte o sinal dos resultados",
     "O que a troca de alvo significa — e o que NÃO significa",
+    # os dois slides da PETR4: MANTER e lista branca, o que nao esta nela some
+    "PETR4 em foco: o ativo da dissertação, bloco a bloco",
+    "O que o foco na PETR4 revela — e o que ele não permite dizer",
     # bloco 3 — conclusoes
     "Conclusões",
     "Resposta a cada pergunta de pesquisa",

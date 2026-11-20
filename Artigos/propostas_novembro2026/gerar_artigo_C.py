@@ -14,7 +14,7 @@ import statistics as st
 
 from scipy import stats
 
-from _art import (Artigo, PGX, TOP, PAN, REX, TICKERS,
+from _art import (Artigo, FOCO, PGX, TOP, PAN, REX, TICKERS,
                   num, pval, pp, pct, JANELA_TESTE, N_TESTE)
 
 A = Artigo()
@@ -197,8 +197,11 @@ for t in TICKERS:
     a = PGX["papeis"][t]["volatilidade"]["arms"]
     s0 = a["HAR (GARCH, referência)"]["r2os_vs_ancorada"]
     s1 = a["HAR + CVM"]["r2os_vs_ancorada"]
-    _lv.append([t, pct(s0, 2), pct(s1, 2), pp(s1 - s0),
-                pct(a["HAR + CVM"]["r2os_vs_HAR"], 2, sinal=True)])
+    # a PETR4 vai em negrito: e o ativo do titulo da dissertacao e precisa ser
+    # encontrada de relance numa tabela de dez linhas.
+    d = (lambda v: f"**{v}**") if t == "PETR4" else (lambda v: v)
+    _lv.append([d(t), d(pct(s0, 2)), d(pct(s1, 2)), d(pp(s1 - s0)),
+                d(pct(a["HAR + CVM"]["r2os_vs_HAR"], 2, sinal=True))])
 A.tab("Volatilidade: R²-OS contra a régua ancorada, sem e com o índice de sentimento",
       ["Papel", "GARCH → HAR", "+ sentimento", "Efeito", "R²-OS sobre o HAR"],
       _lv,
@@ -236,8 +239,9 @@ for t in TICKERS:
     maj = PGX["papeis"][t]["direcao"]["majoritaria"] * 100
     s0, s1 = a["SVM (preço)"]["acuracia"] * 100, a["SVM (preço+CVM)"]["acuracia"] * 100
     x0, x1 = a["XGBoost (preço)"]["acuracia"] * 100, a["XGBoost (preço+CVM)"]["acuracia"] * 100
-    _ld.append([t, num(maj, 2), num(s0, 2), num(s1, 2), pp(s1 - s0),
-                num(x0, 2), num(x1, 2), pp(x1 - x0)])
+    d = (lambda v: f"**{v}**") if t == "PETR4" else (lambda v: v)
+    _ld.append([d(t), d(num(maj, 2)), d(num(s0, 2)), d(num(s1, 2)), d(pp(s1 - s0)),
+                d(num(x0, 2)), d(num(x1, 2)), d(pp(x1 - x0))])
 A.tab("Direção: acurácia (%) sem e com o índice de sentimento, por papel",
       ["Papel", "Majorit.", "SVM sem", "SVM com", "Efeito", "XGB sem", "XGB com", "Efeito"],
       _ld,
@@ -254,9 +258,10 @@ A.p(f"**Duas leituras devem ser feitas nesta tabela, e a segunda é a decisiva.*
     f"papéis, discutir qual dos dois perde menos para um procedimento que não usa informação nenhuma.")
 
 _lm = []
-for tk, d in TOP["papeis"].items():
-    m = d["mcnemar"]
-    _lm.append([tk] + [num(m[k]["p"], 3) for k in CHAVES_MC])
+for tk, dd in TOP["papeis"].items():
+    m = dd["mcnemar"]
+    b = (lambda v: f"**{v}**") if tk == "PETR4" else (lambda v: v)
+    _lm.append([b(tk)] + [b(num(m[k]["p"], 3)) for k in CHAVES_MC])
 A.tab("Testes pareados de McNemar: o sentimento acrescenta sobre o arranjo de preço?",
       ["Papel", "SVM · só FR", "XGB · só FR", "SVM · todas", "XGB · todas"],
       _lm,
@@ -279,6 +284,52 @@ A.p(f"**O agregado das discordâncias torna a conclusão ainda mais nítida.** S
     f"{num(DISC, 0)} discordâncias** — {pct((_novo - _ant) / DISC * 100, 2, sinal=True)} delas, "
     f"com {pval(P_BIN)} em teste binomial. É um empate medido em escala de milhares de "
     f"observações.")
+
+A.h2("5.2.1 PETR4 em foco: o ativo que origina a pergunta")
+A.p("As tabelas acima reportam os dez papéis e, ao final, a média. A pergunta deste artigo, "
+    "porém, nasceu de uma dissertação cujo objeto é a PETR4. Esta subseção isola o ativo de "
+    "origem — não por ele apresentar o melhor resultado, mas por ser o objeto declarado, fixado "
+    "antes de qualquer apuração.")
+_FB = FOCO["blocos"]
+_FF = _FB["efeito_finbert"]["linhas"]
+_DP = _FB["direcao"]["petr4"]
+_MP, _MA = _FB["mcnemar"]["petr4"], _FB["mcnemar"]["agregado"]
+_VP = _FB["volatilidade"]["petr4"]
+A.tab("O efeito do índice de sentimento: a média dos dez e, ao lado, a PETR4",
+      ["Arranjo", "Alvo", "Efeito médio nos dez", "Efeito na PETR4", "Melhorou em"],
+      [[L["arranjo"], L["alvo"], pp(L["efeito_medio_10_pp"]),
+        f"**{pp(L['efeito_petr4_pp'])}**", f"{L['melhorou_em']} de 10"] for L in _FF],
+      esc="TOP10",
+      larguras=[1.5, 1.2, 1.5, 1.4, 1.1],
+      nota=f"Margem de erro de um único papel no conjunto de teste da PETR4: "
+           f"±{num(_FB['efeito_finbert']['margem_pp'], 2)} pontos percentuais. Todos os efeitos "
+           f"da tabela são, em módulo, uma ordem de grandeza menores que essa margem.")
+
+A.caixa(f"**O caso da PETR4 é, por si, um argumento sobre ruído.** O índice de sentimento produz "
+        f"{pp(_FF[0]['efeito_petr4_pp'])} no SVM e {pp(_FF[1]['efeito_petr4_pp'])} no XGBoost — "
+        f"**sinais opostos no mesmo papel, sobre as mesmas observações, variando apenas o "
+        f"classificador**. Quando o sentido do efeito depende do classificador e não do dado, a "
+        f"interpretação parcimoniosa é a de ausência de efeito.")
+
+A.p(f"**E a comparação com o adversário correto encerra a questão.** A classe majoritária da "
+    f"PETR4 é {num(_DP['majoritaria_pct'], 2)}%, e o melhor de todos os arranjos testados — com "
+    f"ou sem sentimento — alcança {num(_DP['melhor_arranjo_pct'], 2)}%, isto é, "
+    f"{pp(_DP['ganho_pp'])} com margem de ±{num(_DP['margem_pp'], 2)} pontos. Discutir se o "
+    f"arranjo com sentimento supera o arranjo de preço é, neste papel, discutir qual dos dois "
+    f"fica mais próximo de um procedimento que não lê informação alguma.")
+
+A.p(f"**No teste pareado a conclusão se mantém, e com a mesma folga.** Nos "
+    f"{_MP['n_testes']} testes da PETR4 o menor valor-p é {num(_MP['menor_p'], 4)}, contra "
+    f"{num(_MA['menor_p'], 4)} do conjunto dos {_MA['n_testes']}. Nas discordâncias do papel, "
+    f"{num(_MP['acertos_novo'], 0)} acertos exclusivos do arranjo com sentimento contra "
+    f"{num(_MP['acertos_antigo'], 0)} do arranjo de preço.")
+
+A.caixa(f"**O contraponto que a subseção deve registrar, sob pena de parcialidade:** no alvo de "
+        f"volatilidade a PETR4 apresenta o melhor resultado de todo o trabalho — R²-OS de "
+        f"{pct(_VP['har'], 2, sinal=True)} contra a régua ancorada, com erro diário de "
+        f"{num(_VP['mae_har'], 4)} contra {num(_VP['mae_regua'], 4)}. O que o artigo refuta é a "
+        f"contribuição **do índice de sentimento**, não a capacidade preditiva do arranjo "
+        f"econométrico.")
 
 A.h2("5.3 Uma qualificação que o artigo não pode omitir")
 _an = [v for k, v in PAN["arms"].items() if "ANORMAL" in k]

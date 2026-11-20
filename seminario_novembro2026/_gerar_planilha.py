@@ -511,5 +511,107 @@ for i, tk in enumerate(TICKERS, start=4):
     venceu = melhor > bh
     ws.write(i, 8, "sim" if venceu else "não", F["ok"] if venceu else F["nao"])
 
+# ============================================================================
+#  13 — PETR4 EM FOCO: o ativo central ao lado de cada agregado
+#
+#  Pedido do mestrando em 20/11/2026. As doze abas anteriores trazem o
+#  agregado; esta traz o papel do titulo da dissertacao, bloco a bloco, com o
+#  agregado ao lado para comparacao e a margem de erro de um unico papel.
+# ============================================================================
+FOCO = jload("petr4_em_foco.json")
+B = FOCO["blocos"]
+
+ws = aba("13 PETR4 em foco", "PETR4 em foco — o ativo central, bloco a bloco",
+         "Recorte dos mesmos resultados das abas anteriores: nenhum experimento novo. A PETR4 é "
+         "o objeto declarado no título da dissertação, fixado antes de qualquer apuração — o "
+         "destaque não é escolha a posteriori, e os valores dos outros nove papéis permanecem "
+         "integralmente reportados nas demais abas.",
+         ["Bloco", "O agregado", "A PETR4", "A PETR4 confirma?"], [34, 34, 30, 34],
+         esc="**Papéis:** a coluna do agregado traz as 54 companhias nos três primeiros blocos e "
+             "os dez papéis nos quatro últimos; a coluna seguinte traz SOMENTE a PETR4.")
+
+EA, EP = B["estudo_de_evento"]["agregado"], B["estudo_de_evento"]["petr4"]
+DA, DP = B["direcao"]["agregado"], B["direcao"]["petr4"]
+VA, VP = B["volatilidade"]["agregado"], B["volatilidade"]["petr4"]
+MA, MP = B["mcnemar"]["agregado"], B["mcnemar"]["petr4"]
+SA, SP = B["simulacao"]["agregado"], B["simulacao"]["petr4"]
+
+
+def br2(x, c=2):
+    return f"{x:,.{c}f}".replace(",", "@").replace(".", ",").replace("@", ".")
+
+
+_lin13 = [
+    ("Magnitude do Fato Relevante",
+     f"{br2(EA['razao'], 4)}  (p = {EA['p_magnitude']:.1e})",
+     f"{br2(EP['razao'], 3)}  (p = {EP['p_magnitude']:.1e})",
+     "sim — significativa após Bonferroni", True),
+    ("Direção do Fato Relevante",
+     f"{br2(EA['car_medio_pct'], 4)}%  (p = {br2(EA['p_direcao'], 3)})",
+     f"{br2(EP['car_medio_pct'], 4)}%  (p = {br2(EP['p_direcao'], 4)})",
+     "sim — nula nos dois", True),
+    ("Forma do efeito (mediana · p99)",
+     f"{br2(EA['mediana'], 3)} · {br2(EA['p99'], 2)}",
+     f"{br2(EP['mediana'], 3)} · {br2(EP['p99'], 2)}",
+     "NÃO — a PETR4 é o extremo da cauda", False),
+    ("Direção: melhor arranjo contra o palpite fixo",
+     f"{br2(DA['ganho_medio_pp'])} pp em média; "
+     f"{DA['papeis_que_superam']} de {DA['n_papeis']} superam",
+     f"{br2(DP['ganho_pp'])} pp  (±{br2(DP['margem_pp'])})",
+     "sim — não supera o palpite fixo", True),
+    ("Volatilidade: GARCH contra Prophet",
+     f"GARCH vence em {VA['garch_vence_em']} de {VA['n_papeis']}",
+     f"{br2(VP['har'])}% contra {br2(VP['prophet'], 1)}%",
+     "sim — e é o melhor resultado da PETR4", True),
+    ("O FinBERT acrescenta? (McNemar pareado)",
+     f"menor p = {br2(MA['menor_p'], 4)} em {MA['n_testes']} testes",
+     f"menor p = {br2(MP['menor_p'], 4)} em {MP['n_testes']} testes",
+     "sim — nenhum chega a 5%", True),
+    ("Em dinheiro, por investidor",
+     f"comprar e segurar vence em {SA['comprar_e_segurar_vence_em']} de {SA['n_papeis']}",
+     f"{br2(SP['buy_and_hold_pct'])}% contra {br2(SP['melhor_modelo_pct'])}%",
+     "sim — está entre os que o buy-and-hold vence", True),
+]
+for i, (bl, ag, p4, conf, ok) in enumerate(_lin13, start=4):
+    ws.write(i, 0, bl, F["txtb"])
+    ws.write(i, 1, ag, F["txt"])
+    ws.write(i, 2, p4, F["txtb"])
+    ws.write(i, 3, conf, F["ok"] if ok else F["nao"])
+
+i = 4 + len(_lin13) + 1
+ws.write(i, 0, "O efeito do FinBERT, arranjo a arranjo", F["titulo"])
+i += 1
+ws.merge_range(i, 0, i, 3, B["efeito_finbert"]["leitura"].replace("**", ""), F["sub"])
+ws.set_row(i, 44)
+i += 2
+for j, c in enumerate(["Arranjo", "Alvo", "Efeito médio nos 10 (pp)", "Efeito na PETR4 (pp)"]):
+    ws.write(i, j, c, F["cab"])
+i += 1
+for L in B["efeito_finbert"]["linhas"]:
+    ws.write(i, 0, L["arranjo"], F["txt"])
+    ws.write(i, 1, L["alvo"], F["txt"])
+    ws.write_number(i, 2, L["efeito_medio_10_pp"], F["pp"])
+    ws.write_number(i, 3, L["efeito_petr4_pp"], F["pp"])
+    i += 1
+i += 1
+ws.merge_range(i, 0, i, 3,
+               f"Margem de erro de um único papel: "
+               f"±{str(B['efeito_finbert']['margem_pp']).replace('.', ',')} pontos. "
+               f"Os efeitos acima são uma ordem de grandeza menores que ela.", F["sub"])
+
+i += 3
+ws.write(i, 0, "As quatro declarações que acompanham este recorte", F["titulo"])
+i += 1
+for titulo, texto in [("Não é escolha a posteriori", FOCO["declaracao_de_nao_selecao"]),
+                      ("Ressalva de potência", FOCO["ressalva_de_potencia"]),
+                      ("O que não é desagregável",
+                       FOCO["nao_desagregavel"]["painel_de_retorno_anormal"]),
+                      ("Onde o destaque seria redundante",
+                       FOCO["ja_exclusivo_da_petr4"]["nota"])]:
+    ws.write(i, 0, titulo, F["txtb"])
+    ws.merge_range(i, 1, i, 3, texto, F["sub"])
+    ws.set_row(i, 44)
+    i += 1
+
 wb.close()
-print(f"gerado: {SAIDA.name} — 12 abas")
+print(f"gerado: {SAIDA.name} — 13 abas")

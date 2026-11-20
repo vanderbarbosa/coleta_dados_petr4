@@ -388,4 +388,103 @@ salva(fig, "g10_mcnemar.png", "40 testes pareados de McNemar", "TOP10", y=-0.09,
            f"{br(novo + ant, 0)} discordâncias (p = 0,854) — um empate medido em escala de "
            f"milhares de observações.")
 
+# ============================================================================
+# G11 — PETR4 EM FOCO: o ativo central ao lado do agregado, bloco a bloco
+#
+# Pedido do mestrando em 20/11/2026. Os dez graficos anteriores mostram o
+# agregado; este mostra o papel do titulo da dissertacao. Em cada painel a
+# PETR4 e vinho e o agregado e cinza, e onde existe margem de erro ela aparece,
+# porque e um papel so e a margem e larga.
+# ============================================================================
+FOCO = jload("petr4_em_foco.json")
+_B = FOCO["blocos"]
+
+fig, axs = plt.subplots(2, 2, figsize=(11.0, 7.4))
+
+# (a) direcao: o melhor arranjo contra o PROPRIO palpite fixo da PETR4
+a = axs[0, 0]
+d = _B["direcao"]["petr4"]
+b = a.bar(["Palpite fixo\nda PETR4", "Melhor arranjo\nda PETR4"],
+          [d["majoritaria_pct"], d["melhor_arranjo_pct"]],
+          color=[CINZA, VINHO], width=0.55)
+a.errorbar(1, d["melhor_arranjo_pct"], yerr=d["margem_pp"], fmt="none",
+           ecolor=AZUL, elinewidth=1.6, capsize=7)
+a.bar_label(b, labels=[f"{br(d['majoritaria_pct'], 2)}%",
+                       f"{br(d['melhor_arranjo_pct'], 2)}%"],
+            padding=3, fontsize=10, fontweight="bold")
+a.set_ylim(44, 60)
+a.set_ylabel("Acurácia (%)")
+a.set_title("Direção: a PETR4 não supera o seu próprio\npalpite fixo", fontsize=10.5)
+a.annotate(f"{br(d['ganho_pp'], 2)} ponto · margem ±{br(d['margem_pp'], 2)}\n"
+           f"a diferença cabe dentro do ruído",
+           # no pe do painel a anotacao ficava atras da barra cinza; vai para o
+           # topo, que e a area livre porque as barras param em 53%.
+           xy=(0.03, 0.97), xycoords="axes fraction", ha="left", va="top",
+           fontsize=8.5, color=AZUL)
+
+# (b) volatilidade: onde a PETR4 tem o seu melhor resultado
+a = axs[0, 1]
+v = _B["volatilidade"]["petr4"]
+b = a.bar(["Régua\nancorada", "FinBERT\n+ GARCH", "FinBERT\n+ Prophet"],
+          [0.0, v["har"], v["prophet"]], color=[CINZA, VINHO, VERM], width=0.55)
+a.axhline(0, color="black", lw=1)
+a.bar_label(b, labels=["0,0%", f"{br(v['har'], 1)}%", f"{br(v['prophet'], 1)}%"],
+            padding=3, fontsize=10, fontweight="bold")
+a.set_ylim(min(v["prophet"] * 1.25, -60), 150)
+a.set_ylabel("R²-OS contra a régua (%)")
+a.set_title("Volatilidade: é aqui o melhor resultado\nda PETR4", fontsize=10.5)
+a.annotate(f"erro por dia: régua {br(v['mae_regua'], 4)} · "
+           f"GARCH {br(v['mae_har'], 4)}", xy=(0.02, 0.97),
+           xycoords="axes fraction", ha="left", va="top", fontsize=8.5, color=AZUL)
+
+# (c) o efeito do FinBERT: PETR4 contra a media dos dez — o exemplo do pedido
+a = axs[1, 0]
+L = _B["efeito_finbert"]["linhas"]
+rot = [x["arranjo"].replace("GARCH + ", "").replace("GARCH → ", "") for x in L]
+xx = np.arange(len(L))
+a.bar(xx - 0.2, [x["efeito_medio_10_pp"] for x in L], 0.4,
+      label="média dos dez papéis", color=CINZA)
+a.bar(xx + 0.2, [x["efeito_petr4_pp"] for x in L], 0.4, label="PETR4", color=VINHO)
+a.axhline(0, color="black", lw=1)
+a.set_xticks(xx)
+a.set_xticklabels(rot, fontsize=9)
+a.set_ylabel("efeito do FinBERT (pontos)")
+a.set_ylim(-0.6, 0.6)
+a.set_title("O efeito do FinBERT: a média esconde\no sinal trocado da PETR4", fontsize=10.5)
+a.legend(frameon=False, fontsize=8.5, loc="lower right")
+a.annotate(f"na PETR4 o sinal se inverte entre SVM ({br(L[0]['efeito_petr4_pp'], 2)})\n"
+           f"e XGBoost ({br(L[1]['efeito_petr4_pp'], 2)}) — margem ±"
+           f"{br(_B['efeito_finbert']['margem_pp'], 2)} pontos",
+           # em 0,86 da altura a anotacao cruzava a barra do SVM; desce para a
+           # faixa inferior, livre porque nenhuma barra passa de -0,17.
+           xy=(0.03, 0.26), xycoords="axes fraction", fontsize=8.3, color=VINHO,
+           va="top")
+
+# (d) estudo de evento: a forma do efeito, onde a PETR4 e o extremo
+a = axs[1, 1]
+ag, p4 = _B["estudo_de_evento"]["agregado"], _B["estudo_de_evento"]["petr4"]
+xx = np.arange(2)
+b1 = a.bar(xx - 0.2, [ag["mediana"], ag["p99"]], 0.4,
+           label="agregado (54 companhias)", color=CINZA)
+b2 = a.bar(xx + 0.2, [p4["mediana"], p4["p99"]], 0.4, label="PETR4", color=VINHO)
+a.axhline(1.0, color=AZUL, lw=1.3, ls="--")
+a.bar_label(b1, labels=[br(ag["mediana"], 3), br(ag["p99"], 2)], padding=3, fontsize=9)
+a.bar_label(b2, labels=[br(p4["mediana"], 3), br(p4["p99"], 2)], padding=3, fontsize=9,
+            fontweight="bold")
+a.set_xticks(xx)
+a.set_xticklabels(["mediana\n(o evento TÍPICO)", "percentil 99\n(a CAUDA)"], fontsize=9)
+a.set_ylabel("razão de magnitude")
+a.set_ylim(0, 12.6)
+a.set_title("Fato Relevante: a PETR4 tem a menor mediana\ne a maior cauda", fontsize=10.5)
+a.legend(frameon=False, fontsize=8.5, loc="upper left")
+
+fig.suptitle("PETR4 em foco: o ativo central da dissertação, ao lado do agregado",
+             fontsize=13, fontweight="bold", y=1.0)
+fig.tight_layout(rect=(0, 0.02, 1, 0.97))
+salva(fig, "g11_petr4_em_foco.png", "PETR4 em foco",
+      esc="Papel em destaque: PETR4 · comparada ao agregado de cada bloco", y=0.0,
+      nota="A PETR4 é o objeto declarado no título da dissertação, fixado antes de qualquer "
+           "resultado: o destaque não é escolha a posteriori. Onde há barra de erro, ela é a "
+           "margem de 95% de um único papel.")
+
 print(f"\n{len(list(SAI.glob('*.png')))} gráficos em {SAI.name}/")

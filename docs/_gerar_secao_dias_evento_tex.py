@@ -67,7 +67,7 @@ ativo --- foram precedidos de comunicado entregue após o fechamento.
 
 \begin{table}[htpb]
 \centering
-\caption{Pregões do conjunto de teste precedidos de comunicado da CVM entregue após as dezessete horas.}
+\caption{Pregões do conjunto de teste precedidos de comunicado da CVM entregue após as dezessete horas. Ativos: os dez de maior peso no Ibovespa, entre os quais a PETR4.}
 \label{tab:cobertura_evento}
 \begin{tabular}{l r r}
 \hline
@@ -111,7 +111,7 @@ resultado.
 
 \begin{table}[htpb]
 \centering
-\caption{Ganho sobre a classe majoritária, em pontos percentuais, nos dez ativos agrupados. Cada subconjunto é confrontado com a sua própria classe majoritária.}
+\caption{Ganho sobre a classe majoritária, em pontos percentuais, nos dez ativos agrupados. Cada subconjunto é confrontado com a sua própria classe majoritária. Ativos: os dez de maior peso no Ibovespa, entre os quais a PETR4.}
 \label{tab:evento_agrupado}
 \begin{tabular}{l c c c c}
 \hline

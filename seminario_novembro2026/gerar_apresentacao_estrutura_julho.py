@@ -42,6 +42,7 @@ JANELA, N_TESTE, ANOS = N.JANELA, N.N_TESTE, N.ANOS
 MOV = N.jload("quanto_a_noticia_move.json")
 EPP = N.jload("estudo_evento_por_papel.json")
 FUN = N.jload("funil_de_dados.json")
+FOCO = N.FOCO
 
 LIM132 = 0.05 / 132
 LIM60 = 0.05 / 60
@@ -650,7 +651,62 @@ slide_grafico("O que isso dá em dinheiro, por investidor", "g8_reais_por_invest
 # ============================================================================
 #  7) CONCLUSÕES
 # ============================================================================
-N.add_divisor("Conclusões", depois_de="O que isso dá em dinheiro, por investidor")
+# ──────────────────────────────────────────────────────────────────────────
+#  PETR4 EM FOCO — pedido do mestrando em 20/11/2026
+#
+#  Os slides anteriores reportam o agregado. A dissertacao, porem, se chama
+#  "...do Ativo PETR4": um slide cujo unico numero e a media de dez papeis
+#  deixa o ativo do titulo invisivel, e e a primeira pergunta que a banca faz.
+# ──────────────────────────────────────────────────────────────────────────
+_FB = FOCO["blocos"]
+_EA, _EP = _FB["estudo_de_evento"]["agregado"], _FB["estudo_de_evento"]["petr4"]
+_DA, _DP = _FB["direcao"]["agregado"], _FB["direcao"]["petr4"]
+_VA, _VP = _FB["volatilidade"]["agregado"], _FB["volatilidade"]["petr4"]
+_MA, _MP = _FB["mcnemar"]["agregado"], _FB["mcnemar"]["petr4"]
+_SA, _SP = _FB["simulacao"]["agregado"], _FB["simulacao"]["petr4"]
+
+N.add_tabela(
+    "PETR4 em foco: o ativo da dissertação, bloco a bloco",
+    "os blocos anteriores reportam o agregado. A dissertação é sobre a PETR4 — esta tabela diz, "
+    "em cada bloco, quanto deu no ativo central.",
+    ["Bloco", "O agregado", "A PETR4", "Confirma?"],
+    [["Magnitude do Fato Relevante", f"{num(_EA['razao'], 3)}×", f"{num(_EP['razao'], 3)}×",
+      "sim"],
+     ["Direção do Fato Relevante", f"{pc(_EA['car_medio_pct'], 3, True)} · nula",
+      f"{pc(_EP['car_medio_pct'], 3, True)} · nula", "sim"],
+     ["Mediana · cauda (p99)", f"{num(_EA['mediana'], 3)} · {num(_EA['p99'], 2)}",
+      f"{num(_EP['mediana'], 3)} · {num(_EP['p99'], 2)}", "NÃO"],
+     ["Direção: melhor arranjo",
+      f"{_DA['papeis_que_superam']} de {_DA['n_papeis']} superam",
+      f"{pp(_DP['ganho_pp'])}  (±{num(_DP['margem_pp'], 2)})", "sim"],
+     ["Volatilidade: GARCH × Prophet",
+      f"GARCH vence {_VA['garch_vence_em']} de {_VA['n_papeis']}",
+      f"{pc(_VP['har'], 1, True)} × {pc(_VP['prophet'], 1, True)}", "sim"],
+     ["O FinBERT acrescenta?", f"menor p = {num(_MA['menor_p'], 4)}",
+      f"menor p = {num(_MP['menor_p'], 4)}", "sim"],
+     ["Em dinheiro", f"segurar vence em {_SA['comprar_e_segurar_vence_em']} de "
+                     f"{_SA['n_papeis']}",
+      f"{pc(_SP['buy_and_hold_pct'], 1, True)} × {pc(_SP['melhor_modelo_pct'], 1, True)}",
+      "sim"]],
+    depois_de="O que isso dá em dinheiro, por investidor",
+    esc="**Papéis:** o agregado traz as 54 companhias nos três primeiros blocos e os dez papéis "
+        "nos quatro últimos; a coluna seguinte, SOMENTE a PETR4",
+    larguras=[3.3, 3.2, 2.8, 1.3], sz=12, alt_tab=3.7, top_tab=2.8, destaque={3},
+    size_titulo=28,
+    nota=f"Em 6 dos 7 blocos a PETR4 confirma o agregado. A PETR4 é o ativo do TÍTULO, fixado "
+         f"antes de qualquer resultado: o destaque não é escolha a posteriori. Margem de um "
+         f"único papel: ±{num(_DP['margem_pp'], 2)} pontos.")
+
+slide_grafico("PETR4 em foco: o ativo central ao lado do agregado",
+              "g11_petr4_em_foco.png",
+              depois_de="PETR4 em foco: o ativo da dissertação, bloco a bloco",
+              largura=9.6, topo=1.72,
+              legenda=f"O bloco em que a PETR4 NÃO confirma é o mais importante: ela tem a menor "
+                      f"mediana ({num(_EP['mediana'], 3)}) e a maior cauda "
+                      f"({num(_EP['p99'], 2)}) — o Fato Relevante típico da PETR4 move MENOS que "
+                      f"um dia comum, e é isso que explica o fracasso da previsão diária nela.")
+
+N.add_divisor("Conclusões", depois_de="PETR4 em foco: o ativo central ao lado do agregado")
 
 _van = REX["volatilidade"]["volatilidade ANORMAL (idiossincrática) — todos os dias"]
 N.add_tabela(
@@ -856,6 +912,10 @@ MANTER = [
     "“Melhorou em 5 de 10” é o que uma moeda produz",
     "Trocar o alvo para retorno anormal inverte o sinal",
     "O que isso dá em dinheiro, por investidor",
+    # os dois slides da PETR4 precisam constar aqui: a lista MANTER e uma lista
+    # branca, e tudo o que nao esta nela e apagado no fim do script.
+    "PETR4 em foco: o ativo da dissertação, bloco a bloco",
+    "PETR4 em foco: o ativo central ao lado do agregado",
     "Conclusões",
     "Resposta a cada pergunta de pesquisa",
     "Veredito das hipóteses",
