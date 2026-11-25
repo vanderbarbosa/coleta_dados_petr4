@@ -222,6 +222,9 @@ def fig_contribuicoes():
             color=CINZA, fontweight="bold", ha="left", va="baseline", zorder=4)
 
     ev = FUNIL["amostras_de_analise"]["estudo_de_evento_por_data"]
+    # numeros_artigo1.json -> horario.grupos: o grupo das entregas pos-fechamento
+    POS_FECHA = next(v for k, v in A1["horario"]["grupos"].items()
+                     if "fechamento" in k)
     cartoes = [
         ("Corpus datado, em duas fontes",
          [f"{br(261960)} manchetes de 5 portais, 2016–2026, com hora exata.",
@@ -232,9 +235,11 @@ def fig_contribuicoes():
         ("Método para a hora oficial da CVM",
          [f"{br(FUNIL['etapas_da_coleta']['2_com_hora_oficial']['total'])} documentos com a hora "
           "OFICIAL de entrega, obtida do recibo do Protocolo de Entrega.",
-          "É a hora de entrega que decide se a divulgação conta para o pregão do "
-          "dia ou para o seguinte — e é ela que torna o estudo de evento limpo.",
-          "Produto: Artigo 1."], VERDE),
+          "É a hora de entrega que decide se a divulgação conta para o pregão "
+          "do dia ou para o seguinte.",
+          f"Nos {br(POS_FECHA['n'])} Fatos Relevantes entregues após o "
+          "fechamento, quem reage é o pregão SEGUINTE — sem a hora, o evento "
+          "seria atribuído ao dia errado."], VERDE),
         ("Resultado medido, e declarado",
          ["Magnitude: o Fato Relevante sacode "
           + f"{EV['fr_vs_cm']['fr']:.3f}".replace(".", ",")
@@ -569,7 +574,7 @@ def fig_mensagem_central():
             fontweight="bold", ha="left", va="baseline", zorder=4)
     fichas = [
         ("1", "Pipeline reprodutível em português, de ponta a ponta", AZUL),
-        ("2", "Método para obter a hora oficial da CVM — Artigo 1", VERDE),
+        ("2", "Método para obter a hora oficial da CVM", VERDE),
         ("3", "O efeito de cauda, medido em 54 companhias", AREIA),
         ("4", "Nulo robusto, com correção para múltiplas comparações", VINHO),
         ("5", "Reancorar todo dia vale mais que trocar de modelo", AZUL_MED),

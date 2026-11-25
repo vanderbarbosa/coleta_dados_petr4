@@ -533,7 +533,7 @@ def conteudo():
                  "classificadores decidem.",
                  "As três contribuições complementares são de naturezas "
                  "diferentes, e isso importa: a primeira é de DADO, a segunda é "
-                 "de MÉTODO e virou o Artigo 1, e a terceira é de RESULTADO — e "
+                 "de MÉTODO — a hora oficial de entrega — e a terceira é de RESULTADO — e "
                  "inclui o resultado nulo, que é contribuição e não ausência "
                  "dela."],
           perguntas=[
@@ -1151,7 +1151,7 @@ def conteudo():
                "permite ver as duas coisas."),
               ("Por que 56 companhias aqui e 54 no slide anterior?",
                "Recortes diferentes, ambos declarados. Aqui a amostra é o "
-               "recorte do Artigo 1: apenas divulgações entregues às 17h ou "
+               "recorte por hora de entrega: apenas divulgações entregues às 17h ou "
                "depois, 11.161 eventos em 56 companhias. No slide anterior é o "
                "estudo de evento completo, sem recorte de horário, 16.437 "
                "eventos em 54 companhias."),

@@ -32,7 +32,7 @@ from pptx.util import Emu                # noqa: E402
 
 AQUI = Path(__file__).resolve().parent
 DADOS = AQUI.parent / "CVM" / "dados"
-PADRAO = AQUI / "Apresentacao_Seminario_Novembro2026_v3.pptx"
+PADRAO = AQUI / "Apresentacao_Seminario_Novembro2026_v4.pptx"
 
 ALT_SLIDE, LARG_SLIDE = 7.5, 13.333
 

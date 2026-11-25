@@ -46,7 +46,7 @@ from pathlib import Path
 
 from pptx import Presentation
 from pptx.dml.color import RGBColor
-from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.shapes import MSO_SHAPE, MSO_SHAPE_TYPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Inches, Pt
 
@@ -520,6 +520,62 @@ def passo_10_geometria(prs):
           f"tabela e duas estreitas demais para a própria linha")
 
 
+def passo_11_sem_o_artigo(prs):
+    """Pedido do orientador (25/11/2026): os slides de contribuicao nao
+    anunciam o artigo sobre a hora oficial. A contribuicao de METODO fica;
+    a promessa de produto sai. Cada troca e delimitada por dois marcadores,
+    porque a nota original vem com quebras de linha no meio da frase."""
+    # as figuras 11 e 50 foram regeradas sem a mencao ao artigo; o v3 ainda
+    # carrega a versao antiga embutida, entao elas sao trocadas no lugar,
+    # com a mesma geometria (o tamanho da tela nao mudou).
+    for titulo, png in (("Contribuições", "fig11_contribuicoes.png"),
+                        ("Mensagem central e contribuições",
+                         "fig50_mensagem_central.png")):
+        alvo = None
+        for sl in prs.slides:
+            if R._norm(R.H.title_text(sl)) != R._norm(titulo):
+                continue
+            fotos = [sh for sh in sl.shapes if sh.shape_type == MSO_SHAPE_TYPE.PICTURE]
+            if fotos:
+                alvo = (sl, fotos[0])
+                break
+        if alvo is None:
+            print(f"    ! nao achei a figura de {titulo!r}")
+            continue
+        sl, foto = alvo
+        geo = (foto.left, foto.top, foto.width, foto.height)
+        foto._element.getparent().remove(foto._element)
+        sl.shapes.add_picture(str(R.FIGS / png), *geo)
+
+    TROCAS = [
+        ("a segunda é de MÉTODO", "e a terceira é de RESULTADO",
+         "a segunda é de MÉTODO (a hora oficial de entrega, obtida do recibo "
+         "do Protocolo de Entrega), e a terceira é de RESULTADO"),
+        # a nota do fecho quebra a linha dentro da frase ("a / 2 é de ...")
+        ("2 é de método", "a 3 é de medida",
+         "2 é de método, a 3 é de medida"),
+    ]
+    n = 0
+    for ini, fim, texto in TROCAS:
+        achou = False
+        for sl in prs.slides:
+            if not sl.has_notes_slide:
+                continue
+            nt = sl.notes_slide.notes_text_frame
+            t = nt.text
+            ia, ib = t.find(ini), t.find(fim)
+            if ia < 0 or ib < 0 or ib < ia:
+                continue
+            nt.text = t[:ia] + texto + t[ib + len(fim):]
+            achou = True
+            n += 1
+            break
+        if not achou:
+            print(f"    ! nada a trocar para {ini!r}")
+    feito(f"removida a menção ao artigo da hora oficial: cartão do slide 11, "
+          f"ficha 2 do fecho e {n} notas de orador (pedido do orientador)")
+
+
 # ==============================================================================
 def main() -> None:
     if not ORIG.exists():
@@ -537,6 +593,7 @@ def main() -> None:
     passo_8_arquitetura_reserva(prs)
     passo_9_notas_que_faltavam(prs)
     passo_10_geometria(prs)
+    passo_11_sem_o_artigo(prs)
 
     prs.save(str(SAIDA))
     print(f"\n{len(ALTERACOES)} alterações")
