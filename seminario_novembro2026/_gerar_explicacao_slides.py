@@ -19,6 +19,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import _texto_v4 as T
+import _texto_v4_detalhe as D
+
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
@@ -71,15 +74,26 @@ for sec in doc.sections:
 
 
 def _runs(p, texto, size, bold_pad=False, cor=None, it=False):
+    """Escreve `texto` com **negrito** e *italico*.
+
+    O asterisco simples era escrito literalmente no documento — havia
+    dezenove ocorrencias, todas em frases que o autor le em voz alta. Tratar
+    os dois marcadores resolve de uma vez, e na ordem certa: primeiro o
+    duplo, depois o simples dentro de cada pedaco.
+    """
     for i, parte in enumerate(str(texto).split("**")):
         if not parte:
             continue
-        r = p.add_run(parte)
-        r.bold = (i % 2 == 1) or bold_pad
-        r.italic = it
-        r.font.size = Pt(size)
-        if cor is not None:
-            r.font.color.rgb = cor
+        negrito = (i % 2 == 1) or bold_pad
+        for j, trecho in enumerate(parte.split("*")):
+            if not trecho:
+                continue
+            r = p.add_run(trecho)
+            r.bold = negrito
+            r.italic = it or (j % 2 == 1)
+            r.font.size = Pt(size)
+            if cor is not None:
+                r.font.color.rgb = cor
     return p
 
 
@@ -224,20 +238,54 @@ def tabela(cab, linhas, larguras=None):
 # ══════════════════════════════════════════════════════════════════════════
 #  O CONTEUDO — um bloco por slide
 # ══════════════════════════════════════════════════════════════════════════
-def slide(n, titulo, *, escopo=None, diz=None, numeros=None, falar=None,
-          perguntas=None, atencao=None, breve=False):
+def slide(n, titulo, *, escopo=None, diz=None, colunas=None, numeros=None,
+          simples=None, falar=None, perguntas=None, atencao=None, breve=False):
+    # O aprofundamento de 25/11/2026 mora em _texto_v4_detalhe.py, indexado
+    # pelo numero do slide, e e fundido aqui. Assim o bloco original fica
+    # intacto e o acrescimo nunca se perde numa reordenacao do deck.
+    sub = D.SUBSTITUI.get(n, {})
+    titulo = sub.get("titulo", titulo)
+    escopo = sub.get("escopo", escopo)
+    diz = sub.get("diz", diz)
+    numeros = sub.get("numeros", numeros)
+    falar = sub.get("falar", falar)
+    atencao = sub.get("atencao", atencao)
+    colunas = colunas or D.COLUNAS.get(n)
+    simples = simples or D.SIMPLES.get(n)
+    aprofunda = D.APROFUNDA.get(n)
+    extras = D.PERGUNTAS.get(n)
+    if extras:
+        perguntas = list(perguntas or []) + list(extras)
+
     h1(f"SLIDE {n} — {titulo}")
     if escopo:
         escopo_par(escopo)
     if diz:
         h3("O QUE ESTE SLIDE DIZ")
         par(diz)
+    if colunas:
+        # Pedido textual do autor: "ainda faltam explicacoes sobre as colunas
+        # presentes nesse slide, esses valores apresentados o que eles dizem
+        # na pratica". Esta secao existe so para isso.
+        h3("COMO LER CADA COLUNA (ou cada linha)")
+        tabela(["O que está escrito no slide", "O que significa, em miúdos"],
+               colunas, [2.5, 4.4])
     if numeros:
         h3("DE ONDE VEM CADA NÚMERO")
         tabela(["Número no slide", "Origem exata"], numeros, [2.3, 4.6])
+    if simples:
+        # "preciso em toda explicacao saber explicar como se fosse para pessoas
+        # que nao sao de TI, temos pessoas de varias areas"
+        h3("EM LINGUAGEM ACESSÍVEL — para quem não é da área")
+        for linha in simples:
+            par(linha, recuo=0.10)
     if falar:
         h3("COMO EU APRESENTO")
         for linha in falar:
+            par(linha, recuo=0.10)
+    if aprofunda:
+        h3(aprofunda[0])
+        for linha in aprofunda[1]:
             par(linha, recuo=0.10)
     if atencao:
         caixa(atencao)
@@ -276,8 +324,22 @@ def capa():
     doc.add_page_break()
 
 
+def glossario():
+    """O pedido foi literal: explicar "como se fosse para pessoas que nao sao
+    de TI". Um glossario resolve de uma vez o que seria repetido em vinte
+    slides, e serve tambem de roteiro de estudo."""
+    h1("GLOSSÁRIO — cada termo do deck em português comum")
+    par("A banca é multidisciplinar. Este glossário existe para duas coisas: "
+        "para eu conseguir explicar cada termo sem jargão, e para eu mesmo ter "
+        "certeza de que entendi. Cada verbete aparece de novo, em contexto, no "
+        "slide em que o termo é usado.")
+    tabela(["Termo", "O que é, sem jargão"], T.GLOSSARIO, [1.7, 5.2])
+    doc.add_page_break()
+
+
 def conteudo():
     # ══════════════════════════════════════════════════════════════════════
+
     slide(1, "Capa",
           diz="Título, autor, orientadores e o enquadramento institucional.",
           falar=["Boa tarde. Vou apresentar o andamento da dissertação sobre o "
@@ -484,12 +546,11 @@ def conteudo():
                "nulo corrigido delimita o que é possível."),
           ])
 
-    for n, t in [(12, "Fundamentação Teórica"), (13, "Trabalhos Relacionados")]:
-        slide(n, t + " (divisor)",
-              diz="Slide de seção. Sem conteúdo próprio.",
-              falar=["Passo direto."])
+    slide(12, "Fundamentação Teórica (divisor)",
+          diz="Slide de seção. Sem conteúdo próprio.",
+          falar=["Passo direto."])
 
-    slide(14, "Trabalhos Relacionados — protocolo da revisão",
+    slide(13, "Trabalhos Relacionados — protocolo da revisão",
           diz="O protocolo da revisão sistemática: bases, termos, janelas, "
               "critérios de exclusão e o funil PRISMA.",
           numeros=[
@@ -507,13 +568,7 @@ def conteudo():
                   "de deslize que a banca anota: a literatura começa em 2007 "
                   "(Tetlock), os dados começam em 2016.")
 
-    slide(15, "Trabalhos Relacionados — síntese",
-          diz="A tabela-síntese dos estudos selecionados na revisão.",
-          falar=["Eu aponto a linha onde a lacuna aparece: a literatura "
-                 "trabalha com índices e com dicionários; nós abandonamos as "
-                 "médias do índice para focar num ativo, com Transformers."])
-
-    slide(16, "Lacunas da Literatura",
+    slide(14, "Lacunas da Literatura",
           diz="As três lacunas que a pesquisa ocupa: granularidade (ativo em vez "
               "de índice), semântica (Transformers em vez de dicionários) e "
               "arquitetura (fusão em vez de tratamento fragmentado).",
@@ -524,11 +579,11 @@ def conteudo():
                  "Arquitetura: unificar numa só arquitetura a IA textual, a "
                  "predição não linear e o risco econométrico."])
 
-    slide(17, "Método da Pesquisa (divisor)",
+    slide(15, "Método da Pesquisa (divisor)",
           diz="Slide de seção.",
           falar=["Passo direto."])
 
-    slide(18, "Metodologia da Pesquisa — ATUALIZADA",
+    slide(16, "Metodologia da Pesquisa — ATUALIZADA",
           diz="O método foi reescrito. A versão anterior descrevia apenas a "
               "comparação com e sem sentimento — que era o desenho de julho. "
               "Faltavam o estudo de evento, o alvo anormal e o controle de erro, "
@@ -564,7 +619,7 @@ def conteudo():
                "consultado uma única vez."),
           ])
 
-    slide(19, "Dados: as duas fontes de texto — ATUALIZADO",
+    slide(17, "Dados: as duas fontes de texto — ATUALIZADO",
           escopo="Papéis: imprensa, só a PETR4 · CVM, 56 companhias da B3 (PETR4 "
                  "incluída).",
           diz="As duas fontes de texto lado a lado. O slide responde às duas "
@@ -645,44 +700,7 @@ def conteudo():
                "cada notícia."),
           ])
 
-    slide(20, "Arquitetura da Solução — ATUALIZADA",
-          diz="A figura foi refeita. A anterior descrevia a pesquisa de julho: um "
-              "ativo, uma fonte de texto, um classificador. A nova tem quatro "
-              "colunas — entradas, representação, fusão e modelos, avaliação — e "
-              "a quarta coluna simplesmente não existia antes.",
-          numeros=[
-              ("57 papéis, 01/06/2017 a 15/09/2026",
-               "CVM/dados/periodo_teste.json → base_completa"),
-              ("20.421 documentos de 56 companhias",
-               "funil_de_dados.json + numeros_artigo1.json → n_papeis"),
-              ("limiar corrigido 0,000379", "0,05 ÷ 132 testes acumulados"),
-          ],
-          falar=["Entradas: três, e a terceira é nova — os dados abertos da CVM, "
-                 "com hora oficial.",
-                 "Representação: cada entrada vira um número. Preço vira risco "
-                 "pelo GARCH; texto vira sentimento pelo FinBERT; e a divulgação "
-                 "da CVM vira, além do sentimento, um rótulo LEGAL — Fato "
-                 "Relevante ou Comunicado ao Mercado.",
-                 "Fusão e modelos: as três representações entram juntas num vetor "
-                 "por pregão, e daí saem dois alvos.",
-                 "Avaliação: é a coluna que não existia. Todo resultado enfrenta "
-                 "um adversário declarado, passa por inferência e é corrigido "
-                 "para múltiplas comparações.",
-                 "E a linha de baixo é o compromisso que protege tudo: nada que "
-                 "entra no vetor é do próprio pregão."],
-          perguntas=[
-              ("Por que GARCH e não uma rede neural para a volatilidade?",
-               "Porque o GARCH é o modelo canônico para o fato estilizado que a "
-               "série apresenta — agrupamento de volatilidade e caudas pesadas, "
-               "que o Jarque-Bera e o ARCH-LM confirmam. E porque a comparação "
-               "foi feita: o slide 37 mostra o GARCH com HAR contra o Prophet nos "
-               "dez papéis, e o GARCH vence em dez de dez. A conclusão do slide "
-               "38 é mais interessante que a vitória: o que explica a diferença "
-               "não é sofisticação, é operar sobre o dado da véspera em vez de "
-               "projetar tendência."),
-          ])
-
-    slide(21, "Do texto ao número — sentimento, risco e a fusão — NOVO",
+    slide(18, "Do texto ao número — sentimento, risco e a fusão — NOVO",
           escopo="Papéis: imprensa, só a PETR4 · CVM, 56 companhias (exemplo real "
                  "da PETR4).",
           diz="Ilustração nova, que não existia. Responde às três coisas numa só "
@@ -733,7 +751,7 @@ def conteudo():
                "ruidoso, e eu digo isso junto de cada resultado que o usa."),
           ])
 
-    slide(22, "Volatilidade: o modelo GARCH(1,1)",
+    slide(19, "Volatilidade: o modelo GARCH(1,1)",
           escopo="Papel: PETR4 — volatilidade condicional estimada sobre a série "
                  "de log-retornos do ativo.",
           diz="O que o GARCH faz e por que a distribuição t-Student é "
@@ -759,7 +777,7 @@ def conteudo():
                "de sobreajuste numa série com pouco mais de dois mil pregões."),
           ])
 
-    slide(23, "Separação dos Dados — NOVO",
+    slide(20, "Separação dos Dados — NOVO",
           escopo="Base da dissertação: PETR4 · base da CVM: PETR4 e mais nove "
                  "papéis.",
           diz="Ilustração nova. Mostra UM protocolo aplicado a DUAS bases — e "
@@ -815,7 +833,7 @@ def conteudo():
                "treinado sobre treino mais validação, os 75% iniciais."),
           ])
 
-    slide(24, "Algoritmo — REESCRITO",
+    slide(21, "Algoritmo — REESCRITO",
           escopo="Protocolo dos dez papéis — CVM/22_comparativo_top10_acoes.py.",
           diz="O algoritmo foi reescrito porque o anterior não era fiel ao que "
               "foi executado, em três pontos — e cada um deles seria uma "
@@ -874,7 +892,7 @@ def conteudo():
                "elaborado não tem como se distinguir."),
           ])
 
-    slide(25, "Métricas de Avaliação — ATUALIZADO",
+    slide(22, "Métricas de Avaliação — ATUALIZADO",
           diz="As métricas foram atualizadas: faltavam o R²-OS da volatilidade, "
               "o adversário declarado e a camada de inferência, que hoje são "
               "parte central do desenho.",
@@ -910,10 +928,10 @@ def conteudo():
                "eles significam literalmente isso."),
           ])
 
-    slide(26, "A Evolução desde Julho (divisor)", diz="Slide de seção.",
+    slide(23, "A Evolução desde Julho (divisor)", diz="Slide de seção.",
           falar=["Entro na parte nova."])
 
-    slide(27, "O que mudou desde julho — ATUALIZADO",
+    slide(24, "O que mudou desde julho — ATUALIZADO",
           escopo="Papéis: a coluna de julho é só da PETR4; a de novembro cobre 56 "
                  "companhias no estudo de evento e dez na modelagem.",
           diz="A tabela da evolução. As três últimas linhas foram reescritas "
@@ -998,10 +1016,10 @@ def conteudo():
                "um achado positivo a partir desses nove."),
           ])
 
-    slide(28, "Resultados dos Experimentos (divisor)", diz="Slide de seção.",
+    slide(25, "Resultados dos Experimentos (divisor)", diz="Slide de seção.",
           falar=["Entro nos resultados."])
 
-    slide(29, "Experimentos e Resultados: Direção",
+    slide(26, "Experimentos e Resultados: Direção",
           escopo="Papel: PETR4, e somente a PETR4 — base da dissertação, teste de "
                  "653 pregões.",
           diz="O resultado de direção da fase da PETR4: quatro preditores, com e "
@@ -1022,7 +1040,7 @@ def conteudo():
                   "Dizer isso antes que a banca diga é o que dá credibilidade ao "
                   "resto da apresentação.")
 
-    slide(30, "Estudo de evento na CVM — ATUALIZADO (escopo e leitura)",
+    slide(27, "Estudo de evento na CVM — ATUALIZADO (escopo e leitura)",
           escopo="Papéis: 54 companhias da B3 (PETR4 incluída) · 16.437 "
                  "divulgações · sem recorte de horário.",
           diz="O achado central da dissertação, numa tabela de duas linhas: a "
@@ -1075,7 +1093,7 @@ def conteudo():
                "movimento medido é posterior à divulgação, não simultâneo."),
           ])
 
-    slide(31, "Fato Relevante × Comunicado ao Mercado — ATUALIZADO",
+    slide(28, "Fato Relevante × Comunicado ao Mercado — ATUALIZADO",
           escopo="Papéis: 56 companhias da B3 (PETR4 incluída) · 11.161 "
                  "divulgações após o fechamento.",
           diz="A distinção que a lei faz entre Fato Relevante e Comunicado ao "
@@ -1139,7 +1157,7 @@ def conteudo():
                "eventos em 54 companhias."),
           ])
 
-    slide(32, "O efeito de cauda — ATUALIZADO",
+    slide(29, "O efeito de cauda — ATUALIZADO",
           escopo="Papéis: 54 companhias da B3 (PETR4 incluída) · só os Fatos "
                  "Relevantes · janela [0,+1].",
           diz="A média de 1,325× esconde a distribuição. A tabela de percentis "
@@ -1197,7 +1215,7 @@ def conteudo():
                "movimento, e esse tamanho é um fenômeno de cauda."),
           ])
 
-    slide(33, "Em quanto por cento a notícia move a PETR4 — ATUALIZADO",
+    slide(30, "Em quanto por cento a notícia move a PETR4 — ATUALIZADO",
           escopo="Papel: PETR4, e somente a PETR4 · 2.309 pregões.",
           diz="O mesmo fenômeno, agora só na PETR4 e em percentuais concretos: "
               "quanto cada tipo de véspera move o pregão seguinte.",
@@ -1240,7 +1258,7 @@ def conteudo():
                "esconder."),
           ])
 
-    slide(34, "Nenhum sinal isolado funciona — só a combinação — REESCRITO",
+    slide(31, "Nenhum sinal isolado funciona — só a combinação — REESCRITO",
           escopo="Papel: PETR4, e somente a PETR4 · 2.309 pregões.",
           diz="O slide era cinco parágrafos longos com os números na prosa. "
               "Virou tabela, porque o conteúdo do slide É uma comparação. O "
@@ -1298,7 +1316,7 @@ def conteudo():
                "sólido da parte de volatilidade."),
           ])
 
-    slide(35, "Direção nos dez papéis — ATUALIZADO (escopo e leitura)",
+    slide(32, "Direção nos dez papéis — ATUALIZADO (escopo e leitura)",
           escopo="Papéis: os dez (PETR4 entre eles) · teste de 23/05/2024 a "
                  "15/09/2026.",
           diz="O melhor braço de cada papel contra o seu próprio palpite fixo. "
@@ -1327,7 +1345,7 @@ def conteudo():
                "formaliza isso com os 60 testes e a correção de Bonferroni."),
           ])
 
-    slide(36, "Sessenta testes, e o que sobra depois da correção — REESCRITO",
+    slide(33, "Sessenta testes, e o que sobra depois da correção — REESCRITO",
           escopo="Papéis: os dez (PETR4 entre eles) · teste de 23/05/2024 a "
                  "15/09/2026.",
           diz="O slide era seis parágrafos. Virou tabela. É o rigor estatístico "
@@ -1382,7 +1400,7 @@ def conteudo():
                "exatamente o que Bonferroni existe para impedir."),
           ])
 
-    slide(37, "Volatilidade: GARCH × Prophet — ATUALIZADO (escopo e leitura)",
+    slide(34, "Volatilidade: GARCH × Prophet — ATUALIZADO (escopo e leitura)",
           escopo="Papéis: os dez (PETR4 entre eles) · teste de 23/05/2024 a "
                  "15/09/2026.",
           diz="O R²-OS do GARCH com HAR contra o do Prophet, nos dez papéis, "
@@ -1410,57 +1428,7 @@ def conteudo():
                "está no slide 38."),
           ])
 
-    slide(38, "Por que o Prophet falha — REESCRITO",
-          escopo="Papéis: os dez (PETR4 entre eles).",
-          diz="O slide parece autocrítica e é o contrário: é a prova de que a "
-              "escolha do GARCH não foi preguiça. Foi de seis blocos para "
-              "quatro, mais a faixa de fecho.",
-          numeros=[
-              ("amplitude 0,15× a real",
-               "razão entre o desvio-padrão da previsão e o da série, "
-               "prophet_alvo_anormal.json → razao_amplitude"),
-              ("R²-OS de −8.325%",
-               "resultado degenerado do ajuste único para dois anos, antes da "
-               "correção com reajuste a cada 21 pregões"),
-              ("+90% a +94% só por reancorar diariamente",
-               "diferença de R²-OS entre reancorar todo dia e uma vez por mês"),
-          ],
-          falar=["O Prophet é um modelo de tendência e sazonalidade de "
-                 "calendário. Para varejo é ótimo. Para preço de ação não há o "
-                 "que decompor.",
-                 "O número que mostra isso: a amplitude da previsão do Prophet é "
-                 "0,15 vez a da série real. Ele devolve uma linha alisada e "
-                 "quase plana — correto para um modelo de tendência, inútil para "
-                 "prever direção.",
-                 "E eu registro as duas armadilhas que corrigimos ANTES de "
-                 "concluir, porque elas mostram como o resultado foi obtido.",
-                 "O achado colateral responde a uma pergunta do orientador: "
-                 "reancorar todo dia vale de 90 a 94% de R²-OS. Trocar de modelo "
-                 "vale muito menos."],
-          atencao="**Este slide protege você de uma acusação séria** — a de ter "
-                  "escolhido um competidor fraco de propósito. A resposta está "
-                  "nas duas armadilhas corrigidas: nós **melhoramos** o Prophet "
-                  "(reajuste a cada 21 pregões) e **endurecemos** a régua "
-                  "(ingênua ancorada, com a mesma informação). Mesmo assim ele "
-                  "perde — e a explicação é estrutural, não de implementação.",
-          perguntas=[
-              ("Vocês não prejudicaram o Prophet com o ajuste único?",
-               "Prejudicamos na primeira versão, sim — e foi por isso que "
-               "corrigimos **antes** de concluir. O ajuste único para dois anos "
-               "dava R²-OS de menos 8.325%, que não é um modelo ruim, é um "
-               "resultado degenerado. Com reajuste a cada 21 pregões o Prophet "
-               "passou a operar em condição razoável, e continua perdendo da "
-               "régua. Reajustá-lo diariamente custaria 21 vezes mais "
-               "processamento para disputar com uma régua de custo zero."),
-              ("Por que a frequência de reancoragem vale tanto?",
-               "Porque a série é quase um passeio aleatório: a melhor previsão "
-               "do valor de amanhã é o valor de hoje. Quanto mais recente a "
-               "âncora, menor o erro. Isso é um critério prático que fica como "
-               "contribuição: **onde investir esforço computacional não é no "
-               "modelo, é na frequência de atualização**."),
-          ])
-
-    slide(39, "A pergunta da dissertação: o FinBERT acrescenta? — ATUALIZADO",
+    slide(35, "A pergunta da dissertação: o FinBERT acrescenta? — ATUALIZADO",
           escopo="Papéis: os dez (PETR4 entre eles) · teste de 23/05/2024 a "
                  "15/09/2026.",
           diz="A pergunta vira do avesso: até aqui os dois times usavam o "
@@ -1494,7 +1462,7 @@ def conteudo():
                "negativo é exatamente o que se espera de um atributo sem sinal."),
           ])
 
-    slide(40, "“Melhorou em 5 de 10” é o que uma moeda produz — REESCRITO",
+    slide(36, "“Melhorou em 5 de 10” é o que uma moeda produz — REESCRITO",
           escopo="Papéis: os dez (PETR4 entre eles).",
           diz="O slide existe para desarmar a leitura errada de “5 de 10”. Foi "
               "enxugado e a delimitação foi para uma faixa.",
@@ -1529,7 +1497,7 @@ def conteudo():
                "zero). Não é prova, mas aponta na mesma direção."),
           ])
 
-    slide(41, "O que isso dá em dinheiro, por investidor — ATUALIZADO",
+    slide(37, "O que isso dá em dinheiro, por investidor — ATUALIZADO",
           escopo="Papéis: os dez (PETR4 entre eles) · 23/05/2024 a 15/09/2026 · "
                  "sem custos.",
           diz="A tradução do resultado em reais, por investidor médio. Comprar e "
@@ -1567,7 +1535,7 @@ def conteudo():
                "testes."),
           ])
 
-    slide(42, "Quatro tentativas de concentrar o sinal — ATUALIZADO",
+    slide(38, "Quatro tentativas de concentrar o sinal — ATUALIZADO",
           escopo="Papéis: a tentativa 1 só na PETR4; as outras três, nos dez "
                  "papéis (PETR4 incluída).",
           diz="Quatro tentativas de melhorar o resultado restringindo a análise "
@@ -1623,97 +1591,7 @@ def conteudo():
                "isso, o resultado pareceria melhor ou pior por artefato."),
           ])
 
-    slide(43, "O padrão das quatro tentativas — REESCRITO",
-          escopo="Papéis: os dez (PETR4 entre eles).",
-          diz="Era um bloco de seis parágrafos. Virou uma tabela de promessa "
-              "contra entrega, mais a lição em faixa.",
-          numeros=[
-              ("±7,6 a ±17,1 pontos", "meia-largura do IC95 por papel nos dias "
-               "com evento, dias_com_evento.json"),
-              ("PETR4: de 165 para 56 pregões", "so_dias_com_tom.json"),
-              ("1% a 28% dos pregões", "frequência de comunicado após o "
-               "fechamento, por papel"),
-          ],
-          falar=["O que cada filtro promete e o que entrega, linha a linha.",
-                 "O número que resume tudo: nos dias com comunicado, a "
-                 "meia-largura do intervalo de 95% fica entre mais ou menos 7,6 "
-                 "e 17,1 pontos por papel — e o efeito procurado é de dois a "
-                 "três pontos. É instrumento sem precisão para a pergunta.",
-                 "E a LIÇÃO, que é a conclusão metodológica da pesquisa: o "
-                 "limite não é o modelo nem a representação do sentimento. É a "
-                 "RARIDADE DO FENÔMENO."],
-          perguntas=[
-              ("Então basta mais dados?",
-               "Mais dados **do tipo certo**. Mais pregões do mesmo papel ajudam "
-               "pouco, porque o evento continua raro na mesma proporção. O que "
-               "ajuda é mais ATIVOS — mais eventos por unidade de tempo — e "
-               "horizonte mais longo. E, para a direção, provavelmente "
-               "granularidade intradiária, porque o fechamento diário apaga a "
-               "reação. É o que o slide 49 e o 50 registram como caminho."),
-          ])
-
-    slide(44, "O que a troca de alvo significa — REESCRITO",
-          escopo="Papéis: os dez em painel (PETR4 entre eles) · 23.010 "
-                 "observações.",
-          diz="Era o slide mais denso em números soltos. Virou tabela com "
-              "veredito por linha: cada número tem, ao lado, o que ele permite "
-              "e o que não permite concluir.",
-          numeros=[
-              ("+0,95 ponto · IC95 [−0,40; 2,34] · p = 0,203",
-               "retorno_anormal_e_painel.json → SVM — preço + sentimento — por "
-               "papel — retorno ANORMAL"),
-              ("R²-OS +0,114% · p = 0,116 · IC [−0,020; 0,357]",
-               "reexecucao_alvo_anormal.json → volatilidade ANORMAL "
-               "(idiossincrática) — todos os dias"),
-              ("meta declarada de +5%", "meta fixada antes da medição"),
-              ("23.010 observações em 2.301 datas",
-               "retorno_anormal_e_painel.json → n_painel e n_datas"),
-          ],
-          falar=["Quatro ideias, e eu não leio número por número.",
-                 "PRIMEIRA, o que mudou de bom: com o alvo anormal os modelos "
-                 "deixaram de ser ativamente PIORES que o palpite fixo. Isso não "
-                 "tinha acontecido antes. E, pela primeira vez, o melhor braço é "
-                 "preço MAIS sentimento.",
-                 "SEGUNDA, por que não é vitória: o intervalo vai de menos 0,40 "
-                 "a mais 2,34 e o p é 0,203. Contém o zero com folga. Apresentar "
-                 "os 0,95 sem o intervalo seria enganar.",
-                 "TERCEIRA, o melhor resultado de toda a pesquisa: a "
-                 "volatilidade anormal, com R²-OS de mais 0,114%. E eu declaro "
-                 "na mesma frase que não passa, e que a magnitude é irrelevante "
-                 "— a meta que eu mesmo declarei antes de medir era mais 5%.",
-                 "QUARTA, o painel: dez papéis empilhados deram o mesmo que um "
-                 "modelo por papel. Mais dados CORRELACIONADOS não acrescentam "
-                 "informação proporcional.",
-                 "E a regra de ouro: registrar o sinal, nunca o efeito."],
-          atencao="**A frase que resolve este slide inteiro: “registrar o sinal, "
-                  "nunca o efeito”.**  Se você disser só isso e os quatro "
-                  "números principais, o slide está apresentado. Não tente ler a "
-                  "tabela toda.",
-          perguntas=[
-              ("Um R²-OS de +0,11% com p de 0,116 não é um resultado positivo?",
-               "É um **sinal**, e eu o registro como tal — foi o que mais perto "
-               "chegou em toda a pesquisa, e o limite inferior do intervalo "
-               "quase encosta no zero. Mas não passa no teste, e a magnitude é "
-               "irrelevante: a meta declarada antes da medição era +5%, e isto é "
-               "+0,11% — quarenta e cinco vezes menor. Apresentá-lo como "
-               "resultado positivo seria trocar rigor por marketing."),
-              ("Por que o painel não melhorou, se tem dez vezes mais dados?",
-               "Porque os dez papéis são **correlacionados**: a correlação "
-               "transversal medida é de 0,486. Empilhá-los multiplica as linhas, "
-               "mas não multiplica a informação independente. É a mesma razão "
-               "pela qual a inferência usa bootstrap em blocos de data — tratar "
-               "as observações como independentes seria fingir ter dez vezes "
-               "mais informação do que há."),
-              ("Por que a PETR4 não aparece na tabela do painel?",
-               "Porque o painel treina um modelo **único** sobre as dez ações "
-               "empilhadas, com efeito de ativo. Não existe “o número da PETR4” "
-               "nesse arranjo. O que existe é o beta dela, 1,366, usado para "
-               "descontar o Ibovespa. Reportar um valor ali seria inventar uma "
-               "desagregação que o desenho não produz — e isso está dito "
-               "explicitamente no slide 45."),
-          ])
-
-    slide(45, "Resultados PETR4 — ATUALIZADO",
+    slide(39, "Resultados PETR4 — ATUALIZADO",
           escopo="Papéis: o agregado traz as 54 companhias nos três primeiros "
                  "blocos e os dez papéis nos quatro últimos; a coluna seguinte, "
                  "SOMENTE a PETR4.",
@@ -1774,10 +1652,10 @@ def conteudo():
                "está declarada, e os outros nove papéis são a verificação."),
           ])
 
-    slide(46, "Conclusões (divisor)", diz="Slide de seção.", falar=["Entro nas "
+    slide(40, "Conclusões (divisor)", diz="Slide de seção.", falar=["Entro nas "
           "conclusões."])
 
-    slide(47, "Resposta a cada pergunta de pesquisa — ATUALIZADO",
+    slide(41, "Resposta a cada pergunta de pesquisa — ATUALIZADO",
           escopo="Papéis: principal e Secundária 1, nas 54 companhias e nos dez "
                  "papéis; Secundárias 2 e 3, SÓ na PETR4.",
           diz="Uma linha por pergunta: resposta e evidência. A faixa nova "
@@ -1834,7 +1712,7 @@ def conteudo():
                "está."),
           ])
 
-    slide(48, "Veredito das hipóteses — ATUALIZADO",
+    slide(42, "Veredito das hipóteses — ATUALIZADO",
           escopo="Papéis: H1 nos dez papéis · H2 no estudo de evento e na PETR4 "
                  "· H3 SÓ na PETR4.",
           diz="H1 rejeitada, H2 sustentada com ressalva, H3 sustentada. A faixa "
@@ -1888,7 +1766,7 @@ def conteudo():
                "clássico da literatura de finanças."),
           ])
 
-    slide(49, "Limitações e ameaças à validade — REESCRITO",
+    slide(43, "Limitações e ameaças à validade — REESCRITO",
           diz="Simplificado e atualizado. Entraram duas limitações que faltavam: "
               "a delimitação temporal do corpus da CVM e a autoinclusão da PETR4 "
               "no Ibovespa usado como referência de mercado.",
@@ -1937,7 +1815,7 @@ def conteudo():
                "dispensa a cabeça de classificação e portanto o ruído dela."),
           ])
 
-    slide(50, "Mensagem central e contribuições — FUNDIDO",
+    slide(44, "Mensagem central e contribuições — FUNDIDO",
           diz="Os slides 50 e 51 foram fundidos numa figura, como você sugeriu. "
               "O que era prosa virou estrutura: confirmado à esquerda, refutado "
               "à direita, as cinco contribuições embaixo e a frase de fecho.",
@@ -1963,10 +1841,10 @@ def conteudo():
                   "Vale decorá-la: *“uma dissertação que afirmasse apenas a "
                   "primeira metade seria mais vendável e menos verdadeira”.*")
 
-    slide(51, "Cronograma e Defesa (divisor)", diz="Slide de seção.",
+    slide(45, "Cronograma e Defesa (divisor)", diz="Slide de seção.",
           falar=["Fecho com o cronograma."])
 
-    slide(52, "Cronograma até a defesa",
+    slide(46, "Cronograma até a defesa",
           diz="As nove etapas até março de 2027, com o mês previsto de cada uma. "
               "Os experimentos foram encerrados por decisão dos orientadores.",
           falar=["Cada marca indica o mês em que a etapa está prevista.",
@@ -1983,11 +1861,11 @@ def conteudo():
                "qualificação."),
           ])
 
-    slide(53, "Obrigado.", diz="Encerramento e espaço para perguntas.",
+    slide(47, "Obrigado.", diz="Encerramento e espaço para perguntas.",
           falar=["Obrigado. Fico à disposição para perguntas, sugestões e "
                  "comentários."])
 
-    slide(54, "Defesa prevista: março de 2027",
+    slide(48, "Defesa prevista: março de 2027",
           diz="O estado da escrita, a pendência técnica declarada e a data.",
           falar=["O que já está escrito, o que falta escrever, e a pendência "
                  "técnica que eu declaro: o backtest econômico do capítulo 4 "
@@ -1995,125 +1873,482 @@ def conteudo():
                  "dos retornos logarítmicos. O código já está corrigido; falta "
                  "executar na máquina que tem o corpus completo."])
 
-    slide(55, "Fim", diz="Slide final.", falar=["—"])
+    slide(49, "Fim", diz="Slide final.", falar=["—"])
+
+    # ── slides de reserva: ficam depois dos agradecimentos e so vao ao ar
+    #    se a pergunta pedir. O indice de "que reserva para que pergunta"
+    #    esta na secao RESERVA, no fim deste documento.
+    for _n, _tit, _quando, _diz, _falar, _perg in T.RESERVA_BLOCOS:
+        slide(_n, _tit + "  [RESERVA]", diz=_diz, falar=_falar,
+              perguntas=_perg, atencao="**Quando usar este slide.**  " + _quando)
+
+    slide(58, "Trabalhos Relacionados — síntese",
+          diz="A tabela-síntese dos estudos selecionados na revisão.",
+          falar=["Eu aponto a linha onde a lacuna aparece: a literatura "
+                 "trabalha com índices e com dicionários; nós abandonamos as "
+                 "médias do índice para focar num ativo, com Transformers."])
+
+    slide(59, "Arquitetura da Solução — ATUALIZADA",
+          diz="A figura foi refeita. A anterior descrevia a pesquisa de julho: um "
+              "ativo, uma fonte de texto, um classificador. A nova tem quatro "
+              "colunas — entradas, representação, fusão e modelos, avaliação — e "
+              "a quarta coluna simplesmente não existia antes.",
+          numeros=[
+              ("57 papéis, 01/06/2017 a 15/09/2026",
+               "CVM/dados/periodo_teste.json → base_completa"),
+              ("20.421 documentos de 56 companhias",
+               "funil_de_dados.json + numeros_artigo1.json → n_papeis"),
+              ("limiar corrigido 0,000379", "0,05 ÷ 132 testes acumulados"),
+          ],
+          falar=["Entradas: três, e a terceira é nova — os dados abertos da CVM, "
+                 "com hora oficial.",
+                 "Representação: cada entrada vira um número. Preço vira risco "
+                 "pelo GARCH; texto vira sentimento pelo FinBERT; e a divulgação "
+                 "da CVM vira, além do sentimento, um rótulo LEGAL — Fato "
+                 "Relevante ou Comunicado ao Mercado.",
+                 "Fusão e modelos: as três representações entram juntas num vetor "
+                 "por pregão, e daí saem dois alvos.",
+                 "Avaliação: é a coluna que não existia. Todo resultado enfrenta "
+                 "um adversário declarado, passa por inferência e é corrigido "
+                 "para múltiplas comparações.",
+                 "E a linha de baixo é o compromisso que protege tudo: nada que "
+                 "entra no vetor é do próprio pregão."],
+          perguntas=[
+              ("Por que GARCH e não uma rede neural para a volatilidade?",
+               "Porque o GARCH é o modelo canônico para o fato estilizado que a "
+               "série apresenta — agrupamento de volatilidade e caudas pesadas, "
+               "que o Jarque-Bera e o ARCH-LM confirmam. E porque a comparação "
+               "foi feita: o slide 37 mostra o GARCH com HAR contra o Prophet nos "
+               "dez papéis, e o GARCH vence em dez de dez. A conclusão do slide "
+               "38 é mais interessante que a vitória: o que explica a diferença "
+               "não é sofisticação, é operar sobre o dado da véspera em vez de "
+               "projetar tendência."),
+          ])
+
+    slide(60, "Por que o Prophet falha — REESCRITO",
+          escopo="Papéis: os dez (PETR4 entre eles).",
+          diz="O slide parece autocrítica e é o contrário: é a prova de que a "
+              "escolha do GARCH não foi preguiça. Foi de seis blocos para "
+              "quatro, mais a faixa de fecho.",
+          numeros=[
+              ("amplitude 0,15× a real",
+               "razão entre o desvio-padrão da previsão e o da série, "
+               "prophet_alvo_anormal.json → razao_amplitude"),
+              ("R²-OS de −8.325%",
+               "resultado degenerado do ajuste único para dois anos, antes da "
+               "correção com reajuste a cada 21 pregões"),
+              ("+90% a +94% só por reancorar diariamente",
+               "diferença de R²-OS entre reancorar todo dia e uma vez por mês"),
+          ],
+          falar=["O Prophet é um modelo de tendência e sazonalidade de "
+                 "calendário. Para varejo é ótimo. Para preço de ação não há o "
+                 "que decompor.",
+                 "O número que mostra isso: a amplitude da previsão do Prophet é "
+                 "0,15 vez a da série real. Ele devolve uma linha alisada e "
+                 "quase plana — correto para um modelo de tendência, inútil para "
+                 "prever direção.",
+                 "E eu registro as duas armadilhas que corrigimos ANTES de "
+                 "concluir, porque elas mostram como o resultado foi obtido.",
+                 "O achado colateral responde a uma pergunta do orientador: "
+                 "reancorar todo dia vale de 90 a 94% de R²-OS. Trocar de modelo "
+                 "vale muito menos."],
+          atencao="**Este slide protege você de uma acusação séria** — a de ter "
+                  "escolhido um competidor fraco de propósito. A resposta está "
+                  "nas duas armadilhas corrigidas: nós **melhoramos** o Prophet "
+                  "(reajuste a cada 21 pregões) e **endurecemos** a régua "
+                  "(ingênua ancorada, com a mesma informação). Mesmo assim ele "
+                  "perde — e a explicação é estrutural, não de implementação.",
+          perguntas=[
+              ("Vocês não prejudicaram o Prophet com o ajuste único?",
+               "Prejudicamos na primeira versão, sim — e foi por isso que "
+               "corrigimos **antes** de concluir. O ajuste único para dois anos "
+               "dava R²-OS de menos 8.325%, que não é um modelo ruim, é um "
+               "resultado degenerado. Com reajuste a cada 21 pregões o Prophet "
+               "passou a operar em condição razoável, e continua perdendo da "
+               "régua. Reajustá-lo diariamente custaria 21 vezes mais "
+               "processamento para disputar com uma régua de custo zero."),
+              ("Por que a frequência de reancoragem vale tanto?",
+               "Porque a série é quase um passeio aleatório: a melhor previsão "
+               "do valor de amanhã é o valor de hoje. Quanto mais recente a "
+               "âncora, menor o erro. Isso é um critério prático que fica como "
+               "contribuição: **onde investir esforço computacional não é no "
+               "modelo, é na frequência de atualização**."),
+          ])
+
+    slide(61, "O padrão das quatro tentativas — REESCRITO",
+          escopo="Papéis: os dez (PETR4 entre eles).",
+          diz="Era um bloco de seis parágrafos. Virou uma tabela de promessa "
+              "contra entrega, mais a lição em faixa.",
+          numeros=[
+              ("±7,6 a ±17,1 pontos", "meia-largura do IC95 por papel nos dias "
+               "com evento, dias_com_evento.json"),
+              ("PETR4: de 165 para 56 pregões", "so_dias_com_tom.json"),
+              ("1% a 28% dos pregões", "frequência de comunicado após o "
+               "fechamento, por papel"),
+          ],
+          falar=["O que cada filtro promete e o que entrega, linha a linha.",
+                 "O número que resume tudo: nos dias com comunicado, a "
+                 "meia-largura do intervalo de 95% fica entre mais ou menos 7,6 "
+                 "e 17,1 pontos por papel — e o efeito procurado é de dois a "
+                 "três pontos. É instrumento sem precisão para a pergunta.",
+                 "E a LIÇÃO, que é a conclusão metodológica da pesquisa: o "
+                 "limite não é o modelo nem a representação do sentimento. É a "
+                 "RARIDADE DO FENÔMENO."],
+          perguntas=[
+              ("Então basta mais dados?",
+               "Mais dados **do tipo certo**. Mais pregões do mesmo papel ajudam "
+               "pouco, porque o evento continua raro na mesma proporção. O que "
+               "ajuda é mais ATIVOS — mais eventos por unidade de tempo — e "
+               "horizonte mais longo. E, para a direção, provavelmente "
+               "granularidade intradiária, porque o fechamento diário apaga a "
+               "reação. É o que o slide 49 e o 50 registram como caminho."),
+          ])
+
+    slide(62, "O que a troca de alvo significa — REESCRITO",
+          escopo="Papéis: os dez em painel (PETR4 entre eles) · 23.010 "
+                 "observações.",
+          diz="Era o slide mais denso em números soltos. Virou tabela com "
+              "veredito por linha: cada número tem, ao lado, o que ele permite "
+              "e o que não permite concluir.",
+          numeros=[
+              ("+0,95 ponto · IC95 [−0,40; 2,34] · p = 0,203",
+               "retorno_anormal_e_painel.json → SVM — preço + sentimento — por "
+               "papel — retorno ANORMAL"),
+              ("R²-OS +0,114% · p = 0,116 · IC [−0,020; 0,357]",
+               "reexecucao_alvo_anormal.json → volatilidade ANORMAL "
+               "(idiossincrática) — todos os dias"),
+              ("meta declarada de +5%", "meta fixada antes da medição"),
+              ("23.010 observações em 2.301 datas",
+               "retorno_anormal_e_painel.json → n_painel e n_datas"),
+          ],
+          falar=["Quatro ideias, e eu não leio número por número.",
+                 "PRIMEIRA, o que mudou de bom: com o alvo anormal os modelos "
+                 "deixaram de ser ativamente PIORES que o palpite fixo. Isso não "
+                 "tinha acontecido antes. E, pela primeira vez, o melhor braço é "
+                 "preço MAIS sentimento.",
+                 "SEGUNDA, por que não é vitória: o intervalo vai de menos 0,40 "
+                 "a mais 2,34 e o p é 0,203. Contém o zero com folga. Apresentar "
+                 "os 0,95 sem o intervalo seria enganar.",
+                 "TERCEIRA, o melhor resultado de toda a pesquisa: a "
+                 "volatilidade anormal, com R²-OS de mais 0,114%. E eu declaro "
+                 "na mesma frase que não passa, e que a magnitude é irrelevante "
+                 "— a meta que eu mesmo declarei antes de medir era mais 5%.",
+                 "QUARTA, o painel: dez papéis empilhados deram o mesmo que um "
+                 "modelo por papel. Mais dados CORRELACIONADOS não acrescentam "
+                 "informação proporcional.",
+                 "E a regra de ouro: registrar o sinal, nunca o efeito."],
+          atencao="**A frase que resolve este slide inteiro: “registrar o sinal, "
+                  "nunca o efeito”.**  Se você disser só isso e os quatro "
+                  "números principais, o slide está apresentado. Não tente ler a "
+                  "tabela toda.",
+          perguntas=[
+              ("Um R²-OS de +0,11% com p de 0,116 não é um resultado positivo?",
+               "É um **sinal**, e eu o registro como tal — foi o que mais perto "
+               "chegou em toda a pesquisa, e o limite inferior do intervalo "
+               "quase encosta no zero. Mas não passa no teste, e a magnitude é "
+               "irrelevante: a meta declarada antes da medição era +5%, e isto é "
+               "+0,11% — quarenta e cinco vezes menor. Apresentá-lo como "
+               "resultado positivo seria trocar rigor por marketing."),
+              ("Por que o painel não melhorou, se tem dez vezes mais dados?",
+               "Porque os dez papéis são **correlacionados**: a correlação "
+               "transversal medida é de 0,486. Empilhá-los multiplica as linhas, "
+               "mas não multiplica a informação independente. É a mesma razão "
+               "pela qual a inferência usa bootstrap em blocos de data — tratar "
+               "as observações como independentes seria fingir ter dez vezes "
+               "mais informação do que há."),
+              ("Por que a PETR4 não aparece na tabela do painel?",
+               "Porque o painel treina um modelo **único** sobre as dez ações "
+               "empilhadas, com efeito de ativo. Não existe “o número da PETR4” "
+               "nesse arranjo. O que existe é o beta dela, 1,366, usado para "
+               "descontar o Ibovespa. Reportar um valor ali seria inventar uma "
+               "desagregação que o desenho não produz — e isso está dito "
+               "explicitamente no slide 45."),
+          ])
+
+
+def parecer():
+    """"Veja se concorda com minhas observacoes e alteracoes, inclusive com os
+    slides que tirei da apresentacao e levei para o final." — pedido do autor
+    em 25/11/2026. Esta secao e a resposta, item a item."""
+    doc.add_page_break()
+    h1("PARECER SOBRE AS SUAS ALTERAÇÕES")
+    par("Você pediu para eu dizer se concordo com o que mudou, inclusive com "
+        "os slides que foram para o fim. Concordo com oito das nove "
+        "decisões. Discordo de uma, e explico por quê.")
+
+    h2("Concordo — e por quê", cor=VERDE)
+    tabela(["O que você fez", "Parecer"], [
+        ["Tirou as caixas “Como ler” dos slides e levou o texto para as notas",
+         "**Certo.** O slide fica limpo e você continua com a leitura à vista. "
+         "Mas havia um efeito colateral: em dez slides a nota ficou REDUZIDA à "
+         "caixa, isto é, sem roteiro de fala. Os dez foram reescritos por "
+         "inteiro, no formato COMO LER → COMO EU FALO → SE PERGUNTAREM."],
+        ["Removeu o divisor que só tinha o título “Trabalhos Relacionados”",
+         "**Certo** — dois divisores seguidos não acrescentam nada. Ele ainda "
+         "estava no arquivo; foi apagado agora."],
+        ["Levou “Trabalhos Relacionados — síntese” para o fim",
+         "**Certo.** Num seminário de acompanhamento a banca já conhece a "
+         "revisão. Fica como reserva para a pergunta “quem já fez isso?”."],
+        ["Fundiu os dois slides de arquitetura e manteve o título do primeiro",
+         "**Certo, e você manteve o melhor dos dois.** A figura que ficou é a "
+         "que mostra o MECANISMO — texto vira número, preço vira risco, e os "
+         "dois viram um vetor. A que foi para a reserva é um organograma, "
+         "útil só se pedirem o desenho completo."],
+        ["Levou “Por que o Prophet falha” para o fim",
+         "**Certo.** É um slide de defesa, não de exposição. Ele existe para "
+         "a pergunta “a comparação com o Prophet foi justa?”."],
+        ["Levou “O padrão das quatro tentativas” para o fim",
+         "**Certo**, com um cuidado: é o slide que responde “por que não um "
+         "modelo melhor?”. Se essa pergunta vier, vá para o 61 ou para o 57."],
+        ["Levou “O que a troca de alvo significa” para o fim",
+         "**Certo.** É detalhe metodológico fino, e só interessa se "
+         "perguntarem especificamente pelo alvo anormal."],
+        ["Manteve “Sessenta testes” no corpo, melhorado",
+         "**Certo, e é a decisão mais importante que você tomou.** Esse slide "
+         "é o que transforma um nulo em rigor. Sem ele, a conclusão sobre "
+         "direção parece desistência; com ele, parece método."],
+    ], [2.9, 4.0])
+
+    h2("Discordo de uma — o slide de limitações", cor=VINHO)
+    par("Você escreveu: “não gostei nada do slide de limitações e ameaças, "
+        "ficou confuso de explicar, o conteúdo eu não gostei e acabei levando "
+        "esse slide para o final”.")
+    par("A objeção procedia, e o slide foi refeito: eram seis itens de duas "
+        "linhas num bloco corrido, difícil de apresentar. Agora são **quatro "
+        "cartões e uma faixa**, e ele leva quarenta segundos.")
+    par("Mas a objeção era de QUALIDADE, não de pertinência — e com a "
+        "qualidade corrigida, a razão para exilá-lo desaparece. Por isso ele "
+        "voltou ao corpo, logo depois do veredito das hipóteses.")
+    caixa("**O argumento, na forma em que eu o defenderia diante da banca.**  "
+          "Uma banca que encontra sozinha uma limitação não declarada passa a "
+          "duvidar de tudo o mais que foi dito. Uma banca que vê quatro "
+          "limitações declaradas por iniciativa do próprio autor — incluindo "
+          "a correção de um erro de cálculo encontrado por ele — passa a "
+          "confiar no resto. Num trabalho cuja conclusão principal é um "
+          "resultado NULO, essa confiança é o ativo mais valioso que você "
+          "tem. O slide não é uma concessão: é um investimento.",
+          fundo="E8F0FB", borda="1F3864")
+    par("Se ainda assim você preferir mantê-lo fora do corpo, mova-o de volta "
+        "— é um clique. Mas então diga as quatro limitações **em voz alta** "
+        "no slide da mensagem central, sem slide de apoio. O que não pode "
+        "acontecer é a apresentação terminar sem que elas tenham sido ditas.")
+
+    h2("Uma pergunta que você fez, e a resposta", cor=AZUL)
+    par("**“O slide do GARCH é relevante? Pode ser eliminado?”**")
+    par("Não pode. Duas das três hipóteses da pesquisa são sobre "
+        "volatilidade, e o melhor resultado do trabalho — o R²-OS de 87,7% "
+        "contra o Prophet, no slide 34 — não significa nada para quem não "
+        "sabe o que o GARCH produz. Tirar o slide 19 deixaria o 34 como um "
+        "número sem referente.")
+    par("A sua crítica ao slide, essa sim, estava inteiramente certa: o "
+        "gráfico tinha 4,18 × 2,60 polegadas num slide de 13,33 — um sexto "
+        "da área útil — e o texto acima dele não explicava a equação. O "
+        "slide foi refeito: a mesma figura real da pesquisa, agora com 11,60 "
+        "polegadas de largura, a equação decomposta termo a termo com os "
+        "parâmetros estimados, e os agrupamentos de volatilidade marcados "
+        "sobre a série.")
 
 
 def reserva():
-    h1("SLIDES DE RESERVA (56 a 63)")
-    par("Ficam depois do “Fim” e só entram se a banca puxar o assunto. Saber "
-        "**qual** usar para **qual** pergunta é o que os torna úteis.")
-    tabela(["Se a banca perguntar sobre…", "Use o slide"], [
+    doc.add_page_break()
+    h1("SLIDES DE RESERVA (50 a 62) — qual usar para qual pergunta")
+    par("Ficam depois do “Fim” e só entram se a banca puxar o assunto. Cada um "
+        "tem o seu bloco completo acima, com o roteiro de fala. Durante a "
+        "apresentação, **digitar o número do slide e teclar Enter** leva "
+        "direto a ele.")
+    tabela(["Se a banca perguntar sobre…", "Vá para o slide"], [
         ["como a hora de publicação foi obtida, ou se houve raspagem de tela",
-         "56 · Coleta com data e hora (WordPress REST API)"],
-        ["a visão geral do pipeline, em cinco etapas",
-         "57 · Arquitetura em 5 etapas"],
+         "50 · Coleta com data e hora (WordPress REST API)"],
+        ["o pipeline passo a passo, em palavras",
+         "51 · Arquitetura em 5 etapas"],
         ["o que exatamente é “fusão de dados” no vetor de atributos",
-         "58 · Fusão de Dados e Predição da Direção"],
-        ["o que acontece quando há notícias positivas e negativas no mesmo dia",
-         "59 · Notícias Divergentes no Mesmo Pregão"],
+         "52 · Fusão de Dados e Predição da Direção"],
+        ["o que se faz quando há notícias positivas e negativas no mesmo dia",
+         "53 · Notícias Divergentes no Mesmo Pregão"],
         ["como a base diária foi construída, do texto bruto ao vetor",
-         "60 · Algoritmo 1 — construção da base diária"],
+         "54 · Algoritmo 1 — construção da base diária"],
         ["a legitimidade e a estrutura da fonte da CVM, ou a Resolução 44",
-         "61 · A nova fonte: dados abertos da CVM"],
+         "55 · A nova fonte: dados abertos da CVM"],
         ["o que o foco na PETR4 permite e o que não permite concluir",
-         "62 · O que o foco na PETR4 revela"],
+         "56 · O que o foco na PETR4 revela"],
         ["por que não um modelo melhor, ou se mais dados resolveriam",
-         "63 · O gargalo: raridade do evento"],
+         "57 · O gargalo: raridade do evento"],
+        ["a literatura: quem fez o quê, e onde está a lacuna",
+         "58 · Trabalhos Relacionados — síntese"],
+        ["o desenho completo da solução, da coleta à avaliação",
+         "59 · Arquitetura da Solução (figura em quatro colunas)"],
+        ["por que o Prophet foi tão mal, ou se a comparação foi justa",
+         "60 · Por que o Prophet falha"],
+        ["por que as quatro tentativas de filtrar falharam todas",
+         "61 · O padrão das quatro tentativas"],
+        ["o que mudou com o alvo anormal, e o que isso não significa",
+         "62 · O que a troca de alvo significa"],
     ], [3.4, 3.5])
 
 
 def roteiro15():
     doc.add_page_break()
     h1("ROTEIRO DE 15 MINUTOS")
-    par("A apresentação tem 55 slides até o “Fim”. Em 15 minutos, isso dá **16 "
-        "segundos por slide** — o que não é apresentar, é folhear. O recorte "
-        "abaixo usa **18 slides** e deixa os demais como reserva, acessíveis "
-        "pela numeração.")
+    par("O deck tem **49 slides até o “Fim”** e mais 13 de reserva. "
+        "Quarenta e nove slides em 15 minutos dariam 18 segundos cada — o que "
+        "não é apresentar, é folhear. O recorte abaixo usa **21 slides**, a "
+        "cerca de 43 segundos cada, e deixa os demais acessíveis pela "
+        "numeração.")
     caixa("**Como usar o recorte sem mexer no arquivo.**  No PowerPoint, "
           "Apresentação de Slides → Apresentação Personalizada → Nova, e "
-          "selecione os 18 números da tabela. O arquivo continua inteiro; muda "
-          "só a sequência exibida. Durante a apresentação, digitar o número do "
-          "slide e Enter leva direto a ele — é assim que você usa a reserva.")
+          "selecione os 21 números da tabela. O arquivo continua inteiro; "
+          "muda só a sequência exibida. Durante a apresentação, digitar o "
+          "número do slide e teclar Enter leva direto a ele — é assim que se "
+          "usa a reserva.")
     tabela(["Tempo", "Slides", "O que dizer"], [
         ["0:00–1:30", "1, 3",
          "Capa e o problema. Termine lendo a pergunta da dissertação."],
-        ["1:30–2:30", "5",
+        ["1:30–2:20", "5",
          "O choque geopolítico. É a imagem que prende a banca — não corra."],
-        ["2:30–3:30", "7, 9",
+        ["2:20–3:20", "7, 9",
          "A questão principal e as três hipóteses. Diga o veredito já aqui."],
-        ["3:30–5:30", "19, 20",
+        ["3:20–5:00", "17, 18",
          "As duas fontes de texto e a arquitetura. É a evolução desde julho."],
-        ["5:30–6:30", "23, 24",
+        ["5:00–6:20", "20, 21",
          "Separação dos dados e o algoritmo. Enfatize t−1 e o corte das 17h."],
-        ["6:30–7:30", "27",
+        ["6:20–7:10", "24",
          "O que mudou desde julho. As três últimas linhas, em uma frase cada."],
-        ["7:30–9:30", "30, 32",
+        ["7:10–8:50", "27, 29",
          "O achado central e o efeito de cauda. O coração da tese."],
-        ["9:30–11:00", "35, 36",
+        ["8:50–10:20", "32, 33",
          "Direção nos dez papéis e o que sobra depois de Bonferroni."],
-        ["11:00–12:00", "37, 45",
-         "GARCH × Prophet e a tabela da PETR4."],
-        ["12:00–13:30", "48, 50",
+        ["10:20–11:40", "34, 39",
+         "GARCH × Prophet e a tabela da PETR4 — o foco da pesquisa."],
+        ["11:40–13:00", "42, 44",
          "Veredito das hipóteses e a mensagem central."],
-        ["13:30–14:30", "49, 52",
+        ["13:00–14:20", "43, 46",
          "Limitações declaradas e o cronograma."],
-        ["14:30–15:00", "53", "Agradecimento e abertura para perguntas."],
+        ["14:20–15:00", "47", "Agradecimento e abertura para perguntas."],
     ], [1.2, 1.1, 4.6])
-    caixa("**Se tiver de cortar mais:**  os primeiros a sair são o 24 "
-          "(algoritmo), o 36 (sessenta testes) e o 32 (efeito de cauda) — nessa "
-          "ordem. Mas então o slide 48 precisa carregar a frase de Bonferroni, "
-          "porque ela é o que distingue o rigor do trabalho.",
+    caixa("**Se tiver de cortar mais:**  os primeiros a sair são o 21 "
+          "(algoritmo), o 33 (sessenta testes) e o 29 (efeito de cauda) — "
+          "nessa ordem. Mas então o slide 42 precisa carregar a frase de "
+          "Bonferroni, porque ela é o que distingue o rigor do trabalho. **O "
+          "slide 43, de limitações, não sai**: a sua ausência é a primeira "
+          "coisa que um arguidor nota.",
           fundo="FBE9E7", borda="B42318")
 
 
 def varredura():
     doc.add_page_break()
     h1("VARREDURA — o que foi conferido, e o que ficou pendente")
-    par("Antes de entregar, cada número do deck foi comparado com o arquivo de "
-        "resultado que o produziu, por um script que falha se divergir "
+    par("Antes de entregar, cada número do deck foi comparado com o arquivo "
+        "de resultado que o produziu, por um script que falha se divergir "
         "(`conferir_deck_mentoria.py`). São **78 verificações**, em cinco "
         "frentes: valores contra a fonte, geometria (nada fora do slide, nada "
         "sobreposto), ajuste de texto (a altura real de cada caixa medida no "
         "renderizador), escopo amostral declarado em todo slide com tabela, e "
         "as pendências abaixo.")
-    h2("Defeitos encontrados e corrigidos", cor=VERDE)
+
+    h2("Rodada de 25/11/2026 — o que mudou nesta revisão", cor=AZUL)
     for t in [
-        "**Slide 24 — o algoritmo não era fiel ao que foi executado.**  "
-        "Anunciava walk-forward com W janelas (o protocolo principal é divisão "
+        "**O divisor duplicado “Trabalhos Relacionados” continuava no "
+        "arquivo.**  Era o slide 13, só com o título, logo depois do divisor "
+        "“Fundamentação Teórica”. Apagado — o deck foi de 63 para 62 slides.",
+        "**O slide do GARCH foi refeito.**  A crítica procedia: o gráfico "
+        "tinha 4,18 × 2,60 polegadas num slide de 13,33 e era ilegível. Mas o "
+        "slide **não podia sair**: duas das três hipóteses são sobre "
+        "volatilidade, e o R²-OS de 87,7% do slide 34 não faz sentido para "
+        "quem não sabe o que o GARCH produz. Voltou com a figura em 11,60 "
+        "polegadas, a equação decomposta termo a termo com os parâmetros "
+        "estimados, e os agrupamentos de volatilidade marcados sobre a série "
+        "real.",
+        "**O slide de direção da PETR4 não mostrava o adversário.**  A tabela "
+        "trazia os quatro preditores sem a linha da classe majoritária, de "
+        "modo que 52,22% parecia vitória. A linha do **palpite fixo, 53,14%**, "
+        "existe na tabela do Capítulo 4 e foi devolvida ao slide — junto da "
+        "explicação da marca † do F1, que até aqui aparecia sem nota.",
+        "**As colunas de “Nenhum sinal isolado” e de “Sessenta testes” foram "
+        "reescritas para serem lidas sem tradução.**  A coluna de "
+        "significância agora responde em português (“sim — p = 0,517”, "
+        "“NÃO — p = 0,00015”), e a de ocorrências traz a contagem bruta "
+        "(“47 → 15,7%”), que se entende sem estatística.",
+        "**O slide de limitações foi refeito e trazido de volta ao corpo.**  "
+        "A objeção era de qualidade, e procedia: eram seis itens de duas "
+        "linhas num bloco corrido. Agora são quatro cartões e uma faixa. "
+        "Voltou ao corpo porque declarar a limitação antes que a banca a "
+        "encontre é a postura que mais protege o trabalho — e porque, "
+        "refeito, ele leva quarenta segundos.",
+        "**O slide de reserva “Arquitetura em 5 etapas” estava errado.**  "
+        "Anunciava “validação walk-forward” e citava só o XGBoost. Se fosse "
+        "ao ar numa pergunta, contradiria o slide do algoritmo. Corrigido, "
+        "mesmo estando na reserva.",
+        "**Dez slides tinham apenas a caixa “Como ler” no lugar das notas de "
+        "orador.**  Ao mover essas caixas para as notas, o roteiro de fala "
+        "ficou reduzido a duas linhas. Os dez foram reescritos por inteiro, "
+        "no formato COMO LER → COMO EU FALO → SE PERGUNTAREM.",
+        "**Seis caixas estavam deslocadas pelas edições manuais.**  Uma "
+        "estava fora do slide (2,60 + 11,50 = 14,10 num slide de 13,33), duas "
+        "passavam por cima da tabela e duas eram estreitas demais para a "
+        "própria linha. Todas encontradas pela conferência automática, não a "
+        "olho.",
+        "**Acrescentados ao documento:**  um GLOSSÁRIO com 40 verbetes em "
+        "português comum, uma seção “COMO LER CADA COLUNA” nos slides de "
+        "tabela, uma seção “EM LINGUAGEM ACESSÍVEL” nos slides densos, e "
+        "tratamentos longos para o valor de p, o R²-OS, as quatro tentativas "
+        "e os números de H1.",
+    ]:
+        marc(t)
+
+    h2("Defeitos encontrados e corrigidos na rodada de 24/11/2026", cor=VERDE)
+    for t in [
+        "**O algoritmo não era fiel ao que foi executado.**  Anunciava "
+        "walk-forward com W janelas (o protocolo principal é divisão "
         "cronológica única), dizia selecionar hiperparâmetros e limiar na "
         "validação (nos dez papéis eles são fixos e o limiar é 0,5) e citava "
         "apenas o XGBoost (o SVM-RBF roda lado a lado). Reescrito.",
-        "**Slide 23 — os números eram de uma base só.**  A divisão "
-        "1.566/391/653 vem da base da dissertação; as tabelas de resultado dos "
-        "dez papéis vêm de outra base, com 2.314 pregões e 579 de teste. As "
-        "duas passam a estar declaradas na mesma figura. (De passagem: o corte "
-        "60/15/25 de 2.612 dá **1.567/392/653**, e não 1.566/391/653.)",
-        "**Slide 25 — faltavam o R²-OS, o adversário declarado e a camada de "
-        "inferência**, que hoje são parte central do desenho.",
-        "**Slide 18 — o método descrevia só o desenho de julho**: faltavam o "
-        "estudo de evento, o alvo anormal e o controle de erro.",
-        "**Slides 11 e 20 — as figuras eram da fase de julho**: uma fonte de "
-        "texto, um classificador, sem a camada de avaliação. Refeitas.",
-        "**Slide 5 — o rótulo do choque geopolítico transbordava a caixa** (o "
-        "texto pede 1,05 pol e a caixa tinha 0,66). Caixa ampliada.",
-        "**Slide 16 — o rótulo “ARQUITETURA (DATA FUSION)” quebrava em duas "
-        "linhas e invadia o texto abaixo.**  Caixa alargada.",
-        "**Slide 59 (reserva) — a legenda invadia o rodapé de fonte.**",
-        "**Escopo amostral ausente em três slides com tabela** (10, 27 e 29). "
-        "Declarado nos três.",
+        "**O slide de separação dos dados mostrava uma base só.**  A divisão "
+        "1.566/391/653 vem da base da dissertação; as tabelas de resultado "
+        "dos dez papéis vêm de outra base, com 2.314 pregões e 579 de teste. "
+        "As duas passam a estar declaradas na mesma figura. (De passagem: o "
+        "corte 60/15/25 de 2.612 dá **1.567/392/653**, e não 1.566/391/653.)",
+        "**Faltavam o R²-OS, o adversário declarado e a camada de "
+        "inferência** no slide de métricas.",
+        "**O método descrevia só o desenho de julho**: faltavam o estudo de "
+        "evento, o alvo anormal e o controle de erro.",
+        "**As figuras de contribuições e de arquitetura eram da fase de "
+        "julho**: uma fonte de texto, um classificador, sem a camada de "
+        "avaliação. Refeitas.",
+        "**Três caixas de texto transbordavam** (o rótulo do choque "
+        "geopolítico, o rótulo “ARQUITETURA (DATA FUSION)” e a legenda de um "
+        "slide de reserva).",
     ]:
         marc(t)
+
     h2("Pendências — o que esta máquina não consegue verificar", cor=VINHO)
     for t in [
-        "**O corpus consolidado de 2016–2026 não está nesta máquina.**  O que "
-        "existe aqui é o script de coleta, que cobre **01/2018 a 12/2025** "
-        "(205.716 manchetes, conforme `docs/DOCUMENTACAO_BASES.md`), e "
-        "`_merge_noticias.py`, que mescla os gaps de 2016–2017 e 2026 para "
-        "chegar às 261.960. O número 261.960 foi mantido nos slides por sua "
-        "indicação de que a recoleta está consolidada na outra máquina. **O "
-        "script de conferência já valida esse número sozinho** assim que "
+        "**O corpus consolidado de 2016–2026 não está nesta máquina.**  O "
+        "que existe aqui é o script de coleta, que cobre **01/2018 a "
+        "12/2025** (205.716 manchetes, conforme `docs/DOCUMENTACAO_BASES.md`), "
+        "e `_merge_noticias.py`, que mescla os gaps de 2016–2017 e 2026 para "
+        "chegar às 261.960. O número foi mantido nos slides por indicação do "
+        "autor de que a recoleta está consolidada na outra máquina. **O "
+        "script de conferência valida esse número sozinho** assim que "
         "`Mestrado_PETR4/base_textual_petr4_wordpress_2016_2026.csv` estiver "
         "presente — basta rodá-lo lá.",
+        "**Duas safras convivem dentro do Capítulo 4 da dissertação.**  "
+        "Achado de 25/11/2026, e é texto, não slide — por isso não foi "
+        "corrigido aqui. O Capítulo 3 declara 2016–2026 e 2.612 pregões, e a "
+        "**tabela de direção** do Capítulo 4 já é dessa safra (52,22% contra "
+        "53,14%, 652 pregões de teste). Mas a **estatística descritiva**, a "
+        "**tabela do GARCH(1,1)** e as **figuras de ROC e matriz de "
+        "confusão** continuam na safra anterior, de 1.986 pregões e "
+        "2018–2025 — daí o AUC de 0,545 no texto da ROC contra 0,514 na "
+        "tabela, e os “271 acertos em 497 pregões” da matriz de confusão. "
+        "**Antes da defesa é preciso reestimar o GARCH e refazer essas três "
+        "peças na base atual.**  O slide 19 declara essa procedência na "
+        "própria linha de escopo, de modo que a apresentação está honesta "
+        "hoje.",
+        "**Duas figuras citadas pelo Capítulo 4 não existem no diretório de "
+        "figuras:**  `garch_clusters.png` e `garch_correlograma.png`. O "
+        "gráfico da série de volatilidade condicional existe e está no deck "
+        "(`graficos_mentoria/_fonte_garch_original.png`); basta gravá-lo com "
+        "esse nome ao reestimar o GARCH.",
         "**O backtest econômico do Capítulo 4 depende de "
         "`Mestrado_PETR4/base_master_petr4.csv`, ausente aqui.**  O código já "
         "está corrigido (composição logarítmica); falta executar.",
@@ -2124,14 +2359,16 @@ def varredura():
         "documentos desses anos. A razão do corte é a janela de estimação de "
         "120 pregões, que exige a base de preços desde 01/06/2017 — e o "
         "primeiro evento da amostra é de 02/01/2018. Está declarado no slide "
-        "19 e na lista de limitações do slide 49.",
+        "17 e na lista de limitações do slide 43.",
     ]:
         marc(t)
 
 
 def main():
     capa()
+    glossario()
     conteudo()
+    parecer()
     reserva()
     roteiro15()
     varredura()

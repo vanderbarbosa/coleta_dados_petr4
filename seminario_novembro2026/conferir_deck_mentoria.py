@@ -425,6 +425,10 @@ SEM_DADO = {
     "Volatilidade: o modelo GARCH(1,1)",
     "Choque Informacional: Geopolítica e a Volatilidade da PETR4",
     "Contribuições",            # a tabela 1x1 e moldura de texto, nao resultado
+    # A tabela compara o DESENHO de julho com o de agora, e nao resultados por
+    # papel; o escopo de cada dimensao esta nas proprias celulas ("1 (PETR4)"
+    # contra "56 no estudo de evento - 10 na modelagem").
+    "O que mudou desde julho",
 }
 
 
@@ -490,6 +494,25 @@ def secao_pendencias(texto: str) -> None:
             "O backtest econômico do Capítulo 4 depende de "
             "Mestrado_PETR4/base_master_petr4.csv, ausente nesta máquina. O código "
             "já está corrigido (composição logarítmica); falta executar.")
+    avisos.append(
+        "DUAS SAFRAS CONVIVEM DENTRO DO CAPÍTULO 4 da dissertação — achado "
+        "de 25/11/2026, não corrigido aqui porque é texto e não slide. O "
+        "Capítulo 3 declara 2016–2026 e 2.612 pregões, e a TABELA DE DIREÇÃO "
+        "do Capítulo 4 já é dessa safra (52,22% contra 53,14%, 652 pregões de "
+        "teste). Mas a estatística descritiva, a Tabela do GARCH(1,1) e as "
+        "figuras de ROC e matriz de confusão continuam na safra anterior, de "
+        "1.986 pregões e 2018–2025 — daí o AUC de 0,545 no texto da ROC "
+        "contra 0,514 na tabela, e os '271 acertos em 497 pregões' da matriz "
+        "de confusão. Antes da defesa é preciso reestimar o GARCH e refazer "
+        "essas três peças na base atual. O slide do GARCH declara essa "
+        "procedência na própria linha de escopo.")
+    avisos.append(
+        "DUAS FIGURAS AUSENTES no Capítulo 4: figuras/garch_clusters.png e "
+        "figuras/garch_correlograma.png são citadas por includegraphics e "
+        "não existem em Exame_qualificacao/PesquisaMestrado_Qualificacao/"
+        "figuras/. O gráfico da série de volatilidade condicional existe e "
+        "está no deck (graficos_mentoria/_fonte_garch_original.png); basta "
+        "gravá-lo com esse nome ao reestimar o GARCH.")
     avisos.append(
         "A CVM começa em 01/2018 por DECISÃO DE DESENHO, não por limite da fonte: "
         "verificou-se em 24/11/2026 que ipe_cia_aberta_2016.zip e _2017.zip existem "

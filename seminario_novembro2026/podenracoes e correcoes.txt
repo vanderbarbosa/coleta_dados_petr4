@@ -40,7 +40,7 @@ tirar sessenta testes e o que....
 
 Tive a mentoria e fiz a apresentação para os professores, eles fizeram algumas ponderações, já corrigi e alterei alguns slides, alguns slides eu coloquei depois dos agradecimentos que eu so vou usa-los caso necessário, criei uma nova apresentação com algumas modificações mas tenho as observações abaixo que gostaria que você, agindo como meu Mestre e Orientador avaliasse, corrigisse e se possível melhorasse, também foi precisar de um excelente documento de explicação onde explique cada detalhe de cada um dos slides com possíveis perguntas que possam ser feitas pela banca.
 
-O slide que eu alterei e que gostaria que você avaliasse com as observações abaixo é o com nome  Apresentacao_Seminario_Novembro2026_atualizado.pptx
+O slide que eu alterei e que gostaria que você avaliasse com as observações abaixo é o com nome  Apresentacao_Seminario_Novembro2026_atualizado.ppt
 
 Atualizar Slides:
 
@@ -108,18 +108,49 @@ Slide 50
 
 
 
+novos ajustes:
+
+Fiz algumas pequenas modificações em praticamente todos os slide, reorganizei as imagens e caixas de texto, tirei as caixas de textos que tinha o "Como ler:" e coloquei esses textos dentro da parte onde ficam as explicações de cada slide, assim eu posso ler mas não aparece na apresentação.
+
+
+no slide 11 tire a informação que diz que não existe hora nos comunicados da cvm;
+
+removi os slide 13 que tinha apenas o titulo de trabalhos relacionados;
+
+o "slide 16 - trabalhos relacionados" que está oculto levei para o fim da apresentação e só usarei se necessário
+
+
+os slides de "Arquitetura da solução" e "Do texto ao número - sentimento, risco e a fusão" são muito parecidos, e deixei apenas com o título do primeiro, o segundo slide eu levei para o fim da apresentação.
+
+Não gostei do slide "Volatilidade: o modelo GARCH(1,1)", o texto e a formação está ruim, o gráfico está péssimo, muito pequeno, e não dá pra entender nada sobre ele. Esse slide é relevante ? Pode ser eliminado, senão, é preciso melhorar muito ele, na apresentação gráfica e no texto.
+
+
+Na explicação slide a slide com as informações que constam sobre o slide "Nenhum sinal isolado funciona — só a combinação" eu ainda não sinto confiante para explicar esse slide, ainda faltam explicações sobre as colunas presentes nesse slide, esses valores apresentados o que eles dizem na pratica, não clara para mim o que é a significância, como ler essas colunas e apresentar para a banca.
 
 
 
+na explicação do slide "Sessenta testes, e o que sobra depois da correção"
+ainda tenho gaps e dificuldades, a planilha desse slide tem coluna etapa da apuração e resultado, preciso saber ler e explicar cada linha e coluna e o que ela quer dizer, preciso em toda explicação saber explicar como se fosse para pessoas que não são de TI, temos pessoas de várias áreas então eu preciso explicar tecnicamente e em uma linguagem mais acessível para quem não tem conhecimento técnico, dessa forma facilita também minha compreensão sobre o assunto e o que tem em cada slide.
 
 
-
- 
-
-
- 
+ Levei o slide "Por que o Prophet falha — e por que isso FORTALECE o método" para o final e so vou usar se necessário.
 
 
+Preciso entender o que é "p = 1,2 × 10⁻⁵³" como ler isso e explicar sua função e onde ele entra na pesquisa, essa formula está no slide "“Melhorou em 5 de 10” é exatamente o que uma moeda produz".
+
+Gostaria de uma explicação melhor  no documento de explicação sobre as tentativas descritas no slide "Quatro tentativas de concentrar o sinal — todas negativas", filtro de relevância, especialista em eventos... o que é isso e como explicar essas tentativas.
 
 
+Levei o slide "O padrão das quatro tentativas — e a lição que fica"
+para o final da apresentação e só vou usar se necessário. 
+
+
+Levei o slide "O que a troca de alvo significa — e o que NÃO significa"
+para o final da apresentação e só vou usar se necessário. 
+
+
+Preciso de uma explicação detalhada no arquivo de explicação sobre o slide 
+"Resultados PETR4" preciso explicação sobre cada bloco e como devo explicar para a banca.
+
+No slide "Resposta a cada pergunta de pesquisa" eu não entendi o que é essa formula “R²-OS +0,11%”, para que ele server e onde é usada e qual o proposito, também não entendi esse 0,11% dela, porque esse percentual e não um outro, com o intuito e pra que serve, preciso de todas essas explicações no documento de explicação.
 

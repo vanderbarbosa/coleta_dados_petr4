@@ -230,10 +230,10 @@ def fig_contribuicoes():
           "A relevância do texto deixa de ser definida por nós e passa a ser "
           "definida pela Resolução CVM 44."], AZUL),
         ("Método para a hora oficial da CVM",
-         [f"{br(FUNIL['etapas_da_coleta']['2_com_hora_oficial']['total'])} documentos com hora de "
-          "entrega obtida do Protocolo de Entrega.",
-          "O conjunto aberto da CVM traz apenas a DATA; sem a hora não há recorte "
-          "de 17h nem estudo de evento limpo.",
+         [f"{br(FUNIL['etapas_da_coleta']['2_com_hora_oficial']['total'])} documentos com a hora "
+          "OFICIAL de entrega, obtida do recibo do Protocolo de Entrega.",
+          "É a hora de entrega que decide se a divulgação conta para o pregão do "
+          "dia ou para o seguinte — e é ela que torna o estudo de evento limpo.",
           "Produto: Artigo 1."], VERDE),
         ("Resultado medido, e declarado",
          ["Magnitude: o Fato Relevante sacode "
