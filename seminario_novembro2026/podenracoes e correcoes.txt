@@ -1,0 +1,125 @@
+ok - perguntas deixar apenas questão principal;
+ok - objetivos e hipóteses deixar apenas objetivo geral;
+ok - nas contribuições complementares deixar apenas o titulo;
+ok - tirar slide conceitos fundamentais;
+ok - tirar slide panorama quantitativo;
+ok - tirar dados: preço da petr4 candlestick;
+
+ok - tirar slide coleta com data e hora
+ok - pode jogar no final para usar se precisar;
+
+ok - tirar slide texto com arquiterura deixar apenas um com a imagem;
+ok - taxonima tira;
+
+
+ok - deixar slide noticias divergentes no final;
+
+ok - (slide 23) na separação dos dados deixar apenas os nros treinei, validação, teste. tirar o texto;
+
+tirar algoritimo 1 e deixar o 2;
+
+
+o relgocio da cvm retirar slide;
+
+tirar de um ativo para dez;
+
+tirar medição anormal do alvo;
+tirar rigos estatístico;
+
+tirar analise exploratória filtragem de ruídos;
+
+
+nos experimentos e resultados tirar texto;
+
+tirar slide baseline e deixar apenas gráficos comparativos;
+
+tirar sentimento x volatilidade;
+tirar leitura do estudo do evento;
+
+tirar sessenta testes e o que....
+
+Tive a mentoria e fiz a apresentação para os professores, eles fizeram algumas ponderações, já corrigi e alterei alguns slides, alguns slides eu coloquei depois dos agradecimentos que eu so vou usa-los caso necessário, criei uma nova apresentação com algumas modificações mas tenho as observações abaixo que gostaria que você, agindo como meu Mestre e Orientador avaliasse, corrigisse e se possível melhorasse, também foi precisar de um excelente documento de explicação onde explique cada detalhe de cada um dos slides com possíveis perguntas que possam ser feitas pela banca.
+
+O slide que eu alterei e que gostaria que você avaliasse com as observações abaixo é o com nome  Apresentacao_Seminario_Novembro2026_atualizado.pptx
+
+Atualizar Slides:
+
+Slide 11 - Contribuições:
+	- Atualizar o corpus de noticias/comunicados;
+	- Incluir SVM;
+
+Slide 18 - Metodologia da Pesquisa:
+	- Atualizar o Método;
+
+Slide 19 - Dados:
+	- preciso saber porque os comunicados são de 01/2018 e não de 2016 como as outras noticias; é possível mostrar quantas noticias e quantos comunicados da cvm são da PETR4?
+
+Slide 20 - Arquitetura da Solução:
+	- Verificar se é necessário alguma atualização para ajustar aos novos testes;
+
+
+Slide 21 - Análise de sentimento — do texto ao número:
+	- Atualizar o slide pois temos também comunicados da CVM, se possível será alguma ilustração de como é feita a analise de sentimento, da volatilidade e do data fusion;
+
+Slide 23 - Separação dos Dados:
+	- Gerar uma Ilustração para separação dos dados, algo profissional, bem feito e de fácil interpretação.
+
+Slide 24 - Algoritmo
+	- Temos que ter um algoritmo na apresentação, veja, de acordo com o que fizemos, se o que existe é o melhor, se está correto, quero um algoritmo enxuto, de fácil entendimento e interpretação para que eu possa explicar, mas que represente fielmente o que fizemos na pesquisa, sem nada inventado.
+
+Slide 25 - Métricas de Avaliação:
+	- Verificar se está tudo certo e se tem algo a ser melhorado ou acrescentado.
+
+Slide 27 - O que mudou desde julho
+	- Tem uma linha com algo da direção dizendo que antes era retorno bruto e agora é retorno anormal, isso não está claro para mim e tenho medo de me enrolar na apresentação. Também tenho dificuldade na Inferencia pois não entendi como funciona e pra que serve. Nos testes acumulados não entendi o tal limiar corrigido e o numero que é mostrado. Preciso entender tudo muito bem pois terei que responder as perguntas da banca, talvez tenhamos que melhorar o slide, mas não tenho certeza, você é meu orientador, me ajude com isso.
+
+Slide 31 - Fato Relevante X Comunicado ao Mercado
+	- Na parte de significância eu ainda não compreende e não sei explicar o valor de "p", preciso saber detalhes sobre isso na parte explicativa.
+
+
+Slide 32 - Efeito de cauda:
+	 - Preciso do documento de explicação bem detalhada desse slide e do slide 33;
+
+
+Slide 34 - Nenhum sinal isolado funciona — só a combinação:
+	- Achei confuso esse slide, muito texto e pouco intuitivo, precisamos melhorar esse slide, deixar mais claro e preciso de uma excelente explicação no documento de explicação, o mesmo problema vale para os slides 36, 38 e 40;
+
+Slide 42 - Quatro tentantivas de concentrar o sinal:
+	- Gostaria de melhorar o slide se possível, quero uma explicação clara nos comentários sobre esse slide e no documento de explicação;
+
+Slide 43 - O Padrão das quatros tentativas....
+	- Muito texto, preciso de algo mais objetivo e claro.
+
+Slide 44 - O que a troca de alvo significa — e o que NÃO significa
+	- Muito texto, preciso de algo mais objetivo e claro, tem muitos números que eu não sei explicar, precisamos melhorar e de uma excelente documentação/explicação no documento de explicação e nos comentários da apresentação.
+
+
+Slide 45 - Resultados PETR4:
+	- Preciso de uma excelente explicação pois esse é o foco da pesquisa, se possível, melhore o slide e faça uma excelente explicação no documento de explicação.
+
+Slide 47 - Resposta a cada pergunta de pesquisa
+	- Preciso de uma excelente documentação explicando tudo principalmente as formulas que estão no slide.
+
+Slide 49 - Limitações e ameaças à validade — declaradas
+	- Esse slide precisa ser melhorado e simplificado, acredito ele também está desatualizado pois carece de informações, reveja se slide é necessário, se sim, se está atualizado e se pode ou precisar ser melhorado.
+
+Slide 50
+	- Muito texto, precisa ser melhorado, mais objetivo e direto, acredito que poderíamos fundir o slide 50 com o 51, acho que que pode ser ilustrativo, o que acha ?
+
+
+
+
+
+
+
+
+
+ 
+
+
+ 
+
+
+
+
+

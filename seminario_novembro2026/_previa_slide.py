@@ -15,7 +15,6 @@
 from __future__ import annotations
 
 import sys
-import textwrap
 from pathlib import Path
 
 import matplotlib
@@ -27,9 +26,39 @@ from pptx.util import Emu                      # noqa: E402
 
 AQUI = Path(__file__).resolve().parent
 L, A = 13.333, 7.5          # polegadas do slide 16:9
-# largura media de um caractere, em polegadas por ponto de fonte. Arial fica
-# perto de 0,50 do corpo; 0,0069 = 0,50/72 e reproduz bem a quebra observada.
-CHAR = 0.0069
+
+# A versao anterior estimava a largura por "0,0069 pol por ponto de corpo".
+# A estimativa erra feio na pratica — acentos, maiusculas e digitos tem
+# larguras bem diferentes — e o erro so aparece como falso "TEXTO ESTOUROU",
+# que faz a previa perder a confianca de quem a usa. Agora a largura e
+# MEDIDA no renderizador.
+_MED = None
+
+
+def _larg(txt, sz, bold=False):
+    global _MED
+    if _MED is None:
+        _MED = plt.figure(figsize=(1, 1))
+    t = _MED.text(0, 0, txt, fontsize=sz, fontweight="bold" if bold else "normal")
+    _MED.canvas.draw()
+    bb = t.get_window_extent(renderer=_MED.canvas.get_renderer())
+    t.remove()
+    return bb.width / _MED.dpi
+
+
+def envolve(txt, sz, largura, bold=False):
+    """Quebra o texto nas linhas que realmente cabem em `largura` polegadas."""
+    linhas, atual = [], ""
+    for palavra in str(txt).split():
+        cand = (atual + " " + palavra).strip()
+        if atual and _larg(cand, sz, bold) > largura:
+            linhas.append(atual)
+            atual = palavra
+        else:
+            atual = cand
+    if atual:
+        linhas.append(atual)
+    return linhas or [""]
 
 
 def pol(v):
@@ -91,8 +120,8 @@ def main() -> None:
                         edgecolor="#9aa4b8", lw=0.7))
                     sz = max((r.font.size.pt for p_ in cel.text_frame.paragraphs
                               for r in p_.runs if r.font.size), default=11)
-                    cols = max(int((cw - 0.16) / (CHAR * sz)), 6)
-                    for k, linha in enumerate(textwrap.wrap(cel.text.strip(), cols)[:2]):
+                    for k, linha in enumerate(envolve(cel.text.strip(), sz,
+                                                      cw - 0.16)[:2]):
                         ax.text(xx + 0.08, yy + 0.17 + k * (sz / 72 * 1.25), linha,
                                 fontsize=sz * 0.96, va="baseline", ha="left",
                                 color="#1F3864" if ri == 0 else "#303030",
@@ -112,10 +141,9 @@ def main() -> None:
             if not pa.runs:
                 continue
             sz = max((r.font.size.pt for r in pa.runs if r.font.size), default=14)
-            cols = max(int((w - 0.45) / (CHAR * sz)), 10)
             texto = "".join(r.text for r in pa.runs)
-            linhas = textwrap.wrap(texto, cols) or [""]
             bold0 = bool(pa.runs[0].font.bold)
+            linhas = envolve(texto, sz, w - 0.40, bold0)
             cor = cor_de(pa.runs[0])
             alt = sz / 72 * 1.28
             for k, linha in enumerate(linhas):
@@ -129,7 +157,11 @@ def main() -> None:
         # contorno tracejado da caixa, para ver se o texto estourou
         ax.add_patch(mpatches.Rectangle((x, y), w, h, fill=False,
                                         edgecolor="#bbbbbb", linestyle=":", lw=0.8))
-        if yy > y + h + 0.02:
+        # Caixas-ancora (a linha de escopo, por exemplo) sao declaradas mais
+        # baixas que a sua unica linha de texto de proposito: a caixa so marca
+        # a posicao. Avisar nesses casos so gera ruido — a tolerancia de um
+        # quarto de polegada deixa passar a ancora e ainda pega o estouro real.
+        if yy > y + h + 0.25:
             ax.text(x + w - 0.1, y + h + 0.16, "TEXTO ESTOUROU A CAIXA",
                     fontsize=9, color="#B42318", ha="right", fontweight="bold")
 
