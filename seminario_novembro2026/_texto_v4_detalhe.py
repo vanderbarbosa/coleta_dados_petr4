@@ -308,9 +308,19 @@ COLUNAS = {
          "volatilidade além do que o passado da volatilidade já explicava. "
          "É o que sustenta H2 — mas é associação, não previsão."),
         ("“sem ganho preditivo fora da amostra”",
-         "Em dias que o modelo nunca viu, o acréscimo do sentimento rende "
-         "R²-OS de +0,11%, com intervalo que contém o zero. É a ressalva de "
-         "H2, e ela é o que impede dizer “H2 confirmada” sem adjetivo."),
+         "É a ressalva de H2, e ela tem duas partes. **Fora da amostra** "
+         "quer dizer: nos 25% finais do período, que o modelo nunca viu no "
+         "treino. Explicar o passado é fácil; acertar um dia novo é o que é "
+         "difícil, e só esses dias novos contam. **Ganho preditivo** não é "
+         "“o modelo prevê bem”: é o quanto o sentimento ACRESCENTA ao que o "
+         "preço sozinho já previa. Esse acréscimo foi de **0,11%** — de cada "
+         "R$ 100 de erro da régua de comparação, o sentimento apaga 11 "
+         "centavos, sendo que a meta declarada no projeto era apagar R$ 5. E "
+         "a margem dessa medida vai de −0,02% a +0,36%: como ela contém o "
+         "zero, eu não posso nem afirmar que o ganho é positivo. Por isso o "
+         "veredito é SUSTENTADA COM RESSALVA e não “confirmada”: dentro da "
+         "amostra o tom antecede a volatilidade, com Granger abaixo de "
+         "0,001; fora dela, isso não vira previsão melhor."),
     ],
     41: [
         ("Coluna “Pergunta”",
