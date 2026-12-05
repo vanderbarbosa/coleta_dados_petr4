@@ -1,0 +1,113 @@
+% Gerado por docs/geradores/gerar_secao_petr4_em_foco_tex.py --- dados reais.
+% Fonte: CVM/dados/petr4_em_foco.json
+% Script: CVM/34_petr4_em_foco.py
+%
+% MOTIVO: as secoes 4p a 4r reportam os dez ativos de forma agregada. Esta
+% secao isola o recorte da PETR4, que e o objeto declarado no titulo.
+\subsection{A PETR4 em foco: o ativo do estudo ante os resultados agregados}
+\label{sec:petr4_em_foco}
+
+As seções anteriores reportam os resultados de forma agregada, seja pela média dos dez ativos de
+maior peso no Ibovespa, seja pelo conjunto das companhias com divulgação obrigatória coletada.
+Essa agregação é necessária, pois é dela que decorre o ganho de potência estatística em relação
+ao desenho de ativo único. Ela tem, contudo, um efeito colateral de exposição: o ativo que
+nomeia esta dissertação deixa de aparecer nas tabelas em que apenas a média é reportada. Esta
+seção corrige essa omissão e reúne, em um só lugar, o que cada bloco de resultado indica
+especificamente para a PETR4.
+
+Três ressalvas antecedem os números, e nenhuma delas é formalidade.
+
+A primeira é de desenho. O destaque da PETR4 \emph{não} constitui seleção posterior à apuração.
+O ativo é o objeto declarado no título do trabalho, fixado antes de qualquer resultado; destacar
+o ativo que houvesse apresentado o melhor número configuraria garimpo de resultado, ao passo que
+destacar o ativo do título não o configura. Os valores dos demais nove ativos permanecem
+integralmente reportados nas seções precedentes.
+
+A segunda é de potência. O recorte é de um único ativo, e a margem de erro de um único ativo é
+larga: no conjunto de teste da PETR4 ela corresponde a 4,07 pontos percentuais em todos os pregões e a
+7,63 pontos percentuais no subconjunto dos pregões precedidos de divulgação. Diferenças inferiores a
+essas margens não se distinguem de ruído, e assim devem ser lidas.
+
+A terceira é de desagregabilidade. O modelo de painel da Seção~\ref{sec:retorno_anormal} é
+estimado sobre os dez ativos empilhados, com efeito de ativo; não existe, naquele arranjo, um
+valor atribuível à PETR4 isoladamente. O que o ativo possui ali é o seu coeficiente de
+sensibilidade ao índice, $\beta = $1{,}366$$, empregado para descontar o retorno do mercado.
+
+\begin{table}[htpb]
+\centering
+\caption{Resultados agregados e o recorte correspondente da PETR4, bloco a bloco. Ativos: a
+coluna agregada refere-se às 54 companhias nos quatro primeiros blocos e aos dez ativos de maior
+peso no Ibovespa nos demais; a coluna seguinte refere-se exclusivamente à PETR4.}
+\label{tab:petr4_em_foco}
+\begin{tabular}{l c c c}
+\hline
+\textbf{Bloco de resultado} & \textbf{Agregado} & \textbf{PETR4} & \textbf{Confirma?} \\ \hline
+Magnitude do Fato Relevante & $1{,}3253$ ($1{,}2 \times 10^{-53}$) & $1{,}268$ ($1{,}2 \times 10^{-4}$) & sim \\
+Direção do Fato Relevante & $-0{,}0413\%$ ($0{,}639$) & $-0{,}2551\%$ ($0{,}0927$) & sim \\
+Forma do efeito: mediana & $0{,}9672$ & $0{,}860$ & não \\
+Forma do efeito: percentil 99 & $7{,}7116$ & $10{,}11$ & não \\
+Direção: ganho do melhor arranjo & $+0{,}40$ (média) & $-0{,}87$ ($\pm$ $4{,}07$) & sim \\
+Volatilidade: $R^2$-OS do GARCH & vence em 10 de 10 & $+87{,}73\%$ & sim \\
+Volatilidade: $R^2$-OS do \textit{Prophet} & perde em 10 de 10 & $-159{,}4\%$ & sim \\
+McNemar: menor valor-$p$ & $0{,}0768$ em 40 & $0{,}4684$ em 4 & sim \\
+Retorno acumulado: comprar e segurar & vence em 7 de 10 & $+83{,}44\%$ & sim \\
+Retorno acumulado: melhor modelo & --- & $+79{,}42\%$ & sim \\
+\hline
+\end{tabular}
+\vspace{0.2cm}
+{\small \\ Fonte: Elaborado pelo autor (\texttt{CVM/34\_petr4\_em\_foco.py}). Recorte dos mesmos
+resultados das seções anteriores; nenhum experimento foi reexecutado.}
+\end{table}
+
+Em oito dos dez blocos o recorte da PETR4 confirma o resultado agregado. A conclusão central do
+trabalho --- a divulgação obrigatória informa a magnitude do movimento e não a sua direção ---
+não é, portanto, artefato de agregação: ela se verifica no ativo que dá nome ao estudo.
+
+Os dois blocos em que o ativo diverge do agregado dizem respeito à \emph{forma} do efeito, e a
+divergência é informativa. A PETR4 apresenta a menor mediana ($0{,}860$ contra $0{,}9672$ do agregado) e
+o maior percentil 99 ($10{,}11$ contra $7{,}7116$) entre os ativos com magnitude significativa. Em
+termos substantivos: o Fato Relevante típico da PETR4 desloca o preço \emph{menos} que um pregão
+comum, e o efeito médio do ativo é sustentado por uma minoria de episódios de grande amplitude.
+
+\begin{table}[htpb]
+\centering
+\caption{Efeito do índice de sentimento sobre cada arranjo: média dos dez ativos e o valor
+correspondente da PETR4. Ativos: os dez de maior peso no Ibovespa, entre os quais a PETR4.}
+\label{tab:finbert_petr4}
+\begin{tabular}{l l c c}
+\hline
+\textbf{Arranjo} & \textbf{Alvo} & \textbf{Média dos dez} & \textbf{PETR4} \\ \hline
+GARCH + SVM & direção & $-0{,}138$ & $+0{,}350$ \\
+GARCH + XGBoost & direção & $+0{,}069$ & $-0{,}170$ \\
+GARCH $\rightarrow$ HAR & volatilidade & $-0{,}066$ & $-0{,}030$ \\
+\hline
+\end{tabular}
+\vspace{0.2cm}
+{\small \\ Fonte: Elaborado pelo autor (\texttt{CVM/34\_petr4\_em\_foco.py}). Valores em pontos
+percentuais para a direção e em pontos de $R^2$-OS para a volatilidade. Margem de erro de um
+único ativo: 4,07 pontos percentuais.}
+\end{table}
+
+A Tabela~\ref{tab:finbert_petr4} fundamenta, no próprio ativo do estudo, a conclusão obtida no
+agregado. Na PETR4 o acréscimo do índice de sentimento produz $+0{,}35$ ponto sobre o arranjo de margem e
+$-0{,}17$ ponto sobre o arranjo de \textit{boosting}: o sentido do efeito \emph{inverte-se} entre dois
+classificadores aplicados às mesmas observações, variando-se apenas o algoritmo de decisão.
+Quando o sinal de um efeito depende do classificador e não do dado, a interpretação parcimoniosa
+é a de ausência de efeito. Acresce que ambos os valores são, em módulo, uma ordem de grandeza
+inferiores à margem de 4,07 pontos percentuais do ativo, e que ambos partem de patamar inferior ao da
+classe majoritária da PETR4, de $53{,}20\%$.
+
+Registra-se, por fim, o resultado em que o ativo apresenta o seu melhor desempenho, sob pena de
+a seção incorrer em exposição parcial. Na previsão da volatilidade, o arranjo GARCH
+acrescido do HAR alcança $R^2$-OS de $+87{,}73\%$ contra a referência ancorada na PETR4: onde a
+referência incorre em erro absoluto médio de $0{,}1996$ por pregão, o arranjo incorre em $0{,}0692$,
+aproximadamente um terço. O que o trabalho refuta é a contribuição do \emph{índice de
+sentimento}, e não a capacidade preditiva do arranjo econométrico sobre o ativo.
+
+Cumpre observar que o gargalo metodológico identificado na Seção~\ref{sec:dias_evento} também se
+manifesta no ativo central. Dos 579 pregões do conjunto de teste da PETR4, apenas 165
+($28{,}5\%$) são precedidos de divulgação obrigatória. A restrição a esse subconjunto estreita a
+amostra sem concentrar o sinal: a margem de erro eleva-se de 4,07 pontos percentuais para
+7,63 pontos percentuais, ao passo que o efeito procurado é da ordem de dois a três pontos
+percentuais. O instrumento carece, portanto, de precisão para a pergunta formulada --- e essa
+constatação é verificável no próprio ativo, não apenas na média dos dez.
