@@ -34,3 +34,40 @@ uvicorn[standard]
 pydantic
 feedparser
 newsapi-python
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Acrescentado em 06/12/2026, na migração de máquina. Estes pacotes são
+# importados pelos scripts do projeto e faltavam aqui — sem eles, um ambiente
+# novo quebra na primeira execução. Levantados comparando os `import` de todos
+# os .py versionados (fora de `orientacoes/`) contra este arquivo.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# --- Apresentações e planilhas (seminario_*, Mentorias, docs/geradores) ---
+python-pptx
+openpyxl
+xlsxwriter
+
+# --- Figuras e PDF ---
+pillow
+pypdf
+
+# --- Volatilidade por séries temporais (Prophet × GARCH) ---
+prophet
+
+# --- Modelagem complementar ---
+lightgbm
+
+# --- Encoders e corpora (FinBERT, conjunto-ouro, revalidação) ---
+huggingface_hub
+datasets
+pysentimiento
+
+# --- Utilitários de coleta (tentativas, barra de progresso, HTTP) ---
+tenacity
+tqdm
+urllib3
+
+# Usados SOMENTE em `orientacoes/` (código de terceiros e experimentos
+# avulsos), não no pipeline da pesquisa — instale sob demanda:
+#   joblib  nltk  dateparser  gnews  vectorbt  anthropic
+# `google.colab` e `google.generativeai` só existem no Colab; não instalar local.
