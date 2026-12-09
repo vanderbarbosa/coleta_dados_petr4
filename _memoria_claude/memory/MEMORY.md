@@ -52,3 +52,5 @@
 - [Destaque da PETR4, posto à prova](regra-destaque-petr4-aplicada.md) — no artigo do DATA o destaque NÃO melhora o resultado, e o texto diz isso
 - [Seis artigos, uma pasta cada](seis-artigos-por-pasta.md) — ICEIS, WASSA, DATA, RANLP, DATA-position e ICDM; o tema 3 não virou artigo de propósito
 - [Aprender com artigo publicado](aprender-com-artigo-publicado.md) — ler um artigo do evento antes de escrever; o que a ACL Anthology revelou do RANLP
+- [Artigos bilíngues EN/PT](artigos-bilingues-en-pt.md) — um código, dois .docx; a versão em português é para ler, não para submeter
+- [Armadilhas: números remedidos](armadilhas-numeros-medidos.md) — dois números não tinham fonte e duas armadilhas estavam trocadas; os fatores mudaram

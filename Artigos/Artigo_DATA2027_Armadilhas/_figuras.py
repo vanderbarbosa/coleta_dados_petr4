@@ -17,42 +17,58 @@ FIG = AQUI / "figuras"
 FIG.mkdir(exist_ok=True)
 D = AQUI.parent.parent / "CVM" / "dados"
 A1 = json.loads((D / "numeros_artigo1.json").read_text(encoding="utf-8"))
-MOV = json.loads((D / "quanto_a_noticia_move.json").read_text(encoding="utf-8"))
+CMP = json.loads((AQUI.parent / "Artigo_3_Armadilhas_de_Medicao" / "dados"
+                  / "composicao_vs_efeito.json").read_text(encoding="utf-8"))
 
 ESCURO, OCRE, CINZA, VERM = "#1F3864", "#C8853A", "#8A8F98", "#B03A3A"
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9,
                      "axes.edgecolor": "#BBBBBB", "figure.facecolor": "white"})
 
-# o número ingênuo é o bruto; o corrigido é o que sai contra o piso de controle
-BRUTO_VOL = A1["concreto"]["oscilacao_dia"]["bruto_pct"]
-BRUTO_GIRO = A1["concreto"]["volume"]["bruto_pct"]
-CORR_VOL = A1["vol"]["exc"]
-CORR_GIRO = A1["qtd"]["exc"]
+# ──────────────────────────────────────────────────────────────────────────
+#   ARMADILHA 1 — o piso da razão. O número ingênuo lê a razão contra 1,00;
+#   o corrigido, contra o piso medido no controle. Fonte: numeros_artigo1.
+# ──────────────────────────────────────────────────────────────────────────
+P1_VOL = (100 * (A1["vol"]["com"] - 1.0), A1["vol"]["exc"])
+P1_GIRO = (100 * (A1["qtd"]["com"] - 1.0), A1["qtd"]["exc"])
+
+# ──────────────────────────────────────────────────────────────────────────
+#   ARMADILHA 3 — composição. O ingênuo compara NÍVEIS entre papéis; o
+#   corrigido normaliza cada pregão pelo próprio histórico.
+#   Fonte: Artigo_3_Armadilhas_de_Medicao/dados/composicao_vs_efeito.json.
+# ──────────────────────────────────────────────────────────────────────────
+P3_GIRO = (CMP["medidas"]["volume"]["bruto_pct"], CMP["controlado"]["volume_pct"])
+P3_VOL = (CMP["medidas"]["oscilacao_dia"]["bruto_pct"],
+          CMP["controlado"]["oscilacao_pct"])
 
 
 def fig1_armadilhas():
-    """As quatro armadilhas: o número ingênuo contra o número corrigido."""
+    """Os quatro pares medidos: o número ingênuo contra o corrigido.
+
+    Duas armadilhas, duas medidas cada. A assimetria entre os painéis é o
+    ponto: o volume está muito mais exposto à composição que a volatilidade.
+    """
     itens = [
-        ("Pitfall 1\nratio floor\nis not 1.00", BRUTO_VOL, CORR_VOL, "%"),
-        ("Pitfall 3\nsample\ncomposition", BRUTO_GIRO, CORR_GIRO, "%"),
+        ("Pitfall 1 · volatility\nratio read against 1.00", *P1_VOL),
+        ("Pitfall 1 · volume\nratio read against 1.00", *P1_GIRO),
+        ("Pitfall 3 · volume\nlevels compared across issuers", *P3_GIRO),
+        ("Pitfall 3 · volatility\nlevels compared across issuers", *P3_VOL),
     ]
-    fig, axs = plt.subplots(1, 2, figsize=(7.4, 2.8))
-    for ax, (rot, naive, corr, un) in zip(axs, itens):
+    fig, axs = plt.subplots(1, 4, figsize=(9.6, 2.9))
+    for ax, (rot, naive, corr) in zip(axs, itens):
         b = ax.bar([0, 1], [naive, corr], color=[VERM, OCRE], width=.55)
         for bb, v in zip(b, [naive, corr]):
             ax.text(bb.get_x() + bb.get_width() / 2, v + max(naive, corr) * .03,
-                    f"+{v:.1f}{un}", ha="center", fontsize=10, weight="bold",
+                    f"+{v:.1f}%", ha="center", fontsize=9.5, weight="bold",
                     color=ESCURO)
         ax.set_xticks([0, 1])
-        ax.set_xticklabels(["naive", "corrected"], fontsize=9)
-        ax.set_title(rot, fontsize=8.8, weight="bold", color=ESCURO, pad=8)
-        ax.set_ylim(0, max(naive, corr) * 1.26)
-        ax.set_ylabel("measured excess", fontsize=8.5)
-        for s in ("top", "right"):
-            ax.spines[s].set_visible(False)
-        queda = (1 - corr / naive) * 100
-        ax.text(.5, -.30, f"the naive figure is {naive / corr:.1f}× too large",
-                transform=ax.transAxes, ha="center", fontsize=8.6,
+        ax.set_xticklabels(["naive", "corrected"], fontsize=8.4)
+        ax.set_title(rot, fontsize=8.2, weight="bold", color=ESCURO, pad=8)
+        ax.set_ylim(0, max(naive, corr) * 1.28)
+        ax.set_ylabel("measured excess", fontsize=8.2)
+        for lado in ("top", "right"):
+            ax.spines[lado].set_visible(False)
+        ax.text(.5, -.32, f"naive is {naive / corr:.2f}x too large",
+                transform=ax.transAxes, ha="center", fontsize=8.4,
                 color=VERM, weight="bold")
     fig.tight_layout()
     fig.savefig(FIG / "fig1_pitfalls.png", dpi=300, bbox_inches="tight")

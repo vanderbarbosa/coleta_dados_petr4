@@ -6,8 +6,9 @@ metadata:
 ---
 
 **Em 09/12/2026 os seis artigos do mestrado estavam escritos**, um por pasta
-em `Artigos/`, cada uma com `ARTIGO.docx`, `PLANO.docx`, `_gerar_artigo.py`,
-`_figuras.py` e `figuras/`.
+em `Artigos/`, cada uma com `ARTIGO_EN.docx`, `ARTIGO_PT.docx`, `PLANO.docx`,
+`_gerar_artigo.py`, `_figuras.py` e `figuras/`. **Não existe mais `ARTIGO.docx`**
+— ver [[artigos-bilingues-en-pt]].
 
 | pasta | veículo | estrato | prazo | notificação | tema |
 |---|---|---|---|---|---|
@@ -31,8 +32,11 @@ fatiado dos temas 1, 2 e 3, que saem todos do mesmo estudo de evento.
 - ICDM: reancorar custa ×3,6 (preço) e ×3,3 (volatilidade); trocar o modelo
   custa ×2,5 e ×1,7. **A reancoragem pesa mais nos dois alvos**, e em todos
   os dez papéis.
-- Armadilhas: piso da razão (×2,3), regra degenerada, composição (×4,4),
-  28,8% de eventos agrupados.
+- Armadilhas: piso da razão ×1,36 e ×1,42; composição ×4,35 (volume) e
+  ×1,14 (volatilidade); regra degenerada em 90,1% dos pregões; 17,8% dos
+  pregões agrupados, que são 34,1% dos documentos. **Estes números foram
+  REMEDIDOS em 09/12/2026** — os anteriores estavam errados, ver
+  [[armadilhas-numeros-medidos]].
 
 **Why:** o usuário pediu todos os temas restantes, uma pasta cada, cada um no
 veículo que melhor combina.

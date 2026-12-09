@@ -1,0 +1,48 @@
+{
+ "armadilha_2_regra_degenerada": {
+  "fonte": [
+   "CVM/dados/cvm_classificado.csv",
+   "CVM/dados/ohlcv_b3.csv"
+  ],
+  "janela_mediana": 60,
+  "n_papel_pregao": 13458,
+  "n_papeis": 56,
+  "pct_contraste_zero": 76.8,
+  "rotulos": {
+   "POSITIVE": 1885,
+   "NEGATIVE": 2354,
+   "NEUTRAL": 16182,
+   "razao_neg_pos": 1.25
+  },
+  "ingenua": {
+   "constancia": 0.901,
+   "classe_prevista": "baixa",
+   "acuracia": 0.5125,
+   "majoritaria": 0.5095
+  },
+  "so_com_tom": {
+   "n": 3124,
+   "pct_das_sessoes": 23.2,
+   "constancia": 0.5736,
+   "acuracia": 0.5176,
+   "majoritaria": 0.5048
+  },
+  "corrigida": {
+   "n": 12338,
+   "constancia": 0.8997,
+   "acuracia": 0.5099,
+   "majoritaria": 0.5084
+  }
+ },
+ "armadilha_4_agrupamento": {
+  "fonte": [
+   "CVM/dados/cvm_comunicados_2018_2026.csv"
+  ],
+  "n_papel_pregao_com_evento": 17987,
+  "n_agrupados": 3195,
+  "pct_sessoes_agrupadas": 17.8,
+  "n_documentos": 22451,
+  "pct_documentos_em_sessao_agrupada": 34.1,
+  "max_documentos_numa_sessao": 16
+ }
+}
