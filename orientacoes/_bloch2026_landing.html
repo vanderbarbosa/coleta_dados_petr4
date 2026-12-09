@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xml:lang="pt-BR">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>
+		Os jesuítas e a Era do Algoritmo. Uma introdução à análise de sentimentos da correspondência colonial ultramarina portuguesa
+							| Estudos Ibero-Americanos
+			</title>
+
+	
+<link rel="icon" href="https://revistaseletronicas.pucrs.br/public/journals/15/favicon_pt_BR.png" />
+<meta name="generator" content="Open Journal Systems 3.3.0.21" />
+<!-- AddThis --><script type="text/javascript" src="//s7.addthis.com/js/300/addthis_widget.js#pubid=ra-5dd6b3fc18a076d2"></script>
+<!-- Bootstrap CSS --><link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css" integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh" crossorigin="anonymous">
+<!-- Bootstrap JS --><script src="https://code.jquery.com/jquery-3.4.1.slim.min.js" integrity="sha384-J6qa4849blE2+poT4WnyKhv5vZF5SrPo0iEjwBvKU7imGFAV0wwj1yYfoRSJoZ+n" crossorigin="anonymous"></script><script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js" integrity="sha384-Q6E9RHvbIyZFJoft+2mJbHaEWldlvI9IOYy5n3zV9zzTtmI3UksdQRVvoxMfooAo" crossorigin="anonymous"></script><script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js" integrity="sha384-wfSDF2E50Y2D1uUdj0O3uMBJnjuUD4Ih7YwaYd1iqfktj0Uod8GCExl3Og8ifwB6" crossorigin="anonymous"></script>
+<link rel="schema.DC" href="http://purl.org/dc/elements/1.1/" />
+<meta name="DC.Creator.PersonalName" content="Agata Błoch"/>
+<meta name="DC.Creator.PersonalName" content="Clodomir Santana"/>
+<meta name="DC.Creator.PersonalName" content="Marcia Amantino"/>
+<meta name="DC.Date.created" scheme="ISO8601" content="2026-04-13"/>
+<meta name="DC.Date.dateSubmitted" scheme="ISO8601" content="2024-05-29"/>
+<meta name="DC.Date.issued" scheme="ISO8601" content="2026-02-06"/>
+<meta name="DC.Date.modified" scheme="ISO8601" content="2026-05-25"/>
+<meta name="DC.Description" xml:lang="en" content="The article examines the impact of digital technologies on the historian’s craft and discusses the opportunities and challenges that these tools bring. The authors focus on analyzing the presence of the Society of Jesus in therecords of the Portuguese Overseas Historical Archives (AHU) between 1642 and 1822 and explore how artificial intelligence (AI) can contribute to the enrichment of historical research. The paper discusses the need for more dialogue between historians and technologies, without neglecting the human role in this process. In particular, it analyzes an algorithm known as “sentiment analysis” as an example of how data quality affects the performance of AI."/>
+<meta name="DC.Description" xml:lang="es" content="El artículo investiga el impacto de las tecnologías digitales en el oficio del historiador, destacando las oportunidades y desafíos que estas herramientas traen consigo. Centrándose en el análisis de la presencia de la Compañía de Jesús en los registros del Archivo Histórico de Ultramar, entre 1642 y 1822, la investigación examina cómo la inteligencia artificial (IA) puede contribuir al enriquecimiento de la investigación histórica. Se destaca, por tanto, la necesidad de un diálogo entre el historiador y las tecnologías, sin descuidar el papel humano en este proceso. El análisis analiza un algoritmo conocido como “análisis de sentimiento” como ejemplo que ilustra cómo la calidad de los datos influye en el rendimiento de la IA."/>
+<meta name="DC.Description" xml:lang="pt" content="O artigo investiga o impacto das tecnologias digitais no ofício do historiador, destacando as oportunidades e os desafios que essas ferramentas trazem consigo. Concentrando-se na análise da presença da Companhia de Jesus nos registros do Arquivo Histórico Ultramarino, entre 1642 e 1822, o texto examina como a inteligência artificial (AI) pode contribuir para o enriquecimento da pesquisa histórica. Destaca-se, assim, a necessidade de um diálogo entre o historiador e as tecnologias, sem negligenciar o papel humano neste processo. A análise discute, de modo especial, um algoritmo conhecido por “análise de sentimentos”, tomando-o como um exemplo que ilustra o quanto a qualidade dos dados influencia o desempenho da AI."/>
+<meta name="DC.Format" scheme="IMT" content="application/pdf"/>
+<meta name="DC.Identifier" content="46315"/>
+<meta name="DC.Identifier.pageNumber" content="e46315 "/>
+<meta name="DC.Identifier.DOI" content="10.15448/1980-864X.2026.1.46315"/>
+<meta name="DC.Identifier.URI" content="https://revistaseletronicas.pucrs.br/iberoamericana/article/view/46315"/>
+<meta name="DC.Language" scheme="ISO639-1" content="pt"/>
+<meta name="DC.Rights" content="Copyright (c) 2026 Agata Błoch, Clodomir Santana, Marcia Amantino"/>
+<meta name="DC.Rights" content="https://creativecommons.org/licenses/by/4.0"/>
+<meta name="DC.Source" content="Estudos Ibero-Americanos"/>
+<meta name="DC.Source.ISSN" content="1980-864X"/>
+<meta name="DC.Source.Issue" content="1"/>
+<meta name="DC.Source.Volume" content="52"/>
+<meta name="DC.Source.URI" content="https://revistaseletronicas.pucrs.br/iberoamericana"/>
+<meta name="DC.Subject" xml:lang="pt" content=" humanidades digitais"/>
+<meta name="DC.Subject" xml:lang="pt" content="análise de sentimentos"/>
+<meta name="DC.Subject" xml:lang="pt" content="História Digital"/>
+<meta name="DC.Subject" xml:lang="pt" content="jesuítas"/>
+<meta name="DC.Subject" xml:lang="pt" content="correspondência"/>
+<meta name="DC.Title" content="Os jesuítas e a Era do Algoritmo. Uma introdução à análise de sentimentos da correspondência colonial ultramarina portuguesa"/>
+<meta name="DC.Title.Alternative" xml:lang="en" content="The Jesuits and the Age of the Algorithm. An Introduction to Sentiment Analysis of Portuguese Overseas Colonial Correspondence"/>
+<meta name="DC.Title.Alternative" xml:lang="es" content="Los jesuitas y la era del algoritmo. Una introducción al análisis de sentimientos de la correspondencia colonial portuguesa de ultramar"/>
+<meta name="DC.Type" content="Text.Serial.Journal"/>
+<meta name="DC.Type.articleType" content="Dossiê: História Digital e História Digital da Educação"/>
+<meta name="gs_meta_revision" content="1.1"/>
+<meta name="citation_journal_title" content="Estudos Ibero-Americanos"/>
+<meta name="citation_journal_abbrev" content="Estud. Ibero-Am. (Online)"/>
+<meta name="citation_issn" content="1980-864X"/> 
+<meta name="citation_author" content="Agata Błoch"/>
+<meta name="citation_author_institution" content="Instituto de História Tadeusz Manteuffel, Academia de Ciências da Polônia, IH-PAN, Varsóvia, Polônia. "/>
+<meta name="citation_author" content="Clodomir Santana"/>
+<meta name="citation_author_institution" content="University of California Davis, USA; Instituto de História Tadeusz Manteuffel, Academia de Ciências da Polônia, IH-PAN, Varsóvia, Polônia."/>
+<meta name="citation_author" content="Marcia Amantino"/>
+<meta name="citation_author_institution" content="Universidade Salgado de Oliveira (Universo) e Universidade do Estado do Rio de Janeiro (UERJ), Rio de Janeiro (RJ), Brasil."/>
+<meta name="citation_title" content="Os jesuítas e a Era do Algoritmo. Uma introdução à análise de sentimentos da correspondência colonial ultramarina portuguesa"/>
+<meta name="citation_language" content="pt"/>
+<meta name="citation_date" content="2026/04/13"/>
+<meta name="citation_volume" content="52"/>
+<meta name="citation_issue" content="1"/>
+<meta name="citation_firstpage" content="e46315"/>
+<meta name="citation_lastpage" content="e46315"/>
+<meta name="citation_doi" content="10.15448/1980-864X.2026.1.46315"/>
+<meta name="citation_abstract_html_url" content="https://revistaseletronicas.pucrs.br/iberoamericana/article/view/46315"/>
+<meta name="citation_keywords" xml:lang="pt" content=" humanidades digitais"/>
+<meta name="citation_keywords" xml:lang="pt" content="análise de sentimentos"/>
+<meta name="citation_keywords" xml:lang="pt" content="História Digital"/>
+<meta name="citation_keywords" xml:lang="pt" content="jesuítas"/>
+<meta name="citation_keywords" xml:lang="pt" content="correspondência"/>
+<meta name="citation_pdf_url" content="https://revistaseletronicas.pucrs.br/iberoamericana/article/download/46315/29495"/>
+<meta name="citation_reference" content="ALDEN, Dauril. The Making of an enterprise: the Society of Jesus in Portugal, its Empire and Beyond 1540–1750. Califórnia: Stanford University Press, 1996."/>
+<meta name="citation_reference" content="ALENCASTRO, Luiz Felipe de. O trato dos viventes: formação do Brasil no Atlântico Sul, séculos XVI e XVII. São Paulo: Companhia das Letras, 2000."/>
+<meta name="citation_reference" content="AMANTINO, Marcia. A construção de um discurso antijesuítico nas devassas religiosas na capitania do Rio de Janeiro: estatutos de verdade. Clio: revista de pesquisa histórica do Programa de Pós-Graduação em História da Universidade Federal de Pernambuco, Recife v. 41, n. 2, jul./dez. 2023. Disponível em: https://periodicos.ufpe.br/revistas/index.php/revistaclio/article/view/260740. Acesso em: 10 mar. 2025."/>
+<meta name="citation_reference" content="AMANTINO, Marcia. Deslocamentos no império português: o caso dos egressos da Companhia de Jesus e a lei de 1767. Tempo, Niterói, v. 29, n. 1, p. 87-105, jan./abr. 2023. Disponível em: https://www.scielo.br/j/tem/a/mpxsckKqJXLt3tS3DrDSvPs/?format=pdf&amp;lang=pt. Acesso em: 10 mar. 2025."/>
+<meta name="citation_reference" content="ASSUNÇÃO, Paulo de. Negócios Jesuíticos: o cotidiano da administração dos bens divinos. São Paulo: Edusp, 2004."/>
+<meta name="citation_reference" content="BARNES, Trevor J. Big data, little history. Dialogues in Human Geography, London, v. 3, n. 3, p. 297-302, 2013."/>
+<meta name="citation_reference" content="BELLOTTO, Heloísa Liberalli. Arquivos permanentes: tratamento documental. Rio de Janeiro: FGV, 2004."/>
+<meta name="citation_reference" content="BERTOLETTI, Esther Caldas; BELLOTTO, Heloísa Liberalli; DIAS, Erika Simone de Almeida Carlos. O Projeto Resgate de Documentação Histórica Barão do Rio Branco: acesso às fontes da História do Brasil existentes no exterior. Clio: revista de pesquisa histórica do Programa de Pós-Graduação em História da Universidade Federal de Pernambuco, Recife, v. 29, n. 1, 2011."/>
+<meta name="citation_reference" content="BETTI, Arianna; VAN DEN BERG, Hein. Towards a Computational History of Ideas: Proceedings of the Third Conference on Digital Humanities in Luxembourg with a Special Focus on Reading Historical Sources in the Digital Age. Luxembourg: Ceur Workshop Proceedings, 2016."/>
+<meta name="citation_reference" content="BŁOCH, Agata; SANTANA, Clodomir; VASQUES FILHO, Demival; BOJANOWSKI, Michał. Cracking the Historical Code. From Unstructured Correspondence Corpora to Computational Analysis. In: RAINES, D. (ed.). Models of Data Extraction and Architecture in Relational Databases of Early Modern Private Political Archives. Venezia: Edizioni Ca' Foscari, 2025. Studi di archivistica, bibliografia, paleografia 8, p. 115-142."/>
+<meta name="citation_reference" content="BŁOCH, Agata; VASQUES FILHO, Demival; BOJANOWSKI, Michał. Networks from archives: Reconstructing networks of official correspondence in the early modern Portuguese empire. Social Networks, Lausanne, v. 69, p. 123-135, 2022."/>
+<meta name="citation_reference" content="BOSCHI, Caio César. Projeto Resgate: história e arquivística (1982–2014). Revista Brasileira de História, São Paulo, v. 38, p. 187-208, 2018."/>
+<meta name="citation_reference" content="BOXER, Charles. O Império Marítimo português, 1415–1825. Lisboa: Ed. 70, 2011."/>
+<meta name="citation_reference" content="BOXER, Charles. Salvador de Sá e a luta pelo Brasil e Angola, 1602–1686. São Paulo: Editora Nacional, 1973."/>
+<meta name="citation_reference" content="BRIGHAM, Maisie Jane; ELKINS, Katherine. Narrative Structures in American History: Using Sentiment Analysis to Identify Trends in Historiography. IPHS 200: Programming Humanity, Ohio, 2024. Paper 80."/>
+<meta name="citation_reference" content="BURRIEZA SÁNCHEZ, Javier. Jesuitas en las Indias: entre la utopía y el conflicto: trabajos y misiones de la Compañía de Jesús en la América Moderna. Valladolid: Universidad de Valladolid, 2007."/>
+<meta name="citation_reference" content="DIAS, Érika S. de Almeida Carlos. Informação e memória: o Projeto Resgate e a administração do Brasil colonial no século XVIII. IRIS-Revista de Informação, Memória e Tecnologia, Recife, v. 1, n. 1, p. 43-66, jul./dez. 2012."/>
+<meta name="citation_reference" content="EISENBERG, José. As Missões Jesuíticas e o pensamento Político Moderno. Belo Horizonte: Ed. UFMG, 2000."/>
+<meta name="citation_reference" content="ELO, Kimmo. Utilizing historical network analysis on meta-data to model East German foreign intelligence cycle in the Baltic Sea Region 1975–89. The Power of Networks. Routledge, London, p. 153-171, 2020."/>
+<meta name="citation_reference" content="ELWERT, Frederik. Social and semantic network analysis in the study of religions. In: KERSCHBAUMER, F. et al. The Power of Networks. London: Routledge, 2020. p. 172-186."/>
+<meta name="citation_reference" content="FIELDS, Sam; COLE, Camille Lyans; OEI, Catherine; CHEN, Annie T. Using named entity recognition and network analysis to distinguish personal networks from the social milieu in nineteenth-century Ottoman-Iraqi personal diaries. Digital Scholarship in the Humanities, Oxford University Press, v. 38, p. 66-86, 2022."/>
+<meta name="citation_reference" content="FRANCO, José Eduardo. O mito dos jesuítas: em Portugal, no Brasil e no Oriente, séculos XVI a XX. Lisboa: Gradiva, 2006. v. 1: Das origens ao marquês de Pombal."/>
+<meta name="citation_reference" content="GOLIN, Tau. A Guerra Guaranítica (1750–1756). Porto Alegre: Ed. da Universidade; Passo Fundo: UPF Editora, 1998."/>
+<meta name="citation_reference" content="GRUZINSKI, Serge. As quatro partes do mundo: história de uma mundialização. Belo Horizonte: EdUFMG, 2014."/>
+<meta name="citation_reference" content="HAGHIGHI, Sepand; JASEMI, Masoomeh; HESSABI, Shaahin; ZOLANVARI, Alireza. PyCM: Multiclass confusion matrix library in Python. Journal of Open Source Software, Chicago, v. 3, n. 25, 2018."/>
+<meta name="citation_reference" content="HESPANHA, Manuel. Caleidoscópio do Antigo Regime. São Paulo: Alameda, 2012."/>
+<meta name="citation_reference" content="LAUBICHLER, Manfred D.; MAIENSCHEIN, Jane; RENN, Jürgen. Computational Perspectives in the History of Science: To the Memory of Peter Damerow. Isis, Maryland, v. 104, n. 1, p. 119-130, 2013."/>
+<meta name="citation_reference" content="LEITE, Serafim. História da Companhia de Jesus no Brasil. Petrópolis: Vozes, 2004."/>
+<meta name="citation_reference" content="LIMA, Maria da Vitória Barbosa; ROCHA, Solange Pereira da; CAMPBELL, Courtney J.; ALVES, Solange Mouzinho; LIMA, Lesleyanne Rodrigues de. Acervos Digitais em Sociedades Escravistas: a perspectiva de estudo da família de escravizados na Paraíba do Norte, América Portuguesa, século XVIII. In: VASQUES FILHO, Demival et al. Memórias Digitais. Democratizando informações, histórias e tecnologias. São José do Rio Preto: HN, 2024. p. 31-52."/>
+<meta name="citation_reference" content="MARINO, Ian Kisil; GAJANIGO, Paulo Rodrigues; DE SOUZA, Rogério Ferreira; NICODEMO, Thiago Lima. Como contar a história da Covid-19? Reflexões a partir dos arquivos digitais no Brasil. Esboços: Histórias em Contextos Globais, Florianópolis, v. 28, n. 48, p. 558-583, 2021."/>
+<meta name="citation_reference" content="MERTEL, Adam; ZBÍRAL, David; STACHOŇ, Zdeněk; HOŘÍNKOVÁ, Hana. Historical geocoding assistant. SoftwareX, [s. l.], v. 14, p. 100682, 2021."/>
+<meta name="citation_reference" content="MONARD, Maria Carolina; BARANAUSKAS, José Augusto. Conceitos sobre aprendizado de máquina. Sistemas inteligentes-Fundamentos e aplicações, Barueri, v. 1, n. 1, p. 39-56, 2003."/>
+<meta name="citation_reference" content="MONTEIRO, John Manuel. Negros da terra: índios e bandeirantes nas origens de São Paulo. São Paulo: Companhia das Letras, 1994."/>
+<meta name="citation_reference" content="PÉREZ, Juan Manuel et al. Pysentimiento: a python toolkit for opinion mining and social NLP tasks. arXiv, [s. l.], n. 26, p. 1-13, 2021."/>
+<meta name="citation_reference" content="PETZ, Cindarella; PFEFFER, Juergen. Configuration to conviction: Network structures of political judiciary in the Austrian Corporate State. Social Networks, [s. l.], v. 66, p. 185-201, 2021."/>
+<meta name="citation_reference" content="PIOTROWSKI, Michael; FAFINSKI, Mateusz. Nothing New Under the Sun? Computational Humanities and the Methodology of History. Computational Humanities Research, Amsterdan, v. 2723, p. 171-181, 2020. Disponível em: https://ceur-ws.org/Vol-2723/short16.pdf. Acesso em: 10 mar. 2025."/>
+<meta name="citation_reference" content="SANTOS, Lucas L.; BIANCHI, Reinaldo A. C.; COSTA, Anna H. R. FinBERT-PT-BR: Análise de Sentimentos de Textos em português do Mercado Financeiro. In: Brazilian Workshop on Artificial Intelligence in Finance (BWAIF), João Pessoa. Anais [...]. Porto Alegre: Sociedade Brasileira de Computação, 2023. p. 144-155."/>
+<meta name="citation_reference" content="SCHMIDT, Benjamin M. Digital Humanists Need to Understand Algorithms? Debates in the Digital Humanities. Minnessota: University of Minnesota Press, 2016. p. 546-555."/>
+<meta name="citation_reference" content="SONG, Zhiwen; XIA, Jianhong (Cecilia). Spatial and Temporal Sentiment Analysis of Twitter Data. In: CAPINERI, Cristina; HAKLAY, Muki; HUANG, Haosheng; ANTONIOU, Vyron; KETTUNEN, Juhani; OSTERMANN, Frank; PURVES, Ross (ed.). European Handbook of Crowdsourced Geographic Information. London: Ubiquity Press, 2016. p. 205-222."/>
+<meta name="citation_reference" content="SOROKA, Stuart; YOUNG, Lori; BALMAS, Meital. Bad News or Mad News? Sentiment Scoring of Negativity, Fear, and Anger in News Content. The Annals of the American Academy of Political and Social Science, London, v. 659, p. 108-121, 2015."/>
+<meta name="citation_reference" content="SOUZA, Evergton Sales. Igreja e Estado no período pombalino. In: FALCON, Francisco; RODRIGUES, Cláudia. A “Época pombalina” no mundo luso-brasileiro. Rio de Janeiro: FGV/Faperj, 2015, p.277-306."/>
+<meta name="citation_reference" content="SUPPLE, Barry. Preserving the past: creating the Endangered Archives Programme. From Dust to Digital: Ten Years of the Endangered Archives Programme. Cambridge: Open Book Publishers, 2015. p. XXXIX–XLI."/>
+<meta name="citation_reference" content="SVENSSON, Patrik. Big Digital Humanities: Imagining a Meeting Place for the Humanities and the Digital. Michigan: University of Michigan Press, 2016. p. 1-35. Disponível em: https://doi.org/10.2307/j.ctv65sx0t. Acesso em: 29 mar. 2024."/>
+<meta name="citation_reference" content="SZADY, Bogumił. Spatio-temporal databases as a research tool in historical geography. Geographia Polonica, Warsaw, v. 89, n. 3, p. 359-370, 2016."/>
+<meta name="citation_reference" content="TAVARES, Célia Cristina da Silva. Entre a cruz e a espada: jesuítas e a América portuguesa. 1985. Dissertação (Mestrado em História) — Universidade Federal Fluminense, Niterói, 1985."/>
+<meta name="citation_reference" content="TORGERSON, Jesse W. Historical practice in the era of digital history. History and Theory, Connecticut, v. 61, n. 4, p. 37-63, 2022."/>
+<meta name="citation_reference" content="VAN KLEY, Dale K. Jansenism and the international suppression of the Jesuits. In: BROWN, Stewart; TACKETT, Timothy. The Cambridge History of Christianity: Enlightenment, Reawakening and Revolution, 1660–1815. Cambridge: University Press, 2008. p. 302-328."/>
+<meta name="citation_reference" content="VASQUES FILHO, Demival; BŁOCH, Agata; CARDOSO, Juciene Ricarte; NARA JÚNIOR, João Carlos. Memórias Digitais. Democratizando informações, histórias e tecnologias. São José do Rio Preto: HN, 2024."/>
+<meta name="citation_reference" content="VOGEL, Cristine. Guerra aos jesuítas: a propaganda antijesuítica do marquês de Pombal em Portugal e na Europa. Lisboa: Círculo de Leitores, 2017."/>
+<meta name="citation_reference" content="WITTEK, Peter; RAVENEK, Walter. Supporting the Exploration of a Corpus of 17th-Century Scholarly Correspondences by Topic Modeling. SDH Supporting Digital Humanities: Answering the unaskable. Copenhagen: University of Copenhagen, 2011."/>
+<meta name="citation_reference" content="YE, Michelle Jia. A history from below: Translators in the publication network of four magazines issued by the China Book Company, 1913–1923. Translation Studies, London, v. 15, n. 1, p. 37-53, 2022."/>
+<meta name="citation_reference" content="ZBÍRAL, David; SHAW, Robert L. J. Hearing Voices: Reapproaching Medieval Inquisition Records. Religions, Brno, v. 13, n. 12, p. 1-25, 2022."/>
+<link rel="alternate" type="application/atom+xml" href="https://revistaseletronicas.pucrs.br/iberoamericana/gateway/plugin/WebFeedGatewayPlugin/atom">
+<link rel="alternate" type="application/rdf+xml" href="https://revistaseletronicas.pucrs.br/iberoamericana/gateway/plugin/WebFeedGatewayPlugin/rss">
+<link rel="alternate" type="application/rss+xml" href="https://revistaseletronicas.pucrs.br/iberoamericana/gateway/plugin/WebFeedGatewayPlugin/rss2">
+	<link rel="stylesheet" href="https://revistaseletronicas.pucrs.br/iberoamericana/$$$call$$$/page/page/css?name=stylesheet" type="text/css" /><link rel="stylesheet" href="https://revistaseletronicas.pucrs.br/iberoamericana/$$$call$$$/page/page/css?name=font" type="text/css" /><link rel="stylesheet" href="https://revistaseletronicas.pucrs.br/lib/pkp/styles/fontawesome/fontawesome.css?v=3.3.0.21" type="text/css" /><link rel="stylesheet" href="https://revistaseletronicas.pucrs.br/plugins/generic/doiInSummary/styles/doi.css?v=3.3.0.21" type="text/css" /><link rel="stylesheet" href="https://revistaseletronicas.pucrs.br/public/journals/15/styleSheet.css?d=2024-08-14+11%3A42%3A35" type="text/css" /><link rel="stylesheet" href="https://revistaseletronicas.pucrs.br/public/site/styleSheet.css?v=3.3.0.21" type="text/css" />
+</head>
+<body class="pkp_page_article pkp_op_view" dir="ltr">
+
+	<div class="pkp_structure_page">
+
+				<header class="pkp_structure_head" id="headerNavigationContainer" role="banner">
+						
+ <nav class="cmp_skip_to_content" aria-label="Ir para os links de conteúdo">
+	<a href="#pkp_content_main">Ir para o conteúdo principal</a>
+	<a href="#siteNav">Ir para o menu de navegação principal</a>
+		<a href="#pkp_content_footer">Ir para o rodapé</a>
+</nav>
+
+			<div class="pkp_head_wrapper">
+
+				<div class="pkp_site_name_wrapper">
+					<button class="pkp_site_nav_toggle">
+						<span>Open Menu</span>
+					</button>
+										<div class="pkp_site_name">
+																<a href="						https://revistaseletronicas.pucrs.br/iberoamericana/index
+					" class="is_text">Estudos Ibero-Americanos</a>
+										</div>
+				</div>
+
+				
+				<nav class="pkp_site_nav_menu" aria-label="Navegação no Site">
+					<a id="siteNav"></a>
+					<div class="pkp_navigation_primary_row">
+						<div class="pkp_navigation_primary_wrapper">
+																				<ul id="navigationPrimary" class="pkp_navigation_primary pkp_nav_list">
+								<li class="">
+				<a href="https://revistaseletronicas.pucrs.br/iberoamericana/issue/current">
+					Atual
+				</a>
+							</li>
+								<li class="">
+				<a href="https://revistaseletronicas.pucrs.br/iberoamericana/issue/archive">
+					Arquivos
+				</a>
+							</li>
+								<li class="">
+				<a href="https://revistaseletronicas.pucrs.br/iberoamericana/announcement">
+					Notícias
+				</a>
+							</li>
+								<li class="">
+				<a href="https://revistaseletronicas.pucrs.br/iberoamericana/about">
+					Sobre
+				</a>
+									<ul>
+																					<li class="">
+									<a href="https://revistaseletronicas.pucrs.br/iberoamericana/about">
+										Sobre a Revista
+									</a>
+								</li>
+																												<li class="">
+									<a href="https://revistaseletronicas.pucrs.br/iberoamericana/about/submissions">
+										Submissões
+									</a>
+								</li>
+																												<li class="">
+									<a href="https://revistaseletronicas.pucrs.br/iberoamericana/about/editorialTeam">
+										Equipe Editorial
+									</a>
+								</li>
+																												<li class="">
+									<a href="https://revistaseletronicas.pucrs.br/iberoamericana/about/privacy">
+										Declaração de Privacidade
+									</a>
+								</li>
+																												<li class="">
+									<a href="https://revistaseletronicas.pucrs.br/iberoamericana/about/contact">
+										Contato
+									</a>
+								</li>
+																		</ul>
+							</li>
+			</ul>
+
+				
+
+																						<div class="pkp_navigation_search_wrapper">
+									<a href="https://revistaseletronicas.pucrs.br/iberoamericana/search" class="pkp_search pkp_search_desktop">
+										<span class="fa fa-search" aria-hidden="true"></span>
+										Buscar
+									</a>
+								</div>
+													</div>
+					</div>
+					<div class="pkp_navigation_user_wrapper" id="navigationUserWrapper">
+							<ul id="navigationUser" class="pkp_navigation_user pkp_nav_list">
+								<li class="profile">
+				<a href="https://revistaseletronicas.pucrs.br/iberoamericana/user/register">
+					Cadastro
+				</a>
+							</li>
+								<li class="profile">
+				<a href="https://revistaseletronicas.pucrs.br/iberoamericana/login">
+					Acesso
+				</a>
+							</li>
+										</ul>
+
+					</div>
+				</nav>
+			</div><!-- .pkp_head_wrapper -->
+		</header><!-- .pkp_structure_head -->
+
+						<div class="pkp_structure_content has_sidebar">
+			<div class="pkp_structure_main" role="main">
+				<a id="pkp_content_main"></a>
+
+<div class="page page_article">
+			<nav class="cmp_breadcrumbs" role="navigation" aria-label="Você está aqui:">
+	<ol>
+		<li>
+			<a href="https://revistaseletronicas.pucrs.br/iberoamericana/index">
+				Início
+			</a>
+			<span class="separator">/</span>
+		</li>
+		<li>
+			<a href="https://revistaseletronicas.pucrs.br/iberoamericana/issue/archive">
+				Arquivos
+			</a>
+			<span class="separator">/</span>
+		</li>
+					<li>
+				<a href="https://revistaseletronicas.pucrs.br/iberoamericana/issue/view/1590">
+					v. 52 n. 1 (2026): Fronteiras movediças: circulações, intercâmbios e mobilidades na Ibero-América contemporânea (séculos XX e XXI)
+				</a>
+				<span class="separator">/</span>
+			</li>
+				<li class="current" aria-current="page">
+			<span aria-current="page">
+									Dossiê: História Digital e História Digital da Educação
+							</span>
+		</li>
+	</ol>
+</nav>
+	
+		  	 <article class="obj_article_details">
+
+		
+	<h1 class="page_title">
+		Os jesuítas e a Era do Algoritmo. Uma introdução à análise de sentimentos da correspondência colonial ultramarina portuguesa
+	</h1>
+
+	
+	<div class="row">
+		<div class="main_entry">
+
+							<section class="item authors">
+					<h2 class="pkp_screen_reader">Autores</h2>
+					<ul class="authors">
+											<li>
+							<span class="name">
+								Agata Błoch
+							</span>
+															<span class="affiliation">
+									Instituto de História Tadeusz Manteuffel, Academia de Ciências da Polônia, IH-PAN, Varsóvia, Polônia. 
+																	</span>
+																						<span class="orcid">
+																		<a href="https://orcid.org/0000-0002-2070-2750" target="_blank">
+										https://orcid.org/0000-0002-2070-2750
+									</a>
+								</span>
+													</li>
+											<li>
+							<span class="name">
+								Clodomir Santana
+							</span>
+															<span class="affiliation">
+									University of California Davis, USA; Instituto de História Tadeusz Manteuffel, Academia de Ciências da Polônia, IH-PAN, Varsóvia, Polônia.
+																	</span>
+																						<span class="orcid">
+																		<a href="https://orcid.org/0000-0001-7869-7184" target="_blank">
+										https://orcid.org/0000-0001-7869-7184
+									</a>
+								</span>
+													</li>
+											<li>
+							<span class="name">
+								Marcia Amantino
+							</span>
+															<span class="affiliation">
+									Universidade Salgado de Oliveira (Universo) e Universidade do Estado do Rio de Janeiro (UERJ), Rio de Janeiro (RJ), Brasil.
+																	</span>
+																						<span class="orcid">
+																		<a href="https://orcid.org/0000-0003-3229-9142" target="_blank">
+										https://orcid.org/0000-0003-3229-9142
+									</a>
+								</span>
+													</li>
+										</ul>
+				</section>
+			
+																												<section class="item doi">
+						<h2 class="label">
+														DOI:
+						</h2>
+						<span class="value">
+							<a href="https://doi.org/10.15448/1980-864X.2026.1.46315">
+								https://doi.org/10.15448/1980-864X.2026.1.46315
+							</a>
+						</span>
+					</section>
+							
+									<section class="item keywords">
+				<h2 class="label">
+										Palavras-chave:
+				</h2>
+				<span class="value">
+											 humanidades digitais, 											análise de sentimentos, 											História Digital, 											jesuítas, 											correspondência									</span>
+			</section>
+			
+										<section class="item abstract">
+					<h2 class="label">Resumo</h2>
+					<p>O artigo investiga o impacto das tecnologias digitais no ofício do historiador, destacando as oportunidades e os desafios que essas ferramentas trazem consigo. Concentrando-se na análise da presença da Companhia de Jesus nos registros do Arquivo Histórico Ultramarino, entre 1642 e 1822, o texto examina como a inteligência artificial (AI) pode contribuir para o enriquecimento da pesquisa histórica. Destaca-se, assim, a necessidade de um diálogo entre o historiador e as tecnologias, sem negligenciar o papel humano neste processo. A análise discute, de modo especial, um algoritmo conhecido por “análise de sentimentos”, tomando-o como um exemplo que ilustra o quanto a qualidade dos dados influencia o desempenho da AI.</p>
+				</section>
+			
+			<div class="item downloads_chart">
+	<h3 class="label">
+		Downloads
+	</h3>
+	<div class="value">
+		<canvas class="usageStatsGraph" data-object-type="Submission" data-object-id="46315"></canvas>
+		<div class="usageStatsUnavailable" data-object-type="Submission" data-object-id="46315">
+			Não há dados estatísticos.
+		</div>
+	</div>
+</div>
+
+
+																																																																<section class="item author_bios">
+					<h2 class="label">
+													Biografia do Autor
+											</h2>
+																		<section class="sub_item">
+								<h3 class="label">
+																																							Agata Błoch, <span class="affiliation">Instituto de História Tadeusz Manteuffel, Academia de Ciências da Polônia, IH-PAN, Varsóvia, Polônia. </span>
+																	</h3>
+								<div class="value">
+									<p>Doutora em História pelo Instituto de História Tadeusz Manteuffel, Academia de Ciências da Polônia, onde coordena o projeto “Imperial commoners of Brazil and West Africa (1640-1822): global history from a correspondence network perspective”, financiado pelo Centro Nacional de Ciência da Polônia. Integra a equipe de pesquisadores do projeto MAPE (Mapping the Atlantic Portuguese Empire).</p>
+								</div>
+							</section>
+																								<section class="sub_item">
+								<h3 class="label">
+																																							Clodomir Santana, <span class="affiliation">University of California Davis, USA; Instituto de História Tadeusz Manteuffel, Academia de Ciências da Polônia, IH-PAN, Varsóvia, Polônia.</span>
+																	</h3>
+								<div class="value">
+									<p>Doutor em ciência da computação pela Universidade de Exeter, no Reino Unido. Colaborador externo do Instituto de História Tadeusz Manteuffel, Academia de Ciências da Polônia, onde desenvolve pesquisa em aplicações de técnicas de inteligência computacional na análise de correspondências oficiais que abrangem quase dois séculos da história do Império português do Atlântico. Integra a equipe de pesquisadores do projeto MAPE (Mapping the Atlantic Portuguese Empire). Atua também como pesquisador pós-doutoral no Instituto de Insuficiência Cardíaca da Universidade da Califórnia, Davis (UC Davis), onde desenvolve modelos de aprendizado de máquina aplicados à medicina cardiovascular. Os seus interesses de pesquisa incluem história digital, ciência das redes, inteligência artificial e processamento de linguagem natural.</p>
+								</div>
+							</section>
+																								<section class="sub_item">
+								<h3 class="label">
+																																							Marcia Amantino, <span class="affiliation">Universidade Salgado de Oliveira (Universo) e Universidade do Estado do Rio de Janeiro (UERJ), Rio de Janeiro (RJ), Brasil.</span>
+																	</h3>
+								<div class="value">
+									<p>Doutora em História Social pela Universidade Federal do Rio de Janeiro. Professora do PPGH em História da Universidade Salgado de Oliveira e professora adjunta do Departamento de História da UERJ. Pesquisa a economia e a inserção social da Companhia de Jesus na capitania do Rio de Janeiro e a escravidão de negros e de indígenas. Lidera o Grupo de Pesquisa CNPq “Historicidade dos Corpos nas Sociedades Americanas”. Integra a equipe de pesquisadores do projeto MAPE (Mapping the Atlantic Portuguese Empire).</p>
+								</div>
+							</section>
+															</section>
+			
+										<section class="item references">
+					<h2 class="label">
+						Referências
+					</h2>
+					<div class="value">
+																					<p>ALDEN, Dauril. The Making of an enterprise: the Society of Jesus in Portugal, its Empire and Beyond 1540–1750. Califórnia: Stanford University Press, 1996.  
+DOI: <a href="https://doi.org/10.1515/9781503615441">https://doi.org/10.1515/9781503615441</a>
+</p>
+															<p>ALENCASTRO, Luiz Felipe de. O trato dos viventes: formação do Brasil no Atlântico Sul, séculos XVI e XVII. São Paulo: Companhia das Letras, 2000. </p>
+															<p>AMANTINO, Marcia. A construção de um discurso antijesuítico nas devassas religiosas na capitania do Rio de Janeiro: estatutos de verdade. Clio: revista de pesquisa histórica do Programa de Pós-Graduação em História da Universidade Federal de Pernambuco, Recife v. 41, n. 2, jul./dez. 2023. Disponível em: <a href="https://periodicos.ufpe.br/revistas/index.php/revistaclio/article/view/260740">https://periodicos.ufpe.br/revistas/index.php/revistaclio/article/view/260740</a>. Acesso em: 10 mar. 2025.  
+DOI: <a href="https://doi.org/10.22264/clio.issn2525-5649.2023.41.2.12">https://doi.org/10.22264/clio.issn2525-5649.2023.41.2.12</a>
+</p>
+															<p>AMANTINO, Marcia. Deslocamentos no império português: o caso dos egressos da Companhia de Jesus e a lei de 1767. Tempo, Niterói, v. 29, n. 1, p. 87-105, jan./abr. 2023. Disponível em: <a href="https://www.scielo.br/j/tem/a/mpxsckKqJXLt3tS3DrDSvPs/?format=pdf&amp;lang=pt">https://www.scielo.br/j/tem/a/mpxsckKqJXLt3tS3DrDSvPs/?format=pdf&amp;lang=pt</a>. Acesso em: 10 mar. 2025.  
+DOI: <a href="https://doi.org/10.1590/tem-1980-542x2023v290109">https://doi.org/10.1590/tem-1980-542x2023v290109</a>
+</p>
+															<p>ASSUNÇÃO, Paulo de. Negócios Jesuíticos: o cotidiano da administração dos bens divinos. São Paulo: Edusp, 2004. </p>
+															<p>BARNES, Trevor J. Big data, little history. Dialogues in Human Geography, London, v. 3, n. 3, p. 297-302, 2013.  
+DOI: <a href="https://doi.org/10.1177/2043820613514323">https://doi.org/10.1177/2043820613514323</a>
+</p>
+															<p>BELLOTTO, Heloísa Liberalli. Arquivos permanentes: tratamento documental. Rio de Janeiro: FGV, 2004. </p>
+															<p>BERTOLETTI, Esther Caldas; BELLOTTO, Heloísa Liberalli; DIAS, Erika Simone de Almeida Carlos. O Projeto Resgate de Documentação Histórica Barão do Rio Branco: acesso às fontes da História do Brasil existentes no exterior. Clio: revista de pesquisa histórica do Programa de Pós-Graduação em História da Universidade Federal de Pernambuco, Recife, v. 29, n. 1, 2011. </p>
+															<p>BETTI, Arianna; VAN DEN BERG, Hein. Towards a Computational History of Ideas: Proceedings of the Third Conference on Digital Humanities in Luxembourg with a Special Focus on Reading Historical Sources in the Digital Age. Luxembourg: Ceur Workshop Proceedings, 2016. </p>
+															<p>BŁOCH, Agata; SANTANA, Clodomir; VASQUES FILHO, Demival; BOJANOWSKI, Michał. Cracking the Historical Code. From Unstructured Correspondence Corpora to Computational Analysis. In: RAINES, D. (ed.). Models of Data Extraction and Architecture in Relational Databases of Early Modern Private Political Archives. Venezia: Edizioni Ca' Foscari, 2025. Studi di archivistica, bibliografia, paleografia 8, p. 115-142.  
+DOI: <a href="https://doi.org/10.30687/978-88-6969-919-1/006">https://doi.org/10.30687/978-88-6969-919-1/006</a>
+</p>
+															<p>BŁOCH, Agata; VASQUES FILHO, Demival; BOJANOWSKI, Michał. Networks from archives: Reconstructing networks of official correspondence in the early modern Portuguese empire. Social Networks, Lausanne, v. 69, p. 123-135, 2022.  
+DOI: <a href="https://doi.org/10.1016/j.socnet.2020.08.008">https://doi.org/10.1016/j.socnet.2020.08.008</a>
+</p>
+															<p>BOSCHI, Caio César. Projeto Resgate: história e arquivística (1982–2014). Revista Brasileira de História, São Paulo, v. 38, p. 187-208, 2018.  
+DOI: <a href="https://doi.org/10.1590/1806-93472018v38n78-09">https://doi.org/10.1590/1806-93472018v38n78-09</a>
+</p>
+															<p>BOXER, Charles. O Império Marítimo português, 1415–1825. Lisboa: Ed. 70, 2011. </p>
+															<p>BOXER, Charles. Salvador de Sá e a luta pelo Brasil e Angola, 1602–1686. São Paulo: Editora Nacional, 1973. </p>
+															<p>BRIGHAM, Maisie Jane; ELKINS, Katherine. Narrative Structures in American History: Using Sentiment Analysis to Identify Trends in Historiography. IPHS 200: Programming Humanity, Ohio, 2024. Paper 80. </p>
+															<p>BURRIEZA SÁNCHEZ, Javier. Jesuitas en las Indias: entre la utopía y el conflicto: trabajos y misiones de la Compañía de Jesús en la América Moderna. Valladolid: Universidad de Valladolid, 2007. </p>
+															<p>DIAS, Érika S. de Almeida Carlos. Informação e memória: o Projeto Resgate e a administração do Brasil colonial no século XVIII. IRIS-Revista de Informação, Memória e Tecnologia, Recife, v. 1, n. 1, p. 43-66, jul./dez. 2012. </p>
+															<p>EISENBERG, José. As Missões Jesuíticas e o pensamento Político Moderno. Belo Horizonte: Ed. UFMG, 2000. </p>
+															<p>ELO, Kimmo. Utilizing historical network analysis on meta-data to model East German foreign intelligence cycle in the Baltic Sea Region 1975–89. The Power of Networks. Routledge, London, p. 153-171, 2020. </p>
+															<p>ELWERT, Frederik. Social and semantic network analysis in the study of religions. In: KERSCHBAUMER, F. et al. The Power of Networks. London: Routledge, 2020. p. 172-186. </p>
+															<p>FIELDS, Sam; COLE, Camille Lyans; OEI, Catherine; CHEN, Annie T. Using named entity recognition and network analysis to distinguish personal networks from the social milieu in nineteenth-century Ottoman-Iraqi personal diaries. Digital Scholarship in the Humanities, Oxford University Press, v. 38, p. 66-86, 2022.  
+DOI: <a href="https://doi.org/10.1093/llc/fqac047">https://doi.org/10.1093/llc/fqac047</a>
+</p>
+															<p>FRANCO, José Eduardo. O mito dos jesuítas: em Portugal, no Brasil e no Oriente, séculos XVI a XX. Lisboa: Gradiva, 2006. v. 1: Das origens ao marquês de Pombal. </p>
+															<p>GOLIN, Tau. A Guerra Guaranítica (1750–1756). Porto Alegre: Ed. da Universidade; Passo Fundo: UPF Editora, 1998. </p>
+															<p>GRUZINSKI, Serge. As quatro partes do mundo: história de uma mundialização. Belo Horizonte: EdUFMG, 2014. </p>
+															<p>HAGHIGHI, Sepand; JASEMI, Masoomeh; HESSABI, Shaahin; ZOLANVARI, Alireza. PyCM: Multiclass confusion matrix library in Python. Journal of Open Source Software, Chicago, v. 3, n. 25, 2018.  
+DOI: <a href="https://doi.org/10.21105/joss.00729">https://doi.org/10.21105/joss.00729</a>
+</p>
+															<p>HESPANHA, Manuel. Caleidoscópio do Antigo Regime. São Paulo: Alameda, 2012. </p>
+															<p>LAUBICHLER, Manfred D.; MAIENSCHEIN, Jane; RENN, Jürgen. Computational Perspectives in the History of Science: To the Memory of Peter Damerow. Isis, Maryland, v. 104, n. 1, p. 119-130, 2013.  
+DOI: <a href="https://doi.org/10.1086/669891">https://doi.org/10.1086/669891</a>
+</p>
+															<p>LEITE, Serafim. História da Companhia de Jesus no Brasil. Petrópolis: Vozes, 2004. </p>
+															<p>LIMA, Maria da Vitória Barbosa; ROCHA, Solange Pereira da; CAMPBELL, Courtney J.; ALVES, Solange Mouzinho; LIMA, Lesleyanne Rodrigues de. Acervos Digitais em Sociedades Escravistas: a perspectiva de estudo da família de escravizados na Paraíba do Norte, América Portuguesa, século XVIII. In: VASQUES FILHO, Demival et al. Memórias Digitais. Democratizando informações, histórias e tecnologias. São José do Rio Preto: HN, 2024. p. 31-52.  
+DOI: <a href="https://doi.org/10.55386/hnbk.978-65-86731-39-2_001">https://doi.org/10.55386/hnbk.978-65-86731-39-2_001</a>
+</p>
+															<p>MARINO, Ian Kisil; GAJANIGO, Paulo Rodrigues; DE SOUZA, Rogério Ferreira; NICODEMO, Thiago Lima. Como contar a história da Covid-19? Reflexões a partir dos arquivos digitais no Brasil. Esboços: Histórias em Contextos Globais, Florianópolis, v. 28, n. 48, p. 558-583, 2021.  
+DOI: <a href="https://doi.org/10.5007/2175-7976.2021.e80966">https://doi.org/10.5007/2175-7976.2021.e80966</a>
+</p>
+															<p>MERTEL, Adam; ZBÍRAL, David; STACHOŇ, Zdeněk; HOŘÍNKOVÁ, Hana. Historical geocoding assistant. SoftwareX, [s. l.], v. 14, p. 100682, 2021.  
+DOI: <a href="https://doi.org/10.1016/j.softx.2021.100682">https://doi.org/10.1016/j.softx.2021.100682</a>
+</p>
+															<p>MONARD, Maria Carolina; BARANAUSKAS, José Augusto. Conceitos sobre aprendizado de máquina. Sistemas inteligentes-Fundamentos e aplicações, Barueri, v. 1, n. 1, p. 39-56, 2003. </p>
+															<p>MONTEIRO, John Manuel. Negros da terra: índios e bandeirantes nas origens de São Paulo. São Paulo: Companhia das Letras, 1994. </p>
+															<p>PÉREZ, Juan Manuel et al. Pysentimiento: a python toolkit for opinion mining and social NLP tasks. arXiv, [s. l.], n. 26, p. 1-13, 2021. </p>
+															<p>PETZ, Cindarella; PFEFFER, Juergen. Configuration to conviction: Network structures of political judiciary in the Austrian Corporate State. Social Networks, [s. l.], v. 66, p. 185-201, 2021.  
+DOI: <a href="https://doi.org/10.1016/j.socnet.2021.03.001">https://doi.org/10.1016/j.socnet.2021.03.001</a>
+</p>
+															<p>PIOTROWSKI, Michael; FAFINSKI, Mateusz. Nothing New Under the Sun? Computational Humanities and the Methodology of History. Computational Humanities Research, Amsterdan, v. 2723, p. 171-181, 2020. Disponível em: <a href="https://ceur-ws.org/Vol-2723/short16.pdf">https://ceur-ws.org/Vol-2723/short16.pdf</a>. Acesso em: 10 mar. 2025. </p>
+															<p>SANTOS, Lucas L.; BIANCHI, Reinaldo A. C.; COSTA, Anna H. R. FinBERT-PT-BR: Análise de Sentimentos de Textos em português do Mercado Financeiro. In: Brazilian Workshop on Artificial Intelligence in Finance (BWAIF), João Pessoa. Anais [...]. Porto Alegre: Sociedade Brasileira de Computação, 2023. p. 144-155.  
+DOI: <a href="https://doi.org/10.5753/bwaif.2023.231151">https://doi.org/10.5753/bwaif.2023.231151</a>
+</p>
+															<p>SCHMIDT, Benjamin M. Digital Humanists Need to Understand Algorithms? Debates in the Digital Humanities. Minnessota: University of Minnesota Press, 2016. p. 546-555.  
+DOI: <a href="https://doi.org/10.5749/j.ctt1cn6thb.51">https://doi.org/10.5749/j.ctt1cn6thb.51</a>
+</p>
+															<p>SONG, Zhiwen; XIA, Jianhong (Cecilia). Spatial and Temporal Sentiment Analysis of Twitter Data. In: CAPINERI, Cristina; HAKLAY, Muki; HUANG, Haosheng; ANTONIOU, Vyron; KETTUNEN, Juhani; OSTERMANN, Frank; PURVES, Ross (ed.). European Handbook of Crowdsourced Geographic Information. London: Ubiquity Press, 2016. p. 205-222. </p>
+															<p>SOROKA, Stuart; YOUNG, Lori; BALMAS, Meital. Bad News or Mad News? Sentiment Scoring of Negativity, Fear, and Anger in News Content. The Annals of the American Academy of Political and Social Science, London, v. 659, p. 108-121, 2015.  
+DOI: <a href="https://doi.org/10.1177/0002716215569217">https://doi.org/10.1177/0002716215569217</a>
+</p>
+															<p>SOUZA, Evergton Sales. Igreja e Estado no período pombalino. In: FALCON, Francisco; RODRIGUES, Cláudia. A “Época pombalina” no mundo luso-brasileiro. Rio de Janeiro: FGV/Faperj, 2015, p.277-306. </p>
+															<p>SUPPLE, Barry. Preserving the past: creating the Endangered Archives Programme. From Dust to Digital: Ten Years of the Endangered Archives Programme. Cambridge: Open Book Publishers, 2015. p. XXXIX–XLI.  
+DOI: <a href="https://doi.org/10.11647/OBP.0052.21">https://doi.org/10.11647/OBP.0052.21</a>
+</p>
+															<p>SVENSSON, Patrik. Big Digital Humanities: Imagining a Meeting Place for the Humanities and the Digital. Michigan: University of Michigan Press, 2016. p. 1-35. Disponível em: <a href="https://doi.org/10.2307/j.ctv65sx0t">https://doi.org/10.2307/j.ctv65sx0t</a>. Acesso em: 29 mar. 2024.  
+DOI: <a href="https://doi.org/10.2307/j.ctv65sx0t">https://doi.org/10.2307/j.ctv65sx0t</a>
+</p>
+															<p>SZADY, Bogumił. Spatio-temporal databases as a research tool in historical geography. Geographia Polonica, Warsaw, v. 89, n. 3, p. 359-370, 2016.  
+DOI: <a href="https://doi.org/10.7163/GPol.0059">https://doi.org/10.7163/GPol.0059</a>
+</p>
+															<p>TAVARES, Célia Cristina da Silva. Entre a cruz e a espada: jesuítas e a América portuguesa. 1985. Dissertação (Mestrado em História) — Universidade Federal Fluminense, Niterói, 1985. </p>
+															<p>TORGERSON, Jesse W. Historical practice in the era of digital history. History and Theory, Connecticut, v. 61, n. 4, p. 37-63, 2022.  
+DOI: <a href="https://doi.org/10.1111/hith.12276">https://doi.org/10.1111/hith.12276</a>
+</p>
+															<p>VAN KLEY, Dale K. Jansenism and the international suppression of the Jesuits. In: BROWN, Stewart; TACKETT, Timothy. The Cambridge History of Christianity: Enlightenment, Reawakening and Revolution, 1660–1815. Cambridge: University Press, 2008. p. 302-328.  
+DOI: <a href="https://doi.org/10.1017/CHOL9780521816052.018">https://doi.org/10.1017/CHOL9780521816052.018</a>
+</p>
+															<p>VASQUES FILHO, Demival; BŁOCH, Agata; CARDOSO, Juciene Ricarte; NARA JÚNIOR, João Carlos. Memórias Digitais. Democratizando informações, histórias e tecnologias. São José do Rio Preto: HN, 2024. </p>
+															<p>VOGEL, Cristine. Guerra aos jesuítas: a propaganda antijesuítica do marquês de Pombal em Portugal e na Europa. Lisboa: Círculo de Leitores, 2017. </p>
+															<p>WITTEK, Peter; RAVENEK, Walter. Supporting the Exploration of a Corpus of 17th-Century Scholarly Correspondences by Topic Modeling. SDH Supporting Digital Humanities: Answering the unaskable. Copenhagen: University of Copenhagen, 2011. </p>
+															<p>YE, Michelle Jia. A history from below: Translators in the publication network of four magazines issued by the China Book Company, 1913–1923. Translation Studies, London, v. 15, n. 1, p. 37-53, 2022.  
+DOI: <a href="https://doi.org/10.1080/14781700.2021.1950043">https://doi.org/10.1080/14781700.2021.1950043</a>
+</p>
+															<p>ZBÍRAL, David; SHAW, Robert L. J. Hearing Voices: Reapproaching Medieval Inquisition Records. Religions, Brno, v. 13, n. 12, p. 1-25, 2022.  
+DOI: <a href="https://doi.org/10.3390/rel13121175">https://doi.org/10.3390/rel13121175</a>
+</p>
+																		</div>
+				</section>
+			
+		</div><!-- .main_entry -->
+
+		<div class="entry_details">
+
+						
+										<div class="item galleys">
+					<h2 class="pkp_screen_reader">
+						Downloads
+					</h2>
+					<ul class="value galleys_links">
+													<li>
+								
+	
+							
+
+<a class="obj_galley_link pdf" href="https://revistaseletronicas.pucrs.br/iberoamericana/article/view/46315/29495">
+
+		
+	PDF
+
+	</a>
+							</li>
+											</ul>
+				</div>
+						
+						<div class="item published">
+				<section class="sub_item">
+					<h2 class="label">
+						Publicado
+					</h2>
+					<div class="value">
+																			<span>2026-04-13</span>
+																	</div>
+				</section>
+							</div>
+			
+										<div class="item citation">
+					<section class="sub_item citation_display">
+						<h2 class="label">
+							Como Citar
+						</h2>
+						<div class="value">
+							<div id="citationOutput" role="region" aria-live="polite">
+								<div class="csl-bib-body">
+  <div class="csl-entry">Błoch, A., Santana, C., &#38; Amantino, M. (2026). Os jesuítas e a Era do Algoritmo. Uma introdução à análise de sentimentos da correspondência colonial ultramarina portuguesa. <i>Estudos Ibero-Americanos</i>, <i>52</i>(1), e46315 . https://doi.org/10.15448/1980-864X.2026.1.46315</div>
+</div>
+							</div>
+							<div class="citation_formats">
+								<button class="cmp_button citation_formats_button" aria-controls="cslCitationFormats" aria-expanded="false" data-csl-dropdown="true">
+									Fomatos de Citação
+								</button>
+								<div id="cslCitationFormats" class="citation_formats_list" aria-hidden="true">
+									<ul class="citation_formats_styles">
+																					<li>
+												<a
+													rel="nofollow"
+													aria-controls="citationOutput"
+													href="https://revistaseletronicas.pucrs.br/iberoamericana/citationstylelanguage/get/acm-sig-proceedings?submissionId=46315&amp;publicationId=67824"
+													data-load-citation
+													data-json-href="https://revistaseletronicas.pucrs.br/iberoamericana/citationstylelanguage/get/acm-sig-proceedings?submissionId=46315&amp;publicationId=67824&amp;return=json"
+												>
+													ACM
+												</a>
+											</li>
+																					<li>
+												<a
+													rel="nofollow"
+													aria-controls="citationOutput"
+													href="https://revistaseletronicas.pucrs.br/iberoamericana/citationstylelanguage/get/acs-nano?submissionId=46315&amp;publicationId=67824"
+													data-load-citation
+													data-json-href="https://revistaseletronicas.pucrs.br/iberoamericana/citationstylelanguage/get/acs-nano?submissionId=46315&amp;publicationId=67824&amp;return=json"
+												>
+													ACS
+												</a>
+											</li>
+																					<li>
+												<a
+													rel="nofollow"
+													aria-controls="citationOutput"
+													href="https://revistaseletronicas.pucrs.br/iberoamericana/citationstylelanguage/get/apa?submissionId=46315&amp;publicationId=67824"
+													data-load-citation
+													data-json-href="https://revistaseletronicas.pucrs.br/iberoamericana/citationstylelanguage/get/apa?submissionId=46315&amp;publicationId=67824&amp;return=json"
+												>
+													APA
+												</a>
+											</li>
+																					<li>
+												<a
+													rel="nofollow"
+													aria-controls="citationOutput"
+													href="https://revistaseletronicas.pucrs.br/iberoamericana/citationstylelanguage/get/associacao-brasileira-de-normas-tecnicas?submissionId=46315&amp;publicationId=67824"
+													data-load-citation
+													data-json-href="https://revistaseletronicas.pucrs.br/iberoamericana/citationstylelanguage/get/associacao-brasileira-de-normas-tecnicas?submissionId=46315&amp;publicationId=67824&amp;return=json"
+												>
+													ABNT
+												</a>
+											</li>
+																					<li>
+												<a
+													rel="nofollow"
+													aria-controls="citationOutput"
+													href="https://revistaseletronicas.pucrs.br/iberoamericana/citationstylelanguage/get/chicago-author-date?submissionId=46315&amp;publicationId=67824"
+													data-load-citation
+													data-json-href="https://revistaseletronicas.pucrs.br/iberoamericana/citationstylelanguage/get/chicago-author-date?submissionId=46315&amp;publicationId=67824&amp;return=json"
+												>
+													Chicago
+												</a>
+											</li>
+																					<li>
+												<a
+													rel="nofollow"
+													aria-controls="citationOutput"
+													href="https://revistaseletronicas.pucrs.br/iberoamericana/citationstylelanguage/get/harvard-cite-them-right?submissionId=46315&amp;publicationId=67824"
+													data-load-citation
+													data-json-href="https://revistaseletronicas.pucrs.br/iberoamericana/citationstylelanguage/get/harvard-cite-them-right?submissionId=46315&amp;publicationId=67824&amp;return=json"
+												>
+													Harvard
+												</a>
+											</li>
+																					<li>
+												<a
+													rel="nofollow"
+													aria-controls="citationOutput"
+													href="https://revistaseletronicas.pucrs.br/iberoamericana/citationstylelanguage/get/ieee?submissionId=46315&amp;publicationId=67824"
+													data-load-citation
+													data-json-href="https://revistaseletronicas.pucrs.br/iberoamericana/citationstylelanguage/get/ieee?submissionId=46315&amp;publicationId=67824&amp;return=json"
+												>
+													IEEE
+												</a>
+											</li>
+																					<li>
+												<a
+													rel="nofollow"
+													aria-controls="citationOutput"
+													href="https://revistaseletronicas.pucrs.br/iberoamericana/citationstylelanguage/get/modern-language-association?submissionId=46315&amp;publicationId=67824"
+													data-load-citation
+													data-json-href="https://revistaseletronicas.pucrs.br/iberoamericana/citationstylelanguage/get/modern-language-association?submissionId=46315&amp;publicationId=67824&amp;return=json"
+												>
+													MLA
+												</a>
+											</li>
+																					<li>
+												<a
+													rel="nofollow"
+													aria-controls="citationOutput"
+													href="https://revistaseletronicas.pucrs.br/iberoamericana/citationstylelanguage/get/turabian-fullnote-bibliography?submissionId=46315&amp;publicationId=67824"
+													data-load-citation
+													data-json-href="https://revistaseletronicas.pucrs.br/iberoamericana/citationstylelanguage/get/turabian-fullnote-bibliography?submissionId=46315&amp;publicationId=67824&amp;return=json"
+												>
+													Turabian
+												</a>
+											</li>
+																					<li>
+												<a
+													rel="nofollow"
+													aria-controls="citationOutput"
+													href="https://revistaseletronicas.pucrs.br/iberoamericana/citationstylelanguage/get/vancouver?submissionId=46315&amp;publicationId=67824"
+													data-load-citation
+													data-json-href="https://revistaseletronicas.pucrs.br/iberoamericana/citationstylelanguage/get/vancouver?submissionId=46315&amp;publicationId=67824&amp;return=json"
+												>
+													Vancouver
+												</a>
+											</li>
+																			</ul>
+																			<div class="label">
+											Baixar Citação
+										</div>
+										<ul class="citation_formats_styles">
+																							<li>
+													<a href="https://revistaseletronicas.pucrs.br/iberoamericana/citationstylelanguage/download/ris?submissionId=46315&amp;publicationId=67824">
+														<span class="fa fa-download"></span>
+														Endnote/Zotero/Mendeley (RIS)
+													</a>
+												</li>
+																							<li>
+													<a href="https://revistaseletronicas.pucrs.br/iberoamericana/citationstylelanguage/download/bibtex?submissionId=46315&amp;publicationId=67824">
+														<span class="fa fa-download"></span>
+														BibTeX
+													</a>
+												</li>
+																					</ul>
+																	</div>
+							</div>
+						</div>
+					</section>
+				</div>
+			
+										<div class="item issue">
+
+											<section class="sub_item">
+							<h2 class="label">
+								Edição
+							</h2>
+							<div class="value">
+								<a class="title" href="https://revistaseletronicas.pucrs.br/iberoamericana/issue/view/1590">
+									v. 52 n. 1 (2026): Fronteiras movediças: circulações, intercâmbios e mobilidades na Ibero-América contemporânea (séculos XX e XXI)
+								</a>
+							</div>
+						</section>
+					
+											<section class="sub_item">
+							<h2 class="label">
+								Seção
+							</h2>
+							<div class="value">
+								Dossiê: História Digital e História Digital da Educação
+							</div>
+						</section>
+					
+									</div>
+			
+															
+										<div class="item copyright">
+					<h2 class="label">
+						Licença
+					</h2>
+																										<p>Copyright (c) 2026 Agata Błoch, Clodomir Santana, Marcia Amantino</p>
+														<a rel="license" href="https://creativecommons.org/licenses/by/4.0/"><img alt="Creative Commons License" style="border-width:0" src="//i.creativecommons.org/l/by/4.0/88x31.png" /></a><br />Este trabalho está licenciado sob uma licença <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International License</a>.
+																
+				</div>
+			
+			
+
+		</div><!-- .entry_details -->
+	</div><!-- .row -->
+
+</article>
+
+	<div id="articlesBySameAuthorList">
+				</div>
+
+
+</div><!-- .page -->
+
+	</div><!-- pkp_structure_main -->
+
+									<div class="pkp_structure_sidebar left" role="complementary" aria-label="Barra lateral">
+				<link rel="stylesheet" type="text/css" href="/plugins/blocks/bandeiraIdioma/flagToggle.css">
+
+<div class="pkp_block block_language">
+	<span class="title">
+		Idioma
+	</span>
+
+	<div class="content">
+		<ul>
+							<li class="locale_en_US" lang="en_US">
+					<a href="https://revistaseletronicas.pucrs.br/iberoamericana/user/setLocale/en_US?source=%2Fiberoamericana%2Farticle%2Fview%2F46315">
+						
+												<span class="flagToggle en_US">
+						&nbsp;
+						</span>
+
+																			English
+						
+					</a>
+				</li>
+							<li class="locale_es_ES" lang="es_ES">
+					<a href="https://revistaseletronicas.pucrs.br/iberoamericana/user/setLocale/es_ES?source=%2Fiberoamericana%2Farticle%2Fview%2F46315">
+						
+												<span class="flagToggle es_ES">
+						&nbsp;
+						</span>
+
+																			Español (España)
+						
+					</a>
+				</li>
+							<li class="locale_pt_BR current" lang="pt_BR">
+					<a href="https://revistaseletronicas.pucrs.br/iberoamericana/user/setLocale/pt_BR?source=%2Fiberoamericana%2Farticle%2Fview%2F46315">
+						
+												<span class="flagToggle pt_BR">
+						&nbsp;
+						</span>
+
+																			<strong>Português (Brasil)</strong>
+						
+						
+					</a>
+				</li>
+					</ul>
+	</div>
+</div><!-- .block_language -->
+<div class="pkp_block block_make_submission">
+	<h2 class="pkp_screen_reader">
+		Enviar Submissão
+	</h2>
+
+	<div class="content">
+		<a class="block_make_submission_link" href="https://revistaseletronicas.pucrs.br/iberoamericana/about/submissions">
+			Enviar Submissão
+		</a>
+	</div>
+</div>
+<div class="pkp_block block_Keywordcloud">
+	<h2 class="title">Palavras-chave</h2>
+	<div class="content" id='wordcloud'></div>
+
+	<script>
+		function randomColor() {
+			var colors = ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd', '#8c564b', '#e377c2', '#7f7f7f', '#bcbd22', '#17becf'];
+			return colors[Math.floor(Math.random()*colors.length)];
+		}
+
+					document.addEventListener("DOMContentLoaded", function() {
+				var keywords = [{"text":"protesto","size":1},{"text":"campo universit\u00e1rio","size":1},{"text":"arte e cultura latino-americana","size":1},{"text":"pensamento pol\u00edtico latino-americano","size":1},{"text":"brasil e peru","size":1},{"text":"m\u00e1rio pedrosa","size":1},{"text":"mari\u00e1tegui","size":1},{"text":"port-of-spain","size":1},{"text":"p\u00f3s-aboli\u00e7\u00e3o","size":1},{"text":"performances negra","size":1},{"text":"a freira e a tortura. ditadura militar brasileira. censura.","size":1},{"text":"viol\u00eancia. transi\u00e7\u00e3o. discursos.","size":1},{"text":"revistas culturais","size":1},{"text":"hist\u00f3ria intelectual","size":1},{"text":"movimento dos pa\u00edses n\u00e3o alinhados","size":1},{"text":"hist\u00f3ria argentina","size":1},{"text":"am\u00e9rica latina. imprensa. guerra fria. anticomunismo. life en espa\u00f1ol.","size":1},{"text":"arqueologia. ditaduras. mem\u00f3rias dif\u00edceis. novos atores.","size":1},{"text":"religi\u00e3o","size":1},{"text":"imagem socioecon\u00f4mica","size":1},{"text":"viagens","size":1},{"text":"jap\u00e3o","size":1},{"text":"mem\u00f3ria social. colonialismo. luso(a)fonias.","size":1},{"text":"justi\u00e7a de transi\u00e7\u00e3o","size":1},{"text":"errorismo de estado","size":1},{"text":"cicatriz. coloniza\u00e7\u00e3o. escrita. pris\u00e3o. necropol\u00edtica.","size":1},{"text":"republicanismo. liberalismo. ciudadan\u00eda. voto. uruguay","size":1},{"text":"guiana","size":1},{"text":"autonomia","size":1},{"text":"honra.","size":1},{"text":"ca\u00ed. enchente. hist\u00f3ria urbana. hist\u00f3ria ambiental. interdisciplinaridade.","size":1},{"text":"literatura latino-americana","size":1},{"text":"hist\u00f3ria ambiental. savana brasileira. brasil central. fronteira agr\u00edcola.","size":1},{"text":"agricultura. floresta. coloniza\u00e7\u00e3o alem\u00e3. transfer\u00eancia. conhecimento.","size":1},{"text":"hist\u00f3ria social. desastres socioambientais. bacia hidrogr\u00e1fica do rio tubar\u00e3o.","size":1},{"text":"leucaena leucocephala.geographical occurrence. invasive species. brazil","size":1},{"text":"hist\u00f3ria ambiental","size":1},{"text":"biomas","size":1},{"text":"conserva\u00e7\u00e3o","size":1},{"text":"on\u00e7a-pintada","size":1},{"text":"valores e educa\u00e7\u00e3o feminina","size":1},{"text":"maria mantilla","size":1},{"text":"jos\u00e9 mart\u00ed","size":1},{"text":"bot\u00e1nica. geograf\u00eda. agricultura. m\u00e9xico. pol\u00edtica. cienc","size":1},{"text":"soberania","size":1},{"text":"arte rupestre","size":1},{"text":"interdisciplinaridade","size":1},{"text":"mo\u00e7ambique","size":1},{"text":"\u00c1frica","size":1},{"text":"descoloniza\u00e7\u00e3o","size":1}];
+				var totalWeight = 0;
+				var width = 300;
+				var height = 200;
+				var transitionDuration = 200;
+				var length_keywords = keywords.length;
+				var layout = d3.layout.cloud();
+
+				layout.size([width, height])
+					.words(keywords)
+					.fontSize(function(d)
+					{
+						return fontSize(+d.size);
+					})
+					.on('end', draw);
+
+				var svg = d3.select("#wordcloud").append("svg")
+					.attr("viewBox", "0 0 " + width + " " + height)
+					.attr("width", '100%');
+
+				function update() {
+					var words = layout.words();
+					fontSize = d3.scaleLinear().range([16, 34]);
+					if (words.length) {
+						fontSize.domain([+words[words.length - 1].size || 1, +words[0].size]);
+					}
+				}
+
+				keywords.forEach(function(item,index){totalWeight += item.size;});
+
+				update();
+
+				function draw(words, bounds) {
+					var w = layout.size()[0],
+						h = layout.size()[1];
+
+					scaling = bounds
+						? Math.min(
+							w / Math.abs(bounds[1].x - w / 2),
+							w / Math.abs(bounds[0].x - w / 2),
+							h / Math.abs(bounds[1].y - h / 2),
+							h / Math.abs(bounds[0].y - h / 2),
+						) / 2
+						: 1;
+
+					svg
+					.append("g")
+					.attr(
+						"transform",
+						"translate(" + [w >> 1, h >> 1] + ")scale(" + scaling + ")",
+					)
+					.selectAll("text")
+						.data(words)
+					.enter().append("text")
+						.style("font-size", function(d) { return d.size + "px"; })
+						.style("font-family", 'serif')
+						.style("fill", randomColor)
+						.style('cursor', 'pointer')
+						.style('opacity', 0.7)
+						.attr('class', 'keyword')
+						.attr("text-anchor", "middle")
+						.attr("transform", function(d) {
+							return "translate(" + [d.x, d.y] + ")rotate(" + d.rotate + ")";
+						})
+						.text(function(d) { return d.text; })
+						.on("click", function(d, i){
+							window.location = "https://revistaseletronicas.pucrs.br/iberoamericana/search?query=QUERY_SLUG".replace(/QUERY_SLUG/, encodeURIComponent(''+d.text+''));
+						})
+						.on("mouseover", function(d, i) {
+							d3.select(this).transition()
+								.duration(transitionDuration)
+								.style('font-size',function(d) { return (d.size + 3) + "px"; })
+								.style('opacity', 1);
+						})
+						.on("mouseout", function(d, i) {
+							d3.select(this).transition()
+								.duration(transitionDuration)
+								.style('font-size',function(d) { return d.size + "px"; })
+								.style('opacity', 0.7);
+						})
+						.on('resize', function() { update() });
+				}
+
+				layout.start();
+
+			});
+			</script>
+</div>
+<div class="pkp_block block_custom" id="customblock-capes">
+	<h2 class="title pkp_screen_reader">capes</h2>
+	<div class="content">
+		<div class="livros"><strong><span class="title"> Cobertura Temática Codificada deAcordo com a Classificação do CNPq</span></strong></div>
+<div class="livros">
+<ul>
+<ul>
+<li class="show"><strong>Área principal: </strong>História</li>
+<li class="show"><strong>Qualis:</strong> A1</li>
+<li class="show"><strong>Período: </strong>2021-2024</li>
+</ul>
+</ul>
+<p>&nbsp;</p>
+</div>
+<div class="livros"><strong><span class="title"> Política de Acesso Livre </span></strong></div>
+<div class="livros">
+<ul>
+<ul>
+<li class="show">
+<p align="Justify">Este periódico proporciona acesso aberto a todo o seu conteúdo, seguindo o princípio de que tornar gratuito o acesso à pesquisa científica gera um maior intercâmbio global de conhecimento.</p>
+</li>
+</ul>
+</ul>
+<p>&nbsp;</p>
+</div>
+<div class="livros"><strong><span class="title">APCs</span></strong></div>
+<div class="livros">
+<ul>
+<ul>
+<li class="show">Este periódico não cobra taxas para publicação.</li>
+</ul>
+</ul>
+</div>
+	</div>
+</div>
+<div class="pkp_block block_custom" id="customblock-social-media">
+	<h2 class="title pkp_screen_reader">social-media</h2>
+	<div class="content">
+		<!-- PORTUGUÊS -->
+<div class="addthis"><span class="title">Compartilhar</span>
+<div class="addthis_inline_share_toolbox">&nbsp;</div>
+</div>
+	</div>
+</div>
+<div class="pkp_block block_custom" id="customblock-livros">
+	<h2 class="title pkp_screen_reader">livros</h2>
+	<div class="content">
+		<div class="livros"><span class="title">Sugestão de leitura</span> <a href="https://editora.pucrs.br/livro/1464/" target="_blank" rel="noopener"><img src="https://editora.pucrs.br/download/assets/mkt/banner-periodicos-ibero.png" alt="" width="1080" height="1784"></a></div>
+	</div>
+</div>
+<div class="pkp_block block_custom" id="customblock-apoiamos">
+	<h2 class="title pkp_screen_reader">apoiamos</h2>
+	<div class="content">
+		<div class="apoiamos">
+<ul>
+<li class="show"><strong>e-ISSN: </strong>1980-864X</li>
+<li class="show"><strong>ISSN-L: </strong>0101-4064</li>
+</ul>
+<div class="apoiamos"><img src="https://revistaseletronicas.pucrs.br/public/site/images/eperiodicos/cope-d6517542e6ee967954126f6bd8391892.jpg" alt="" width="347" height="230"></div>
+<div class="apoiamos"><img src="https://revistaseletronicas.pucrs.br/public/site/images/eperiodicos/open-access-ebaf163cd270789c1083e4c60b16c979.jpg" alt="" width="347" height="135"></div>
+<div class="apoiamos"><img src="https://revistaseletronicas.pucrs.br/public/site/images/eperiodicos/diadorim-b2ad474a94496741dae20e9d7b380a36.png" alt="" width="347" height="135"></div>
+<div class="apoiamos"><img src="https://revistaseletronicas.pucrs.br/public/site/images/eperiodicos/turnitin-a5d38e722f27a726632df377f0c1bc5c.png" alt="" width="493" height="135"></div>
+</div>
+	</div>
+</div>
+
+			</div><!-- pkp_sidebar.left -->
+			</div><!-- pkp_structure_content -->
+
+<div class="pkp_structure_footer_wrapper" role="contentinfo">
+	<a id="pkp_content_footer"></a>
+
+	<div class="pkp_structure_footer">
+
+		
+		<div class="pkp_brand_footer" role="complementary">
+			<a href="https://revistaseletronicas.pucrs.br/iberoamericana/about/aboutThisPublishingSystem">
+				<img alt="Mais informações sobre o sistema de publicação, a plataforma e o fluxo de publicação do OJS/PKP." src="https://revistaseletronicas.pucrs.br/templates/images/ojs_brand.png">
+			</a>
+		</div>
+	</div>
+</div><!-- pkp_structure_footer_wrapper -->
+
+</div><!-- pkp_structure_page -->
+
+<script src="https://revistaseletronicas.pucrs.br/lib/pkp/lib/vendor/components/jquery/jquery.min.js?v=3.3.0.21" type="text/javascript"></script><script src="https://revistaseletronicas.pucrs.br/lib/pkp/lib/vendor/components/jqueryui/jquery-ui.min.js?v=3.3.0.21" type="text/javascript"></script><script src="https://revistaseletronicas.pucrs.br/plugins/themes/default/js/lib/popper/popper.js?v=3.3.0.21" type="text/javascript"></script><script src="https://revistaseletronicas.pucrs.br/plugins/themes/default/js/lib/bootstrap/util.js?v=3.3.0.21" type="text/javascript"></script><script src="https://revistaseletronicas.pucrs.br/plugins/themes/default/js/lib/bootstrap/dropdown.js?v=3.3.0.21" type="text/javascript"></script><script src="https://revistaseletronicas.pucrs.br/plugins/themes/default/js/main.js?v=3.3.0.21" type="text/javascript"></script><script src="https://revistaseletronicas.pucrs.br/plugins/generic/citationStyleLanguage/js/articleCitation.js?v=3.3.0.21" type="text/javascript"></script><script src="https://d3js.org/d3.v4.js?v=3.3.0.21" type="text/javascript"></script><script src="https://cdn.jsdelivr.net/gh/holtzy/D3-graph-gallery@master/LIB/d3.layout.cloud.js?v=3.3.0.21" type="text/javascript"></script><script type="text/javascript">var pkpUsageStats = pkpUsageStats || {};pkpUsageStats.data = pkpUsageStats.data || {};pkpUsageStats.data.Submission = pkpUsageStats.data.Submission || {};pkpUsageStats.data.Submission[46315] = {"data":{"2026":{"1":0,"2":0,"3":0,"4":96,"5":93,"6":56,"7":80,"8":1,"9":0,"10":0,"11":0,"12":0}},"label":"Todos os downloads","color":"79,181,217","total":326};</script><script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.0.1/Chart.js?v=3.3.0.21" type="text/javascript"></script><script type="text/javascript">var pkpUsageStats = pkpUsageStats || {};pkpUsageStats.locale = pkpUsageStats.locale || {};pkpUsageStats.locale.months = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];pkpUsageStats.config = pkpUsageStats.config || {};pkpUsageStats.config.chartType = "line";</script><script src="https://revistaseletronicas.pucrs.br/plugins/generic/usageStats/js/UsageStatsFrontendHandler.js?v=3.3.0.21" type="text/javascript"></script><script type="text/javascript">
+(function (w, d, s, l, i) { w[l] = w[l] || []; var f = d.getElementsByTagName(s)[0],
+j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; 
+j.src = 'https://www.googletagmanager.com/gtag/js?id=' + i + dl; f.parentNode.insertBefore(j, f); 
+function gtag(){dataLayer.push(arguments)}; gtag('js', new Date()); gtag('config', i); })
+(window, document, 'script', 'dataLayer', 'UA-105757186-4');
+</script>
+
+<span class="Z3988" title="ctx_ver=Z39.88-2004&amp;rft_id=https%3A%2F%2Frevistaseletronicas.pucrs.br%2Fiberoamericana%2Farticle%2Fview%2F46315&amp;rft_val_fmt=info%3Aofi%2Ffmt%3Akev%3Amtx%3Ajournal&amp;rft.language=pt_BR&amp;rft.genre=article&amp;rft.title=Estudos+Ibero-Americanos&amp;rft.jtitle=Estudos+Ibero-Americanos&amp;rft.atitle=Os+jesu%C3%ADtas+e+a+Era+do+Algoritmo.+Uma+introdu%C3%A7%C3%A3o+%C3%A0+an%C3%A1lise+de+sentimentos+da+correspond%C3%AAncia+colonial+ultramarina+portuguesa&amp;rft.artnum=46315&amp;rft.stitle=Estud.+Ibero-Am.+%28Online%29&amp;rft.volume=52&amp;rft.issue=1&amp;rft.aulast=B%C5%82och&amp;rft.aufirst=Agata&amp;rft.date=2026-04-13&amp;rft.au=Clodomir+Santana&amp;rft.au=Marcia+Amantino&amp;rft_id=info%3Adoi%2F10.15448%2F1980-864X.2026.1.46315&amp;rft.pages=e46315+&amp;rft.issn=0101-4064&amp;rft.eissn=1980-864X"></span>
+
+</body>
+</html>
