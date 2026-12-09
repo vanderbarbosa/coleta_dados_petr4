@@ -48,3 +48,5 @@
 - [Dois repositórios, um público](dois-repositorios-um-publico.md) — o que vai no público, o que só pode ir no privado, e as duas armadilhas do .gitignore
 - [Artigo do WASSA 2027](artigo-wassa2027.md) — A4, prazo 19/01/2027, aceite 10/02; tema 5 (auditoria do FinBERT-PT-BR); degradação assimétrica
 - [Auditoria dos 224 pareceres](auditoria-224-pareceres.md) — pendência que bloqueia o artigo; guia e script de recálculo prontos e testados
+- [Três artigos em paralelo](tres-artigos-em-paralelo.md) — WASSA (A4), ICEIS (A3) e DATA (A1), uma pasta cada; só os dois primeiros valem para o título
+- [Destaque da PETR4, posto à prova](regra-destaque-petr4-aplicada.md) — no artigo do DATA o destaque NÃO melhora o resultado, e o texto diz isso

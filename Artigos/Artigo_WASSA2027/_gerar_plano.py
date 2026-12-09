@@ -22,12 +22,12 @@ import sys
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
-RAIZ = AQUI.parent
+RAIZ = AQUI.parent.parent
 sys.path.insert(0, str(RAIZ / "src" / "comum"))
 import abnt_docx as A  # noqa: E402
 
 AUD = json.loads(
-    (AQUI / "Artigo_2_Auditoria_do_Classificador" / "dados" / "resultado.json")
+    (AQUI.parent / "Artigo_2_Auditoria_do_Classificador" / "dados" / "resultado.json")
     .read_text(encoding="utf-8"))
 
 FONTE = ("Elaborado pelo autor (2026), a partir de "
@@ -666,8 +666,8 @@ def main():
         "organização (§9.1) precisa chegar antes de 19 de janeiro.",
     ])
 
-    doc.save(AQUI / "WASSA2027_Tema5_PLANO.docx")
-    print("  [OK] WASSA2027_Tema5_PLANO.docx")
+    doc.save(AQUI / "PLANO.docx")
+    print("  [OK] Artigo_WASSA2027/PLANO.docx")
 
 
 if __name__ == "__main__":

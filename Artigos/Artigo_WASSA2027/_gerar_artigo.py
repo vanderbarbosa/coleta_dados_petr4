@@ -700,8 +700,8 @@ def main():
         par.paragraph_format.first_line_indent = Cm(-0.6)
         par.paragraph_format.space_after = Pt(4)
 
-    d.save(AQUI / "WASSA2027_artigo.docx")
-    print(f"  [OK] WASSA2027_artigo.docx  "
+    d.save(AQUI / "ARTIGO.docx")
+    print(f"  [OK] Artigo_WASSA2027/ARTIGO.docx  "
           f"({'PRELIMINAR' if PRELIM else 'auditado'}; "
           f"kappa={KAPPA:.4f}, n={N})")
 
