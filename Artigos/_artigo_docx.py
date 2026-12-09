@@ -175,3 +175,49 @@ def referencias(d, lista):
         par.paragraph_format.left_indent = Cm(0.6)
         par.paragraph_format.first_line_indent = Cm(-0.6)
         par.paragraph_format.space_after = Pt(4)
+
+# ──────────────────────────────────────────────────────────────────────────────
+#   Suporte bilíngue
+#
+#   Cada artigo é escrito uma vez, com os dois idiomas lado a lado, e gerado
+#   duas vezes. Manter o par adjacente no código é o que impede que as versões
+#   divirjam quando um número muda.
+#
+#   A versão em português NÃO é para submeter: os seis veículos exigem inglês.
+#   Ela serve à leitura dos orientadores e à dissertação.
+# ──────────────────────────────────────────────────────────────────────────────
+IDIOMA = "en"
+
+
+def set_idioma(lang):
+    global IDIOMA
+    assert lang in ("en", "pt"), lang
+    IDIOMA = lang
+
+
+def T(en, pt):
+    """Escolhe o texto conforme o idioma corrente."""
+    return en if IDIOMA == "en" else pt
+
+
+def selo_idioma(d):
+    """Carimbo no alto da versão em português, para não ser submetida."""
+    if IDIOMA != "pt":
+        return
+    par = d.add_paragraph()
+    par.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    par.paragraph_format.space_after = Pt(8)
+    r = par.add_run("VERSÃO EM PORTUGUÊS — PARA LEITURA E REVISÃO. "
+                    "NÃO É A VERSÃO DE SUBMISSÃO: o veículo exige inglês.")
+    r.bold = True
+    r.font.size = Pt(9)
+    r.font.color.rgb = RGBColor(0x1F, 0x38, 0x64)
+    r.font.name = FONTE
+
+
+def anonimo_bi(d):
+    quebra = chr(10)
+    anonimo(d, T("Anonymous submission" + quebra
+                 + "(authors and affiliation removed for double-blind review)",
+                 "Submissão anônima" + quebra
+                 + "(autores e afiliação removidos para revisão às cegas)"))
