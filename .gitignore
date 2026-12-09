@@ -60,3 +60,6 @@ CVM/dados/noticias_3ativos.csv
 
 # previas de slide, geradas sob demanda por seminario_novembro2026/_previa_slide.py
 seminario_novembro2026/_previa_s*.png
+
+# paginas raspadas durante a revisao de literatura (transitorias)
+orientacoes/_*.html

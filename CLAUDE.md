@@ -111,6 +111,10 @@ CVM (`CVM/dados/cvm_comunicados_2018_2026.csv`, 34 MB), o OHLCV, os embeddings
 e o zip do Overleaf **estão** no repositório, apesar das regras — um `clone`
 traz a base.
 
-Ausentes desta máquina e não recuperáveis pelo repositório:
-`Mestrado_PETR4/base_master_petr4.csv` (bloqueia o backtest econômico) e
+Ausente desta máquina e não recuperável pelo repositório:
 `Referencial_Teorico/`.
+
+`Mestrado_PETR4/base_master_petr4.csv` **está no disco** (330 KB) — a nota
+anterior, que o dava por perdido e por bloquear o backtest econômico, estava
+desatualizada e foi corrigida em 09/12/2026. O backtest é reexecutável por
+`src/modelagem/07_analises_finais_petr4.py`.

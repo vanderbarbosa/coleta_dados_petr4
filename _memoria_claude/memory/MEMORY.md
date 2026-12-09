@@ -54,3 +54,5 @@
 - [Aprender com artigo publicado](aprender-com-artigo-publicado.md) — ler um artigo do evento antes de escrever; o que a ACL Anthology revelou do RANLP
 - [Artigos bilíngues EN/PT](artigos-bilingues-en-pt.md) — um código, dois .docx; a versão em português é para ler, não para submeter
 - [Armadilhas: números remedidos](armadilhas-numeros-medidos.md) — dois números não tinham fonte e duas armadilhas estavam trocadas; os fatores mudaram
+- [Revisão geral da dissertação](revisao-geral-dissertacao.md) — 09/12/2026: cinco falhas graves, todas camada não reescrita; H1 confirmada e rejeitada no mesmo capítulo
+- [Material para novos artigos](material-para-novos-artigos.md) — o teste de teto, a inversão da Bodilsen e a quantílica ficaram fora dos seis artigos
