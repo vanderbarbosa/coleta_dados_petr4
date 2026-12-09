@@ -50,3 +50,5 @@
 - [Auditoria dos 224 pareceres](auditoria-224-pareceres.md) — pendência que bloqueia o artigo; guia e script de recálculo prontos e testados
 - [Três artigos em paralelo](tres-artigos-em-paralelo.md) — WASSA (A4), ICEIS (A3) e DATA (A1), uma pasta cada; só os dois primeiros valem para o título
 - [Destaque da PETR4, posto à prova](regra-destaque-petr4-aplicada.md) — no artigo do DATA o destaque NÃO melhora o resultado, e o texto diz isso
+- [Seis artigos, uma pasta cada](seis-artigos-por-pasta.md) — ICEIS, WASSA, DATA, RANLP, DATA-position e ICDM; o tema 3 não virou artigo de propósito
+- [Aprender com artigo publicado](aprender-com-artigo-publicado.md) — ler um artigo do evento antes de escrever; o que a ACL Anthology revelou do RANLP
