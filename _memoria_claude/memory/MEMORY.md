@@ -1,14 +1,5 @@
 # Memory Index
 
-- [Retorno anormal e inferência por data](retorno-anormal-e-inferencia-por-data.md) — trocar o alvo para retorno anormal inverte o sinal (0/8 → 5/8 braços positivos); e o alerta de 2,3x na inferência era meu erro: é 1,05x
-- [Restringir a dias de evento não ajuda](restringir-a-dias-de-evento-nao-ajuda.md) — avaliar só nos pregões com comunicado PIORA; o limite é a raridade do evento, não o modelo. Inclui a divergência de fórmula do ISM, resolvida
-- [Entregar pouco e compreensível](entregar-pouco-e-compreensivel.md) — "não consegui compreender para explicar": menos peças, adversário antes do número, analogia antes do jargão
-- [FinBERT não acrescenta nos dois times](finbert-nao-acrescenta-nos-dois-times.md) — nem ao GARCH+SVM/XGBoost nem ao Prophet (melhora em ~5/10 = moeda); GARCH vence o Prophet 10×0 na volatilidade
-- [Prophet é pior que não fazer nada](prophet-pior-que-nao-fazer-nada.md) — com a mesma informação, perde para segurar o último valor em 10/10 papéis; e reancorar todo dia vale +90% a +94%, mais que qualquer sofisticação
-- [Pendência: Prophet, mentoria 16/10](pendencia-prophet-mentoria-16out.md) — a incompatibilidade do pedido original (Prophet não classifica texto) e como foi resolvida; RESOLVIDO, ver memória acima
-- [Piso estatístico × custo computacional](piso-estatistico-custo-computacional.md) — ~4 pp é o piso estatístico (nosso n de teste); ~2-5 pp / R²-OS+5% é o piso de relevância já usado na pesquisa; TimesFM/Prophet pendente de confirmação
-- [Distribuição de capital (CVM/FRE)](distribuicao-capital-cvm-fre.md) — fonte nova: acionistas (PF/PJ/institucional) e ações em circulação por empresa, 2018-2026, 62 papéis
-- [Comparativo top 10 Ibovespa](comparativo-top10-ibovespa.md) — o nulo de direção da PETR4 generalizado: 60 testes, 9 com p<0,05 bruto, ZERO sobrevive a Bonferroni
 - [Projeto PETR4 (dissertação)](projeto-petr4-dissertacao.md) — pipeline de 4 scripts: sentimento de notícias → previsão de direção/volatilidade do PETR4
 - [Idioma português](preferencia-idioma-portugues.md) — gerar todos os artefatos e respostas em PT-BR, tom acadêmico
 - [Explicar para leigo](preferencia-explicacao-leigo.md) — ELE É LEIGO EM ML: nenhum termo técnico sem analogia; explicar o porquê de cada etapa
@@ -45,11 +36,15 @@
 - [Volatilidade: só a combinação](volatilidade-so-a-combinacao.md) — acima/abaixo nunca funciona; o dia EXCEPCIONAL funciona, e só com CVM + notícia juntas (1,67×)
 - [Escopo: ML de verdade, não contagem](escopo-e-ml-de-verdade.md) — o método é o Cap.3 (FinBERT+GARCH+fusão+SVM/XGBoost); a CVM não passa no McNemar
 - [Como ler os números](como-ler-os-numeros.md) — acurácia × AUC, as metas realistas por alvo, e por que acurácia perto de 1 é bug
-- [Retorno log composto errado](retorno-log-composto-errado.md) — ERRO MEU: `Retorno` é logarítmico e dois scripts usavam prod(1+r); PETR4 +71% era +83,4%; backtest da dissertação pendente
-- [A janela de teste e o que ela limita](janela-de-teste-e-o-que-ela-limita.md) — a base tem 2.316 pregões; 23/05/2024 é só onde o teste começa; dobrar o teste dá ±2,9pp e não mudaria conclusão
-- [Seminário novembro/2026](seminario-novembro2026.md) — orientadores ENCERRARAM os experimentos; seminário 26/11 e DEFESA em março/2027; deck de 78 slides + guia; 3 bugs de PPTX documentados
-- [Artigo 2: comparação por papel](artigo-2-comparacao-por-papel.md) — pedido dos orientadores (PETR4 × 5 ações); a dissociação se reproduz em 5 de 9, mas a cauda é heterogênea e a PETR4 é o extremo
-- [Três propostas de artigo (nov/2026)](tres-propostas-de-artigo-nov2026.md) — o tema 3 foi pedido como afirmação e os dados refutam; 40 McNemar pareados dão o melhor nulo da pesquisa; e há SEIS artigos candidatos para março
-- [O objetivo é o ativo, não o índice](objetivo-e-o-ativo-nao-o-indice.md) — CORREÇÃO: prever o Ibovespa nunca foi objetivo; o retorno anormal é refinamento de MEDIÇÃO, não mudança de alvo
-- [O funil de dados da CVM](funil-de-dados-da-cvm.md) — ERRO MEU: 3.292+7.869 não somava 20.421; são etapas de filtro, e só há DUAS categorias
-- [Bonferroni explicado](bonferroni-explicado.md) — a sequência que funcionou: moeda com 20 pessoas, remédio de açúcar, e mostrar que o limiar NÃO derruba tudo
+
+## Regras do projeto (restauradas da continuidade, 05/12/2026)
+
+- [As quatro janelas do estudo de evento](janelas-do-estudo-de-evento.md) — por que [0], [0,+1], [-1,+1] e [0,+5], e o pico em D+1
+- [Escopo em toda tabela](escopo-em-toda-tabela.md) — os seis recortes amostrais e a regra de declarar o papel em cada tabela, gráfico e legenda
+- [Destaque da PETR4](destaque-da-petr4.md) — toda tabela agregada mostra também o ativo do título, com as três condições de rigor
+- [O início em 2018 da CVM](inicio-2018-da-cvm.md) — é decisão de desenho, não limite da fonte, e a cadeia que a justifica
+- [Duas bases, um protocolo](duas-bases-um-protocolo.md) — 2.612 e 2.314 pregões, o corte 60/15/25, por que não é walk-forward, e as duas safras do Capítulo 4
+- [O artigo da hora não se anuncia](artigo-da-hora-nao-se-anuncia.md) — pedido do orientador: a contribuição de método fica, a promessa de produto sai
+- [Dois repositórios, um público](dois-repositorios-um-publico.md) — o que vai no público, o que só pode ir no privado, e as duas armadilhas do .gitignore
+- [Artigo do WASSA 2027](artigo-wassa2027.md) — A4, prazo 19/01/2027, aceite 10/02; tema 5 (auditoria do FinBERT-PT-BR); degradação assimétrica
+- [Auditoria dos 224 pareceres](auditoria-224-pareceres.md) — pendência que bloqueia o artigo; guia e script de recálculo prontos e testados
