@@ -1,0 +1,57 @@
+seção                        o que é                                           texto         dado  
+--------------------------------------------------------------------------------------------------------
+!! 4 · Avaliação Econômica   retorno da estratégia (%)                          22.1        19.26
+!! 4 · Avaliação Econômica   retorno do buy-and-hold (%)                         2.6        43.95
+!! 4 · Avaliação Econômica   Sharpe da estratégia                                0.7        0.449
+!! 4 · Avaliação Econômica   Sharpe do buy-and-hold                              0.2        0.687
+!! 4 · Avaliação Econômica   trocas de posição                                   181        230.0
+!! 4 · Avaliação Econômica   pregões em posição comprada (%)                    50.0         58.5
+!! 4 · tab:resultados_direcao pregões de teste                                    652        653.0
+OK 4 · tab:resultados_direcao classe majoritária (%)                            53.14        53.14
+!! 4 · tab:resultados_direcao XGBoost Data Fusion (%)                           52.22        51.45
+!! 4 · texto do binomial     acertos da fusão                                    340        336.0
+OK 4 · texto do binomial     p do teste binomial                                0.24       0.2406
+OK 4 · texto do McNemar      fusão acerta e preço erra                            52         52.0
+OK 4 · tab:vol_quantilica    MAE do HAR linear                                 0.865       0.8653
+OK 4 · tab:vol_quantilica    MAE quantílico c/ pesos                           0.761       0.7609
+OK 4 · tab:vol_quantilica    R2-OS quantílico pesos variáveis (%)               10.9        10.92
+OK 4 · tab:vol_quantilica    R2-OS pesos iguais (%)                              3.8         3.76
+OK 4k · tab:recortes_ism     |r| do recorte A (todas)                         0.1385       0.1385
+OK 4k · tab:recortes_ism     |r| do recorte B (empresa+petróleo)              0.1704       0.1704
+OK 4k · texto                ganho de B sobre A                               0.0319       0.0319
+OK 4k · tab:previsao_vol_ism EQM do HAR isolado                              0.16451     0.164508
+OK 4k · tab:previsao_vol_ism previsões fora da amostra                           795        795.0
+OK 4k · texto                coeficiente do índice filtrado                  -0.2924    -0.292402
+OK 4l · texto                pregões do período                                 1989       1989.0
+OK 4l · tab:auditoria_matriz notícias do corpus                               205697     205697.0
+OK 4l · referência           pregões de alta no período (%)                    52.78        52.78
+OK 4l · texto                pregões de maioria negativa                        1488       1488.0
+OK 4l · texto                Spearman confiança x acerto                     -0.0346      -0.0346
+OK 4l · tab:auditoria_cauda  razão entre medianas dos terços                   1.048       1.0484
+OK 4n · texto                escores abaixo do piso softmax                      397        397.0
+OK 4n · texto                correlação entre ponderada e pura                0.9903       0.9903
+!! 4n · tab:revisao_ponderacao pregões do recorte após 17h                        1906       1907.0
+OK 4n · tab:revisao_ponderacao acurácia de teste da ponderada (%)                50.31        50.31
+OK 4i · tab:resultado_adaptacao F1 da condição A (publicado)                      0.579        0.579
+OK 4i · tab:resultado_adaptacao F1 da condição C (controle)                       0.584       0.5844
+OK 4i · tab:resultado_adaptacao efeito da adaptação (C-B) no F1                   0.056       0.0563
+OK 4i · texto                perplexidade do BERTimbau                         7.195        7.195
+OK 4o · tab:macro_empresa    Empresa, horizonte de 1 dia (%)                    1.03       1.0253
+OK 4r · texto                beta da PETR4                                      1.37        1.366
+OK 4r · texto                observações do painel                             23010      23010.0
+OK 4s · tab:petr4_em_foco    retorno do comprar e segurar (%)                  83.44        83.44
+OK 4s · texto                beta da PETR4 no painel                           1.366        1.366
+--------------------------------------------------------------------------------------------------------
+conferem: 31   DIVERGEM: 10   nao localizados: 0
+
+DIVERGENCIAS:
+  4 · Avaliação Econômica | retorno da estratégia (%): texto=22.1  dado=19.26
+  4 · Avaliação Econômica | retorno do buy-and-hold (%): texto=2.6  dado=43.95
+  4 · Avaliação Econômica | Sharpe da estratégia: texto=0.7  dado=0.449
+  4 · Avaliação Econômica | Sharpe do buy-and-hold: texto=0.2  dado=0.687
+  4 · Avaliação Econômica | trocas de posição: texto=181  dado=230.0
+  4 · Avaliação Econômica | pregões em posição comprada (%): texto=50.0  dado=58.5
+  4 · tab:resultados_direcao | pregões de teste: texto=652  dado=653.0
+  4 · tab:resultados_direcao | XGBoost Data Fusion (%): texto=52.22  dado=51.45
+  4 · texto do binomial | acertos da fusão: texto=340  dado=336.0
+  4n · tab:revisao_ponderacao | pregões do recorte após 17h: texto=1906  dado=1907.0
