@@ -8,6 +8,9 @@
 %  and already loads hyperref itself.
 %  Do NOT print page numbers, headers or footers.
 %  Sections are unnumbered on purpose (\setcounter{secnumdepth}{0}).
+%
+%  Status: Abstract and Introduction written (pieces 1 and 2).
+%          Related Work onwards still pending.
 %=======================================================================
 \documentclass[letterpaper]{article}
 \usepackage{xcolor}
@@ -32,7 +35,6 @@
 \begin{document}
 
 %--- TITLE -------------------------------------------------------------
-% Piece 1 of the plan. Pending advisor approval.
 \title{Where Machine Learning Helps in News-Driven Asset Forecasting:\\
 A Label-Ceiling Test for Direction and a Weighted Quantile Ensemble
 for Volatility}
@@ -45,7 +47,7 @@ Affiliation withheld for double-blind review\\
 \maketitle
 
 %--- ABSTRACT ----------------------------------------------------------
-% Piece 1. 184 words.
+% 184 words.
 \begin{abstract}
 \begin{quote}
 News sentiment is widely reported to improve equity return prediction, yet
@@ -67,20 +69,71 @@ ensemble architecture and the choice of target, not from the text.
 \end{quote}
 \end{abstract}
 
-%--- BODY --------------------------------------------------------------
+%=======================================================================
 \section{Introduction}
-\textit{Piece 2. Prose to be written. The contribution list below was
-settled in piece~1.}
+%=======================================================================
+
+Financial news is an appealing input for asset forecasting. Text arrives
+continuously, it is inexpensive to collect, and it plausibly carries
+information that prices have not yet absorbed. The literature reflects that
+appeal with striking figures. Mood extracted from large-scale social media
+has been reported to predict the daily direction of the Dow Jones Industrial
+Average with 86.7\% accuracy \cite{bollen2011}, and a system built on
+financial news articles reported 71.18\% directional accuracy together with a
+simulated trading return above that of the S\&P~500 \cite{schumaker2009}.
+Work in this venue continues along the same line: enriching historical price
+features with sentiment scores and political-climate indices improved
+precision and F1 across four classifiers \cite{masterson2025}.
+
+Such figures sit uncomfortably beside the efficient-market argument that
+publicly available information should already be impounded in prices
+\cite{fama1970,malkiel2003}. They also tend not to survive a change of
+setting. Reported gains often rest on short evaluation windows, on a single
+asset or index, and on a reference point of 50\% rather than the
+majority-class rate that a constant predictor already achieves --- a
+distinction that matters whenever the target is even mildly unbalanced,
+because a model can beat chance and still lose to the trivial rule of always
+predicting the more frequent class.
+
+When a sentiment feature fails to help, the field's reflex is to improve the
+feature. Domain-specific encoders are pre-trained, fine-tuned and
+distilled, and for Portuguese this has produced both a general-purpose
+encoder \cite{souza2020} and a financial one \cite{santos2023}. That reflex
+presumes a diagnosis that is almost never tested: that the limitation lies in
+the sentiment model rather than in the target. The two explanations have
+opposite consequences. If the model is weak, a better encoder is worth
+building. If the target is not learnable from the available information, no
+encoder will help, and the effort is misdirected. We are not aware of work in
+news-driven asset forecasting that separates them empirically.
+
+This paper separates them with a deliberately simple device. We build a
+conventional pipeline --- a Portuguese financial transformer that labels each
+news item, a daily sentiment index, early fusion with lagged price features,
+and two supervised learners --- and evaluate it on the preferred shares of
+Petrobras, a Brazilian state-controlled oil company. The asset is highly
+liquid on the B3 exchange and doubly exposed to news: to the international
+oil market and to domestic politics, which makes it a demanding rather than a
+convenient case. Then we replace the transformer's labels with human annotations
+over a gold set and repeat the prediction. If the prediction does not change,
+the transformer was not the constraint. Applied to two targets, the device
+does more than diagnose a failure: it locates the signal. Direction remains
+at its base rate under human labels, whereas next-day volatility moves. We
+follow that result to where the information appears to be, and show that a
+quantile-regression ensemble \cite{koenker1978} with inverse-error weights
+improves volatility forecasts over the heterogeneous autoregressive
+baseline \cite{corsi2009} by a margin that uniform weighting does not
+reproduce.
 
 \medskip\noindent This paper makes three contributions:
 
 \begin{itemize}
 \item A \textbf{label-ceiling test} that separates two explanations the
-literature tends to conflate -- a weak model and an unlearnable target. The
+literature tends to conflate --- a weak model and an unlearnable target. The
 model's labels are replaced by human annotations and the prediction is
-repeated; if performance does not move, the limit is not in the model.
-Applied here, it locates the signal: direction does not move even with human
-labels, while volatility does.
+repeated; if performance does not move, the limit is not in the model. The
+test costs one column of data and answers the standard objection to any
+negative result in this area, namely that a stronger classifier would have
+succeeded.
 
 \item A \textbf{weighted quantile-regression ensemble} that raises
 out-of-sample $R^2$ for volatility by 10.9\% over a HAR baseline, together
@@ -88,37 +141,59 @@ with the demonstration that the weighting is the mechanism and not a detail:
 with uniform weights the gain falls to 3.8\%.
 
 \item A \textbf{complete evaluation on an emerging-market asset}, reporting
-the negative and the positive result together across the whole chain --
-transformer, feature fusion, SVM, gradient boosting, HAR and quantile
-ensemble -- with a significance test on every comparison and a table
-reconciling the three evaluation samples the study uses.
+the negative and the positive result together across the whole chain ---
+transformer, feature fusion, support vector machine, gradient boosting, HAR
+and quantile ensemble --- with a significance test on every comparison and a
+table reconciling the three evaluation samples the study uses.
 \end{itemize}
 
-\section{Related Work}
-\textit{Piece 2.}
+\medskip\noindent The paper proceeds as follows. We first review what is
+known about sentiment-based direction prediction and about volatility
+forecasting, and identify what neither line measures. We then describe the
+corpus, the price series and the three evaluation samples, followed by the
+method: feature extraction, fusion, the label-ceiling test and the weighted
+ensemble. Results are reported for direction and for volatility in turn. We
+close with what the ceiling implies for work that seeks directional
+predictability in news, and with the limits of what a single asset can
+establish.
 
+%=======================================================================
+\section{Related Work}
+%=======================================================================
+\textit{Piece 3.}
+
+%=======================================================================
 \section{Data}
-\textit{Piece 3. Includes the sample-reconciliation table: the three
+%=======================================================================
+\textit{Piece 4. Includes the sample-reconciliation table: the three
 evaluation samples differ, and the paper says so up front.}
 
+%=======================================================================
 \section{Method}
-\textit{Piece 3.}
+%=======================================================================
+\textit{Piece 4.}
 
 \subsection{Transformer-Based Sentiment Features}
 \subsection{Feature Fusion and Classifiers}
 \subsection{The Label-Ceiling Test}
 \subsection{Weighted Quantile Regression Ensemble}
 
+%=======================================================================
 \section{Results}
-\textit{Piece 4.}
+%=======================================================================
+\textit{Piece 5.}
 
 \subsection{Direction}
 \subsection{Volatility}
 
+%=======================================================================
 \section{Discussion and Limitations}
+%=======================================================================
 \textit{Piece 6.}
 
+%=======================================================================
 \section{Conclusion}
+%=======================================================================
 \textit{Piece 6.}
 
 %--- BIBLIOGRAPHY ------------------------------------------------------
