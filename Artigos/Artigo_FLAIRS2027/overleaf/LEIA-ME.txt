@@ -1,0 +1,30 @@
+PROJETO OVERLEAF -- FLAIRS-40
+=============================
+
+Como criar o projeto:
+
+  1. Comprima esta pasta num .zip (ou use o FLAIRS-40-overleaf.zip ao lado).
+  2. No Overleaf: New Project > Upload Project > escolha o .zip.
+  3. Em Menu > Compiler, deixe pdfLaTeX.
+  4. Compile. Deve sair um PDF de 1 pagina, duas colunas, sem numero de
+     pagina, com o aviso de copyright no pe da primeira coluna.
+  5. Share > convide os orientadores como "Can edit".
+
+Arquivos:
+
+  main.tex        o esqueleto do artigo, com as secoes vazias
+  references.bib  tres referencias de partida
+  flairs.sty      estilo oficial -- NAO MODIFICAR (modificar causa rejeicao)
+  flairs.bst      estilo de bibliografia oficial
+
+Quatro regras do evento que o esqueleto ja respeita:
+
+  - Papel letter, nao A4.
+  - Sem natbib e sem hyperref no preambulo (o flairs.sty e incompativel com
+    natbib e ja carrega hyperref por conta propria).
+  - Secoes sem numeracao.
+  - Autores anonimos: a revisao e duplo-cega. Nome, filiacao,
+    agradecimentos e qualquer link de repositorio entram somente no
+    camera-ready.
+
+Limite: 6 paginas sem contar as referencias (7 se aceito).

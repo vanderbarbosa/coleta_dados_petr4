@@ -1,0 +1,94 @@
+%=======================================================================
+%  FLAIRS-40  (24-27 May 2027, St. Pete Beach, Florida)
+%  Full paper -- 6 pages excluding references.
+%  DOUBLE-BLIND: do not add author names, affiliations, acknowledgements,
+%  or any repository URL until the camera-ready version.
+%
+%  Do NOT load natbib or hyperref: flairs.sty is incompatible with natbib
+%  and already loads hyperref itself.
+%  Do NOT print page numbers, headers or footers.
+%  Sections are unnumbered on purpose (\setcounter{secnumdepth}{0}).
+%=======================================================================
+\documentclass[letterpaper]{article}
+\usepackage{xcolor}
+\usepackage{flairs}
+\usepackage{times}
+\usepackage{helvet}
+\usepackage{courier}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\frenchspacing
+\setlength{\pdfpagewidth}{8.5in}
+\setlength{\pdfpageheight}{11in}
+
+\pdfinfo{
+/Title (Where Machine Learning Helps in News-Driven Asset Forecasting)
+/Author (Anonymous)}
+
+\setcounter{secnumdepth}{0}
+
+\begin{document}
+
+%--- TITLE -------------------------------------------------------------
+% Working title -- piece 1 of the plan, pending advisor approval.
+\title{Where Machine Learning Helps in News-Driven Asset Forecasting:\
+A Label-Ceiling Test for Direction and a Weighted Quantile Ensemble
+for Volatility}
+
+%--- AUTHORS: ANONYMIZED FOR DOUBLE-BLIND REVIEW -----------------------
+\author{Anonymous Author(s)\
+Affiliation withheld for double-blind review\
+}
+
+\maketitle
+
+%--- ABSTRACT ----------------------------------------------------------
+\begin{abstract}
+\begin{quote}
+% 150-200 words. Must contain the two headline numbers.
+% Piece 1 of the plan -- to be written and approved first.
+\textit{Placeholder. The abstract is written in piece~1, together with the
+title and the contribution list, and goes to the advisors before any other
+section is drafted.}
+\end{quote}
+\end{abstract}
+
+%--- BODY --------------------------------------------------------------
+\section{Introduction}
+\textit{Piece 2. Ends with an explicit list of three contributions.}
+
+\section{Related Work}
+\textit{Piece 2.}
+
+\section{Data}
+\textit{Piece 3. Includes the sample-reconciliation table: the three
+evaluation samples differ, and the paper says so up front.}
+
+\section{Method}
+\textit{Piece 3.}
+
+\subsection{Transformer-Based Sentiment Features}
+\subsection{Feature Fusion and Classifiers}
+\subsection{The Label-Ceiling Test}
+\subsection{Weighted Quantile Regression Ensemble}
+
+\section{Results}
+\textit{Piece 4.}
+
+\subsection{Direction}
+\subsection{Volatility}
+
+\section{Discussion and Limitations}
+\textit{Piece 6.}
+
+\section{Conclusion}
+\textit{Piece 6.}
+
+%--- BIBLIOGRAPHY ------------------------------------------------------
+% flairs.bst gives (Author Year) citations through \cite -- no natbib.
+\bibliographystyle{flairs}
+\bibliography{references}
+
+\end{document}

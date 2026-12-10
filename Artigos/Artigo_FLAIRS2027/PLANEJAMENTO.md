@@ -1,0 +1,294 @@
+# FLAIRS-40 — planejamento do artigo
+
+**Evento:** The 40th International FLAIRS Conference
+**Quando e onde:** 24 a 27 de maio de 2027, TradeWinds Resort, St. Pete Beach, Flórida
+**Modalidade pretendida:** *full paper* — 6 páginas sem contar as referências
+**Submissão:** EasyChair, `https://easychair.org/conferences/?conf=flairs40`
+**Anais:** Florida Online Journals, indexados em DBLP e Scopus
+
+Fontes: `flairs-40.info/call-for-papers`, `/important-dates` e `/special-tracks`,
+consultadas em 10/12/2026; e o pacote `FLAIRS-Paper-Template.zip` da própria
+organização (`flairsinc@gmail.com`, modificado em 11/03/2026), extraído em
+`template/`.
+
+---
+
+## 1  Os prazos, e o que neles é armadilha
+
+| Etapa | Data | Observação |
+|---|---|---|
+| **Registro do resumo no EasyChair** | **22/01/2027** | **Portão obrigatório** |
+| Submissão do artigo completo | 01/02/2027 | PDF |
+| Notificação | 09/03/2027 | |
+| *Camera-ready* e registro | 05/04/2027 | |
+| Conferência | 24–27/05/2027 | |
+
+Todos os horários são 23h59 AoE (*Anywhere on Earth*), o que dá quase um dia
+extra sobre o horário de Brasília.
+
+**A armadilha é o primeiro prazo.** A submissão é em duas etapas: *"Without
+registering an abstract on time, it will not be possible to submit the paper
+later."* Quem perde 22 de janeiro não submete em 1º de fevereiro — não há
+recurso. São **43 dias** a contar de hoje para ter o resumo registrado, e
+**53** para o artigo pronto.
+
+Três consequências práticas que convém levar aos orientadores:
+
+- **A notificação cai em cima da defesa.** 09/03/2027 é o mesmo mês da defesa
+  prevista. Se o artigo for aceito, o aceite chega a tempo de constar da
+  defesa; se for recusado, chega a tempo de incomodar. Vale decidir desde já
+  como isso entra na apresentação.
+- **Alguém tem de viajar.** A conferência é presencial e exige que pelo menos
+  um autor esteja fisicamente presente para apresentar, além de pelo menos uma
+  inscrição de autor por artigo aceito (uma inscrição cobre até dois artigos).
+- **Alguém tem de revisar.** O regulamento exige que pelo menos um autor por
+  artigo se disponha a atuar como revisor, com nome e e-mail informados no ato
+  da submissão.
+
+---
+
+## 2  O que o template impõe
+
+O pacote tem quatro arquivos: `flairs.sty`, `flairs.bst`, e as instruções em
+`.tex` e `.pdf`. É o estilo da AAAI, redistribuído como FLAIRS com mudanças
+mínimas. Quatro restrições mudam o nosso modo de trabalhar:
+
+1. **Papel *letter*, não A4.** `\documentclass[letterpaper]{article}`, com
+   `\pdfpagewidth` de 8,5 polegadas. Nossos outros artigos são A4 — este não é.
+2. **`flairs.sty` é incompatível com `natbib`.** As instruções são explícitas:
+   *"The flairs.sty file is incompatible with the hyperref and natbib
+   packages. If you use either, your references will be garbled."* O `\cite`
+   do próprio estilo já produz "(Autor Ano)", e há `\shortcite`, `\citeauthor`
+   e `\citeyear`. **A bibliografia usa `\bibliographystyle{flairs}` e mais
+   nada.** (Observação: o `flairs.sty` carrega `hyperref` internamente, então
+   a parte da advertência sobre `hyperref` é resíduo; a de `natbib` vale.)
+3. **Seções não são numeradas.** O modelo fixa `\setcounter{secnumdepth}{0}`.
+   Nada de "4.2.1" — só títulos. Isso muda como as referências internas
+   funcionam e obriga a escrever "as shown in Table 2", não "see Section 4.2".
+4. **Sem número de página, cabeçalho ou rodapé.** *"Do not **ever** print any
+   page numbers on your paper."* E o aviso de *copyright* é obrigatório — o
+   `\nocopyright` está comentado no estilo, de propósito.
+
+Mais duas de forma: duas colunas, com `\columnsep` de 0,375 pol e caixa de
+título de 2,25 pol; e as instruções pedem para **evitar figuras em cor**,
+porque o revisor pode imprimir em tons de cinza. Nossas figuras precisam
+funcionar em preto e branco.
+
+### A restrição que mais pesa: revisão duplo-cega
+
+*"Double-blind reviewing is used, so submitted papers must use anonymized
+author names and affiliations."*
+
+Isso tem um efeito que passa fácil: **o repositório público da pesquisa não
+pode ser citado na versão submetida.** Um link para o GitHub do projeto
+identifica o autor em um clique. O caminho é o que já usamos no WASSA — a
+promessa de disponibilização entra como nota anônima e o endereço só aparece
+no *camera-ready*.
+
+Apêndices depois das referências são permitidos, mas *"might not be reviewed"*
+e **não** são permitidos na versão final. Portanto: nada de essencial no
+apêndice.
+
+---
+
+## 3  Qual trilha
+
+Não há trilha de finanças nem de séries temporais. Mas "Finance and fintech"
+consta da lista de *Applications* da chamada geral, e duas trilhas especiais
+servem melhor que a geral:
+
+| Trilha | Ajuste |
+|---|---|
+| **HYDRA** — *Heterogeneous Data, Uncertainty Reasoning and Applications* | **A melhor.** O artigo combina dado heterogêneo (texto e preço) e trata de incerteza (volatilidade) numa aplicação. Os três substantivos do nome da trilha são literalmente o artigo. |
+| **ANLP** — *Applied Natural Language Processing* | Bom, mas põe o PLN no centro. O nosso achado é que o PLN **não** é o gargalo — o que enfraquece o artigo justamente onde a trilha julga. |
+| Trilha geral | Possível, concorrência mais ampla e menos foco. |
+
+**Recomendação: HYDRA**, com a trilha geral como segunda opção. As trilhas
+especiais seguem o mesmo prazo e o mesmo padrão de avaliação, e publicam nos
+mesmos anais.
+
+---
+
+## 4  A tese do artigo
+
+Aqui está a decisão que define tudo o resto, e ela tem de ser enfrentada de
+frente.
+
+Os orientadores pediram um artigo que **demonstre o uso de algoritmos de IA na
+previsão de direção e de volatilidade**. A pesquisa, porém, já estabeleceu que
+a direção **não** é previsível no nosso desenho — e a revisão de ontem mostrou
+que afirmar o contrário é a principal inconsistência da própria dissertação.
+Escrever "nossa IA prevê a direção" seria, além de falso, facilmente refutável
+por um revisor que olhasse o intervalo de confiança.
+
+A saída não é abandonar a direção. É **fazer da direção o objeto de uma
+medição**, e não de uma promessa. A tese proposta:
+
+> Em previsão de ativos a partir de notícias, a capacidade do modelo de IA não
+> é a restrição que limita a direção — o alvo é. Demonstramos isso com um
+> **teste de teto de rótulo**: trocar o transformer por um anotador humano não
+> melhora a direção, mas **move** a volatilidade. Em seguida mostramos onde a
+> IA de fato paga: um comitê ponderado de regressões quantílicas supera o HAR
+> em 10,9% de R² fora da amostra, e a ponderação é o que faz o ganho.
+
+Por que isso é um artigo de IA, e não de finanças:
+
+- **O teste de teto é uma contribuição de método**, aproveitável fora de
+  finanças. É um diagnóstico barato que separa "o modelo é fraco" de "o alvo
+  não é aprendível", e que quase ninguém roda. Responde à objeção que atinge
+  todo artigo de resultado negativo: *"e se o classificador fosse melhor?"*
+- **O comitê ponderado é um resultado positivo de aprendizado de máquina.** O
+  ganho vem da arquitetura do comitê, não do texto: com pesos iguais cai de
+  10,9% para 3,8%.
+- **A pilha de algoritmos é inteira e real:** transformer para extração de
+  atributo, SVM-RBF e XGBoost para classificação, HAR e GARCH como linha de
+  base econométrica, e o comitê quantílico. Dois alvos, como pedido.
+
+E o enquadramento é defensável diante do pedido dos orientadores: o artigo
+**demonstra IA nos dois alvos** — e demonstra, com teste estatístico, que num
+deles o resultado é um teto e no outro é um ganho. Essa é a forma honesta de
+atender ao pedido, e é mais forte do que a alternativa.
+
+---
+
+## 5  Os números que sustentam o artigo
+
+Todos já medidos e no repositório. Nenhum experimento novo é obrigatório.
+
+| Afirmação | Valor | Arquivo |
+|---|---|---|
+| Direção, atributos de preço | 51,61% | `Mestrado_PETR4/resultados_significancia_petr4.json` |
+| Direção, fusão com sentimento | 51,45% (336/653) | idem |
+| Classe majoritária (o que há a bater) | 53,14% | idem |
+| Binomial contra o acaso | p = 0,2406 | idem |
+| McNemar, fusão contra preço | p = 1,0 (53 × 52) | idem |
+| **Teto: direção com rótulo do modelo** | 49,73% (183 pregões) | `Mestrado_PETR4/teto_do_classificador.json` |
+| **Teto: direção com rótulo humano** | **50,91%** (165), p = 0,876 | idem |
+| Linha de base de alta no recorte do teto | 52,8% | idem |
+| **Teto: volatilidade com rótulo do modelo** | razão 0,965, p = 0,502 | idem |
+| **Teto: volatilidade com rótulo humano** | **razão 1,205**, p = 0,098 | idem |
+| HAR puro, MAE | 0,8653 | `Mestrado_PETR4/resultados_vol_quantilica_petr4.json` |
+| HAR + sentimento, R²-OS | **−4,12%** (piora) | idem |
+| **Comitê quantílico ponderado, R²-OS** | **+10,92%** | idem |
+| Comitê com pesos **iguais** | +3,76% | idem |
+| Ganho do sentimento dentro do comitê | −0,05% | idem |
+| HAR contra média histórica, R²-OS | +37,65% | idem |
+| Coeficiente do ISM na volatilidade | −0,311, p = 0,0020 | `Mestrado_PETR4/previsao_volatilidade_ism.json` |
+| Diebold-Mariano no quartil turbulento | p = 0,1803 | idem |
+
+**Atenção às bases.** Os três arquivos usam recortes diferentes: 653 pregões
+de teste na direção, 491 no comitê quantílico (de 1.964) e 795 na volatilidade
+com ISM (de 1.987). **Isso tem de aparecer numa tabela de reconciliação no
+artigo** — é exatamente a falha G4/M1 que a revisão de ontem apontou na
+dissertação, e seria tolo repeti-la num artigo de seis páginas.
+
+---
+
+## 6  A estrutura das seis páginas
+
+Duas colunas da AAAI em corpo 10 rendem cerca de mil palavras por página.
+Orçamento proposto, em páginas:
+
+| Seção (título em inglês, sem numeração) | Páginas | Conteúdo |
+|---|---|---|
+| *Abstract* | — | 150 a 200 palavras, **com os números**: 50,91% do teto e +10,9% do comitê |
+| **Introduction** | 0,75 | O problema, a tensão (a literatura reporta ganhos direcionais que não se reproduzem), e **três contribuições em lista** |
+| **Related Work** | 0,75 | Sentimento financeiro com transformers; previsão de volatilidade (HAR, GARCH); e o que falta — ninguém mede o teto |
+| **Data** | 0,6 | Corpus de notícias, série do PETR4, a **tabela de reconciliação das bases**, e o alinhamento às 17h |
+| **Method** | 1,4 | Quatro subseções: extração de atributo com transformer; fusão e classificadores; o **teste de teto**; o **comitê quantílico ponderado** |
+| **Results** | 1,6 | Direção (com teto), volatilidade (com comitê), e os testes |
+| **Discussion and Limitations** | 0,5 | Por que a direção tem teto; o que generaliza e o que não |
+| **Conclusion** | 0,2 | Curta, três frases |
+| *References* | fora da conta | 20 a 25 entradas |
+
+Figuras e tabelas, em preto e branco, no máximo cinco objetos:
+
+1. **Diagrama do método** (uma coluna) — do corpus ao alvo.
+2. **Tabela de direção** — preço, fusão, majoritária, com binomial e McNemar.
+3. **Tabela do teto** — modelo × humano, nos dois alvos. *É a tabela central
+   do artigo.*
+4. **Tabela de volatilidade** — HAR, HAR+sentimento, comitê, comitê com pesos
+   iguais, por MAE e R²-OS.
+5. **Figura dos pesos do comitê** por quantil — mostra que a ponderação não é
+   uniforme, que é o mecanismo do ganho.
+
+---
+
+## 7  Como não colidir com os outros seis artigos
+
+| Artigo | Veículo | O que cobre | Risco de sobreposição |
+|---|---|---|---|
+| Relógio da CVM | ICEIS | Recuperação do horário oficial | Nenhum |
+| Auditoria do classificador | WASSA | Degradação do FinBERT-PT-BR | Baixo — aqui o classificador é insumo, não objeto |
+| Armadilhas de medição | DATA (*position*) | Quatro armadilhas | Nenhum |
+| Magnitude sem direção | DATA | Estudo de evento na CVM | Baixo |
+| **Sentimento de divulgação** | **RANLP** | **Nulo direcional no corpus da CVM** | **O mais próximo** |
+| Frequência de reancoragem | ICDM | Reancoragem × escolha de modelo | Nenhum |
+
+O único a vigiar é o do RANLP. A separação é real e precisa estar escrita: o
+do RANLP usa o **corpus da CVM** e pergunta se o sentimento de divulgação
+agrega poder preditivo; o da FLAIRS usa o **corpus de imprensa** e o PETR4, e
+sua contribuição é o **teto** mais o **comitê** — nenhum dos dois aparece no
+RANLP. Ainda assim, a regra da FLAIRS proíbe submissão concorrente, então os
+dois precisam ser inequivocamente artigos distintos, e convém declarar o
+parentesco aos orientadores antes de submeter.
+
+---
+
+## 8  O plano de trabalho, pedaço por pedaço
+
+Combinado com o seu método: cada pedaço vai para os orientadores e só avança
+com aprovação.
+
+| # | Entrega | Prazo sugerido | O que vai para aprovação |
+|---|---|---|---|
+| 0 | **Projeto no Overleaf com o template** | 11/12 | Esqueleto compilando, anônimo, com título e as seções vazias |
+| 1 | Título, *abstract* e as três contribuições | 15/12 | Uma página. **É o pedaço que decide o artigo** |
+| 2 | *Introduction* e *Related Work* | 22/12 | Com as referências já no `.bib` |
+| 3 | *Data* e *Method* | 05/01 | Inclui a tabela de reconciliação das bases |
+| 4 | *Results* com as quatro tabelas e as duas figuras | 15/01 | Todo número conferido contra o JSON |
+| 5 | **Resumo registrado no EasyChair** | **até 20/01** | Dois dias de folga sobre o portão |
+| 6 | *Discussion*, *Limitations*, *Conclusion* | 25/01 | |
+| 7 | Revisão final, contagem de páginas, anonimização | 29/01 | Conferidor de números rodado |
+| 8 | **Submissão** | até 31/01 | Um dia de folga sobre o prazo |
+
+As duas folgas são de propósito. O portão de 22 de janeiro não perdoa, e o
+fuso AoE não deve ser usado como colchão.
+
+---
+
+## 9  O que ainda falta, e o que pode dar errado
+
+**Pendências de insumo:**
+
+- **Os três artigos da FLAIRS para espelhar a estrutura.** O portal
+  `journals.flvc.org` recusa qualquer cliente automatizado (HTTP 403 em todas
+  as tentativas, pelo agente e por linha de comando). Preciso que você baixe
+  os PDFs no navegador e os deixe numa pasta aqui. São três:
+  os dois que você achou, e o que localizei e interessa mais —
+  **"TradeWise: Towards Context-Aware Stock Market Predictions with Sentiment
+  and Political Insights"**, de Marpaung e Masterson, FLAIRS-38 (2025),
+  em `journals.flvc.org/FLAIRS/article/view/139025`. É previsão de ação com
+  sentimento, usando *Random Forest*, SVM e KNN — o mais próximo da sua
+  pesquisa que existe nos anais do evento.
+- **Confirmar a trilha** com os orientadores (recomendação: HYDRA).
+- **Quem atua como revisor** e quem viaja à Flórida.
+
+**Riscos:**
+
+- **O prazo é curto e concorre com a dissertação.** 53 dias, e a defesa é em
+  março. O artigo reusa material já medido, o que ajuda, mas a escrita em
+  inglês de seis páginas densas não é trabalho de uma semana.
+- **O revisor pode querer mais novidade de método.** O comitê quantílico
+  ponderado é sólido mas não é inédito como técnica; o que é pouco usual é o
+  teste de teto. Se a avaliação vier fria, a defesa é que a contribuição é o
+  **diagnóstico**, não o estimador.
+- **O enquadramento pode desagradar aos orientadores.** Eles pediram
+  demonstração de IA nos dois alvos; o artigo entrega demonstração num e um
+  teto medido no outro. É melhor resolver isso no pedaço 1 do que na véspera.
+
+---
+
+*Preparado em 10/12/2026. Todo número deste plano vem do arquivo citado ao
+lado dele; os prazos e as regras vêm das páginas oficiais do FLAIRS-40 e do
+pacote do template, ambos consultados na mesma data.*
