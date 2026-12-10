@@ -56,3 +56,4 @@
 - [Armadilhas: números remedidos](armadilhas-numeros-medidos.md) — dois números não tinham fonte e duas armadilhas estavam trocadas; os fatores mudaram
 - [Revisão geral da dissertação](revisao-geral-dissertacao.md) — 09/12/2026: cinco falhas graves, todas camada não reescrita; H1 confirmada e rejeitada no mesmo capítulo
 - [Material para novos artigos](material-para-novos-artigos.md) — o teste de teto, a inversão da Bodilsen e a quantílica ficaram fora dos seis artigos
+- [Artigo do FLAIRS-40](artigo-flairs40.md) — sétimo artigo; o portão é o resumo de 22/01/2027 e a tese é medir o teto da direção
