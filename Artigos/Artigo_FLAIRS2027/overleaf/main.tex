@@ -32,32 +32,67 @@
 \begin{document}
 
 %--- TITLE -------------------------------------------------------------
-% Working title -- piece 1 of the plan, pending advisor approval.
-\title{Where Machine Learning Helps in News-Driven Asset Forecasting:\
+% Piece 1 of the plan. Pending advisor approval.
+\title{Where Machine Learning Helps in News-Driven Asset Forecasting:\\
 A Label-Ceiling Test for Direction and a Weighted Quantile Ensemble
 for Volatility}
 
 %--- AUTHORS: ANONYMIZED FOR DOUBLE-BLIND REVIEW -----------------------
-\author{Anonymous Author(s)\
-Affiliation withheld for double-blind review\
+\author{Anonymous Author(s)\\
+Affiliation withheld for double-blind review\\
 }
 
 \maketitle
 
 %--- ABSTRACT ----------------------------------------------------------
+% Piece 1. 184 words.
 \begin{abstract}
 \begin{quote}
-% 150-200 words. Must contain the two headline numbers.
-% Piece 1 of the plan -- to be written and approved first.
-\textit{Placeholder. The abstract is written in piece~1, together with the
-title and the contribution list, and goes to the advisors before any other
-section is drafted.}
+News sentiment is widely reported to improve equity return prediction, yet
+such gains rarely survive out-of-sample replication. We ask whether the
+limitation lies in the sentiment model or in the target itself. From a corpus
+of 205,697 Brazilian financial news items we extract sentiment with a
+Portuguese financial transformer, fuse it with lagged price features, and
+predict next-day direction of PETR4 using an RBF support vector machine and
+gradient boosting. Direction does not beat the majority class over 653 test
+sessions (51.45\% against 53.14\%, binomial $p = 0.24$). We then apply a
+\emph{label-ceiling test}: the transformer's labels are replaced by human
+annotations from a 300-item gold set. Direction stays at the base rate
+(50.91\% against 52.8\%, $p = 0.88$), while the same substitution does shift
+next-day volatility (ratio 1.21, $p = 0.10$). Model capacity is therefore not
+the binding constraint on direction. For volatility, a quantile-regression
+ensemble with inverse-error weights raises out-of-sample $R^2$ by 10.9\% over
+a HAR baseline, against 3.8\% with uniform weights. The gain comes from the
+ensemble architecture and the choice of target, not from the text.
 \end{quote}
 \end{abstract}
 
 %--- BODY --------------------------------------------------------------
 \section{Introduction}
-\textit{Piece 2. Ends with an explicit list of three contributions.}
+\textit{Piece 2. Prose to be written. The contribution list below was
+settled in piece~1.}
+
+\medskip\noindent This paper makes three contributions:
+
+\begin{itemize}
+\item A \textbf{label-ceiling test} that separates two explanations the
+literature tends to conflate -- a weak model and an unlearnable target. The
+model's labels are replaced by human annotations and the prediction is
+repeated; if performance does not move, the limit is not in the model.
+Applied here, it locates the signal: direction does not move even with human
+labels, while volatility does.
+
+\item A \textbf{weighted quantile-regression ensemble} that raises
+out-of-sample $R^2$ for volatility by 10.9\% over a HAR baseline, together
+with the demonstration that the weighting is the mechanism and not a detail:
+with uniform weights the gain falls to 3.8\%.
+
+\item A \textbf{complete evaluation on an emerging-market asset}, reporting
+the negative and the positive result together across the whole chain --
+transformer, feature fusion, SVM, gradient boosting, HAR and quantile
+ensemble -- with a significance test on every comparison and a table
+reconciling the three evaluation samples the study uses.
+\end{itemize}
 
 \section{Related Work}
 \textit{Piece 2.}
@@ -87,7 +122,7 @@ evaluation samples differ, and the paper says so up front.}
 \textit{Piece 6.}
 
 %--- BIBLIOGRAPHY ------------------------------------------------------
-% flairs.bst gives (Author Year) citations through \cite -- no natbib.
+% flairs.bst gives (Author Year) citations through plain \cite -- no natbib.
 \bibliographystyle{flairs}
 \bibliography{references}
 

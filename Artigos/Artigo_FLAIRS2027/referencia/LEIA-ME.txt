@@ -1,0 +1,26 @@
+COLOQUE AQUI OS TRES PDFs DA FLAIRS
+===================================
+
+O portal journals.flvc.org recusa qualquer cliente automatizado (HTTP 403,
+testado por agente, por linha de comando, e tambem no DBLP e no Semantic
+Scholar). Entao os PDFs precisam ser baixados no navegador.
+
+  1. tradewise_flairs38.pdf
+     TradeWise: Towards Context-Aware Stock Market Predictions with
+     Sentiment and Political Insights -- Marpaung e Masterson, FLAIRS-38
+     https://journals.flvc.org/FLAIRS/article/view/139025
+     >>> E O MAIS IMPORTANTE DOS TRES. Previsao de acao com sentimento,
+         usando Random Forest, SVM e KNN. Alem da estrutura, a folha de
+         abertura dele NOMEIA A TRILHA em que foi publicado -- e isso
+         decide em qual trilha vamos submeter.
+
+  2. flairs_141637.pdf
+     https://journals.flvc.org/FLAIRS/pt_BR/article/view/141637/146942
+
+  3. flairs_141818.pdf
+     https://journals.flvc.org/FLAIRS/pt_BR/article/view/141818/147062
+
+Com os tres aqui, eu extraio: a estrutura de secoes verbatim, o tamanho de
+cada uma, como o abstract e escrito, quantas referencias, quantas tabelas e
+figuras, se reportam teste de significancia, e se ha secao de limitacoes.
+Isso vira o molde das nossas seis paginas.

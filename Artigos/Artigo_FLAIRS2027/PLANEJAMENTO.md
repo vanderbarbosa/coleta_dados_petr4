@@ -107,6 +107,36 @@ servem melhor que a geral:
 especiais seguem o mesmo prazo e o mesmo padrão de avaliação, e publicam nos
 mesmos anais.
 
+### A trilha do TradeWise: pendente, e por quê
+
+Pergunta levantada em 10/12/2026: submeter à mesma trilha do TradeWise. **Não
+foi possível verificar qual foi.** As três vias de consulta recusam cliente
+automatizado — `journals.flvc.org` devolve HTTP 403, o DBLP responde com
+página de proteção anti-robô e o Semantic Scholar também dá 403. Um resumo de
+motor de busca afirmou "Main Track", mas isso não é fonte e não deve ser
+levado aos orientadores como fato.
+
+Há, porém, uma razão estrutural para a pergunta pesar menos do que parece: **a
+lista de trilhas mudou entre 2025 e 2027.**
+
+| FLAIRS-38 (2025) | FLAIRS-40 (2027) |
+|---|---|
+| Neural Networks and Data Mining | **extinta** |
+| Uncertain Reasoning | tornou-se **HYDRA** |
+| Applied NLP | mantida |
+| AI for Urban Traffic, Quantum ML, Autonomous Robots, Navigating AI | saíram |
+| — | entraram SE4AI, AI and Education, Embodied AI, Deliberative and Generative AI, AI for Scientific Discovery |
+
+Se o TradeWise saiu na trilha geral, o equivalente em 2027 é a trilha geral.
+Se saiu em *Neural Networks and Data Mining* — o lar natural de um artigo de
+previsão de ação em 2025 —, **essa trilha não existe mais**. E a *Uncertain
+Reasoning* de 2025 é exatamente a que virou HYDRA, o que sustenta a
+recomendação em vez de enfraquecê-la.
+
+**A folha de abertura do PDF do TradeWise nomeia a trilha.** Como os PDFs
+precisam ser baixados à mão de todo modo, a decisão fica parada até que o
+arquivo esteja em `referencia/` — então sai com fonte, não com palpite.
+
 ---
 
 ## 4  A tese do artigo
