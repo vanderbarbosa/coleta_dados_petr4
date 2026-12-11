@@ -1,9 +1,9 @@
 # Pedaço 2 — *Abstract* e *Introduction*
 
-**Estado:** escrito e no `overleaf/main.tex`. Aguarda a sua revisão e a
+**Estado:** escrito e gerado em `overleaf_en/main.tex` e `overleaf_pt/main.tex`. Aguarda a sua revisão e a
 passagem de humanização antes de ir aos orientadores.
 
-**Tamanho medido:** *Abstract* 179 palavras; *Introduction* 740 palavras, o
+**Tamanho medido:** *Abstract* 179 palavras; *Introduction* 738 palavras, o
 que dá **0,74 de página** em duas colunas — dentro do orçamento de 0,75
 previsto no plano. Conferência: `confere_tex.py` no diretório temporário da
 sessão; as nove citações do texto resolvem contra o `references.bib`, os
@@ -95,7 +95,7 @@ segunda opção legítima, e agora com precedente conhecido.
 > *label-ceiling test*: the transformer's labels are replaced by human
 > annotations from a 300-item gold set. Direction stays at the base rate
 > (50.91% against 52.8%, *p* = 0.88), while the same substitution does shift
-> next-day volatility (ratio 1.21, *p* = 0.10). Model capacity is therefore
+> next-day volatility (ratio 1.20, *p* = 0.10). Model capacity is therefore
 > not the binding constraint on direction. For volatility, a
 > quantile-regression ensemble with inverse-error weights raises out-of-sample
 > *R*² by 10.9% over a HAR baseline, against 3.8% with uniform weights. The

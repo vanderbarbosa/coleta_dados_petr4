@@ -63,3 +63,6 @@ seminario_novembro2026/_previa_s*.png
 
 # paginas raspadas durante a revisao de literatura (transitorias)
 orientacoes/_*.html
+
+# zips gerados por Artigos/Artigo_FLAIRS2027/_gerar_artigo.py
+Artigos/Artigo_FLAIRS2027/overleaf_*.zip

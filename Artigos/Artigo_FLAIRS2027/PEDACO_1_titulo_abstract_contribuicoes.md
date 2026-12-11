@@ -48,7 +48,7 @@ revisor da FLAIRS procura ao triar. Cobre os dois alvos pedidos.
 > **label-ceiling test**: the transformer's labels are replaced by human
 > annotations from a 300-item gold set. Direction stays at the base rate
 > (50.91% against 52.8%, *p* = 0.88), while the same substitution does shift
-> next-day volatility (ratio 1.21, *p* = 0.10). Model capacity is therefore not
+> next-day volatility (ratio 1.20, *p* = 0.10). Model capacity is therefore not
 > the binding constraint on direction. For volatility, a quantile-regression
 > ensemble with inverse-error weights raises out-of-sample *R*² by 10.9% over a
 > HAR baseline, against 3.8% with uniform weights. The gain comes from the
@@ -69,7 +69,7 @@ revisor da FLAIRS procura ao triar. Cobre os dois alvos pedidos.
 > substituídos por anotações humanas de um conjunto-ouro de 300 itens. A
 > direção permanece na taxa de base (50,91% contra 52,8%, *p* = 0,88),
 > enquanto a mesma substituição **move** a volatilidade do dia seguinte
-> (razão 1,21, *p* = 0,10). A capacidade do modelo não é, portanto, a
+> (razão 1,20, *p* = 0,10). A capacidade do modelo não é, portanto, a
 > restrição que limita a direção. Para a volatilidade, um comitê de regressões
 > quantílicas com pesos inversamente proporcionais ao erro eleva o *R*² fora
 > da amostra em 10,9% sobre uma linha de base HAR, contra 3,8% com pesos

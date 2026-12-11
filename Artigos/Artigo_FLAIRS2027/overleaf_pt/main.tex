@@ -1,0 +1,219 @@
+%=======================================================================
+%  GERADO POR _gerar_artigo.py -- NAO EDITAR A MAO.
+%  Toda correcao vai no gerador, que reescreve as versoes EN e PT juntas.
+%  Editar este arquivo faz os dois idiomas divergirem silenciosamente.
+%
+%  FLAIRS-40 (24-27/05/2027, St. Pete Beach, Florida). Full paper, 6 paginas sem as referencias. REVISAO AS CEGAS: sem nomes, sem afiliacao, sem URL de repositorio ate a camera-ready. Situacao: resumo e introducao escritos (pedacos 1 e 2).
+%
+%  Nao carregar natbib nem hyperref: flairs.sty e incompativel com natbib e
+%  ja carrega hyperref. Nao imprimir numero de pagina, cabecalho ou rodape.
+%  As secoes sao sem numero de proposito (\setcounter{secnumdepth}{0}).
+%=======================================================================
+\documentclass[letterpaper]{article}
+\usepackage{xcolor}
+\usepackage{flairs}
+\usepackage{times}
+\usepackage{helvet}
+\usepackage{courier}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\frenchspacing
+\setlength{\pdfpagewidth}{8.5in}
+\setlength{\pdfpageheight}{11in}
+
+\pdfinfo{
+/Title (Onde o aprendizado de máquina ajuda na previsão de ativos movida por notícias: um teste de teto do rótulo para a direção e um comitê quantílico ponderado para a volatilidade)
+/Author (Anonymous)}
+
+\setcounter{secnumdepth}{0}
+
+\begin{document}
+
+\title{Onde o aprendizado de máquina ajuda na previsão de ativos movida por notícias:\\
+um teste de teto do rótulo para a direção e um comitê quantílico ponderado para a volatilidade}
+
+%--- AUTORES: ANONIMIZADO PARA REVISAO AS CEGAS ------------------------
+\author{Anonymous Author(s)\\
+Affiliation withheld for double-blind review\\
+}
+
+\maketitle
+
+\begin{abstract}
+\begin{quote}
+Atribui-se com frequência ao sentimento de notícias um ganho na
+previsão de retornos de ações, mas esse ganho raramente
+sobrevive à replicação fora da amostra. Perguntamos se a
+limitação está no modelo de sentimento ou no próprio alvo.
+A partir de um corpus de 205.697 notícias financeiras
+brasileiras, extraímos o sentimento com um transformer financeiro em
+português, fundimos essa medida a atributos de preço defasados e
+prevemos a direção da PETR4 no pregão seguinte com uma máquina
+de vetores de suporte RBF e com gradient boosting. A direção não
+supera a classe majoritária em 653 pregões de teste
+(51,45\% contra 53,14\%,
+binomial $p = 0,24$). Aplicamos então um
+\emph{teste de teto do rótulo}: os rótulos do transformer são
+substituídos por anotações humanas de um conjunto-ouro de
+300 itens. A direção permanece na taxa-base
+(50,91\% contra 52,8\%,
+$p = 0,88$), enquanto a mesma substituição
+desloca a volatilidade do dia seguinte (razão 1,20,
+$p = 0,10$). A capacidade do modelo não é,
+portanto, a restrição que limita a direção. Na
+volatilidade, um comitê de regressão quantílica com pesos
+inversos ao erro eleva o $R^2$ fora da amostra em
+10,9\% sobre a referência HAR, contra
+3,8\% com pesos iguais. O ganho vem da
+arquitetura do comitê e da escolha do alvo, não do texto.
+\end{quote}
+\end{abstract}
+
+\textcolor{red}{\textbf{VERS\~AO EM PORTUGU\^ES --- PARA LEITURA E REVIS\~AO. N\~AO \'E A VERS\~AO DE SUBMISS\~AO: o FLAIRS exige ingl\^es.}}
+
+%=======================================================================
+\section{Introdução}
+%=======================================================================
+A notícia financeira é uma entrada atraente para a previsão
+de ativos. O texto chega de forma contínua, custa pouco para coletar e
+plausivelmente carrega informação que os preços ainda não
+absorveram. A literatura corresponde a esse apelo com números
+expressivos. O humor extraído de mídias sociais em larga escala foi
+reportado como preditor da direção diária do Dow Jones
+Industrial Average com 86,7\% de acurácia \cite{bollen2011}, e um sistema
+construído sobre artigos de notícias financeiras reportou 71,18\% de
+acurácia direcional, acompanhada de um retorno simulado superior ao do
+S\&P 500 \cite{schumaker2009}. O trabalho publicado neste próprio evento
+segue a mesma linha: enriquecer atributos históricos de preço com
+escores de sentimento e índices de clima político melhorou a
+precisão e o F1 em quatro classificadores \cite{masterson2025}.
+
+Tais números convivem com desconforto ao lado do argumento de
+eficiência de mercado, segundo o qual a informação
+publicamente disponível já deveria estar incorporada aos preços
+\cite{fama1970,malkiel2003}. Eles também costumam não sobreviver a uma
+mudança de cenário. Os ganhos reportados frequentemente se apoiam em
+janelas curtas de avaliação, em um único ativo ou índice e
+em um ponto de referência de 50\%, e não na taxa da classe
+majoritária que um preditor constante já alcança --
+distinção que importa sempre que o alvo é ainda que levemente
+desbalanceado, porque um modelo pode vencer o acaso e, mesmo assim, perder
+para a regra trivial de prever sempre a classe mais frequente.
+
+Quando um atributo de sentimento não ajuda, o reflexo da área
+é melhorar o atributo. Codificadores específicos de domínio
+são pré-treinados, ajustados e destilados, e em português isso
+produziu tanto um codificador de propósito geral \cite{souza2020} quanto um
+financeiro \cite{santos2023}. Esse reflexo presume um diagnóstico que quase
+nunca é testado: o de que a limitação está no modelo de
+sentimento, e não no alvo. As duas explicações têm
+consequências opostas. Se o modelo é fraco, vale construir um
+codificador melhor. Se o alvo não é aprendível a partir da
+informação disponível, nenhum codificador ajudará, e o
+esforço está mal dirigido. Não temos notícia de trabalho
+em previsão de ativos movida por notícias que as separe
+empiricamente.
+
+Este artigo as separa com um recurso deliberadamente simples.
+Construímos uma pipeline convencional --- um transformer financeiro em
+português que rotula cada notícia, um índice diário de
+sentimento, fusão precoce com atributos de preço defasados e dois
+aprendizes supervisionados --- e a avaliamos nas ações preferenciais
+da Petrobras, companhia petrolífera brasileira de controle estatal. O
+ativo tem elevada liquidez na B3 e dupla exposição à
+notícia: ao mercado internacional de petróleo e à
+política doméstica, o que faz dele um caso exigente, e não um
+caso conveniente. Em seguida, substituímos os rótulos do transformer
+por anotações humanas sobre um conjunto-ouro e repetimos a
+previsão. Se a previsão não muda, o transformer não era a
+restrição. Aplicado a dois alvos, o recurso faz mais do que
+diagnosticar uma falha: localiza o sinal. A direção permanece em sua
+taxa-base sob rótulos humanos, enquanto a volatilidade do dia seguinte se
+desloca. Seguimos esse resultado até onde a informação parece
+estar e mostramos que um comitê de regressão quantílica
+\cite{koenker1978} com pesos inversos ao erro melhora a previsão de
+volatilidade sobre a referência autorregressiva heterogênea
+\cite{corsi2009} por uma margem que a ponderação uniforme não
+reproduz.
+
+Este artigo traz três contribuições:
+
+\begin{itemize}
+\item Um \textbf{teste de teto do rótulo} que separa duas
+explicações que a literatura tende a confundir --- um modelo fraco e
+um alvo não aprendível. Os rótulos do modelo são
+substituídos por anotações humanas e a previsão é
+repetida; se o desempenho não se move, o limite não está no
+modelo. O teste custa uma coluna de dados e responde à objeção
+padrão a qualquer resultado negativo nesta área, a de que um
+classificador mais forte teria obtido sucesso.
+\item Um \textbf{comitê de regressão quantílica ponderado} que eleva o
+$R^2$ fora da amostra para a volatilidade em
+10,9\% sobre a referência HAR, com a
+demonstração de que a ponderação é o mecanismo, e
+não um detalhe: com pesos iguais o ganho cai para
+3,8\%.
+\item Uma \textbf{avaliação completa em um ativo de mercado emergente}, que
+reporta o resultado negativo e o positivo em conjunto ao longo de toda a
+cadeia --- transformer, fusão de atributos, máquina de vetores de
+suporte, gradient boosting, HAR e comitê quantílico --, com teste de
+significância em cada comparação e uma tabela que reconcilia as
+três amostras de avaliação que o estudo usa.
+\end{itemize}
+
+O artigo prossegue da seguinte forma. Revisamos primeiro o que se sabe
+sobre previsão de direção baseada em sentimento e sobre
+previsão de volatilidade, e identificamos o que nenhuma das duas linhas
+mede. Descrevemos em seguida o corpus, a série de preços e as
+três amostras de avaliação, e depois o método:
+extração de atributos, fusão, o teste de teto do rótulo e
+o comitê ponderado. Os resultados são reportados para a
+direção e para a volatilidade, nessa ordem. Encerramos com o que o
+teto implica para o trabalho que busca previsibilidade direcional na
+notícia e com os limites do que um único ativo pode estabelecer.
+
+%=======================================================================
+\section{Trabalhos relacionados}
+%=======================================================================
+\emph{Pedaço 3.}
+
+%=======================================================================
+\section{Dados}
+%=======================================================================
+\emph{Pedaço 3. Inclui a tabela que reconcilia as amostras: as três amostras de avaliação diferem, e o artigo diz isso de saída.}
+
+%=======================================================================
+\section{Método}
+%=======================================================================
+\emph{Pedaço 4.}
+
+\subsection{Atributos de sentimento com transformer}
+\subsection{Fusão de atributos e classificadores}
+\subsection{O teste de teto do rótulo}
+\subsection{Comitê de regressão quantílica ponderado}
+%=======================================================================
+\section{Resultados}
+%=======================================================================
+\emph{Pedaço 5.}
+
+\subsection{Direção}
+\subsection{Volatilidade}
+%=======================================================================
+\section{Discussão e limitações}
+%=======================================================================
+\emph{Pedaço 6.}
+
+%=======================================================================
+\section{Conclusão}
+%=======================================================================
+\emph{Pedaço 6.}
+
+%--- BIBLIOGRAFIA ------------------------------------------------------
+% flairs.bst da citacao (Autor Ano) pelo \cite comum -- sem natbib.
+\bibliographystyle{flairs}
+\bibliography{references}
+
+\end{document}

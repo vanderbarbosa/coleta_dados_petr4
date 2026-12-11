@@ -1,0 +1,37 @@
+PROJETO OVERLEAF -- FLAIRS-40 -- VERSAO EM INGLES
+=====================================================
+
+E ESTA a versao de submissao. O FLAIRS exige ingles.
+
+ESTA PASTA E GERADA. Nao editar main.tex aqui: toda correcao vai em
+_gerar_artigo.py, uma pasta acima, que reescreve as versoes em ingles e em
+portugues de uma vez. E o que impede os dois idiomas de divergirem quando um
+numero muda.
+
+Como subir ao Overleaf:
+
+  1. Comprima esta pasta num .zip.
+  2. No Overleaf: New Project > Upload Project > escolha o .zip.
+     Se o projeto ja existe, basta subir main.tex e references.bib por
+     Upload (ele sobrescreve) -- nao recrie o projeto.
+  3. Em Menu > Compiler, deixe pdfLaTeX.
+  4. Compile e rode o bibtex uma vez, para as citacoes aparecerem.
+  5. Share > convide os orientadores como "Can edit".
+
+Arquivos:
+
+  main.tex        o artigo (GERADO -- nao editar aqui)
+  references.bib  as referencias, todas conferidas contra o .bib do projeto
+  flairs.sty      estilo oficial -- NAO MODIFICAR (modificar causa rejeicao)
+  flairs.bst      estilo de bibliografia oficial
+
+Quatro regras do evento que o arquivo ja respeita:
+
+  - Papel letter, nao A4.
+  - Sem natbib e sem hyperref no preambulo (flairs.sty e incompativel com
+    natbib e ja carrega hyperref por conta propria).
+  - Secoes sem numeracao.
+  - Autores anonimos: a revisao e duplo-cega. Nome, filiacao, agradecimentos
+    e qualquer link de repositorio entram somente no camera-ready.
+
+Limite: 6 paginas sem contar as referencias (7 se aceito).

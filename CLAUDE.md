@@ -32,6 +32,21 @@ dissertação, artigos, slides, planilhas e qualquer texto gerado aqui.
    Nada de método hipotético nem de resultado esperado.
 5. **Olhar clínico de orientador.** Apontar o que um arguidor apontaria,
    inclusive quando o achado é desfavorável.
+6. **Toda entrega sai em formato de leitura, e nos dois idiomas** (pedido do
+   autor, 11/12/2026). Markdown não serve para revisar. Então:
+   - todo documento de revisão tem um `.docx` gerado ao lado do `.md`, que
+     continua sendo a fonte versionada;
+   - todo artigo sai em **inglês e português**, de uma fonte única com os
+     dois idiomas lado a lado — nunca dois arquivos editados à mão, que
+     divergem na primeira correção de número;
+   - quando o veículo recebe LaTeX, a mesma fonte gera **um projeto Overleaf
+     por idioma**, e os `.tex` gerados não se editam à mão.
+
+   Infraestrutura: `Artigos/_render_bilingue.py` (Word),
+   `Artigos/_render_latex.py` (Overleaf), `Artigos/_md_para_docx.py`
+   (documentos de revisão) e `Artigos/_bib.py` (citações a partir do `.bib`,
+   para o Word, que não tem BibTeX). Modelo de uso:
+   `Artigos/Artigo_FLAIRS2027/_gerar_artigo.py`.
 
 ### Referências bibliográficas
 
@@ -87,6 +102,12 @@ memória do projeto — ver o repositório privado de continuidade.
   editado a v3 antes de rodar o script.
 - **O v3 embute os PNGs.** Regerar uma figura não atualiza o v4 — a imagem
   tem de ser trocada no lugar, preservando `(left, top, width, height)`.
+- **O heredoc do bash engole uma camada de barra invertida** nesta máquina,
+  mesmo com o delimitador entre apóstrofos (`<<'PY'`). Um `"\\times"` escrito
+  no heredoc chega ao Python como `"\times"`, que é tabulação + `imes`, e o
+  erro não aparece: a substituição só deixa de casar. **Arquivo com LaTeX ou
+  com expressão regular se escreve com a ferramenta de escrita, nunca por
+  heredoc.**
 - **Word e Excel travam a escrita.** Um `.docx` ou `.xlsx` aberto causa
   `PermissionError: [Errno 13]`. Fechar o arquivo antes de rodar o gerador;
   a presença de um `~$nome` ao lado indica que ainda está aberto.

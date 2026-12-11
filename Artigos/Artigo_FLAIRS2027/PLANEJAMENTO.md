@@ -265,7 +265,81 @@ parentesco aos orientadores antes de submeter.
 
 ---
 
-## 8  O plano de trabalho, pedaço por pedaço
+## 8  Como o artigo é gerado: uma fonte, sete saídas
+
+Este é o sétimo artigo do projeto, e os seis anteriores já tinham resolvido
+metade do problema. Eles guardam o texto **uma vez**, com os dois idiomas
+lado a lado no mesmo arquivo de código, e geram `ARTIGO_EN.docx` e
+`ARTIGO_PT.docx` a cada rodada. A razão é prática: dois documentos editados à
+mão divergem na primeira correção de número, e o leitor não tem como saber
+qual está certo.
+
+O FLAIRS acrescenta uma exigência que os outros seis não tinham: o veículo
+recebe **LaTeX**, não Word. Então a mesma fonte passou a alimentar também os
+dois `main.tex`.
+
+| Saída | Para quê | Quem lê |
+|---|---|---|
+| `ARTIGO_EN.docx` | ler e revisar em inglês | você e os orientadores |
+| `ARTIGO_PT.docx` | ler e revisar em português | você e os orientadores |
+| `overleaf_en/main.tex` | **a submissão** | os revisores do FLAIRS |
+| `overleaf_pt/main.tex` | a versão de leitura | você e os orientadores |
+| `overleaf_en.zip` / `overleaf_pt.zip` | subir no Overleaf de uma vez | — |
+| `PLANEJAMENTO.docx`, `PEDACO_*.docx` | revisar fora do git | você |
+
+Um comando só produz todas:
+
+```
+cd Artigos/Artigo_FLAIRS2027
+python _gerar_artigo.py
+```
+
+### A regra que isso impõe
+
+**Não editar `main.tex` nem os `.docx` à mão.** Toda correção vai em
+`_gerar_artigo.py`. Quem edita o `.tex` direto faz os dois idiomas divergirem
+em silêncio — e o cabeçalho de cada arquivo gerado avisa isso.
+
+Os documentos de revisão seguem a mesma lógica ao contrário: o `.md` é a
+fonte, versionada no git, e o `.docx` é a saída, regerada. Por isso o
+`.gitignore` do projeto deixa os `.docx` de fora: eles são reconstruíveis.
+
+### De onde vem cada número
+
+Nenhum número é digitado no gerador. Todos são lidos do JSON no momento da
+geração, o que atende à primeira regra permanente do projeto — não inventar
+nada — e tem uma consequência prática: se um experimento for refeito, rodar
+o gerador de novo atualiza as sete saídas nos dois idiomas, sozinho.
+
+| Arquivo de dado | O que fornece |
+|---|---|
+| `Mestrado_PETR4/acertividade_noticia.json` | tamanho do corpus (205.697) |
+| `Mestrado_PETR4/resultados_significancia_petr4.json` | direção, binomial, McNemar |
+| `Mestrado_PETR4/teto_do_classificador.json` | o teto do rótulo, nos dois alvos |
+| `Mestrado_PETR4/resultados_vol_quantilica_petr4.json` | o comitê quantílico |
+
+A proteção contra citação inventada também está lá: antes de gerar qualquer
+coisa, o script confere cada chave citada contra o `comum/references.bib` e
+aborta se faltar uma — o mesmo papel que a função `cita()` cumpre nos outros
+artigos.
+
+**Um número corrigido por esse caminho.** A razão de volatilidade sob rótulo
+humano é 1,2049, que arredondado para duas casas dá **1,20**. Os textos
+escritos à mão traziam 1,21. O gerador, lendo o JSON, corrigiu sozinho — que
+é exatamente o motivo de existir.
+
+### O mapa da pasta
+
+| Pasta | O que é |
+|---|---|
+| `comum/` | `flairs.sty`, `flairs.bst` e `references.bib`: a origem, copiada para as duas pastas do Overleaf |
+| `overleaf_en/`, `overleaf_pt/` | **geradas**. Um projeto Overleaf cada |
+| `referencia/` | os três PDFs publicados no FLAIRS que servem de modelo |
+| `template/` | o pacote oficial do evento, como baixado |
+
+---
+
+## 9  O plano de trabalho, pedaço por pedaço
 
 Combinado com o seu método: cada pedaço vai para os orientadores e só avança
 com aprovação.
@@ -287,7 +361,7 @@ fuso AoE não deve ser usado como colchão.
 
 ---
 
-## 9  O que ainda falta, e o que pode dar errado
+## 10  O que ainda falta, e o que pode dar errado
 
 **Pendências de insumo:**
 

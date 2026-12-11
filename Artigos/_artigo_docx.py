@@ -97,7 +97,7 @@ def palavras_chave(d, lista):
     par = d.add_paragraph()
     par.paragraph_format.space_before = Pt(6)
     par.paragraph_format.space_after = Pt(10)
-    r = par.add_run("Keywords: ")
+    r = par.add_run(T("Keywords: ", "Palavras-chave: "))
     r.bold = True
     r.font.size = Pt(10)
     r.font.name = FONTE
