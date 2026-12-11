@@ -1,0 +1,29 @@
+EXTRATO PARA REVISAO -- SO O RESUMO E AS REFERENCIAS (INGLES)
+================================================================
+
+Para que serve: circular entre os orientadores a parte que esta pronta --
+o resumo --, sem o rascunho do resto do artigo ao redor. O texto e
+exatamente o mesmo que esta no artigo completo, gerado da mesma fonte.
+
+Como subir ao Overleaf:
+
+  1. New Project > Upload Project > escolha este .zip.
+  2. Menu > Compiler: pdfLaTeX.
+  3. Compile, rode o bibtex uma vez e compile de novo, para a citacao
+     aparecer como (CVM 2021) e nao como [?].
+  4. Share > convide os orientadores como "Can edit" ou "Can comment".
+
+Se preferir colar num projeto que ja existe, use abstract.tex: e so o
+bloco \begin{abstract} ... \end{abstract}, sem preambulo.
+
+Sai uma pagina: titulo, resumo e a lista de referencias.
+
+Duas exigencias do evento que o resumo respeita, e que explicam por que
+ele nao cita nada (template/formatting-instructions-latex.v2.2026.tex,
+linha 315): no maximo 250 palavras, e "Do not include references in your
+abstract!", em negrito no original. A Resolucao CVM 44 e o FinBERT-PT-BR
+entram citados na introducao. A lista de referencias deste extrato sai de
+um \nocite, para os orientadores poderem conferir a bibliografia junto
+com o resumo -- no projeto de submissao nao existe esse \nocite.
+
+ESTA PASTA E GERADA por _gerar_artigo.py. Nao editar main.tex aqui.

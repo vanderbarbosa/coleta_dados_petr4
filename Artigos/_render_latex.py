@@ -46,7 +46,11 @@ def tex(s):
             saida.append(_esc(s[pos:m.start()]))
         mat, cit, neg, ital = m.group(1), m.group(2), m.group(3), m.group(4)
         if mat is not None:
-            saida.append("$%s$" % mat)
+            # Virgula decimal em modo matematico: o LaTeX trata "," como
+            # pontuacao e abre um espaco depois dela, de modo que "0,24"
+            # sairia impresso "0, 24". Cercar com chaves tira o espaco.
+            # So entre digitos, para nao mexer em "$x, y$" nem em expoente.
+            saida.append("$%s$" % re.sub(r"(?<=\d),(?=\d)", "{,}", mat))
         elif cit is not None:
             # [[&chave]] = citacao narrativa, "Autor (ano)", para quando o
             # trabalho e o sujeito da frase. Escrita assim e nao com o nome
@@ -162,6 +166,12 @@ def _corpo_tex(itens, figdir):
             linhas.append(r"\subsection{%s}" % tex(X.T(item[1], item[2])))
         elif tipo in ("p", "p0"):
             linhas.append(tex(X.T(item[1], item[2])))
+            linhas.append("")
+        elif tipo == "raw":
+            # LaTeX literal, sem passar pela marcacao nem pelo escape. Serve
+            # ao que nao e texto do artigo -- um \nocite, por exemplo. Nunca
+            # usar para prosa: o escape e o que protege os "%" do artigo.
+            linhas.append(item[1])
             linhas.append("")
         elif tipo == "marc":
             lote.append(tex(X.T(item[1], item[2])))

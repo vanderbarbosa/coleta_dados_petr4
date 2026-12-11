@@ -1,0 +1,91 @@
+%=======================================================================
+%  GERADO POR _gerar_artigo.py -- NAO EDITAR A MAO.
+%  Toda correcao vai no gerador, que reescreve as versoes EN e PT juntas.
+%  Editar este arquivo faz os dois idiomas divergirem silenciosamente.
+%
+%  FLAIRS-40 -- EXTRATO: somente o resumo e as referencias, para os orientadores lerem e comentarem. O artigo completo esta em overleaf_en/main.tex.
+%
+%  Nao carregar natbib nem hyperref: flairs.sty e incompativel com natbib e
+%  ja carrega hyperref. Nao imprimir numero de pagina, cabecalho ou rodape.
+%  As secoes sao sem numero de proposito (\setcounter{secnumdepth}{0}).
+%=======================================================================
+\documentclass[letterpaper]{article}
+\usepackage{xcolor}
+\usepackage{flairs}
+\usepackage{times}
+\usepackage{helvet}
+\usepackage{courier}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\frenchspacing
+\setlength{\pdfpagewidth}{8.5in}
+\setlength{\pdfpageheight}{11in}
+
+\pdfinfo{
+/Title (Onde o aprendizado de máquina ajuda na previsão de ativos movida por notícias: um teste de teto do rótulo para a direção e um comitê quantílico ponderado para a volatilidade)
+/Author (Anonymous)}
+
+\setcounter{secnumdepth}{0}
+
+\begin{document}
+
+\title{Onde o aprendizado de máquina ajuda na previsão de ativos movida por notícias:\\
+um teste de teto do rótulo para a direção e um comitê quantílico ponderado para a volatilidade}
+
+%--- AUTORES: ANONIMIZADO PARA REVISAO AS CEGAS ------------------------
+\author{Anonymous Author(s)\\
+Affiliation withheld for double-blind review\\
+}
+
+\maketitle
+
+\begin{abstract}
+\begin{quote}
+Quem detém uma ação enfrenta duas perguntas: para que lado o preço irá se
+mover e em qual magnitude. O fluxo noticioso é um dos poucos insumos públicos
+plausivelmente ligados a ambas as dimensões --- premissa que a própria
+regulação brasileira endossa, ao exigir que a companhia divulgue todo fato
+capaz de influir de modo ponderável na cotação dos seus papéis. Processar
+esses textos automaticamente junto com séries históricas de preços configura,
+portanto, uma aplicação natural de aprendizado de máquina, e medimos aqui o
+seu alcance real. Reunimos 205.697 notícias da imprensa
+financeira, rotuladas por um Transformer ajustado ao domínio financeiro em
+português, e 16.437 divulgações oficiais categorizadas pelas
+próprias companhias emissoras. O sentimento é fundido a atributos defasados
+de preço e risco para treinar classificadores SVM (RBF) e XGBoost na direção
+do ativo PETR4 (B3). Em 653 pregões de teste fora da amostra, a
+acurácia de 51,45\% não se distingue do acaso
+($p = 0{,}24$) e fica abaixo da linha de base da classe
+majoritária, de 53,14\%. Um \emph{teste de teto}
+substitui então o escore do modelo por duas referências independentes:
+300 manchetes anotadas manualmente e a declaração oficial de
+materialidade das companhias. A direção permanece indistinguível do acaso em
+ambos os cenários (50,91\%, $p = 0{,}88$; retorno
+anormal $p = 0{,}91$), enquanto os mesmos rótulos deslocam de forma
+expressiva a magnitude dos movimentos (razão de volatilidade de
+1,20, $p = 0{,}10$; retorno absoluto de
+1,33, $p < 10^{-52}$). O limite não reside na
+capacidade do modelo, mas na quase-eficiência da direção diária dos preços.
+Na volatilidade, por sua vez, um comitê de regressão quantílica com pesos
+inversamente proporcionais ao erro eleva o $R^2$ fora da amostra em
+10,9\% sobre a referência linear HAR, contra
+3,8\% com pesos iguais --- evidenciando que a
+modelagem quantílica do risco é o caminho metodológico mais sólido.
+\end{quote}
+\end{abstract}
+
+\textcolor{red}{\textbf{VERS\~AO EM PORTUGU\^ES --- PARA LEITURA E REVIS\~AO. N\~AO \'E A VERS\~AO DE SUBMISS\~AO: o FLAIRS exige ingl\^es.}}
+
+\nocite{bollen2011,schumaker2009,masterson2025,fama1970,malkiel2003,souza2020,santos2023,koenker1978,corsi2009,cvm2021}
+
+A lista de referências abaixo é a bibliografia do artigo como está hoje, e não obras citadas no resumo: as instruções de formatação do evento proíbem referência dentro do resumo.
+
+%--- BIBLIOGRAFIA ------------------------------------------------------
+% flairs.bst da citacao (Autor Ano) pelo \cite comum -- sem natbib.
+\bibliographystyle{flairs}
+\bibliography{references}
+
+\end{document}

@@ -15,7 +15,8 @@ chaves = set()
 # \cite, e tambem a forma narrativa \citeauthor + \shortcite -- sem esta
 # segunda o conferidor fica cego e acusa de "nao citada" uma entrada que
 # esta citada no texto
-for m in re.finditer(r"\\(?:cite|citeauthor|shortcite|citeyear)\{([^}]+)\}", t):
+for m in re.finditer(
+        r"\\(?:cite|citeauthor|shortcite|citeyear|nocite)\{([^}]+)\}", t):
     for k in m.group(1).split(","):
         chaves.add(k.strip())
 nobib = set(re.findall(r"@\w+\{([^,]+),", b))

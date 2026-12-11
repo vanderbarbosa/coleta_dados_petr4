@@ -1,0 +1,85 @@
+%=======================================================================
+%  GERADO POR _gerar_artigo.py -- NAO EDITAR A MAO.
+%  Toda correcao vai no gerador, que reescreve as versoes EN e PT juntas.
+%  Editar este arquivo faz os dois idiomas divergirem silenciosamente.
+%
+%  FLAIRS-40 -- EXTRACT: abstract and references only, for the advisors to read and comment. The full paper lives in overleaf_en/main.tex.
+%
+%  Nao carregar natbib nem hyperref: flairs.sty e incompativel com natbib e
+%  ja carrega hyperref. Nao imprimir numero de pagina, cabecalho ou rodape.
+%  As secoes sao sem numero de proposito (\setcounter{secnumdepth}{0}).
+%=======================================================================
+\documentclass[letterpaper]{article}
+\usepackage{xcolor}
+\usepackage{flairs}
+\usepackage{times}
+\usepackage{helvet}
+\usepackage{courier}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\frenchspacing
+\setlength{\pdfpagewidth}{8.5in}
+\setlength{\pdfpageheight}{11in}
+
+\pdfinfo{
+/Title (Where Machine Learning Helps in News-Driven Asset Forecasting: A Label-Ceiling Test for Direction and a Weighted Quantile Ensemble for Volatility)
+/Author (Anonymous)}
+
+\setcounter{secnumdepth}{0}
+
+\begin{document}
+
+\title{Where Machine Learning Helps in News-Driven Asset Forecasting:\\
+A Label-Ceiling Test for Direction and a Weighted Quantile Ensemble for Volatility}
+
+%--- AUTORES: ANONIMIZADO PARA REVISAO AS CEGAS ------------------------
+\author{Anonymous Author(s)\\
+Affiliation withheld for double-blind review\\
+}
+
+\maketitle
+
+\begin{abstract}
+\begin{quote}
+Whoever holds a stock faces two questions: which way the price will move,
+and by how much. News flow is among the few public inputs plausibly tied to
+both --- a premise Brazilian regulation endorses, since a listed company must
+disclose any fact that may materially influence its share price. Reading such
+text automatically alongside price history is thus a natural machine-learning
+application, and we measure how far it gets. We pair
+205,697 press items labelled by a Portuguese financial
+transformer with 16,437 official filings categorised by the
+issuing companies themselves. Sentiment is fused with lagged price and risk
+features to train SVM (RBF) and XGBoost classifiers on the direction of
+PETR4 (B3). Over 653 out-of-sample sessions, accuracy of
+51.45\% is indistinguishable from chance
+($p = 0.24$) and falls below the
+53.14\% majority-class baseline. A
+\emph{label-ceiling test} then replaces the model score with two independent
+references: 300 manually annotated headlines, and the companies' own
+materiality declaration. Direction stays indistinguishable from chance under
+both (50.91\%, $p = 0.88$; abnormal return
+$p = 0.91$), while the same labels shift the magnitude of the
+moves (volatility ratio 1.20,
+$p = 0.10$; absolute return 1.33,
+$p < 10^{-52}$). The binding constraint is not model capacity, but the
+near-efficiency of daily price direction. For volatility, by contrast, a
+quantile-regression ensemble with inverse-error weights raises out-of-sample
+$R^2$ by 10.9\% over the linear HAR
+benchmark, against 3.8\% with uniform weights
+--- evidence that quantile modelling of risk is the sounder path.
+\end{quote}
+\end{abstract}
+
+\nocite{bollen2011,schumaker2009,masterson2025,fama1970,malkiel2003,souza2020,santos2023,koenker1978,corsi2009,cvm2021}
+
+The reference list below is the article's bibliography as it stands, not a list of works cited in the abstract: the venue's formatting instructions forbid references inside the abstract.
+
+%--- BIBLIOGRAFIA ------------------------------------------------------
+% flairs.bst da citacao (Autor Ano) pelo \cite comum -- sem natbib.
+\bibliographystyle{flairs}
+\bibliography{references}
+
+\end{document}

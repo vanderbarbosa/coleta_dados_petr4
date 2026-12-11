@@ -44,36 +44,36 @@ Affiliation withheld for double-blind review\\
 
 \begin{abstract}
 \begin{quote}
-Quem detém uma ação enfrenta duas perguntas: para que lado
-o preço vai andar, e quanto. A notícia é um dos poucos insumos
-que plausivelmente dizem algo sobre as duas, e a regulação
-brasileira trata esse elo como assentado --- a companhia aberta deve divulgar
-fato relevante sempre que julgue o fato capaz de influir de modo
-ponderável na cotação de seus próprios papéis
-\cite{cvm2021}. Ler esse texto automaticamente ao lado do histórico de
-preços é, assim, uma aplicação natural de aprendizado de
-máquina. Medimos até onde ela chega, reunindo
-205.697 notícias de imprensa rotuladas por um
-transformer financeiro em português e 16.437
-divulgações oficiais cuja categoria é declarada pela
-própria companhia emissora. O sentimento é fundido a atributos de
-preço defasados e entregue a uma máquina de vetores de suporte RBF
-e a gradient boosting. A direção não supera a classe
-majoritária em 653 pregões de teste
-(51,45\% contra 53,14\%,
-$p = 0,24$). Um \emph{teste de teto do rótulo}
-substitui então o rótulo por duas fontes mais independentes:
-anotação humana sobre um conjunto-ouro de 300 itens e a
-declaração de materialidade da própria companhia. A
-direção falha nas duas (50,91\%,
-$p = 0,88$; retorno anormal $p = 0,91$), enquanto
-os mesmos rótulos deslocam a magnitude (razão de volatilidade
-1,20, $p = 0,10$; retorno absoluto
-1,33, $p < 10^{-52}$). A capacidade do modelo não
-é a restrição que limita. Na volatilidade, um comitê de
-regressão quantílica com pesos inversos ao erro eleva o $R^2$
-fora da amostra em 10,9\% sobre a referência
-HAR, contra 3,8\% com pesos iguais.
+Quem detém uma ação enfrenta duas perguntas: para que lado o preço irá se
+mover e em qual magnitude. O fluxo noticioso é um dos poucos insumos públicos
+plausivelmente ligados a ambas as dimensões --- premissa que a própria
+regulação brasileira endossa, ao exigir que a companhia divulgue todo fato
+capaz de influir de modo ponderável na cotação dos seus papéis. Processar
+esses textos automaticamente junto com séries históricas de preços configura,
+portanto, uma aplicação natural de aprendizado de máquina, e medimos aqui o
+seu alcance real. Reunimos 205.697 notícias da imprensa
+financeira, rotuladas por um Transformer ajustado ao domínio financeiro em
+português, e 16.437 divulgações oficiais categorizadas pelas
+próprias companhias emissoras. O sentimento é fundido a atributos defasados
+de preço e risco para treinar classificadores SVM (RBF) e XGBoost na direção
+do ativo PETR4 (B3). Em 653 pregões de teste fora da amostra, a
+acurácia de 51,45\% não se distingue do acaso
+($p = 0{,}24$) e fica abaixo da linha de base da classe
+majoritária, de 53,14\%. Um \emph{teste de teto}
+substitui então o escore do modelo por duas referências independentes:
+300 manchetes anotadas manualmente e a declaração oficial de
+materialidade das companhias. A direção permanece indistinguível do acaso em
+ambos os cenários (50,91\%, $p = 0{,}88$; retorno
+anormal $p = 0{,}91$), enquanto os mesmos rótulos deslocam de forma
+expressiva a magnitude dos movimentos (razão de volatilidade de
+1,20, $p = 0{,}10$; retorno absoluto de
+1,33, $p < 10^{-52}$). O limite não reside na
+capacidade do modelo, mas na quase-eficiência da direção diária dos preços.
+Na volatilidade, por sua vez, um comitê de regressão quantílica com pesos
+inversamente proporcionais ao erro eleva o $R^2$ fora da amostra em
+10,9\% sobre a referência linear HAR, contra
+3,8\% com pesos iguais --- evidenciando que a
+modelagem quantílica do risco é o caminho metodológico mais sólido.
 \end{quote}
 \end{abstract}
 

@@ -149,62 +149,86 @@ PALAVRAS = (
 
 
 def abstract():
-    return (
-f"""An investor holding a single stock faces two questions: which way the
-price will move, and how much. News is among the few inputs that plausibly
-speak to both, and Brazilian regulation treats that link as settled -- a
-listed company must disclose a material fact whenever it judges the fact
-capable of materially influencing its own share price [[cvm2021]]. Reading
-such text automatically alongside price history is thus a natural application
-of machine learning. We measure how far it gets, pairing
-{mil(NOT['n_noticias'])} press items labelled by a Portuguese financial
-transformer with {mil(AMO['total'])} regulatory filings whose category is
-declared by the issuing company itself. Sentiment is fused with lagged price
-features and passed to an RBF support vector machine and to gradient
-boosting. Direction does not beat the majority class over {SIG['n_teste']}
-test sessions ({pc(SIG['acc_data_fusion'])} against
-{pc(SIG['acc_classe_majoritaria'])}, <<{pp(SIG['p_binomial_vs_50'])}>>). A
-//label-ceiling test// then substitutes two more independent labels: human
-annotation over a {TET['n']}-item gold set, and the company's own materiality
-declaration. Direction fails under both ({fr(TD_HUM['taxa'])},
-<<{pp(TD_HUM['p_valor'])}>>; abnormal return <<{pp(FR_DIR['p'])}>>), while the
-same labels move magnitude (volatility ratio {nu(TV_HUM['razao'])},
-<<{pp(TV_HUM['p_valor'])}>>; absolute return {nu(FR_MAG['razao'])},
-<<{pp(FR_MAG['p'])}>>). Model capacity is not the binding constraint. For
-volatility, a quantile-regression ensemble with inverse-error weights raises
-out-of-sample <<R^2>> by {pc(R2['Q0_quantil_pesos'], 1)} over a HAR baseline,
-against {pc(R2['Q1_pesos_iguais_sent'], 1)} with uniform weights.""",
+    """Resumo revisado pelo autor em 11/12/2026, com tres correcoes de dado.
 
-f"""Quem detém uma ação enfrenta duas perguntas: para que lado
-o preço vai andar, e quanto. A notícia é um dos poucos insumos
-que plausivelmente dizem algo sobre as duas, e a regulação
-brasileira trata esse elo como assentado -- a companhia aberta deve divulgar
-fato relevante sempre que julgue o fato capaz de influir de modo
-ponderável na cotação de seus próprios papéis
-[[cvm2021]]. Ler esse texto automaticamente ao lado do histórico de
-preços é, assim, uma aplicação natural de aprendizado de
-máquina. Medimos até onde ela chega, reunindo
-{mil(NOT['n_noticias'])} notícias de imprensa rotuladas por um
-transformer financeiro em português e {mil(AMO['total'])}
-divulgações oficiais cuja categoria é declarada pela
-própria companhia emissora. O sentimento é fundido a atributos de
-preço defasados e entregue a uma máquina de vetores de suporte RBF
-e a gradient boosting. A direção não supera a classe
-majoritária em {SIG['n_teste']} pregões de teste
-({pc(SIG['acc_data_fusion'])} contra {pc(SIG['acc_classe_majoritaria'])},
-<<{pp(SIG['p_binomial_vs_50'])}>>). Um //teste de teto do rótulo//
-substitui então o rótulo por duas fontes mais independentes:
-anotação humana sobre um conjunto-ouro de {TET['n']} itens e a
-declaração de materialidade da própria companhia. A
-direção falha nas duas ({fr(TD_HUM['taxa'])},
-<<{pp(TD_HUM['p_valor'])}>>; retorno anormal <<{pp(FR_DIR['p'])}>>), enquanto
-os mesmos rótulos deslocam a magnitude (razão de volatilidade
-{nu(TV_HUM['razao'])}, <<{pp(TV_HUM['p_valor'])}>>; retorno absoluto
-{nu(FR_MAG['razao'])}, <<{pp(FR_MAG['p'])}>>). A capacidade do modelo não
-é a restrição que limita. Na volatilidade, um comitê de
-regressão quantílica com pesos inversos ao erro eleva o <<R^2>>
-fora da amostra em {pc(R2['Q0_quantil_pesos'], 1)} sobre a referência
-HAR, contra {pc(R2['Q1_pesos_iguais_sent'], 1)} com pesos iguais.""")
+    1. A acuracia da fusao e a de `resultados_significancia_petr4.json`
+       (51,45%), eleita fonte unica pelo achado G3 do parecer da dissertacao.
+       A revisao do autor trazia 52,22%, que e o numero da safra A ainda
+       impresso na `tab:resultados_direcao` do Capitulo 4 -- justamente a
+       tabela que o G3 manda corrigir.
+    2. O p do binomial e contra 50%, nao contra a classe majoritaria. A
+       frase separa as duas comparacoes, para o p nao ser lido como teste
+       contra 53,14%.
+    3. O comite ponderado e o comparador de pesos iguais passam a ser a
+       MESMA especificacao (Q1, com sentimento), diferindo so no peso. Antes
+       o texto punha 10,92% (Q0, sem sentimento) contra 3,76% (Q1, com), o
+       que atribuia ao peso um ganho que em parte era do atributo.
+
+    E duas exigencias do veiculo, de template/formatting-instructions-
+    latex.v2.2026.tex, linha 315: "The abstract should be no more than two
+    hundred fifty words in length" e, em negrito, "Do not include references
+    in your abstract!". Dai o resumo nao citar nada -- a Resolucao CVM 44 e o
+    FinBERT-PT-BR entram citados na introducao, onde a regra nao se aplica.
+    """
+    return (
+f"""Whoever holds a stock faces two questions: which way the price will move,
+and by how much. News flow is among the few public inputs plausibly tied to
+both -- a premise Brazilian regulation endorses, since a listed company must
+disclose any fact that may materially influence its share price. Reading such
+text automatically alongside price history is thus a natural machine-learning
+application, and we measure how far it gets. We pair
+{mil(NOT['n_noticias'])} press items labelled by a Portuguese financial
+transformer with {mil(AMO['total'])} official filings categorised by the
+issuing companies themselves. Sentiment is fused with lagged price and risk
+features to train SVM (RBF) and XGBoost classifiers on the direction of
+PETR4 (B3). Over {SIG['n_teste']} out-of-sample sessions, accuracy of
+{pc(SIG['acc_data_fusion'])} is indistinguishable from chance
+(<<{pp(SIG['p_binomial_vs_50'])}>>) and falls below the
+{pc(SIG['acc_classe_majoritaria'])} majority-class baseline. A
+//label-ceiling test// then replaces the model score with two independent
+references: {TET['n']} manually annotated headlines, and the companies' own
+materiality declaration. Direction stays indistinguishable from chance under
+both ({fr(TD_HUM['taxa'])}, <<{pp(TD_HUM['p_valor'])}>>; abnormal return
+<<{pp(FR_DIR['p'])}>>), while the same labels shift the magnitude of the
+moves (volatility ratio {nu(TV_HUM['razao'])},
+<<{pp(TV_HUM['p_valor'])}>>; absolute return {nu(FR_MAG['razao'])},
+<<{pp(FR_MAG['p'])}>>). The binding constraint is not model capacity, but the
+near-efficiency of daily price direction. For volatility, by contrast, a
+quantile-regression ensemble with inverse-error weights raises out-of-sample
+<<R^2>> by {pc(R2['Q1_quantil_pesos_sent'], 1)} over the linear HAR
+benchmark, against {pc(R2['Q1_pesos_iguais_sent'], 1)} with uniform weights
+-- evidence that quantile modelling of risk is the sounder path.""",
+
+f"""Quem detém uma ação enfrenta duas perguntas: para que lado o preço irá se
+mover e em qual magnitude. O fluxo noticioso é um dos poucos insumos públicos
+plausivelmente ligados a ambas as dimensões -- premissa que a própria
+regulação brasileira endossa, ao exigir que a companhia divulgue todo fato
+capaz de influir de modo ponderável na cotação dos seus papéis. Processar
+esses textos automaticamente junto com séries históricas de preços configura,
+portanto, uma aplicação natural de aprendizado de máquina, e medimos aqui o
+seu alcance real. Reunimos {mil(NOT['n_noticias'])} notícias da imprensa
+financeira, rotuladas por um Transformer ajustado ao domínio financeiro em
+português, e {mil(AMO['total'])} divulgações oficiais categorizadas pelas
+próprias companhias emissoras. O sentimento é fundido a atributos defasados
+de preço e risco para treinar classificadores SVM (RBF) e XGBoost na direção
+do ativo PETR4 (B3). Em {SIG['n_teste']} pregões de teste fora da amostra, a
+acurácia de {pc(SIG['acc_data_fusion'])} não se distingue do acaso
+(<<{pp(SIG['p_binomial_vs_50'])}>>) e fica abaixo da linha de base da classe
+majoritária, de {pc(SIG['acc_classe_majoritaria'])}. Um //teste de teto//
+substitui então o escore do modelo por duas referências independentes:
+{TET['n']} manchetes anotadas manualmente e a declaração oficial de
+materialidade das companhias. A direção permanece indistinguível do acaso em
+ambos os cenários ({fr(TD_HUM['taxa'])}, <<{pp(TD_HUM['p_valor'])}>>; retorno
+anormal <<{pp(FR_DIR['p'])}>>), enquanto os mesmos rótulos deslocam de forma
+expressiva a magnitude dos movimentos (razão de volatilidade de
+{nu(TV_HUM['razao'])}, <<{pp(TV_HUM['p_valor'])}>>; retorno absoluto de
+{nu(FR_MAG['razao'])}, <<{pp(FR_MAG['p'])}>>). O limite não reside na
+capacidade do modelo, mas na quase-eficiência da direção diária dos preços.
+Na volatilidade, por sua vez, um comitê de regressão quantílica com pesos
+inversamente proporcionais ao erro eleva o <<R^2>> fora da amostra em
+{pc(R2['Q1_quantil_pesos_sent'], 1)} sobre a referência linear HAR, contra
+{pc(R2['Q1_pesos_iguais_sent'], 1)} com pesos iguais -- evidenciando que a
+modelagem quantílica do risco é o caminho metodológico mais sólido.""")
 
 
 def corpo():
@@ -413,14 +437,15 @@ próprios pesquisadores."""),
 
 ("marc",
 f"""A **weighted quantile-regression ensemble** that raises out-of-sample
-<<R^2>> for volatility by {pc(R2['Q0_quantil_pesos'], 1)} over a HAR baseline,
+<<R^2>> for volatility by {pc(R2['Q1_quantil_pesos_sent'], 1)} over a HAR
+baseline,
 with the demonstration that the weighting is the mechanism and not a detail:
 under uniform weights the gain falls to
 {pc(R2['Q1_pesos_iguais_sent'], 1)}.""",
 
 f"""Um **comitê de regressão quantílica ponderado** que eleva o
 <<R^2>> fora da amostra para a volatilidade em
-{pc(R2['Q0_quantil_pesos'], 1)} sobre a referência HAR, com a
+{pc(R2['Q1_quantil_pesos_sent'], 1)} sobre a referência HAR, com a
 demonstração de que a ponderação é o mecanismo, e
 não um detalhe: com pesos iguais o ganho cai para
 {pc(R2['Q1_pesos_iguais_sent'], 1)}."""),
@@ -592,6 +617,98 @@ def prepara_pastas():
     return pastas
 
 
+# ------------------------------------------------- so o resumo e as referencias
+# Pedido do autor em 11/12/2026: um projeto Overleaf que contenha APENAS o
+# resumo e as referencias, para circular entre os orientadores a parte que
+# esta pronta, sem o resto do rascunho ao redor. Sai do MESMO abstract() do
+# artigo -- se ele mudar, muda nos dois lugares, e nao ha como divergirem.
+CABECA_SO = (
+    "FLAIRS-40 -- EXTRACT: abstract and references only, for the advisors to "
+    "read and comment. The full paper lives in overleaf_en/main.tex.",
+    "FLAIRS-40 -- EXTRATO: somente o resumo e as referencias, para os "
+    "orientadores lerem e comentarem. O artigo completo esta em "
+    "overleaf_en/main.tex.")
+
+LEIAME_SO = u"""EXTRATO PARA REVISAO -- SO O RESUMO E AS REFERENCIAS (%(IDIOMA)s)
+================================================================
+
+Para que serve: circular entre os orientadores a parte que esta pronta --
+o resumo --, sem o rascunho do resto do artigo ao redor. O texto e
+exatamente o mesmo que esta no artigo completo, gerado da mesma fonte.
+
+Como subir ao Overleaf:
+
+  1. New Project > Upload Project > escolha este .zip.
+  2. Menu > Compiler: pdfLaTeX.
+  3. Compile, rode o bibtex uma vez e compile de novo, para a citacao
+     aparecer como (CVM 2021) e nao como [?].
+  4. Share > convide os orientadores como "Can edit" ou "Can comment".
+
+Se preferir colar num projeto que ja existe, use abstract.tex: e so o
+bloco \\begin{abstract} ... \\end{abstract}, sem preambulo.
+
+Sai uma pagina: titulo, resumo e a lista de referencias.
+
+Duas exigencias do evento que o resumo respeita, e que explicam por que
+ele nao cita nada (template/formatting-instructions-latex.v2.2026.tex,
+linha 315): no maximo 250 palavras, e "Do not include references in your
+abstract!", em negrito no original. A Resolucao CVM 44 e o FinBERT-PT-BR
+entram citados na introducao. A lista de referencias deste extrato sai de
+um \\nocite, para os orientadores poderem conferir a bibliografia junto
+com o resumo -- no projeto de submissao nao existe esse \\nocite.
+
+ESTA PASTA E GERADA por _gerar_artigo.py. Nao editar main.tex aqui.
+"""
+
+
+def prepara_pastas_so_abstract():
+    pastas = {}
+    for lang in ("en", "pt"):
+        p = AQUI / ("overleaf_abstract_%s" % lang)
+        p.mkdir(exist_ok=True)
+        for nome in AUXILIARES:
+            shutil.copy2(AQUI / "comum" / nome, p / nome)
+        (p / "LEIA-ME.txt").write_text(
+            LEIAME_SO % {"IDIOMA": "INGLES" if lang == "en" else "PORTUGUES"},
+            encoding="utf-8")
+        pastas[lang] = p
+    return pastas
+
+
+def gera_so_abstract():
+    pastas = prepara_pastas_so_abstract()
+    # O resumo nao cita nada, por exigencia do veiculo. Sem \cite no
+    # documento o bibtex nao imprimiria lista nenhuma, e o autor pediu o
+    # resumo E as referencias. Dai o \nocite: lista as entradas ja citadas
+    # no artigo, para os orientadores conferirem a bibliografia junto. Isso
+    # vale so no extrato -- o projeto de submissao nao leva \nocite.
+    corpo_extrato = [
+        ("raw", "\\nocite{%s}" % ",".join(CHAVES_CITADAS)),
+        ("p",
+         "The reference list below is the article's bibliography as it "
+         "stands, not a list of works cited in the abstract: the venue's "
+         "formatting instructions forbid references inside the abstract.",
+         "A lista de referências abaixo é a bibliografia do artigo como "
+         "está hoje, e não obras citadas no resumo: as instruções de "
+         "formatação do evento proíbem referência dentro do resumo."),
+    ]
+    L.gerar(pastas, titulo=TITULO, abstract=abstract, corpo=corpo_extrato,
+            cabeca=CABECA_SO, bib="references")
+    # e o bloco solto, para colar num projeto que ja existe
+    for lang, p in pastas.items():
+        X.set_idioma(lang)
+        corpo_abs = L.tex(X.T(*abstract()))
+        (p / "abstract.tex").write_text(
+            "%% GERADO por _gerar_artigo.py -- nao editar a mao.\n"
+            "\\begin{abstract}\n\\begin{quote}\n%s\n\\end{quote}\n"
+            "\\end{abstract}\n" % corpo_abs, encoding="utf-8")
+        print("  [OK] %s/abstract.tex" % p.name)
+    for lang, p in pastas.items():
+        z = shutil.make_archive(str(AQUI / ("overleaf_abstract_%s" % lang)),
+                                "zip", root_dir=str(p))
+        print("  [OK] %s" % Path(z).name)
+
+
 if __name__ == "__main__":
     # 1. conferir que toda chave citada existe no .bib -- a mesma protecao
     #    que cita() faz nos outros artigos
@@ -624,7 +741,11 @@ if __name__ == "__main__":
                                 root_dir=str(p))
         print("  [OK] %s" % Path(z).name)
 
-    # 3. os documentos de revisao: o .md e a fonte, o .docx e a saida
+    # 3. o extrato para os orientadores: so o resumo e as referencias
+    print("Extrato para revisao (so o resumo e as referencias):")
+    gera_so_abstract()
+
+    # 4. os documentos de revisao: o .md e a fonte, o .docx e a saida
     print("Documentos de revisao (markdown -> Word):")
     import _md_para_docx as MD  # noqa: E402
     for nome in sorted(AQUI.glob("*.md")):
