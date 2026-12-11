@@ -24,6 +24,7 @@
 # ==============================================================================
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -104,9 +105,12 @@ PREAMBULO = r"""%===============================================================
 \setlength{\pdfpagewidth}{8.5in}
 \setlength{\pdfpageheight}{11in}
 
+% Os metadados tem de ser ASCII puro, sem acento, sem barra e sem comando
+% de LaTeX -- exigencia das instrucoes do evento (linha 146 do
+% formatting-instructions). Por isso passam pelo _ascii().
 \pdfinfo{
 /Title (@@pdftitle@@)
-/Author (Anonymous)}
+/Author (@@pdfautor@@)}
 
 \setcounter{secnumdepth}{0}
 
@@ -114,7 +118,10 @@ PREAMBULO = r"""%===============================================================
 
 \title{@@titulo@@}
 
-%--- AUTORES: ANONIMIZADO PARA REVISAO AS CEGAS ------------------------
+%--- AUTORES -----------------------------------------------------------
+%  A versao de SUBMISSAO vai anonimizada: o FLAIRS-40 exige nomes e
+%  filiacao anonimizados. A versao de leitura, que nao se submete, traz
+%  os nomes para os orientadores se reconhecerem nela.
 \author{@@autor@@\\
 @@afiliacao@@\\
 }
@@ -137,9 +144,18 @@ FECHO = r"""
 \end{document}
 """
 
-_SELO_PT = (r"\textcolor{red}{\textbf{VERS\~AO EM PORTUGU\^ES --- PARA "
-            r"LEITURA E REVIS\~AO. N\~AO \'E A VERS\~AO DE SUBMISS\~AO: "
-            r"o FLAIRS exige ingl\^es.}}")
+# O aviso de que a versao PT nao se submete sai em COMENTARIO, nao impresso
+# na pagina (pedido do autor, 11/12/2026: os orientadores leem o PDF e a
+# tarja vermelha atrapalha a leitura). O lugar util do aviso e o arquivo,
+# que e por onde alguem submeteria por engano; na pagina ele so ocupa
+# espaco diante de quem ja sabe.
+_SELO_PT = (
+    "%" + "=" * 71 + "\n"
+    "%  ATENCAO: esta e a versao em PORTUGUES, de LEITURA e REVISAO.\n"
+    "%  NAO submeter -- o FLAIRS exige ingles, e a submissao sai de\n"
+    "%  overleaf_en/main.tex. Esta versao tambem nao respeita o limite de\n"
+    "%  250 palavras do resumo, de proposito.\n"
+    "%" + "=" * 71)
 
 
 def _corpo_tex(itens, figdir):
@@ -205,6 +221,35 @@ def _corpo_tex(itens, figdir):
     return "\n".join(linhas)
 
 
+def _ascii(s):
+    """Texto para os metadados do PDF: ASCII puro, sem comando de LaTeX.
+
+    As instrucoes do evento sao explicitas: "Do not include any LaTeX code or
+    non-ASCII characters (including accented characters) in the metadata.
+    (...) It may not include slashes, accents, linebreaks, unicode, or any
+    LaTeX commands." Um titulo em portugues quebra isso so por ter acento.
+    """
+    s = re.sub(r"\\[a-zA-Z]+\{([^}]*)\}", r"\1", s)   # \'os -> fica abaixo
+    s = re.sub(r"\\[`'^~\"c]\{?([a-zA-Z])\}?", r"\1", s)  # acento do LaTeX
+    s = re.sub(r"\\\\|\\", " ", s)                    # resto de comando
+    s = unicodedata.normalize("NFKD", s)
+    s = "".join(c for c in s if not unicodedata.combining(c))
+    s = s.encode("ascii", "ignore").decode("ascii")
+    s = re.sub(r"[^\w\s:,.-]", "", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def _por_idioma(v, lang):
+    """Aceita um valor unico ou {"en": ..., "pt": ...}.
+
+    Existe porque autor e filiacao divergem entre os dois idiomas: o FLAIRS-40
+    exige nome e filiacao ANONIMIZADOS na submissao, enquanto a versao de
+    leitura, que nao se submete, tem de trazer os nomes para os orientadores
+    se reconhecerem nela.
+    """
+    return v[lang] if isinstance(v, dict) else v
+
+
 def gerar(pastas, titulo, abstract, corpo, cabeca, bib="references",
           figdir=None, autor="Anonymous Author(s)",
           afiliacao="Affiliation withheld for double-blind review"):
@@ -216,11 +261,11 @@ def gerar(pastas, titulo, abstract, corpo, cabeca, bib="references",
             "cabeca": X.T(cabeca[0], cabeca[1]),
             "fontenc": "" if lang == "en" else "\\usepackage[T1]{fontenc}\n",
             # "||" no titulo marca onde quebrar a linha na capa
-            "pdftitle": re.sub(r"[^\w\s:,.-]", "",
-                               _t(titulo).replace("||", " ")),
+            "pdftitle": _ascii(_t(titulo).replace("||", " ")),
+            "pdfautor": _ascii(_por_idioma(autor, lang)),
             "titulo": tex(_t(titulo)).replace("||", "\\\\\n"),
-            "autor": autor,
-            "afiliacao": afiliacao,
+            "autor": _por_idioma(autor, lang),
+            "afiliacao": _por_idioma(afiliacao, lang),
             "abstract": tex(_t(abstract() if callable(abstract) else abstract)),
         }
         texto = PREAMBULO

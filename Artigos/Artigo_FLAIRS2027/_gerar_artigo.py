@@ -126,14 +126,15 @@ def pp(x, c=2):
 
 
 # ---------------------------------------------------------------------- texto
+# Titulo escolhido pelo autor em 11/12/2026, entre as tres propostas do
+# PEDACO_1: o que nomeia o RESULTADO em vez do metodo, e cobre os dois alvos.
+# "||" marca onde quebrar a linha na capa.
 TITULO = (
-    "Where Machine Learning Helps in News-Driven Asset Forecasting:||"
-    "A Label-Ceiling Test for Direction and a Weighted Quantile Ensemble "
-    "for Volatility",
-    "Onde o aprendizado de máquina ajuda na previsão de ativos "
-    "movida por notícias:||um teste de teto do rótulo para a "
-    "direção e um comitê quantílico ponderado para a "
-    "volatilidade",
+    "Direction Has a Ceiling, Volatility Has a Gain:||"
+    "Machine Learning on Financial News for a Brazilian Equity",
+    "A direção tem um teto, a volatilidade tem um ganho:||"
+    "aprendizado de máquina sobre notícias financeiras "
+    "para um ativo brasileiro",
 )
 
 PALAVRAS = (
@@ -555,6 +556,23 @@ CABECA = ("FLAIRS-40 (24-27 May 2027, St. Pete Beach, Florida). Full paper, "
 
 AUXILIARES = ["flairs.sty", "flairs.bst", "references.bib"]
 
+# ------------------------------------------------------------------ autoria
+# O FLAIRS-40 exige nome e filiacao ANONIMIZADOS na submissao. Por isso a
+# autoria e por idioma: a versao EN, que se submete, fica anonima ate a
+# camera-ready; a versao PT, que nao se submete e serve a leitura dos
+# orientadores, traz os nomes.
+AUTOR = {
+    "en": "Anonymous Author(s)",
+    "pt": "Vanderlei Barbosa da Silva, Julio Cesar Nievola,\\\\\n"
+          "Emerson Cabrera Paraiso",
+}
+AFILIACAO = {
+    "en": "Affiliation withheld for double-blind review",
+    "pt": "Programa de P\\'os-Gradua\\c{c}\\~ao em Inform\\'atica (PPGIa)\\\\\n"
+          "Pontif\\'icia Universidade Cat\\'olica do Paran\\'a, "
+          "Curitiba, Brasil",
+}
+
 LEIAME = u"""PROJETO OVERLEAF -- FLAIRS-40 -- VERSAO EM %(IDIOMA)s
 =====================================================
 
@@ -713,7 +731,7 @@ def gera_so_abstract():
          "formatação do evento proíbem referência dentro do resumo."),
     ]
     L.gerar(pastas, titulo=TITULO, abstract=abstract, corpo=corpo_extrato,
-            cabeca=CABECA_SO, bib="references")
+            cabeca=CABECA_SO, bib="references", autor=AUTOR, afiliacao=AFILIACAO)
     # e o bloco solto, para colar num projeto que ja existe
     for lang, p in pastas.items():
         X.set_idioma(lang)
@@ -740,7 +758,8 @@ if __name__ == "__main__":
 
     print("LaTeX (para o Overleaf):")
     L.gerar(pastas, titulo=TITULO, abstract=abstract, corpo=corpo,
-            cabeca=CABECA, bib="references", figdir=AQUI / "figuras")
+            cabeca=CABECA, bib="references", figdir=AQUI / "figuras",
+            autor=AUTOR, afiliacao=AFILIACAO)
 
     print("Word (para ler e revisar):")
     R.gerar(AQUI, corpo=corpo_word, abstract=abstract_word,

@@ -198,7 +198,63 @@ escritas: Parkinson (1980), Hansen e Lunde (2005) e Bodilsen e Lunde (2025).
 
 ---
 
-## 7  Correção de infraestrutura feita no caminho
+## 7  Três ajustes depois da primeira compilação no Overleaf
+
+### 7.1  Título
+
+Dos três títulos propostos no `PEDACO_1`, o autor escolheu o segundo:
+
+> **Direction Has a Ceiling, Volatility Has a Gain: Machine Learning on
+> Financial News for a Brazilian Equity**
+>
+> *A direção tem um teto, a volatilidade tem um ganho: aprendizado de máquina
+> sobre notícias financeiras para um ativo brasileiro*
+
+Nomeia o **resultado** em vez do método, cobre os dois alvos e é mais curto
+que o anterior. Fica registrado que o título descartado — *"Model Capacity Is
+Not the Constraint"* — era mais forte, mas deixava a volatilidade de fora, que
+é justamente o único ganho real da pesquisa.
+
+### 7.2  Autoria: por idioma, e não por descuido
+
+O PDF saía com "Anonymous Author(s)". **Isso não era erro na versão de
+submissão:** a chamada do FLAIRS-40 exige nomes e filiação anonimizados. Mas
+era erro na versão de leitura, que não se submete e precisa que os
+orientadores se reconheçam nela. Agora a autoria é por idioma:
+
+| | autor | filiação |
+|---|---|---|
+| versão EN (submissão) | Anonymous Author(s) | *withheld for double-blind review* |
+| versão PT (leitura) | Vanderlei Barbosa da Silva, Julio Cesar Nievola, Emerson Cabrera Paraiso | PPGIa — PUC-PR, Curitiba |
+
+A ordem dos nomes é a que eu supus; se for outra, é uma linha no gerador.
+**Na camera-ready, se o artigo for aceito, os nomes entram também na versão em
+inglês** — e só então.
+
+### 7.3  A tarja vermelha saiu da página
+
+O aviso "VERSÃO EM PORTUGUÊS — NÃO É A VERSÃO DE SUBMISSÃO" era impresso em
+vermelho no corpo do PDF. Ele existia para impedir que a versão errada fosse
+submetida por engano. Saiu da página e **virou comentário no topo do
+`main.tex`** — que é por onde alguém submeteria por engano, e onde o aviso de
+fato serve. Na página, diante de quem já sabe, só atrapalhava a leitura.
+
+### 7.4  E um achado que o título acentuado expôs
+
+Com o título em português, os metadados do PDF passaram a conter acentos. As
+instruções do evento (linha 146) são explícitas:
+
+> "Do not include **any** LaTeX code or non-ASCII characters (including
+> accented characters) in the metadata. (…) It may not include slashes,
+> accents, linebreaks, unicode, or any LaTeX commands."
+
+O renderizador agora converte título e autores para ASCII puro no bloco
+`\pdfinfo`, preservando os acentos onde eles devem aparecer — na página. As
+quatro saídas foram conferidas: metadados limpos nas quatro.
+
+---
+
+## 8  Correção de infraestrutura feita no caminho
 
 Vírgula decimal em modo matemático saía com espaço indevido: `$p = 0,24$` é
 impresso pelo LaTeX como "$p = 0,\;24$", porque a vírgula é tratada como

@@ -24,20 +24,28 @@
 \setlength{\pdfpagewidth}{8.5in}
 \setlength{\pdfpageheight}{11in}
 
+% Os metadados tem de ser ASCII puro, sem acento, sem barra e sem comando
+% de LaTeX -- exigencia das instrucoes do evento (linha 146 do
+% formatting-instructions). Por isso passam pelo _ascii().
 \pdfinfo{
-/Title (Onde o aprendizado de máquina ajuda na previsão de ativos movida por notícias: um teste de teto do rótulo para a direção e um comitê quantílico ponderado para a volatilidade)
-/Author (Anonymous)}
+/Title (A direcao tem um teto, a volatilidade tem um ganho: aprendizado de maquina sobre noticias financeiras para um ativo brasileiro)
+/Author (Vanderlei Barbosa da Silva, Julio Cesar Nievola, Emerson Cabrera Paraiso)}
 
 \setcounter{secnumdepth}{0}
 
 \begin{document}
 
-\title{Onde o aprendizado de máquina ajuda na previsão de ativos movida por notícias:\\
-um teste de teto do rótulo para a direção e um comitê quantílico ponderado para a volatilidade}
+\title{A direção tem um teto, a volatilidade tem um ganho:\\
+aprendizado de máquina sobre notícias financeiras para um ativo brasileiro}
 
-%--- AUTORES: ANONIMIZADO PARA REVISAO AS CEGAS ------------------------
-\author{Anonymous Author(s)\\
-Affiliation withheld for double-blind review\\
+%--- AUTORES -----------------------------------------------------------
+%  A versao de SUBMISSAO vai anonimizada: o FLAIRS-40 exige nomes e
+%  filiacao anonimizados. A versao de leitura, que nao se submete, traz
+%  os nomes para os orientadores se reconhecerem nela.
+\author{Vanderlei Barbosa da Silva, Julio Cesar Nievola,\\
+Emerson Cabrera Paraiso\\
+Programa de P\'os-Gradua\c{c}\~ao em Inform\'atica (PPGIa)\\
+Pontif\'icia Universidade Cat\'olica do Paran\'a, Curitiba, Brasil\\
 }
 
 \maketitle
@@ -77,7 +85,12 @@ modelagem quantílica do risco é o caminho metodológico mais sólido.
 \end{quote}
 \end{abstract}
 
-\textcolor{red}{\textbf{VERS\~AO EM PORTUGU\^ES --- PARA LEITURA E REVIS\~AO. N\~AO \'E A VERS\~AO DE SUBMISS\~AO: o FLAIRS exige ingl\^es.}}
+%=======================================================================
+%  ATENCAO: esta e a versao em PORTUGUES, de LEITURA e REVISAO.
+%  NAO submeter -- o FLAIRS exige ingles, e a submissao sai de
+%  overleaf_en/main.tex. Esta versao tambem nao respeita o limite de
+%  250 palavras do resumo, de proposito.
+%=======================================================================
 
 \nocite{bollen2011,schumaker2009,masterson2025,fama1970,malkiel2003,souza2020,santos2023,koenker1978,corsi2009,cvm2021}
 
