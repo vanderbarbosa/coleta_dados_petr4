@@ -561,9 +561,14 @@ AUXILIARES = ["flairs.sty", "flairs.bst", "references.bib"]
 # autoria e por idioma: a versao EN, que se submete, fica anonima ate a
 # camera-ready; a versao PT, que nao se submete e serve a leitura dos
 # orientadores, traz os nomes.
+# ATENCAO: os nomes vao TODOS numa linha so, sem "\\" entre eles. No
+# flairs.sty a PRIMEIRA linha do bloco \author e a linha dos autores, em
+# negrito, e tudo o que vier depois de um "\\" e tratado como filiacao. Um
+# "\\" no meio dos nomes joga o ultimo autor para a faixa da filiacao, em
+# corpo menor -- foi o que aconteceu na primeira compilacao.
 AUTOR = {
     "en": "Anonymous Author(s)",
-    "pt": "Vanderlei Barbosa da Silva, Julio Cesar Nievola,\\\\\n"
+    "pt": "Vanderlei Barbosa da Silva, Julio Cesar Nievola, "
           "Emerson Cabrera Paraiso",
 }
 AFILIACAO = {
