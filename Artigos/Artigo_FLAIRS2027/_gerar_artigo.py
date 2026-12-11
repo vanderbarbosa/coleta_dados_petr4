@@ -582,12 +582,32 @@ Arquivos:
   flairs.sty      estilo oficial -- NAO MODIFICAR (modificar causa rejeicao)
   flairs.bst      estilo de bibliografia oficial
 
-Quatro regras do evento que o arquivo ja respeita:
+POR QUE UM ARQUIVO SO, E NAO UM POR SECAO COMO NA DISSERTACAO
+
+  Porque o evento proibe. O comando \input e o PRIMEIRO da lista "Illegal
+  Commands" das instrucoes oficiais (template/formatting-instructions-
+  latex.v2.2026.tex, linhas 179-186), e e ele que faz a separacao por
+  capitulo funcionar. O artigo tem de ser um arquivo so.
+
+  E mesmo que fosse permitido seria pior aqui: na dissertacao voce edita um
+  capitulo e sobe um arquivo; aqui o gerador reescreve o texto inteiro a
+  cada rodada, de modo que sete arquivos significariam subir sete em vez de
+  um. Quem faz o papel da separacao e o proprio gerador, onde a fonte esta
+  dividida em secoes com os dois idiomas lado a lado.
+
+  Para atualizar o Overleaf nao e preciso reimportar o projeto: arraste o
+  main.tex para dentro dele, que sobrescreve e preserva historico,
+  comentarios e os convites dos orientadores. So dois arquivos mudam alguma
+  vez -- main.tex e references.bib.
+
+Cinco regras do evento que o arquivo ja respeita:
 
   - Papel letter, nao A4.
   - Sem natbib e sem hyperref no preambulo (flairs.sty e incompativel com
     natbib e ja carrega hyperref por conta propria).
   - Secoes sem numeracao.
+  - Sem \input, \vspace junto de secao, \addtolength, \columnsep nem
+    \topmargin -- a lista de comandos proibidos.
   - Autores anonimos: a revisao e duplo-cega. Nome, filiacao, agradecimentos
     e qualquer link de repositorio entram somente no camera-ready.
 
