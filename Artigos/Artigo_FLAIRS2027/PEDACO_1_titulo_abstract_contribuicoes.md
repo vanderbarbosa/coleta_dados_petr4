@@ -1,5 +1,14 @@
 # Pedaço 1 — título, *abstract* e as três contribuições
 
+> **AVISO — 11/12/2026.** O *abstract* e as contribuições citados neste
+> documento **foram substituídos**. O texto atual está em `ARTIGO_PT.docx` e
+> `ARTIGO_EN.docx`, e o que mudou está explicado em
+> `PEDACO_2_introducao.md` — em resumo: abertura contextual em vez de
+> afirmação sobre a literatura, cada número alto atribuído a um autor
+> nomeado, e o rótulo declarado pela própria companhia emissora (CVM)
+> incorporado como terceiro degrau do teste de teto. Este documento fica
+> como registro da primeira entrega.
+
 **Para:** Prof. Dr. Julio Cesar Nievola e Prof. Dr. Emerson Cabrera Paraiso
 **Artigo:** *full paper* para o FLAIRS-40 (24–27/05/2027, St. Pete Beach, FL)
 **Prazos:** resumo no EasyChair até **22/01/2027** (obrigatório); artigo até 01/02/2027

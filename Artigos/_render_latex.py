@@ -48,17 +48,26 @@ def tex(s):
         if mat is not None:
             saida.append("$%s$" % mat)
         elif cit is not None:
-            saida.append(r"\cite{%s}" % ",".join(
-                c.strip() for c in cit.split(",")))
+            # [[&chave]] = citacao narrativa, "Autor (ano)", para quando o
+            # trabalho e o sujeito da frase. Escrita assim e nao com o nome
+            # digitado, para que o nome venha sempre do .bib.
+            if cit.startswith("&"):
+                k = cit[1:].strip()
+                saida.append(r"\citeauthor{%s} \shortcite{%s}" % (k, k))
+            else:
+                saida.append(r"\cite{%s}" % ",".join(
+                    c.strip() for c in cit.split(",")))
         elif neg is not None:
             saida.append(r"\textbf{%s}" % _esc(neg))
         else:
             saida.append(r"\emph{%s}" % _esc(ital))
         pos = m.end()
     saida.append(_esc(s[pos:]))
-    out = "".join(saida)
-    # travessao: aceita o caractere e a forma digitada
-    return out.replace("\u2014", "---").replace(" -- ", " --- ")
+    out = "".join(saida).replace("\u2014", "---")
+    # travessao digitado como "--": o cerco e por espaco EM BRANCO, nao por
+    # espaco literal -- quando o "--" cai no fim da linha do gerador, um
+    # replace(" -- ") nao casa e o travessao sai pela metade
+    return re.sub(r"(?<=\s)--(?=\s)", "---", out)
 
 
 def _t(v):

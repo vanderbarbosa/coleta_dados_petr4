@@ -1,0 +1,298 @@
+=== cauda ===
+{
+ "media": 1.3253,
+ "p50": 0.9672,
+ "p75": 1.6157,
+ "p90": 2.5575,
+ "p95": 3.4569,
+ "p99": 7.7116
+}
+=== chaves do topo ===
+['n_eventos', 'n_fato_relevante', 'n_comunicado', 'direcao', 'magnitude', 'fr_vs_cm', 'cauda']
+==================== prever_volatilidade
+{
+ "ticker": "PETR4",
+ "n": 2309,
+ "alvo_acima_pct": 44.1,
+ "arms": {
+  "notícia: quantidade de textos": {
+   "rotulo": "notícia: quantidade de textos",
+   "n": 2189,
+   "acuracia": 0.4929,
+   "majoritaria": 0.5564,
+   "ganho_pp": -6.35,
+   "p_vs_acaso": 0.5213974363763973,
+   "kappa": 0.0354,
+   "mcc": 0.0421,
+   "prev_acima_pct": 72.8
+  },
+  "notícia: intensidade do tom": {
+   "rotulo": "notícia: intensidade do tom",
+   "n": 1839,
+   "acuracia": 0.5247,
+   "majoritaria": 0.5546,
+   "ganho_pp": -2.99,
+   "p_vs_acaso": 0.03581423774554191,
+   "kappa": 0.0401,
+   "mcc": 0.0401,
+   "prev_acima_pct": 45.5
+  },
+  "CVM: houve comunicado?": {
+   "rotulo": "CVM: houve comunicado?",
+   "n": 2309,
+   "acuracia": 0.5024,
+   "majoritaria": 0.5587,
+   "ganho_pp": -5.63,
+   "p_vs_acaso": 0.8351505324142168,
+   "kappa": 0.0135,
+   "mcc": 0.0138,
+   "prev_acima_pct": 53.8
+  },
+  "CVM: houve Fato Relevante?": {
+   "rotulo": "CVM: houve Fato Relevante?",
+   "n": 2309,
+   "acuracia": 0.5492,
+   "majoritaria": 0.5587,
+   "ganho_pp": -0.95,
+   "p_vs_acaso": 2.515982227303314e-06,
+   "kappa": 0.0249,
+   "mcc": 0.0302,
+   "prev_acima_pct": 17.9
+  },
+  "CVM: intensidade do tom": {
+   "rotulo": "CVM: intensidade do tom",
+   "n": 857,
+   "acuracia": 0.4947,
+   "majoritaria": 0.5356,
+   "ganho_pp": -4.08,
+   "p_vs_acaso": 0.7846609234457127,
+   "kappa": 0.0041,
+   "mcc": 0.0043,
+   "prev_acima_pct": 60.3
+  },
+  "notícia: texto OU tom": {
+   "rotulo": "notícia: texto OU tom",
+   "n": 2189,
+   "acuracia": 0.4783,
+   "majoritaria": 0.5564,
+   "ganho_pp": -7.81,
+   "p_vs_acaso": 0.04450022062293963,
+   "kappa": 0.0267,
+   "mcc": 0.0374,
+   "prev_acima_pct": 81.9
+  },
+  "notícia (texto OU tom) + CVM": {
+   "rotulo": "notícia (texto OU tom) + CVM",
+   "n": 2189,
+   "acuracia": 0.46,
+   "majoritaria": 
+==================== diagnostico_ml
+{
+ "só mercado (sem texto)": {
+  "auc": 0.7943,
+  "ic95": [
+   0.7452,
+   0.8398
+  ],
+  "acima_de_0.5": true,
+  "lift_top10": {
+   "noites_apontadas": 156,
+   "taxa_no_topo": 0.2885,
+   "taxa_base": 0.0632,
+   "lift": 4.563
+  },
+  "n": 1566
+ },
+ "só texto (notícia + CVM + embedding)": {
+  "auc": 0.6242,
+  "ic95": [
+   0.5695,
+   0.6803
+  ],
+  "acima_de_0.5": true,
+  "lift_top10": {
+   "noites_apontadas": 156,
+   "taxa_no_topo": 0.1474,
+   "taxa_base": 0.0632,
+   "lift": 2.332
+  },
+  "n": 1566
+ },
+ "mercado + texto + embedding": {
+  "auc": 0.7862,
+  "ic95": [
+   0.7348,
+   0.8312
+  ],
+  "acima_de_0.5": true,
+  "lift_top10": {
+   "noites_apontadas": 156,
+   "taxa_no_topo": 0.2821,
+   "taxa_base": 0.0632,
+   "lift": 4.462
+  },
+  "n": 1566,
+  "importancias": {
+   "mercado": 0.802,
+   "notícia": 0.1443,
+   "CVM (rótulos)": 0.0201,
+   "embedding": 0.0336
+  },
+  "top_colunas": {
+   "m_vol_med5": 0.12614,
+   "m_Volume_1": 0.11421,
+   "m_Parkinson_1": 0.09312,
+   "m_ret_med5": 0.09049,
+   "m_absret_med5": 0.07556,
+   "m_dp_ret5": 0.07267,
+   "m_vol_med22": 0.06617,
+   "m_absret_1": 0.04597,
+   "m_Gap_1": 0.03908,
+   "m_Retorno_1": 0.02645,
+   "m_Intradia_1": 0.02212,
+   "nt_idx_min": 0.01408,
+   "nt_cat_CAT2_Mercado_Petroleo": 0.01327,
+   "nt_conf_max": 0.01199,
+   "m_giro_rel": 0.01112
+  }
+ },
+ "texto_acrescenta_ao_mercado": {
+  "diferenca_auc": -0.0081,
+  "ic95": [
+   -0.0318,
+   0.0154
+  ],
+  "acrescenta": false
+ }
+}
+==================== numeros_artigo1
+{
+ "n_docs_cvm": 20421,
+ "n_com_hora": 20419,
+ "n_eventos": 11161,
+ "n_fr": 3292,
+ "n_cm": 7869,
+ "n_papeis": 56,
+ "periodo": "01/2018 a 08/2026",
+ "n_controle": 105896,
+ "vol": {
+  "sem": 1.031,
+  "com": 1.13038,
+  "exc": 9.6,
+  "p": 7.052688637504847e-55
+ },
+ "qtd": {
+  "sem": 1.06005,
+  "com": 1.23497,
+  "exc": 16.5,
+  "p": 3.6073751303803234e-62
+ },
+ "dir": {
+  "sem": 0.00012,
+  "com": -1e-05,
+  "p": 0.7381173077517797
+ },
+ "gap": {
+  "sem": 0.00077,
+  "com": 0.00161,
+  "p": 0.00018788491265925167
+ },
+ "fr_vs_cm": {
+  "volatilidade (sacolejo)": {
+   "fr": 1.2188,
+   "cm": 1.1018,
+   "exc_fr_pct": 18.22,
+   "exc_cm_pct": 6.87,
+   "razao": 2.65,
+   "p": 7.210471007203892e-18,
+   "n_fr": 3280,
+   "n_cm": 7852
+  },
+  "volume negociado": {
+   "fr": 1.4461,
+   "cm": 1.1889,
+   "exc_fr_pct": 36.42,
+   "exc_cm_pct": 12.16,
+   "razao": 3.0,
+   "p": 4.7219586451157813e-26,
+   "n_fr": 3292,
+   "n_cm": 7862
+  }
+ },
+ "concreto": {
+  "oscilacao_dia": {
+   "sem": 2.03,
+   "com": 2.25,
+   "bruto_pct": 10.9,
+   "unidade": "%",
+   "p": 1.8017114711605866e-32
+  },
+  "variacao_fech": {
+   "sem": 1.78,
+   "com": 2.13,
+   "bruto_pct": 20.0,
+   "unidade": "%",
+   "p": 6.09541306561142e-30
+  },
+  "salto_abertura": {
+   "sem": 0.73,
+   "com": 1.02,
+   "bruto_pct": 41.0,
+   "unidade": "%",
+   "p": 5.457074725191367e-49
+  },
+  "volume": {
+   "sem": 11.16,
+   "com": 19.17,
+   "bruto_pct": 71.8,
+   "unidade": "mi",
+   "p": 1.089414757253304e-173
+  }
+ },
+ "horario": {
+  "n_total": 4470,
+  "grupos": {
+   "antes da abertura (até 09h59)": {
+    "n": 1145,
+    "D0": 1.6397,
+    "D1": 1.1801,
+    "domina": "D0",
+    "p_D0_vs_D1": 2.4088535652011025e-11
+   },
+   "com o pregão aberto (10h–16h59)": {
+    "n": 239,
+    "D0": 2.0991,
+    "D1": 1.546,
+    "domina": "D0",
+    "p_D0_vs_D1": 0.006193695669015
+==================== petr4_em_foco
+{
+ "alvo": "PETR4",
+ "declaracao_de_nao_selecao": "A PETR4 é o objeto declarado no título da dissertação, fixado antes da apuração de qualquer resultado. O destaque do seu valor ao lado do agregado não constitui seleção a posteriori: nenhum papel foi escolhido por apresentar o melhor número, e os valores dos demais papéis permanecem integralmente reportados.",
+ "ressalva_de_potencia": "O destaque é de UM papel, e a margem de erro de um papel é larga. No conjunto de teste da PETR4 ela é de ±4,07 pontos percentuais em todos os pregões e de ±7,63 pontos nos pregões com divulgação na véspera. Diferenças menores que essa margem não se distinguem de ruído, e assim devem ser lidas.",
+ "blocos": {
+  "estudo_de_evento": {
+   "titulo": "Estudo de evento: a divulgação move o preço da PETR4?",
+   "agregado": {
+    "rotulo": "média das 4.470 divulgações, 54 companhias",
+    "razao": 1.3253,
+    "mediana": 0.9672,
+    "p99": 7.7116,
+    "car_medio_pct": -0.0413,
+    "p_direcao": 0.63898,
+    "p_magnitude": 1.221384009029301e-53
+   },
+   "petr4": {
+    "rotulo": "537 Fatos Relevantes da PETR4",
+    "n": 537,
+    "razao": 1.268,
+    "mediana": 0.86,
+    "p99": 10.11,
+    "car_medio_pct": -0.2551,
+    "p_direcao": 0.09267722188835321,
+    "p_magnitude": 0.00012422433464691707,
+    "magnitude_significativa": true,
+    "direcao_significativa": false
+   },
+   "limiar_bonferroni": 0.002778,
+   "leitura": "A dissociação do agregado se reproduz na PETR4: a magnitude é significativa (1.268, p = 1.24e-04, abaixo do limiar de 0.002778) e a direção não é (p = 0.0927). Mas a FORMA do efeito é diferente, e esta é a ressalva de validade externa do trabalho: a PETR4 tem a MENOR mediana (0.860, contra 0.9672 do agregado) e a MAIOR cauda (10.11, contra 7.7116). O Fato Relevante típico da PETR4 move MEN

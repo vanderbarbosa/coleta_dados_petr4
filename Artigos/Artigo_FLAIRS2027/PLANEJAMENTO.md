@@ -206,6 +206,41 @@ Todos já medidos e no repositório. Nenhum experimento novo é obrigatório.
 | Coeficiente do ISM na volatilidade | −0,311, p = 0,0020 | `Mestrado_PETR4/previsao_volatilidade_ism.json` |
 | Diebold-Mariano no quartil turbulento | p = 0,1803 | idem |
 
+### O terceiro rótulo: o que a própria companhia declarou (acrescentado em 11/12/2026)
+
+| Afirmação | Valor | Arquivo |
+|---|---|---|
+| Divulgações oficiais no estudo de evento | 16.437 (4.470 Fatos Relevantes, 11.967 Comunicados) | `CVM/dados/funil_de_dados.json` |
+| Companhias no agregado dos Fatos Relevantes | 54 | `CVM/dados/petr4_em_foco.json` |
+| **Direção: retorno anormal no dia, Fato Relevante** | **+0,0063%, p = 0,908 — nulo** | `CVM/dados/estudo_evento_resultado.json` |
+| **Magnitude: razão em [0,+1], Fato Relevante** | **1,3253, p ≈ 1,2×10⁻⁵³** | idem |
+| Fato Relevante × Comunicado, magnitude | 1,3253 contra 1,1811; diferença 0,1442, p ≈ 4,4×10⁻¹⁰ | idem |
+| PETR4: 537 Fatos Relevantes, magnitude | razão 1,268, p = 1,24×10⁻⁴ (limiar de Bonferroni 0,002778) | `CVM/dados/petr4_em_foco.json` |
+| PETR4: 537 Fatos Relevantes, direção | p = 0,0927 — não significativa | idem |
+| Fato Relevante + noite de muita notícia → dia extremo | 1,671× sobre a base de 9,37% (n = 300, p = 0,00015) | `CVM/dados/extremo_combinado.json` |
+| AUC do dia extremo: só mercado | 0,7943 | `CVM/dados/diagnostico_ml.json` |
+| AUC do dia extremo: mercado + texto | 0,7862 — **o texto não acrescenta** (ΔAUC −0,0081, IC 95% [−0,0318; +0,0154]) | idem |
+
+**A norma, conferida na fonte primária em 11/12/2026** (texto consolidado da
+própria CVM, não em segunda mão):
+
+| Ponto | O que diz | Onde |
+|---|---|---|
+| Definição | fato que "possa influir de modo ponderável" na **cotação** dos papéis, ou na decisão de comprar, vender ou manter | Res. CVM 44, art. 2º |
+| Quem decide e protocola | "cumpre ao **Diretor de Relações com Investidores** enviar à CVM" | art. 3º |
+| Norma revogada | Instrução CVM 358, de 03/01/2002 | art. 24, I |
+| Assimetria das duas categorias | o termo "comunicado ao mercado" **não aparece na norma** | texto inteiro |
+
+É a única citação do artigo que não veio do `references.bib` do projeto. O
+`.bib` do FLAIRS registra em comentário o que foi conferido, para auditoria.
+
+**A limitação a declarar, e não a esconder:** a decisão do DRI é discricionária.
+Ele julga se o fato é ponderável, e críticos da norma apontam justamente essa
+margem. Mas é *a subjetividade dele*, com dever legal e responsabilidade
+atrelados, exercida antes deste estudo e sem conhecimento dele — e é
+exatamente essa independência que o segundo degrau do teste de teto, o
+conjunto-ouro anotado por nós, não tem.
+
 **Atenção às bases.** Os três arquivos usam recortes diferentes: 653 pregões
 de teste na direção, 491 no comitê quantílico (de 1.964) e 795 na volatilidade
 com ISM (de 1.987). **Isso tem de aparecer numa tabela de reconciliação no
@@ -217,26 +252,31 @@ dissertação, e seria tolo repeti-la num artigo de seis páginas.
 ## 6  A estrutura das seis páginas
 
 Duas colunas da AAAI em corpo 10 rendem cerca de mil palavras por página.
-Orçamento proposto, em páginas:
+Orçamento **revisado em 11/12/2026**, quando o rótulo declarado pela própria
+companhia emissora entrou como terceiro degrau do teste de teto:
 
-| Seção (título em inglês, sem numeração) | Páginas | Conteúdo |
-|---|---|---|
-| *Abstract* | — | 150 a 200 palavras, **com os números**: 50,91% do teto e +10,9% do comitê |
-| **Introduction** | 0,75 | O problema, a tensão (a literatura reporta ganhos direcionais que não se reproduzem), e **três contribuições em lista** |
-| **Related Work** | 0,75 | Sentimento financeiro com transformers; previsão de volatilidade (HAR, GARCH); e o que falta — ninguém mede o teto |
-| **Data** | 0,6 | Corpus de notícias, série do PETR4, a **tabela de reconciliação das bases**, e o alinhamento às 17h |
-| **Method** | 1,4 | Quatro subseções: extração de atributo com transformer; fusão e classificadores; o **teste de teto**; o **comitê quantílico ponderado** |
-| **Results** | 1,6 | Direção (com teto), volatilidade (com comitê), e os testes |
-| **Discussion and Limitations** | 0,5 | Por que a direção tem teto; o que generaliza e o que não |
-| **Conclusion** | 0,2 | Curta, três frases |
-| *References* | fora da conta | 20 a 25 entradas |
+| Seção (título em inglês, sem numeração) | Antes | Páginas | Conteúdo |
+|---|---|---|---|
+| *Abstract* | — | — | 220 palavras, **com os números** |
+| **Introduction** | 0,75 | **0,98** | As duas perguntas; a norma que presume o elo; os números altos **atribuídos um a um**; a lacuna de diagnóstico; os **três rótulos**; três contribuições em lista |
+| **Related Work** | 0,75 | **0,55** | Sentimento financeiro com transformers; volatilidade (HAR, GARCH); e o que falta — ninguém mede o teto. Encurtada porque a introdução já faz parte do trabalho dela |
+| **Data** | 0,6 | **0,70** | **Dois corpora**: imprensa e divulgações oficiais; série do PETR4; a **tabela de reconciliação das amostras**; o alinhamento às 17h |
+| **Method** | 1,4 | **1,00** | Extração com transformer; fusão e classificadores; o **teste de teto com três rótulos**; o **comitê quantílico ponderado** |
+| **Results** | 1,6 | 1,60 | Direção (com o teto nos três rótulos), volatilidade (com comitê), e os testes |
+| **Discussion and Limitations** | 0,5 | 0,60 | Por que a direção tem teto; a discricionariedade do DRI; o que generaliza e o que não |
+| **Conclusion** | 0,2 | 0,25 | Curta, três frases |
+| *References* | fora | fora | 20 a 25 entradas |
+
+Com o bloco de título (o `\titlebox` é fixo em 2,25 in), a soma cabe em seis
+páginas **sem folga**. Se apertar, o corte sai do *Related Work* — não do teste
+de teto, que é a contribuição.
 
 Figuras e tabelas, em preto e branco, no máximo cinco objetos:
 
-1. **Diagrama do método** (uma coluna) — do corpus ao alvo.
+1. **Diagrama do método** (uma coluna) — dos dois corpora ao alvo.
 2. **Tabela de direção** — preço, fusão, majoritária, com binomial e McNemar.
-3. **Tabela do teto** — modelo × humano, nos dois alvos. *É a tabela central
-   do artigo.*
+3. **Tabela do teto** — os **três rótulos**, nos dois alvos. *É a tabela central
+   do artigo*, e agora tem uma linha a mais que a versão de 10/12.
 4. **Tabela de volatilidade** — HAR, HAR+sentimento, comitê, comitê com pesos
    iguais, por MAE e R²-OS.
 5. **Figura dos pesos do comitê** por quantil — mostra que a ponderação não é
@@ -251,17 +291,35 @@ Figuras e tabelas, em preto e branco, no máximo cinco objetos:
 | Relógio da CVM | ICEIS | Recuperação do horário oficial | Nenhum |
 | Auditoria do classificador | WASSA | Degradação do FinBERT-PT-BR | Baixo — aqui o classificador é insumo, não objeto |
 | Armadilhas de medição | DATA (*position*) | Quatro armadilhas | Nenhum |
-| Magnitude sem direção | DATA | Estudo de evento na CVM | Baixo |
-| **Sentimento de divulgação** | **RANLP** | **Nulo direcional no corpus da CVM** | **O mais próximo** |
+| **Magnitude sem direção** | **DATA** | **Estudo de evento na CVM** | **ALTO desde 11/12/2026** |
+| **Sentimento de divulgação** | **RANLP** | **Nulo direcional no corpus da CVM** | **Médio** |
 | Frequência de reancoragem | ICDM | Reancoragem × escolha de modelo | Nenhum |
 
-O único a vigiar é o do RANLP. A separação é real e precisa estar escrita: o
-do RANLP usa o **corpus da CVM** e pergunta se o sentimento de divulgação
-agrega poder preditivo; o da FLAIRS usa o **corpus de imprensa** e o PETR4, e
-sua contribuição é o **teto** mais o **comitê** — nenhum dos dois aparece no
-RANLP. Ainda assim, a regra da FLAIRS proíbe submissão concorrente, então os
-dois precisam ser inequivocamente artigos distintos, e convém declarar o
-parentesco aos orientadores antes de submeter.
+### A colisão que apareceu em 11/12/2026, e que os orientadores precisam decidir
+
+Até 10/12 o artigo do FLAIRS usava **somente** o corpus de imprensa, e o risco
+estava todo no do RANLP. Isso mudou: o autor pediu que a CVM entrasse, com a
+razão correta — o rótulo da divulgação oficial é **declarado pela própria
+companhia emissora**, e por isso é a evidência mais forte que a pesquisa tem
+sobre o teto do rótulo.
+
+Com a CVM dentro, três artigos passam a usar a mesma base, e o FLAIRS proíbe
+submissão concorrente do mesmo trabalho. A separação que proponho é esta, e
+precisa estar **escrita no artigo** e aprovada pelos orientadores:
+
+| Artigo | O que a CVM é ali | O que ele reporta da CVM |
+|---|---|---|
+| DATA | **o objeto** — o estudo de evento é o resultado | as quatro janelas, os recortes por papel, Fato Relevante × Comunicado |
+| RANLP | **o corpus** — o sentimento da divulgação é a variável | o nulo direcional do sentimento de divulgação |
+| **FLAIRS** | **o terceiro rótulo** — evidência sobre o teto | duas frases: a direção nula e a magnitude de 1,33 |
+
+No FLAIRS o estudo de evento **não é reproduzido**: nem as quatro janelas, nem
+os recortes por papel, nem a comparação entre as duas categorias. A CVM entra
+como fonte de um rótulo independente, não como objeto de estudo.
+
+Minha leitura é que a separação é real e defensável. Mas três artigos sobre a
+mesma base é o tipo de coisa que um comitê de programa nota, e a decisão é dos
+orientadores — não minha. **Levar antes de submeter, não depois.**
 
 ---
 

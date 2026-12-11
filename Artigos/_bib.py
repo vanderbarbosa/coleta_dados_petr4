@@ -33,7 +33,9 @@ def _limpa(s):
     s = re.sub(r"\s+", " ", s).strip()
     for pad, sub in _ACENTOS:
         s = re.sub(pad, sub, s)
-    return s.replace("{", "").replace("}", "").replace("--", "–").strip()
+    s = s.replace("{", "").replace("}", "").replace("--", "–")
+    # o que sobrou de "~" era espaco inseparavel do LaTeX ("No.~44")
+    return s.replace("~", " ").strip()
 
 
 def _campos(corpo):
@@ -104,6 +106,12 @@ class Bib(object):
         """Devolve [(sobrenome, nome)], na ordem do .bib."""
         pares = []
         for a in re.split(r"\s+and\s+", bruto):
+            # autor institucional: no .bib vem entre chaves duplas, e o
+            # nome inteiro e o "sobrenome" -- sem isso, "Comissao de Valores
+            # Mobiliarios" sairia citada como "(Mobiliarios 2021)"
+            if a.strip().startswith("{") and a.strip().endswith("}"):
+                pares.append((_limpa(a), ""))
+                continue
             a = _limpa(a)
             if "," in a:
                 sob, nom = a.split(",", 1)
@@ -129,6 +137,12 @@ class Bib(object):
             quem = sob[0] + " et al."
         return "(%s %s)" % (quem, ano)
 
+    def autor_ano(self, chave):
+        """Citacao narrativa: "Bollen, Mao, and Zeng (2011)"."""
+        s = self.curto(chave)
+        i = s.rfind(" ")
+        return "%s (%s" % (s[1:i], s[i + 1:])
+
     def referencia(self, chave):
         """A linha da lista de referencias."""
         e = self.entradas[chave]
@@ -136,9 +150,14 @@ class Bib(object):
         nomes = ["%s %s" % (n, s) if n else s for s, n in aut]
         if len(nomes) == 1:
             quem = nomes[0]
+        elif len(nomes) == 2:
+            quem = "%s and %s" % (nomes[0], nomes[1])   # dois: sem virgula
         else:
             quem = ", ".join(nomes[:-1]) + ", and " + nomes[-1]
-        p = ["%s. %s. %s." % (quem, _limpa(e.get("year", "s.d.")),
+        # rstrip(".") em cada parte: um sobrenome como "Bassett Jr." ja traz
+        # o ponto, e sem isso a linha sai com dois
+        p = ["%s. %s. %s." % (quem.rstrip("."),
+                              _limpa(e.get("year", "s.d.")),
                               _limpa(e["title"]).rstrip("."))]
         if "journal" in e:
             loc = _limpa(e["journal"])
@@ -156,6 +175,12 @@ class Bib(object):
             if "publisher" in e:
                 loc += ". %s" % _limpa(e["publisher"])
             p.append(loc.rstrip(".") + ".")
+        else:
+            # @misc, @techreport, norma: nao ha periodico nem anais
+            for campo in ("institution", "publisher", "organization",
+                          "howpublished", "note"):
+                if campo in e:
+                    p.append(_limpa(e[campo]).rstrip(".") + ".")
         if "doi" in e:
             p.append("DOI: %s." % _limpa(e["doi"]))
         return " ".join(p)
@@ -185,11 +210,15 @@ def para_word(s, bib):
             for a, b in _MAT:
                 mat = mat.replace(a, b)
             return mat
+        if cit.startswith("&"):                      # citacao narrativa
+            return bib.autor_ano(cit[1:].strip())
         return " ".join(bib.curto(c.strip()) for c in cit.split(","))
 
     s = re.sub(r"<<(.+?)>>|\[\[(.+?)\]\]", troca, s, flags=re.S)
     s = re.sub(r"//(.+?)//", r"\1", s, flags=re.S)   # enfase: sem marca aqui
-    s = s.replace(" -- ", " \u2014 ")
+    # cerco por espaco em branco, nao por espaco literal: o "--" no fim de
+    # uma linha do gerador tambem e travessao
+    s = re.sub(r"(?<=\s)--(?=\s)", "\u2014", s)
     # o texto e escrito em linhas de 75 colunas por legibilidade do gerador;
     # no Word isso nao pode virar quebra de linha dentro do paragrafo
     return re.sub(r"\s+", " ", s).strip()

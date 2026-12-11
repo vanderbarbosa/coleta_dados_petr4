@@ -25,6 +25,8 @@
 #   dos orientadores e, depois, a dissertacao.
 # ==============================================================================
 import json
+import math
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -49,6 +51,34 @@ NOT = _j("acertividade_noticia.json")
 SIG = _j("resultados_significancia_petr4.json")
 TET = _j("teto_do_classificador.json")
 VOL = _j("resultados_vol_quantilica_petr4.json")
+
+# o corpus oficial: o rotulo nao e nosso nem do modelo, e da propria companhia
+CVM = RAIZ / "CVM" / "dados"
+
+
+def _c(nome):
+    return json.loads((CVM / nome).read_text(encoding="utf-8"))
+
+
+FUNIL = _c("funil_de_dados.json")
+EVT = _c("estudo_evento_resultado.json")
+FOCO = _c("petr4_em_foco.json")
+EXT = _c("extremo_combinado.json")
+
+AMO = FUNIL["amostras_de_analise"]["estudo_de_evento_por_data"]
+FR_DIR = EVT["direcao"]["[0]"]["Fato Relevante"]
+FR_MAG = EVT["magnitude"]["[0,+1]"]["Fato Relevante"]
+FRCM = EVT["fr_vs_cm"]
+FOCO_AGR = FOCO["blocos"]["estudo_de_evento"]["agregado"]
+FOCO_P4 = FOCO["blocos"]["estudo_de_evento"]["petr4"]
+EXT_FR = EXT["grupos"]["FATO RELEVANTE + noite de muito texto"]
+
+# o numero de companhias so existe dentro do rotulo do agregado; extrair com
+# verificacao, para nao virar numero digitado a mao
+_m = re.search(r"(\d+)\s+companhias", FOCO_AGR["rotulo"])
+if not _m:
+    raise SystemExit("nao achei o numero de companhias em petr4_em_foco.json")
+N_COMPANHIAS = int(_m.group(1))
 
 BIB = B.Bib(AQUI / "comum" / "references.bib")
 
@@ -82,6 +112,19 @@ def mil(x):
     return "%s" % ("{:,}".format(x).replace(",", "." if X.IDIOMA == "pt" else ","))
 
 
+def pp(x, c=2):
+    """Um p-valor pronto para o texto.
+
+    Acima de 0,001 sai com casas decimais. Abaixo, sai como potencia de dez
+    ARREDONDADA PARA CIMA -- "p < 10^{-52}" para 1,22e-53 -- porque o numero
+    exato em notacao cientifica nao se le, e o limite declarado tem de ser
+    verdadeiro, nunca mais forte do que o dado permite.
+    """
+    if x >= 0.001:
+        return "p = " + nu(x, c)
+    return "p < 10^{%d}" % math.ceil(math.log10(x))
+
+
 # ---------------------------------------------------------------------- texto
 TITULO = (
     "Where Machine Learning Helps in News-Driven Asset Forecasting:||"
@@ -107,52 +150,61 @@ PALAVRAS = (
 
 def abstract():
     return (
-f"""News sentiment is widely reported to improve equity return prediction, yet
-such gains rarely survive out-of-sample replication. We ask whether the
-limitation lies in the sentiment model or in the target itself. From a corpus
-of {mil(NOT['n_noticias'])} Brazilian financial news items we extract sentiment with a
-Portuguese financial transformer, fuse it with lagged price features, and
-predict next-day direction of PETR4 using an RBF support vector machine and
-gradient boosting. Direction does not beat the majority class over
-{SIG['n_teste']} test sessions ({pc(SIG['acc_data_fusion'])} against
-{pc(SIG['acc_classe_majoritaria'])}, binomial <<p = {nu(SIG['p_binomial_vs_50'])}>>).
-We then apply a //label-ceiling test//: the transformer's labels are replaced by
-human annotations from a {TET['n']}-item gold set. Direction stays at the base
-rate ({fr(TD_HUM['taxa'])} against {fr(TET['baseline_alta'], 1)},
-<<p = {nu(TD_HUM['p_valor'])}>>), while the same substitution does shift
-next-day volatility (ratio {nu(TV_HUM['razao'])}, <<p = {nu(TV_HUM['p_valor'])}>>).
-Model capacity is therefore not the binding constraint on direction. For
+f"""An investor holding a single stock faces two questions: which way the
+price will move, and how much. News is among the few inputs that plausibly
+speak to both, and Brazilian regulation treats that link as settled -- a
+listed company must disclose a material fact whenever it judges the fact
+capable of materially influencing its own share price [[cvm2021]]. Reading
+such text automatically alongside price history is thus a natural application
+of machine learning. We measure how far it gets, pairing
+{mil(NOT['n_noticias'])} press items labelled by a Portuguese financial
+transformer with {mil(AMO['total'])} regulatory filings whose category is
+declared by the issuing company itself. Sentiment is fused with lagged price
+features and passed to an RBF support vector machine and to gradient
+boosting. Direction does not beat the majority class over {SIG['n_teste']}
+test sessions ({pc(SIG['acc_data_fusion'])} against
+{pc(SIG['acc_classe_majoritaria'])}, <<{pp(SIG['p_binomial_vs_50'])}>>). A
+//label-ceiling test// then substitutes two more independent labels: human
+annotation over a {TET['n']}-item gold set, and the company's own materiality
+declaration. Direction fails under both ({fr(TD_HUM['taxa'])},
+<<{pp(TD_HUM['p_valor'])}>>; abnormal return <<{pp(FR_DIR['p'])}>>), while the
+same labels move magnitude (volatility ratio {nu(TV_HUM['razao'])},
+<<{pp(TV_HUM['p_valor'])}>>; absolute return {nu(FR_MAG['razao'])},
+<<{pp(FR_MAG['p'])}>>). Model capacity is not the binding constraint. For
 volatility, a quantile-regression ensemble with inverse-error weights raises
 out-of-sample <<R^2>> by {pc(R2['Q0_quantil_pesos'], 1)} over a HAR baseline,
-against {pc(R2['Q1_pesos_iguais_sent'], 1)} with uniform weights. The gain
-comes from the ensemble architecture and the choice of target, not from the
-text.""",
+against {pc(R2['Q1_pesos_iguais_sent'], 1)} with uniform weights.""",
 
-f"""Atribui-se com frequência ao sentimento de notícias um ganho na
-previsão de retornos de ações, mas esse ganho raramente
-sobrevive à replicação fora da amostra. Perguntamos se a
-limitação está no modelo de sentimento ou no próprio alvo.
-A partir de um corpus de {mil(NOT['n_noticias'])} notícias financeiras
-brasileiras, extraímos o sentimento com um transformer financeiro em
-português, fundimos essa medida a atributos de preço defasados e
-prevemos a direção da PETR4 no pregão seguinte com uma máquina
-de vetores de suporte RBF e com gradient boosting. A direção não
-supera a classe majoritária em {SIG['n_teste']} pregões de teste
+f"""Quem detém uma ação enfrenta duas perguntas: para que lado
+o preço vai andar, e quanto. A notícia é um dos poucos insumos
+que plausivelmente dizem algo sobre as duas, e a regulação
+brasileira trata esse elo como assentado -- a companhia aberta deve divulgar
+fato relevante sempre que julgue o fato capaz de influir de modo
+ponderável na cotação de seus próprios papéis
+[[cvm2021]]. Ler esse texto automaticamente ao lado do histórico de
+preços é, assim, uma aplicação natural de aprendizado de
+máquina. Medimos até onde ela chega, reunindo
+{mil(NOT['n_noticias'])} notícias de imprensa rotuladas por um
+transformer financeiro em português e {mil(AMO['total'])}
+divulgações oficiais cuja categoria é declarada pela
+própria companhia emissora. O sentimento é fundido a atributos de
+preço defasados e entregue a uma máquina de vetores de suporte RBF
+e a gradient boosting. A direção não supera a classe
+majoritária em {SIG['n_teste']} pregões de teste
 ({pc(SIG['acc_data_fusion'])} contra {pc(SIG['acc_classe_majoritaria'])},
-binomial <<p = {nu(SIG['p_binomial_vs_50'])}>>). Aplicamos então um
-//teste de teto do rótulo//: os rótulos do transformer são
-substituídos por anotações humanas de um conjunto-ouro de
-{TET['n']} itens. A direção permanece na taxa-base
-({fr(TD_HUM['taxa'])} contra {fr(TET['baseline_alta'], 1)},
-<<p = {nu(TD_HUM['p_valor'])}>>), enquanto a mesma substituição
-desloca a volatilidade do dia seguinte (razão {nu(TV_HUM['razao'])},
-<<p = {nu(TV_HUM['p_valor'])}>>). A capacidade do modelo não é,
-portanto, a restrição que limita a direção. Na
-volatilidade, um comitê de regressão quantílica com pesos
-inversos ao erro eleva o <<R^2>> fora da amostra em
-{pc(R2['Q0_quantil_pesos'], 1)} sobre a referência HAR, contra
-{pc(R2['Q1_pesos_iguais_sent'], 1)} com pesos iguais. O ganho vem da
-arquitetura do comitê e da escolha do alvo, não do texto.""")
+<<{pp(SIG['p_binomial_vs_50'])}>>). Um //teste de teto do rótulo//
+substitui então o rótulo por duas fontes mais independentes:
+anotação humana sobre um conjunto-ouro de {TET['n']} itens e a
+declaração de materialidade da própria companhia. A
+direção falha nas duas ({fr(TD_HUM['taxa'])},
+<<{pp(TD_HUM['p_valor'])}>>; retorno anormal <<{pp(FR_DIR['p'])}>>), enquanto
+os mesmos rótulos deslocam a magnitude (razão de volatilidade
+{nu(TV_HUM['razao'])}, <<{pp(TV_HUM['p_valor'])}>>; retorno absoluto
+{nu(FR_MAG['razao'])}, <<{pp(FR_MAG['p'])}>>). A capacidade do modelo não
+é a restrição que limita. Na volatilidade, um comitê de
+regressão quantílica com pesos inversos ao erro eleva o <<R^2>>
+fora da amostra em {pc(R2['Q0_quantil_pesos'], 1)} sobre a referência
+HAR, contra {pc(R2['Q1_pesos_iguais_sent'], 1)} com pesos iguais.""")
 
 
 def corpo():
@@ -160,147 +212,210 @@ def corpo():
 ("secao", "Introduction", "Introdução"),
 
 ("p0",
-f"""Financial news is an appealing input for asset forecasting. Text arrives
-continuously, it is inexpensive to collect, and it plausibly carries
-information that prices have not yet absorbed. The literature reflects that
-appeal with striking figures. Mood extracted from large-scale social media has
-been reported to predict the daily direction of the Dow Jones Industrial
-Average with 86.7% accuracy [[bollen2011]], and a system built on financial
-news articles reported 71.18% directional accuracy together with a simulated
-trading return above that of the S&P 500 [[schumaker2009]]. Work in this venue
-continues along the same line: enriching historical price features with
-sentiment scores and political-climate indices improved precision and F1
-across four classifiers [[masterson2025]].""",
+f"""An investor holding a single stock faces two questions, and they are not
+one question asked twice. The first is directional: will the price close above
+or below today's close. The second is about magnitude: how far will it travel,
+in either direction. The first decides whether to hold or to sell; the second
+decides position size, option prices and the capital a desk must set aside.
+Neither is easy to anticipate from the price series alone, and news is among
+the few inputs that plausibly speak to both.""",
 
-f"""A notícia financeira é uma entrada atraente para a previsão
-de ativos. O texto chega de forma contínua, custa pouco para coletar e
-plausivelmente carrega informação que os preços ainda não
-absorveram. A literatura corresponde a esse apelo com números
-expressivos. O humor extraído de mídias sociais em larga escala foi
-reportado como preditor da direção diária do Dow Jones
-Industrial Average com 86,7% de acurácia [[bollen2011]], e um sistema
-construído sobre artigos de notícias financeiras reportou 71,18% de
-acurácia direcional, acompanhada de um retorno simulado superior ao do
-S&P 500 [[schumaker2009]]. O trabalho publicado neste próprio evento
-segue a mesma linha: enriquecer atributos históricos de preço com
-escores de sentimento e índices de clima político melhorou a
-precisão e o F1 em quatro classificadores [[masterson2025]]."""),
+f"""Quem detém uma ação enfrenta duas perguntas, e elas
+não são uma pergunta feita duas vezes. A primeira é
+direcional: o preço vai fechar acima ou abaixo do fechamento de hoje. A
+segunda é de magnitude: quanto ele vai andar, para qualquer lado. A
+primeira decide manter ou vender; a segunda decide o tamanho da
+posição, o preço das opções e o capital que uma mesa
+precisa reservar. Nenhuma das duas é fácil de antecipar só
+pela série de preços, e a notícia é um dos poucos insumos
+que plausivelmente dizem algo sobre as duas."""),
 
 ("p",
-f"""Such figures sit uncomfortably beside the efficient-market argument that
-publicly available information should already be impounded in prices
-[[fama1970,malkiel2003]]. They also tend not to survive a change of setting.
-Reported gains often rest on short evaluation windows, on a single asset or
-index, and on a reference point of 50% rather than the majority-class rate
-that a constant predictor already achieves -- a distinction that matters
-whenever the target is even mildly unbalanced, because a model can beat chance
-and still lose to the trivial rule of always predicting the more frequent
-class.""",
+f"""Brazilian securities regulation treats that link as settled rather than
+hypothetical: a listed company must disclose a material fact whenever it
+judges the fact capable of materially influencing the quoted price of its own
+securities, or the decision of investors to buy, sell or hold them
+[[cvm2021]]. Reading such text automatically and combining it with price
+history is a natural application of machine learning -- a transformer can
+score thousands of items a day, and a supervised learner can be asked whether
+those scores carry anything the price series does not already hold. This paper
+measures how far that construction gets, and reports where it works and where
+it does not.""",
 
-f"""Tais números convivem com desconforto ao lado do argumento de
-eficiência de mercado, segundo o qual a informação
-publicamente disponível já deveria estar incorporada aos preços
-[[fama1970,malkiel2003]]. Eles também costumam não sobreviver a uma
-mudança de cenário. Os ganhos reportados frequentemente se apoiam em
-janelas curtas de avaliação, em um único ativo ou índice e
-em um ponto de referência de 50%, e não na taxa da classe
-majoritária que um preditor constante já alcança --
-distinção que importa sempre que o alvo é ainda que levemente
-desbalanceado, porque um modelo pode vencer o acaso e, mesmo assim, perder
-para a regra trivial de prever sempre a classe mais frequente."""),
-
-("p",
-f"""When a sentiment feature fails to help, the field's reflex is to improve
-the feature. Domain-specific encoders are pre-trained, fine-tuned and
-distilled, and for Portuguese this has produced both a general-purpose encoder
-[[souza2020]] and a financial one [[santos2023]]. That reflex presumes a
-diagnosis that is almost never tested: that the limitation lies in the
-sentiment model rather than in the target. The two explanations have opposite
-consequences. If the model is weak, a better encoder is worth building. If the
-target is not learnable from the available information, no encoder will help,
-and the effort is misdirected. We are not aware of work in news-driven asset
-forecasting that separates them empirically.""",
-
-f"""Quando um atributo de sentimento não ajuda, o reflexo da área
-é melhorar o atributo. Codificadores específicos de domínio
-são pré-treinados, ajustados e destilados, e em português isso
-produziu tanto um codificador de propósito geral [[souza2020]] quanto um
-financeiro [[santos2023]]. Esse reflexo presume um diagnóstico que quase
-nunca é testado: o de que a limitação está no modelo de
-sentimento, e não no alvo. As duas explicações têm
-consequências opostas. Se o modelo é fraco, vale construir um
-codificador melhor. Se o alvo não é aprendível a partir da
-informação disponível, nenhum codificador ajudará, e o
-esforço está mal dirigido. Não temos notícia de trabalho
-em previsão de ativos movida por notícias que as separe
-empiricamente."""),
+f"""A regulação brasileira trata esse elo como assentado, e não
+como hipótese: a companhia aberta deve divulgar fato relevante sempre que
+julgue o fato capaz de influir de modo ponderável na cotação de
+seus próprios valores mobiliários, ou na decisão dos
+investidores de comprá-los, vendê-los ou mantê-los
+[[cvm2021]]. Ler esse texto automaticamente e combiná-lo com o
+histórico de preços é uma aplicação natural de
+aprendizado de máquina -- um transformer pontua milhares de itens por
+dia, e a um aprendiz supervisionado se pode perguntar se essas
+pontuações carregam algo que a série de preços ainda
+não tenha. Este artigo mede até onde essa construção
+chega, e relata onde ela funciona e onde não."""),
 
 ("p",
-f"""This paper separates them with a deliberately simple device. We build a
-conventional pipeline -- a Portuguese financial transformer that labels each
-news item, a daily sentiment index, early fusion with lagged price features,
-and two supervised learners -- and evaluate it on the preferred shares of
-Petrobras, a Brazilian state-controlled oil company. The asset is highly
-liquid on the B3 exchange and doubly exposed to news: to the international oil
-market and to domestic politics, which makes it a demanding rather than a
-convenient case. Then we replace the transformer's labels with human
-annotations over a gold set and repeat the prediction. If the prediction does
-not change, the transformer was not the constraint. Applied to two targets,
-the device does more than diagnose a failure: it locates the signal. Direction
-remains at its base rate under human labels, whereas next-day volatility
-moves. We follow that result to where the information appears to be, and show
-that a quantile-regression ensemble [[koenker1978]] with inverse-error weights
+f"""Individual studies report high figures for the directional task.
+[[&bollen2011]] reported 86.7% accuracy on the daily direction of the Dow
+Jones Industrial Average from mood extracted at social-media scale;
+[[&schumaker2009]] reported 71.18% directional accuracy from news articles,
+with a simulated return above that of the S&P 500; and at this conference,
+[[&masterson2025]] improved precision and F1 across four classifiers by adding
+sentiment scores and political-climate indices to historical price features.
+Each result holds for a particular asset, period and design, and the
+efficient-market argument -- that public information is already impounded in
+prices [[fama1970,malkiel2003]] -- is reason enough to ask whether the
+construction transfers. Our own reference point is stricter than 50%: a
+predictor that always names the more frequent class already attains the
+majority-class rate, which in our test window is
+{pc(SIG['acc_classe_majoritaria'])}. A model can beat chance and still lose to
+a rule that ignores the news entirely, so every directional figure below is
+stated against the majority class.""",
+
+f"""Estudos individuais relatam números altos na tarefa direcional.
+[[&bollen2011]] relatou 86,7% de acurácia na direção
+diária do Dow Jones Industrial Average a partir do humor extraído em
+escala de mídia social; [[&schumaker2009]] relatou 71,18% de
+acurácia direcional a partir de artigos de notícia, com retorno
+simulado superior ao do S&P 500; e, neste próprio evento,
+[[&masterson2025]] melhorou precisão e F1 em quatro classificadores ao
+acrescentar escores de sentimento e índices de clima político a
+atributos históricos de preço. Cada resultado vale para um ativo, um
+período e um desenho determinados, e o argumento de eficiência de
+mercado -- o de que a informação pública já está
+incorporada aos preços [[fama1970,malkiel2003]] -- é razão
+suficiente para perguntar se a construção se transfere. Nosso
+próprio ponto de referência é mais severo que 50%: um preditor
+que sempre aponte a classe mais frequente já alcança a taxa da
+classe majoritária, que na nossa janela de teste é de
+{pc(SIG['acc_classe_majoritaria'])}. Um modelo pode vencer o acaso e ainda
+perder para uma regra que ignora a notícia por completo, de modo que todo
+número direcional adiante é declarado contra a classe
+majoritária."""),
+
+("p",
+f"""When a sentiment feature fails to help, the available response is usually
+to improve the feature: domain-specific encoders are pre-trained, fine-tuned
+and distilled, and for Portuguese this line has produced a general-purpose
+encoder [[souza2020]] and a financial one [[santos2023]]. That response
+presumes a diagnosis which is rarely tested -- that the limitation lies in the
+sentiment model rather than in the target. The two possibilities have opposite
+consequences: if the model is weak, a better encoder is worth building; if the
+target is not learnable from the information available, no encoder will help
+and the effort is misdirected.""",
+
+f"""Quando um atributo de sentimento não ajuda, a resposta
+disponível costuma ser melhorar o atributo: codificadores
+específicos de domínio são pré-treinados, ajustados e
+destilados, e em português essa linha produziu um codificador de
+propósito geral [[souza2020]] e um financeiro [[santos2023]]. Essa
+resposta presume um diagnóstico que raramente se testa -- o de que a
+limitação está no modelo de sentimento, e não no alvo. As
+duas possibilidades têm consequências opostas: se o modelo é
+fraco, vale construir um codificador melhor; se o alvo não é
+aprendível a partir da informação disponível, nenhum
+codificador ajudará, e o esforço está mal dirigido."""),
+
+("p",
+f"""We separate the two by changing the label rather than the model. The
+evaluation asset is the preferred share of Petrobras, a Brazilian
+state-controlled oil company, highly liquid on the B3 exchange and doubly
+exposed to news -- to the international oil market and to domestic politics --
+which makes it a demanding case rather than a convenient one. The pipeline is
+held fixed while the sentiment column is replaced, in turn, by labels from
+three sources of increasing independence. The first is the transformer itself,
+the model under test. The second is human annotation over a gold set of
+{TET['n']} items: independent of the model, but not of the researcher who
+produced it. The third we take to be decisive -- the category under which the
+issuing company filed the document with the regulator. That label is assigned
+by a named officer of the company, the Investor Relations Director, under a
+legal duty to disclose, before this study and without knowledge of it. It is
+not a proxy for materiality but a declaration of materiality, by the party
+holding the most information about the fact.""",
+
+f"""Separamos as duas trocando o rótulo, e não o modelo. O ativo de
+avaliação é a ação preferencial da Petrobras,
+companhia petrolífera brasileira de controle estatal, de elevada liquidez
+na B3 e com dupla exposição à notícia -- ao mercado
+internacional de petróleo e à política doméstica --, o que
+faz dela um caso exigente, e não um caso conveniente. A pipeline é
+mantida fixa enquanto a coluna de sentimento é substituída, uma a
+uma, por rótulos de três fontes de independência crescente. A
+primeira é o próprio transformer, o modelo sob teste. A segunda
+é a anotação humana sobre um conjunto-ouro de {TET['n']}
+itens: independente do modelo, mas não do pesquisador que a produziu. A
+terceira tomamos por decisiva -- a categoria sob a qual a companhia emissora
+protocolou o documento no regulador. Esse rótulo é atribuído
+por um dirigente nomeado da companhia, o Diretor de Relações com
+Investidores, sob dever legal de divulgar, antes deste estudo e sem
+conhecimento dele. Não é um proxy de materialidade, mas uma
+declaração de materialidade, feita por quem detém mais
+informação sobre o fato."""),
+
+("p",
+f"""Direction fails under all three labels. The transformer reaches
+{pc(SIG['acc_data_fusion'])} against a majority class of
+{pc(SIG['acc_classe_majoritaria'])} over {SIG['n_teste']} sessions; human
+annotation reaches {fr(TD_HUM['taxa'])}; and across {mil(AMO['total'])}
+filings from {N_COMPANHIAS} companies the average abnormal return on the
+disclosure day is indistinguishable from zero. The same labels do move
+magnitude: the human label shifts next-day volatility by a factor of
+{nu(TV_HUM['razao'])}, and the company's own materiality flag raises absolute
+return over the disclosure day and the one after by
+{nu(FR_MAG['razao'])}. What news carries about this asset appears to concern
+how much, not which way. We follow it there, and show that a
+quantile-regression ensemble [[koenker1978]] with inverse-error weights
 improves volatility forecasts over the heterogeneous autoregressive baseline
 [[corsi2009]] by a margin that uniform weighting does not reproduce.""",
 
-f"""Este artigo as separa com um recurso deliberadamente simples.
-Construímos uma pipeline convencional -- um transformer financeiro em
-português que rotula cada notícia, um índice diário de
-sentimento, fusão precoce com atributos de preço defasados e dois
-aprendizes supervisionados -- e a avaliamos nas ações preferenciais
-da Petrobras, companhia petrolífera brasileira de controle estatal. O
-ativo tem elevada liquidez na B3 e dupla exposição à
-notícia: ao mercado internacional de petróleo e à
-política doméstica, o que faz dele um caso exigente, e não um
-caso conveniente. Em seguida, substituímos os rótulos do transformer
-por anotações humanas sobre um conjunto-ouro e repetimos a
-previsão. Se a previsão não muda, o transformer não era a
-restrição. Aplicado a dois alvos, o recurso faz mais do que
-diagnosticar uma falha: localiza o sinal. A direção permanece em sua
-taxa-base sob rótulos humanos, enquanto a volatilidade do dia seguinte se
-desloca. Seguimos esse resultado até onde a informação parece
-estar e mostramos que um comitê de regressão quantílica
-[[koenker1978]] com pesos inversos ao erro melhora a previsão de
-volatilidade sobre a referência autorregressiva heterogênea
-[[corsi2009]] por uma margem que a ponderação uniforme não
-reproduz."""),
+f"""A direção falha nos três rótulos. O transformer chega
+a {pc(SIG['acc_data_fusion'])} contra uma classe majoritária de
+{pc(SIG['acc_classe_majoritaria'])} em {SIG['n_teste']} pregões; a
+anotação humana chega a {fr(TD_HUM['taxa'])}; e, ao longo de
+{mil(AMO['total'])} divulgações de {N_COMPANHIAS} companhias, o
+retorno anormal médio no dia da divulgação não se
+distingue de zero. Os mesmos rótulos, porém, deslocam a magnitude: o
+rótulo humano desloca a volatilidade do dia seguinte por um fator de
+{nu(TV_HUM['razao'])}, e a marca de materialidade da própria companhia
+eleva o retorno absoluto no dia da divulgação e no seguinte em
+{nu(FR_MAG['razao'])}. O que a notícia carrega sobre este ativo parece
+dizer respeito a quanto, e não a para que lado. Seguimos nessa
+direção e mostramos que um comitê de regressão
+quantílica [[koenker1978]] com pesos inversos ao erro melhora a
+previsão de volatilidade sobre a referência autorregressiva
+heterogênea [[corsi2009]] por uma margem que a ponderação
+uniforme não reproduz."""),
 
 ("p",
  "This paper makes three contributions:",
  "Este artigo traz três contribuições:"),
 
 ("marc",
-f"""A **label-ceiling test** that separates two explanations the literature
-tends to conflate -- a weak model and an unlearnable target. The model's
-labels are replaced by human annotations and the prediction is repeated; if
-performance does not move, the limit is not in the model. The test costs one
-column of data and answers the standard objection to any negative result in
-this area, namely that a stronger classifier would have succeeded.""",
+f"""A **label-ceiling test** that separates two explanations which are easily
+conflated: a weak model and an unlearnable target. The pipeline is held fixed,
+the labels are replaced, and the prediction is repeated; if performance does
+not move, the limit is not in the model. The test costs one column of data and
+answers the standard objection to a negative result here -- that a stronger
+classifier would have succeeded. Its third rung answers the objection to the
+second: the issuer's declaration is not the researchers' own judgment.""",
 
 f"""Um **teste de teto do rótulo** que separa duas
-explicações que a literatura tende a confundir -- um modelo fraco e
-um alvo não aprendível. Os rótulos do modelo são
-substituídos por anotações humanas e a previsão é
-repetida; se o desempenho não se move, o limite não está no
-modelo. O teste custa uma coluna de dados e responde à objeção
-padrão a qualquer resultado negativo nesta área, a de que um
-classificador mais forte teria obtido sucesso."""),
+explicações facilmente confundidas: um modelo fraco e um alvo
+não aprendível. A pipeline é mantida fixa, os rótulos
+são substituídos e a previsão é repetida; se o desempenho
+não se move, o limite não está no modelo. O teste custa uma
+coluna de dados e responde à objeção padrão a um
+resultado negativo aqui -- a de que um classificador mais forte teria obtido
+sucesso. Seu terceiro degrau responde à objeção ao segundo: a
+declaração do emissor não é o julgamento dos
+próprios pesquisadores."""),
 
 ("marc",
 f"""A **weighted quantile-regression ensemble** that raises out-of-sample
 <<R^2>> for volatility by {pc(R2['Q0_quantil_pesos'], 1)} over a HAR baseline,
-together with the demonstration that the weighting is the mechanism and not a
-detail: with uniform weights the gain falls to
+with the demonstration that the weighting is the mechanism and not a detail:
+under uniform weights the gain falls to
 {pc(R2['Q1_pesos_iguais_sent'], 1)}.""",
 
 f"""Um **comitê de regressão quantílica ponderado** que eleva o
@@ -311,39 +426,35 @@ não um detalhe: com pesos iguais o ganho cai para
 {pc(R2['Q1_pesos_iguais_sent'], 1)}."""),
 
 ("marc",
-f"""A **complete evaluation on an emerging-market asset**, reporting the
-negative and the positive result together across the whole chain --
-transformer, feature fusion, support vector machine, gradient boosting, HAR
-and quantile ensemble -- with a significance test on every comparison and a
-table reconciling the three evaluation samples the study uses.""",
+f"""A **complete evaluation on an emerging-market asset** over two corpora --
+{mil(NOT['n_noticias'])} press items and {mil(AMO['total'])} regulatory
+filings -- reporting the negative and the positive result together across the
+whole chain, with a significance test on every comparison and a table
+reconciling the evaluation samples.""",
 
-f"""Uma **avaliação completa em um ativo de mercado emergente**, que
-reporta o resultado negativo e o positivo em conjunto ao longo de toda a
-cadeia -- transformer, fusão de atributos, máquina de vetores de
-suporte, gradient boosting, HAR e comitê quantílico --, com teste de
+f"""Uma **avaliação completa em um ativo de mercado emergente**
+sobre dois corpora -- {mil(NOT['n_noticias'])} notícias de imprensa e
+{mil(AMO['total'])} divulgações oficiais --, que reporta o resultado
+negativo e o positivo em conjunto ao longo de toda a cadeia, com teste de
 significância em cada comparação e uma tabela que reconcilia as
-três amostras de avaliação que o estudo usa."""),
+amostras de avaliação."""),
 
 ("p",
-f"""The paper proceeds as follows. We first review what is known about
-sentiment-based direction prediction and about volatility forecasting, and
-identify what neither line measures. We then describe the corpus, the price
-series and the three evaluation samples, followed by the method: feature
-extraction, fusion, the label-ceiling test and the weighted ensemble. Results
-are reported for direction and for volatility in turn. We close with what the
-ceiling implies for work that seeks directional predictability in news, and
-with the limits of what a single asset can establish.""",
+f"""The paper proceeds as follows. We review what is known about
+sentiment-based direction prediction and about volatility forecasting, then
+describe the two corpora and the evaluation samples, and then the method:
+feature extraction, fusion, the three-label ceiling test and the weighted
+ensemble. Results are reported for direction and for volatility in turn, and
+we close with the limits of what a single asset can establish.""",
 
-f"""O artigo prossegue da seguinte forma. Revisamos primeiro o que se sabe
-sobre previsão de direção baseada em sentimento e sobre
-previsão de volatilidade, e identificamos o que nenhuma das duas linhas
-mede. Descrevemos em seguida o corpus, a série de preços e as
-três amostras de avaliação, e depois o método:
-extração de atributos, fusão, o teste de teto do rótulo e
-o comitê ponderado. Os resultados são reportados para a
-direção e para a volatilidade, nessa ordem. Encerramos com o que o
-teto implica para o trabalho que busca previsibilidade direcional na
-notícia e com os limites do que um único ativo pode estabelecer."""),
+f"""O artigo prossegue da seguinte forma. Revisamos o que se sabe sobre
+previsão de direção baseada em sentimento e sobre previsão
+de volatilidade, descrevemos os dois corpora e as amostras de
+avaliação e, depois, o método: extração de
+atributos, fusão, o teste de teto com três rótulos e o
+comitê ponderado. Os resultados são reportados para a
+direção e para a volatilidade, nessa ordem, e encerramos com os
+limites do que um único ativo pode estabelecer."""),
 
 # ------------------------------------------------- pedacos 3 a 6: pendentes
 ("secao", "Related Work", "Trabalhos relacionados"),
@@ -351,11 +462,12 @@ notícia e com os limites do que um único ativo pode estabelecer."""),
 
 ("secao", "Data", "Dados"),
 ("p0",
- "//Piece 3. Includes the sample-reconciliation table: the three evaluation "
- "samples differ, and the paper says so up front.//",
- "//Pedaço 3. Inclui a tabela que reconcilia as amostras: as três "
- "amostras de avaliação diferem, e o artigo diz isso de "
- "saída.//"),
+ "//Piece 3. Two corpora -- the press items and the regulatory filings -- "
+ "and the sample-reconciliation table: the evaluation samples differ, and "
+ "the paper says so up front.//",
+ "//Pedaço 3. Os dois corpora -- as notícias de imprensa e as "
+ "divulgações oficiais -- e a tabela que reconcilia as "
+ "amostras: elas diferem, e o artigo diz isso de saída.//"),
 
 ("secao", "Method", "Método"),
 ("p0", "//Piece 4.//", "//Pedaço 4.//"),
@@ -363,7 +475,8 @@ notícia e com os limites do que um único ativo pode estabelecer."""),
  "Atributos de sentimento com transformer"),
 ("sub", "Feature Fusion and Classifiers",
  "Fusão de atributos e classificadores"),
-("sub", "The Label-Ceiling Test", "O teste de teto do rótulo"),
+("sub", "The Label-Ceiling Test: Three Label Sources",
+ "O teste de teto do rótulo: três fontes de rótulo"),
 ("sub", "Weighted Quantile Regression Ensemble",
  "Comitê de regressão quantílica ponderado"),
 
@@ -404,7 +517,7 @@ def abstract_word():
 # ----------------------------------------------------------------- as pastas
 CHAVES_CITADAS = ["bollen2011", "schumaker2009", "masterson2025", "fama1970",
                   "malkiel2003", "souza2020", "santos2023", "koenker1978",
-                  "corsi2009"]
+                  "corsi2009", "cvm2021"]
 
 CABECA = ("FLAIRS-40 (24-27 May 2027, St. Pete Beach, Florida). Full paper, "
           "6 pages excluding references. DOUBLE-BLIND: no names, no "
