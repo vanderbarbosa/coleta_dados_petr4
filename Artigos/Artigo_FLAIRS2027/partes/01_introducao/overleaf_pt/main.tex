@@ -1,0 +1,201 @@
+%=======================================================================
+%  GERADO POR _gerar_artigo.py -- NAO EDITAR A MAO.
+%  Toda correcao vai no gerador, que reescreve as versoes EN e PT juntas.
+%  Editar este arquivo faz os dois idiomas divergirem silenciosamente.
+%
+%  FLAIRS-40 -- EXTRATO: somente a secao Introdução, com o resumo para contexto. O artigo completo esta em overleaf_pt/main.tex. Gerado por _gerar_artigo.py -- nao editar a mao.
+%
+%  Nao carregar natbib nem hyperref: flairs.sty e incompativel com natbib e
+%  ja carrega hyperref. Nao imprimir numero de pagina, cabecalho ou rodape.
+%  As secoes sao sem numero de proposito (\setcounter{secnumdepth}{0}).
+%=======================================================================
+\documentclass[letterpaper]{article}
+\usepackage{xcolor}
+\usepackage{flairs}
+\usepackage{times}
+\usepackage{helvet}
+\usepackage{courier}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\frenchspacing
+\setlength{\pdfpagewidth}{8.5in}
+\setlength{\pdfpageheight}{11in}
+
+% Os metadados tem de ser ASCII puro, sem acento, sem barra e sem comando
+% de LaTeX -- exigencia das instrucoes do evento (linha 146 do
+% formatting-instructions). Por isso passam pelo _ascii().
+\pdfinfo{
+/Title (A direcao tem um teto, a volatilidade tem um ganho: aprendizado de maquina sobre noticias financeiras para um ativo brasileiro)
+/Author (Vanderlei Barbosa da Silva, Julio Cesar Nievola, Emerson Cabrera Paraiso)}
+
+\setcounter{secnumdepth}{0}
+
+\begin{document}
+
+\title{A direção tem um teto, a volatilidade tem um ganho:\\
+aprendizado de máquina sobre notícias financeiras para um ativo brasileiro}
+
+%--- AUTORES -----------------------------------------------------------
+%  A versao de SUBMISSAO vai anonimizada: o FLAIRS-40 exige nomes e
+%  filiacao anonimizados. A versao de leitura, que nao se submete, traz
+%  os nomes para os orientadores se reconhecerem nela.
+\author{Vanderlei Barbosa da Silva, Julio Cesar Nievola, Emerson Cabrera Paraiso\\
+Programa de P\'os-Gradua\c{c}\~ao em Inform\'atica (PPGIa)\\
+Pontif\'icia Universidade Cat\'olica do Paran\'a, Curitiba, Brasil\\
+}
+
+\maketitle
+
+\begin{abstract}
+\begin{quote}
+Quem detém uma ação enfrenta duas perguntas: para que lado o preço irá se
+mover e em qual magnitude. O fluxo noticioso é um dos poucos insumos públicos
+plausivelmente ligados a ambas, o que faz de sua leitura automática, ao lado
+do histórico de preços, uma aplicação natural de aprendizado de máquina.
+Nossa contribuição é um protocolo para medir o alcance real dessa aplicação,
+um \emph{teste de teto de rótulo}, no qual o escore de sentimento de um
+Transformer ajustado ao domínio financeiro em português cede lugar a duas
+fontes de rótulo progressivamente mais fortes: a anotação humana de um
+conjunto-ouro de manchetes e a declaração de materialidade feita pela própria
+companhia emissora. Com isso, o limite do modelo pode ser separado do limite
+da tarefa. Reunimos
+205.697 notícias da imprensa financeira a
+16.437 divulgações oficiais e fundimos o sentimento a atributos
+defasados de preço e risco, treinando classificadores SVM (RBF) e XGBoost na
+direção do ativo PETR4 (B3). A direção permanece indistinguível do acaso sob
+as três fontes de rótulo (51,45\% em 653
+pregões fora da amostra), o que situa o limite na quase-eficiência do preço
+diário, e não na capacidade do modelo. Os mesmos rótulos, porém, deslocam a
+magnitude dos movimentos (razão de volatilidade de 1,20;
+retorno absoluto de 1,33). O risco é, portanto, o alvo mais
+sólido: um comitê de regressão quantílica com pesos inversamente
+proporcionais ao erro eleva o $R^2$ fora da amostra em
+10,9\% sobre a referência linear HAR.
+\end{quote}
+\end{abstract}
+
+%=======================================================================
+%  ATENCAO: esta e a versao em PORTUGUES, de LEITURA e REVISAO.
+%  NAO submeter -- o FLAIRS exige ingles, e a submissao sai de
+%  overleaf_en/main.tex. Esta versao tambem nao respeita o limite de
+%  250 palavras do resumo, de proposito.
+%=======================================================================
+
+%=======================================================================
+\section{Introdução}
+%=======================================================================
+Quem detém uma ação enfrenta duas perguntas, e elas
+não são uma pergunta feita duas vezes. A primeira é
+direcional: o preço vai fechar acima ou abaixo do fechamento de hoje. A
+segunda é de magnitude: quanto ele vai andar, para qualquer lado. A
+primeira decide manter ou vender; a segunda decide o tamanho da
+posição, o preço das opções e o capital que uma mesa
+precisa reservar. Nenhuma das duas é fácil de antecipar só
+pela série de preços, e a notícia é um dos poucos insumos
+que plausivelmente dizem algo sobre as duas.
+
+A regulação brasileira trata esse elo como assentado, e não como
+hipótese: a companhia aberta deve divulgar todo fato que julgue capaz de
+influir de modo ponderável na cotação de seus valores mobiliários, ou na
+decisão dos investidores de comprá-los, vendê-los ou mantê-los \cite{cvm2021}.
+Ler esse texto automaticamente e combiná-lo com o
+histórico de preços é, portanto, uma aplicação natural de aprendizado de
+máquina. O que este artigo contribui não é mais uma pipeline dessas, mas um
+protocolo para estabelecer até onde qualquer uma delas chega: um \emph{teste de
+teto de rótulo} que separa o limite do modelo do limite da tarefa.
+
+Estudos individuais relatam números altos na tarefa direcional.
+\citeauthor{bollen2011} \shortcite{bollen2011} relatou 86,7\% de acurácia na direção
+diária do Dow Jones Industrial Average a partir do humor extraído em
+escala de mídia social; \citeauthor{schumaker2009} \shortcite{schumaker2009} relatou 71,18\% de
+acurácia direcional a partir de artigos de notícia, com retorno
+simulado superior ao do S\&P 500; e, neste próprio evento,
+\citeauthor{masterson2025} \shortcite{masterson2025} melhorou precisão e F1 em quatro classificadores ao
+acrescentar escores de sentimento e índices de clima político a
+atributos históricos de preço. Cada resultado vale para um ativo, um
+período e um desenho determinados, e o argumento de eficiência de
+mercado --- o de que a informação pública já está
+incorporada aos preços \cite{fama1970,malkiel2003} --- é razão
+suficiente para perguntar se a construção se transfere. Nosso ponto de
+referência é mais severo que o acaso: um preditor que sempre aponte a classe
+mais frequente alcança 53,14\% na nossa janela de
+teste, de modo que todo número direcional adiante é declarado contra essa
+classe majoritária, e não contra 50\%.
+
+Quando um atributo de sentimento não ajuda, uma resposta é melhorar o
+atributo: codificadores específicos de domínio são pré-treinados e ajustados,
+e em português essa linha produziu um codificador de propósito geral
+\cite{souza2020} e um financeiro \cite{santos2023}. Essa resposta presume que a
+limitação está no modelo de sentimento, e não no alvo, e as duas
+possibilidades têm consequências opostas: um modelo fraco vale ser
+substituído, enquanto um alvo não aprendível a partir da informação
+disponível não cederá a codificador nenhum.
+
+Separamos as duas trocando o rótulo, e não o modelo. O ativo de avaliação
+é a ação preferencial da Petrobras na B3, com dupla exposição à notícia --- ao
+mercado internacional de petróleo e à política doméstica ---, o que faz dela um
+caso exigente, e não um caso conveniente. A pipeline é mantida fixa enquanto
+a coluna de sentimento é substituída, uma a uma, por rótulos de três fontes
+de independência crescente. A primeira é o próprio transformer, o modelo sob
+teste. A segunda é a anotação humana sobre um conjunto-ouro de 300
+itens: independente do modelo, mas não do pesquisador que a produziu. A
+terceira tomamos por decisiva --- a categoria sob a qual a companhia emissora
+protocolou o documento no regulador, atribuída pelo seu Diretor de Relações
+com Investidores, um profissional de finanças agindo sob dever legal de
+divulgar, antes deste estudo e sem conhecimento dele. Não é um proxy de
+materialidade, mas uma declaração de materialidade, feita por quem detém mais
+informação sobre o fato. Onde o segundo degrau está sujeito à objeção de que
+o anotador não é especialista em finanças, o terceiro não está: perícia e
+acesso estão os dois do lado do emissor.
+
+A direção falha nos três rótulos: o transformer chega a
+51,45\% contra essa classe majoritária em
+653 pregões, a anotação
+humana não vai melhor e, no corpus regulatório, o retorno anormal médio no
+dia da divulgação não se distingue de zero. Os mesmos rótulos, porém,
+deslocam a magnitude. O que a notícia carrega sobre este ativo parece dizer
+respeito a quanto, e não a para que lado, e seguimos nessa direção: um comitê
+de regressão quantílica \cite{koenker1978} com pesos inversos ao erro melhora a
+previsão de volatilidade sobre a referência autorregressiva heterogênea
+\cite{corsi2009} por uma margem que a ponderação uniforme não reproduz.
+
+Este artigo traz três contribuições:
+
+\begin{itemize}
+\item Um \textbf{teste de teto do rótulo} que separa duas explicações facilmente
+confundidas: um modelo fraco e um alvo não aprendível. A pipeline é mantida
+fixa, os rótulos são substituídos, a previsão é repetida; se o desempenho não
+se move, o limite não está no modelo. O teste responde à objeção padrão a um
+resultado negativo --- a de que um classificador mais forte teria obtido
+sucesso --- e seu terceiro degrau, a declaração de materialidade do próprio
+emissor, responde à objeção à anotação manual: o rótulo não é o julgamento
+dos pesquisadores.
+\item Um \textbf{comitê de regressão quantílica ponderado} que eleva o
+$R^2$ fora da amostra para a volatilidade em
+10,9\% sobre a referência HAR, com a
+demonstração de que a ponderação é o mecanismo, e
+não um detalhe: com pesos iguais o ganho cai para
+3,8\%.
+\item \textbf{Evidência para um corpus em língua portuguesa e um ativo de mercado
+emergente}, sobre 205.697 notícias de imprensa e
+16.437 divulgações oficiais, com o resultado negativo e o
+positivo reportados em conjunto, teste de significância em cada comparação e
+uma tabela que reconcilia as amostras de avaliação, que diferem conforme o
+alvo.
+\end{itemize}
+
+O artigo prossegue assim: trabalhos relacionados sobre direção baseada em
+sentimento e sobre previsão de volatilidade; os dois corpora e as amostras de
+avaliação; o método, da fusão de atributos ao teste de teto e ao comitê
+ponderado; os resultados para a direção e depois para a volatilidade; e os
+limites do que um único ativo pode estabelecer.
+
+%--- BIBLIOGRAFIA ------------------------------------------------------
+% flairs.bst da citacao (Autor Ano) pelo \cite comum -- sem natbib.
+\bibliographystyle{flairs}
+\bibliography{references}
+
+\end{document}

@@ -67,6 +67,11 @@ def render(corpo, titulo, abstract, palavras, refs, aviso, figdir):
             X.figura(d, figdir / item[1], item[2])
         elif tipo == "leg":
             X.legenda(d, X.T(item[1], item[2]))
+        elif tipo == "raw":
+            # LaTeX literal (\nocite, por exemplo). Não tem equivalente no
+            # Word e não é texto do artigo: ignorar é o comportamento certo,
+            # não um remendo. A lista de referências do .docx vem de `refs`.
+            continue
         elif tipo == "tab":
             cab = [_t(c) for c in item[1]]
             linhas = [[_t(c) for c in linha] for linha in item[2]]
@@ -78,9 +83,27 @@ def render(corpo, titulo, abstract, palavras, refs, aviso, figdir):
     return d
 
 
-def gerar(pasta, **kw):
-    """Grava as duas versões e informa o que saiu."""
-    for lang, arq in [("en", "ARTIGO_EN.docx"), ("pt", "ARTIGO_PT.docx")]:
+def gerar(pasta, nomes=None, **kw):
+    """Grava as duas versões e informa o que saiu.
+
+    `nomes` permite outro par de nomes de arquivo — é o que as partes
+    avulsas usam, uma por seção, para não colidirem entre si. Omitido,
+    mantém ARTIGO_EN.docx e ARTIGO_PT.docx, como sempre.
+
+    Um `.docx` aberto no Word não pode ser reescrito (`PermissionError`).
+    Antes isso abortava a geração inteira, e as saídas seguintes ficavam
+    desatualizadas em silêncio. Agora avisa e segue: o que dá para gravar
+    é gravado, e o que ficou travado aparece na tela.
+    """
+    nomes = nomes or {"en": "ARTIGO_EN.docx", "pt": "ARTIGO_PT.docx"}
+    travados = []
+    for lang in ("en", "pt"):
+        arq = nomes[lang]
         X.set_idioma(lang)
-        render(**kw).save(pasta / arq)
-        print(f"  [OK] {pasta.name}/{arq}")
+        try:
+            render(**kw).save(pasta / arq)
+            print(f"  [OK] {pasta.name}/{arq}")
+        except PermissionError:
+            travados.append(arq)
+            print(f"  [TRAVADO NO WORD, nao gravado] {pasta.name}/{arq}")
+    return travados

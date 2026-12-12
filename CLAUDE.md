@@ -40,7 +40,12 @@ dissertação, artigos, slides, planilhas e qualquer texto gerado aqui.
      dois idiomas lado a lado — nunca dois arquivos editados à mão, que
      divergem na primeira correção de número;
    - quando o veículo recebe LaTeX, a mesma fonte gera **um projeto Overleaf
-     por idioma**, e os `.tex` gerados não se editam à mão.
+     por idioma**, e os `.tex` gerados não se editam à mão;
+   - **cada parte do artigo também sai sozinha** (pedido de 12/12/2026):
+     `partes/NN_slug/` com o `.docx` do capítulo nos dois idiomas e um
+     `.zip` por idioma, ao lado do arquivo unificado. A quebra sai do
+     próprio `corpo()`, cortando em cada `("secao", …)` — nunca à mão. Toda
+     alteração de texto regenera as partes e o artigo de uma vez.
 
    Infraestrutura: `Artigos/_render_bilingue.py` (Word),
    `Artigos/_render_latex.py` (Overleaf), `Artigos/_md_para_docx.py`

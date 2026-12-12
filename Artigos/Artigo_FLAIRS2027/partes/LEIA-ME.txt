@@ -1,0 +1,50 @@
+PARTES DO ARTIGO -- FLAIRS-40
+=============================
+
+Gerado por _gerar_artigo.py. Uma pasta por secao do artigo; em cada
+uma, o capitulo em Word nos dois idiomas e um .zip por idioma
+pronto para o Overleaf. O arquivo unificado fica uma pasta acima:
+ARTIGO_EN.docx, ARTIGO_PT.docx, overleaf_en.zip e overleaf_pt.zip.
+
+Toda vez que _gerar_artigo.py roda, TUDO isto e reescrito -- o
+artigo inteiro e cada parte, nos dois idiomas, do mesmo texto.
+
+00_resumo                    Abstract / Resumo
+                               Word : 00_resumo_EN.docx, 00_resumo_PT.docx
+                               zips : overleaf_en.zip, overleaf_pt.zip
+                               refs : bollen2011, schumaker2009, masterson2025, fama1970, malkiel2003, souza2020, santos2023, koenker1978, corsi2009, cvm2021
+
+01_introducao                Introduction / Introdução
+                               Word : 01_introducao_EN.docx, 01_introducao_PT.docx
+                               zips : overleaf_en.zip, overleaf_pt.zip
+                               refs : cvm2021, bollen2011, schumaker2009, masterson2025, fama1970, malkiel2003, souza2020, santos2023, koenker1978, corsi2009
+
+02_trabalhos_relacionados    Related Work / Trabalhos relacionados
+                               Word : 02_trabalhos_relacionados_EN.docx, 02_trabalhos_relacionados_PT.docx
+                               zips : overleaf_en.zip, overleaf_pt.zip
+                               refs : nenhuma ainda
+
+03_dados                     Data / Dados
+                               Word : 03_dados_EN.docx, 03_dados_PT.docx
+                               zips : overleaf_en.zip, overleaf_pt.zip
+                               refs : nenhuma ainda
+
+04_metodo                    Method / Método
+                               Word : 04_metodo_EN.docx, 04_metodo_PT.docx
+                               zips : overleaf_en.zip, overleaf_pt.zip
+                               refs : nenhuma ainda
+
+05_resultados                Results / Resultados
+                               Word : 05_resultados_EN.docx, 05_resultados_PT.docx
+                               zips : overleaf_en.zip, overleaf_pt.zip
+                               refs : nenhuma ainda
+
+06_discussao_e_limitacoes    Discussion and Limitations / Discussão e limitações
+                               Word : 06_discussao_e_limitacoes_EN.docx, 06_discussao_e_limitacoes_PT.docx
+                               zips : overleaf_en.zip, overleaf_pt.zip
+                               refs : nenhuma ainda
+
+07_conclusao                 Conclusion / Conclusão
+                               Word : 07_conclusao_EN.docx, 07_conclusao_PT.docx
+                               zips : overleaf_en.zip, overleaf_pt.zip
+                               refs : nenhuma ainda

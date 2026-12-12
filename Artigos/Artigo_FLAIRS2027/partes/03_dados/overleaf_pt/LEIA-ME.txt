@@ -1,0 +1,28 @@
+PARTE DO ARTIGO -- DADOS -- VERSAO EM PORTUGUES
+================================================================
+
+O que e: so esta parte do artigo do FLAIRS-40, com o resumo na frente para
+dar contexto a quem le o capitulo isolado. O texto e exatamente o do
+artigo completo -- os dois saem da mesma fonte, recortada.
+
+ESTA PASTA E GERADA. Nao editar main.tex aqui: a correcao vai em
+_gerar_artigo.py, e dali saem de uma vez o artigo inteiro, as partes e os
+dois idiomas. Editar o main.tex (aqui ou no Overleaf) perde a mudanca na
+proxima geracao, e perde so de um dos idiomas.
+
+Como subir ao Overleaf:
+
+  1. New Project > Upload Project > escolha o .zip desta pasta.
+  2. Menu > Compiler: pdfLaTeX.
+  3. Compile. Esta parte ainda nao cita nenhuma obra, de modo que NAO
+     ha bibliografia e o bibtex nao precisa rodar.
+  4. Share > convide os orientadores como "Can comment".
+
+Onde esta o resto, a partir desta pasta:
+
+  ..\..\..\overleaf_pt.zip   o artigo completo, todas as partes
+  ..\..\..\ARTIGO_PT.docx    o artigo completo em Word
+  ..\03_dados_PT.docx   esta parte em Word
+  ..\..\LEIA-ME.txt            o indice de todas as partes
+
+Referencias desta parte: nenhuma ainda

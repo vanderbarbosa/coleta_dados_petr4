@@ -386,12 +386,55 @@ humano é 1,2049, que arredondado para duas casas dá **1,20**. Os textos
 escritos à mão traziam 1,21. O gerador, lendo o JSON, corrigiu sozinho — que
 é exatamente o motivo de existir.
 
+### Cada parte também sai sozinha (pedido do autor, 12/12/2026)
+
+O que foi feito para o resumo vale para toda parte do artigo: **pasta
+própria, `.docx` do capítulo nos dois idiomas e um `.zip` por idioma**, todos
+reescritos a cada geração, ao lado do arquivo unificado. Assim dá para
+circular um capítulo por vez entre os orientadores, sem o rascunho do resto
+ao redor, e continuar tendo o artigo inteiro num arquivo.
+
+```
+partes/
+  LEIA-ME.txt                  o índice: o que existe e o que cita o quê
+  00_resumo/
+    00_resumo_EN.docx          o capítulo em Word, inglês
+    00_resumo_PT.docx          o capítulo em Word, português
+    overleaf_en/  overleaf_en.zip
+    overleaf_pt/  overleaf_pt.zip
+  01_introducao/   … e assim por diante até 07_conclusao
+```
+
+**A quebra não é manual.** `blocos_do_corpo()` corta o próprio `corpo()` em
+cada `("secao", …)`, de modo que não existe "o texto da parte" — existe o
+texto do artigo, recortado. É o que impede a parte e o artigo de divergirem:
+são oito pastas e dezesseis `.docx`, e manter isso à mão seria impossível.
+
+Três decisões de desenho, cada uma por um motivo:
+
+- **Cada parte leva o resumo na frente.** Quem recebe o capítulo isolado
+  precisa saber do que o artigo trata antes de ler a seção. Não custa página
+  no artigo final, porque a parte não é o artigo.
+- **Parte que ainda não cita ninguém sai sem bibliografia.** Um
+  `\bibliography` sem `\cite` faz o bibtex falhar com "I found no citation
+  commands", e o Overleaf mostra isso como erro — o que assustaria quem abriu
+  o extrato só para ler. A bibliografia volta sozinha quando o texto citar.
+- **O `.docx` travado no Word não aborta mais a geração.** Antes um arquivo
+  aberto derrubava tudo o que vinha depois, em silêncio; agora o gerador avisa
+  `[TRAVADO NO WORD, nao gravado]` e segue com os outros trinta.
+
+A pasta `overleaf_abstract_en/` e `_pt/` continua existindo, com o mesmo
+conteúdo de `partes/00_resumo/`, porque o projeto do Overleaf já foi
+compartilhado com os orientadores sob aquele nome.
+
 ### O mapa da pasta
 
 | Pasta | O que é |
 |---|---|
-| `comum/` | `flairs.sty`, `flairs.bst` e `references.bib`: a origem, copiada para as duas pastas do Overleaf |
-| `overleaf_en/`, `overleaf_pt/` | **geradas**. Um projeto Overleaf cada |
+| `comum/` | `flairs.sty`, `flairs.bst` e `references.bib`: a origem, copiada para as pastas do Overleaf |
+| `overleaf_en/`, `overleaf_pt/` | **geradas**. O artigo inteiro, um projeto Overleaf cada |
+| `overleaf_abstract_en/`, `_pt/` | **gerada**. O extrato do resumo já compartilhado |
+| `partes/` | **gerada**. Uma pasta por seção, com `.docx` e `.zip` próprios |
 | `referencia/` | os três PDFs publicados no FLAIRS que servem de modelo |
 | `template/` | o pacote oficial do evento, como baixado |
 

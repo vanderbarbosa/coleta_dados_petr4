@@ -1,0 +1,96 @@
+%=======================================================================
+%  GERADO POR _gerar_artigo.py -- NAO EDITAR A MAO.
+%  Toda correcao vai no gerador, que reescreve as versoes EN e PT juntas.
+%  Editar este arquivo faz os dois idiomas divergirem silenciosamente.
+%
+%  FLAIRS-40 -- EXTRATO: somente a secao Dados, com o resumo para contexto. O artigo completo esta em overleaf_pt/main.tex. Gerado por _gerar_artigo.py -- nao editar a mao.
+%
+%  Nao carregar natbib nem hyperref: flairs.sty e incompativel com natbib e
+%  ja carrega hyperref. Nao imprimir numero de pagina, cabecalho ou rodape.
+%  As secoes sao sem numero de proposito (\setcounter{secnumdepth}{0}).
+%=======================================================================
+\documentclass[letterpaper]{article}
+\usepackage{xcolor}
+\usepackage{flairs}
+\usepackage{times}
+\usepackage{helvet}
+\usepackage{courier}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\frenchspacing
+\setlength{\pdfpagewidth}{8.5in}
+\setlength{\pdfpageheight}{11in}
+
+% Os metadados tem de ser ASCII puro, sem acento, sem barra e sem comando
+% de LaTeX -- exigencia das instrucoes do evento (linha 146 do
+% formatting-instructions). Por isso passam pelo _ascii().
+\pdfinfo{
+/Title (A direcao tem um teto, a volatilidade tem um ganho: aprendizado de maquina sobre noticias financeiras para um ativo brasileiro)
+/Author (Vanderlei Barbosa da Silva, Julio Cesar Nievola, Emerson Cabrera Paraiso)}
+
+\setcounter{secnumdepth}{0}
+
+\begin{document}
+
+\title{A direção tem um teto, a volatilidade tem um ganho:\\
+aprendizado de máquina sobre notícias financeiras para um ativo brasileiro}
+
+%--- AUTORES -----------------------------------------------------------
+%  A versao de SUBMISSAO vai anonimizada: o FLAIRS-40 exige nomes e
+%  filiacao anonimizados. A versao de leitura, que nao se submete, traz
+%  os nomes para os orientadores se reconhecerem nela.
+\author{Vanderlei Barbosa da Silva, Julio Cesar Nievola, Emerson Cabrera Paraiso\\
+Programa de P\'os-Gradua\c{c}\~ao em Inform\'atica (PPGIa)\\
+Pontif\'icia Universidade Cat\'olica do Paran\'a, Curitiba, Brasil\\
+}
+
+\maketitle
+
+\begin{abstract}
+\begin{quote}
+Quem detém uma ação enfrenta duas perguntas: para que lado o preço irá se
+mover e em qual magnitude. O fluxo noticioso é um dos poucos insumos públicos
+plausivelmente ligados a ambas, o que faz de sua leitura automática, ao lado
+do histórico de preços, uma aplicação natural de aprendizado de máquina.
+Nossa contribuição é um protocolo para medir o alcance real dessa aplicação,
+um \emph{teste de teto de rótulo}, no qual o escore de sentimento de um
+Transformer ajustado ao domínio financeiro em português cede lugar a duas
+fontes de rótulo progressivamente mais fortes: a anotação humana de um
+conjunto-ouro de manchetes e a declaração de materialidade feita pela própria
+companhia emissora. Com isso, o limite do modelo pode ser separado do limite
+da tarefa. Reunimos
+205.697 notícias da imprensa financeira a
+16.437 divulgações oficiais e fundimos o sentimento a atributos
+defasados de preço e risco, treinando classificadores SVM (RBF) e XGBoost na
+direção do ativo PETR4 (B3). A direção permanece indistinguível do acaso sob
+as três fontes de rótulo (51,45\% em 653
+pregões fora da amostra), o que situa o limite na quase-eficiência do preço
+diário, e não na capacidade do modelo. Os mesmos rótulos, porém, deslocam a
+magnitude dos movimentos (razão de volatilidade de 1,20;
+retorno absoluto de 1,33). O risco é, portanto, o alvo mais
+sólido: um comitê de regressão quantílica com pesos inversamente
+proporcionais ao erro eleva o $R^2$ fora da amostra em
+10,9\% sobre a referência linear HAR.
+\end{quote}
+\end{abstract}
+
+%=======================================================================
+%  ATENCAO: esta e a versao em PORTUGUES, de LEITURA e REVISAO.
+%  NAO submeter -- o FLAIRS exige ingles, e a submissao sai de
+%  overleaf_en/main.tex. Esta versao tambem nao respeita o limite de
+%  250 palavras do resumo, de proposito.
+%=======================================================================
+
+%=======================================================================
+\section{Dados}
+%=======================================================================
+\emph{Pedaço 3. Os dois corpora --- as notícias de imprensa e as divulgações oficiais --- e a tabela que reconcilia as amostras: elas diferem, e o artigo diz isso de saída.}
+
+%--- SEM BIBLIOGRAFIA --------------------------------------------------
+% Esta parte ainda nao cita nenhuma obra, e um \bibliography sem \cite faz
+% o bibtex reclamar. A bibliografia volta sozinha quando o texto citar.
+
+\end{document}

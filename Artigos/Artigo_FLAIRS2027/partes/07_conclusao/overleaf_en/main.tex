@@ -1,0 +1,85 @@
+%=======================================================================
+%  GERADO POR _gerar_artigo.py -- NAO EDITAR A MAO.
+%  Toda correcao vai no gerador, que reescreve as versoes EN e PT juntas.
+%  Editar este arquivo faz os dois idiomas divergirem silenciosamente.
+%
+%  FLAIRS-40 -- EXTRACT: the Conclusion section only, with the abstract for context. The full paper is in overleaf_en/main.tex. Generated from _gerar_artigo.py -- do not edit by hand.
+%
+%  Nao carregar natbib nem hyperref: flairs.sty e incompativel com natbib e
+%  ja carrega hyperref. Nao imprimir numero de pagina, cabecalho ou rodape.
+%  As secoes sao sem numero de proposito (\setcounter{secnumdepth}{0}).
+%=======================================================================
+\documentclass[letterpaper]{article}
+\usepackage{xcolor}
+\usepackage{flairs}
+\usepackage{times}
+\usepackage{helvet}
+\usepackage{courier}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\frenchspacing
+\setlength{\pdfpagewidth}{8.5in}
+\setlength{\pdfpageheight}{11in}
+
+% Os metadados tem de ser ASCII puro, sem acento, sem barra e sem comando
+% de LaTeX -- exigencia das instrucoes do evento (linha 146 do
+% formatting-instructions). Por isso passam pelo _ascii().
+\pdfinfo{
+/Title (Direction Has a Ceiling, Volatility Has a Gain: Machine Learning on Financial News for a Brazilian Equity)
+/Author (Anonymous Authors)}
+
+\setcounter{secnumdepth}{0}
+
+\begin{document}
+
+\title{Direction Has a Ceiling, Volatility Has a Gain:\\
+Machine Learning on Financial News for a Brazilian Equity}
+
+%--- AUTORES -----------------------------------------------------------
+%  A versao de SUBMISSAO vai anonimizada: o FLAIRS-40 exige nomes e
+%  filiacao anonimizados. A versao de leitura, que nao se submete, traz
+%  os nomes para os orientadores se reconhecerem nela.
+\author{Anonymous Author(s)\\
+Affiliation withheld for double-blind review\\
+}
+
+\maketitle
+
+\begin{abstract}
+\begin{quote}
+Whoever holds a stock faces two questions: which way the price will move,
+and by how much. News is one of the few public inputs plausibly tied to both,
+which makes reading it automatically, alongside price history, a natural
+machine-learning application. Our contribution is a protocol for measuring how
+far it gets, a \emph{label-ceiling test}, in which the sentiment score of a
+Portuguese financial transformer gives way to two progressively stronger
+sources of label: human annotation over a gold set of headlines, and the
+materiality declaration filed by the issuing company itself. A limitation of
+the model can then be told apart from a limitation of the task. We pair
+205,697
+press items with 16,437 official filings and fuse sentiment with
+lagged price and risk features, training SVM (RBF) and XGBoost classifiers on
+the direction of PETR4 (B3). Direction remains indistinguishable from chance
+under all three sources of label (51.45\% over
+653 out-of-sample sessions), which places the binding constraint
+in the near-efficiency of daily prices, not in model capacity. The same labels
+do shift the magnitude of the moves (volatility ratio 1.20;
+absolute return 1.33). Risk is therefore the sounder target:
+a quantile-regression ensemble with inverse-error weights raises out-of-sample
+$R^2$ by 10.9\% over the linear HAR
+benchmark.
+\end{quote}
+\end{abstract}
+
+%=======================================================================
+\section{Conclusion}
+%=======================================================================
+\emph{Piece 6.}
+
+%--- SEM BIBLIOGRAFIA --------------------------------------------------
+% Esta parte ainda nao cita nenhuma obra, e um \bibliography sem \cite faz
+% o bibtex reclamar. A bibliografia volta sozinha quando o texto citar.
+
+\end{document}

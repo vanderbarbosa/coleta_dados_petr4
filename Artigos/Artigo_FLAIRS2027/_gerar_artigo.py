@@ -29,6 +29,7 @@ import math
 import re
 import shutil
 import sys
+import unicodedata
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
@@ -509,15 +510,25 @@ limites do que um único ativo pode estabelecer."""),
 _TEXTUAL = ("secao", "sub", "p", "p0", "marc", "leg")
 
 
-def corpo_word():
+def para_word_itens(itens):
+    """Converte a marcacao de uma lista de itens para o Word.
+
+    Separado de corpo_word() porque as partes avulsas (uma secao so) passam
+    pela mesma conversao -- e o Word nao tem BibTeX, de modo que [[chave]]
+    tem de virar "(Autor Ano)" aqui.
+    """
     saida = []
-    for it in corpo():
+    for it in itens:
         if it[0] in _TEXTUAL:
             saida.append((it[0], B.para_word(it[1], BIB),
                           B.para_word(it[2], BIB)))
         else:
             saida.append(it)
     return saida
+
+
+def corpo_word():
+    return para_word_itens(corpo())
 
 
 def abstract_word():
@@ -736,6 +747,215 @@ def gera_so_abstract():
         print("  [OK] %s" % Path(z).name)
 
 
+# =============================================================================
+#   UMA PASTA, UM .DOCX E DOIS .ZIP POR PARTE DO ARTIGO
+#
+#   Pedido do autor em 12/12/2026: o que foi feito para o resumo vale para
+#   cada parte -- pasta propria, .docx do capitulo e .zip por idioma, todos
+#   reescritos a cada geracao, ao lado do arquivo unificado.
+#
+#   A quebra NAO e manual: sai do proprio corpo(), cortando em cada
+#   ("secao", ...). E o que garante que a parte e o artigo nunca divirjam --
+#   nao existe o texto "da parte", existe o texto, recortado.
+#
+#   Cada parte leva o resumo na frente, de proposito: quem recebe o
+#   capitulo isolado precisa saber do que o artigo trata antes de ler a
+#   secao, e e uma linha de contexto que nao custa pagina no artigo final.
+# =============================================================================
+PARTES = AQUI / "partes"
+
+
+def _slug(texto):
+    """Nome de pasta a partir do titulo da secao: sem acento, minusculo."""
+    s = unicodedata.normalize("NFKD", texto)
+    s = "".join(c for c in s if not unicodedata.combining(c))
+    s = re.sub(r"[^A-Za-z0-9]+", "_", s)
+    return s.strip("_").lower()
+
+
+def _chaves_citadas(itens):
+    """As chaves que ESTA parte cita, na ordem em que aparecem.
+
+    O Word nao tem BibTeX: a lista de referencias do .docx da parte e
+    montada a mao a partir daqui. Pega [[chave]], [[&chave]] e
+    [[chave1,chave2]].
+    """
+    textos = [x for it in itens for x in it[1:] if isinstance(x, str)]
+    vistas = []
+    for m in re.finditer(r"\[\[&?([^\]]+)\]\]", " ".join(textos)):
+        for k in m.group(1).split(","):
+            k = k.strip()
+            if k and k not in vistas:
+                vistas.append(k)
+    return vistas
+
+
+def corpo_extrato_resumo():
+    """O corpo da parte 00: o resumo nao cita nada, por regra do evento.
+
+    Sem \\cite no documento o bibtex nao imprimiria lista nenhuma, e o autor
+    pediu o resumo E as referencias. Dai o \\nocite -- que vale so no
+    extrato: o projeto de submissao nao leva \\nocite.
+    """
+    return [
+        ("raw", "\\nocite{%s}" % ",".join(CHAVES_CITADAS)),
+        ("p",
+         "The reference list below is the article's bibliography as it "
+         "stands, not a list of works cited in the abstract: the venue's "
+         "formatting instructions forbid references inside the abstract.",
+         "A lista de referências abaixo é a bibliografia do artigo como "
+         "está hoje, e não obras citadas no resumo: as instruções de "
+         "formatação do evento proíbem referência dentro do resumo."),
+    ]
+
+
+def blocos_do_corpo():
+    """O resumo como parte 00, e depois um bloco por secao do artigo.
+
+    O resumo entra aqui, e nao como caso separado, para que ele receba o
+    mesmo tratamento das outras partes: pasta, .docx e .zip por idioma. A
+    pasta overleaf_abstract_* continua existindo porque o projeto do
+    Overleaf ja foi compartilhado com os orientadores sob aquele nome -- e
+    o mesmo conteudo que partes/00_resumo.
+    """
+    blocos = [{"en": "Abstract", "pt": "Resumo",
+               "itens": corpo_extrato_resumo(),
+               "chaves": CHAVES_CITADAS}]
+    atual = None
+    for item in corpo():
+        if item[0] == "secao":
+            atual = {"en": item[1], "pt": item[2], "itens": [item]}
+            blocos.append(atual)
+        elif atual is not None:
+            atual["itens"].append(item)
+        else:
+            raise SystemExit("item antes da primeira secao: %r" % (item,))
+    return blocos
+
+
+LEIAME_PARTE = u"""PARTE DO ARTIGO -- %(PARTE)s -- VERSAO EM %(IDIOMA)s
+================================================================
+
+O que e: so esta parte do artigo do FLAIRS-40, com o resumo na frente para
+dar contexto a quem le o capitulo isolado. O texto e exatamente o do
+artigo completo -- os dois saem da mesma fonte, recortada.
+
+ESTA PASTA E GERADA. Nao editar main.tex aqui: a correcao vai em
+_gerar_artigo.py, e dali saem de uma vez o artigo inteiro, as partes e os
+dois idiomas. Editar o main.tex (aqui ou no Overleaf) perde a mudanca na
+proxima geracao, e perde so de um dos idiomas.
+
+Como subir ao Overleaf:
+
+  1. New Project > Upload Project > escolha o .zip desta pasta.
+  2. Menu > Compiler: pdfLaTeX.
+%(passo_bibtex)s  4. Share > convide os orientadores como "Can comment".
+
+Onde esta o resto, a partir desta pasta:
+
+  ..\\..\\..\\overleaf_%(lang)s.zip   o artigo completo, todas as partes
+  ..\\..\\..\\ARTIGO_%(LANG)s.docx    o artigo completo em Word
+  ..\\%(parte_arq)s_%(LANG)s.docx   esta parte em Word
+  ..\\..\\LEIA-ME.txt            o indice de todas as partes
+
+Referencias desta parte: %(refs)s
+"""
+
+
+def gera_partes():
+    """Uma pasta por parte, com .docx e .zip por idioma. Idempotente."""
+    PARTES.mkdir(exist_ok=True)
+    blocos = blocos_do_corpo()
+    indice = []
+    for i, b in enumerate(blocos):
+        slug = "%02d_%s" % (i, _slug(b["pt"]))
+        pasta = PARTES / slug
+        chaves = b.get("chaves") or _chaves_citadas(b["itens"])
+        cabeca = (
+            "FLAIRS-40 -- EXTRACT: the %s section only, with the abstract "
+            "for context. The full paper is in overleaf_en/main.tex. "
+            "Generated from _gerar_artigo.py -- do not edit by hand."
+            % b["en"],
+            "FLAIRS-40 -- EXTRATO: somente a secao %s, com o resumo para "
+            "contexto. O artigo completo esta em overleaf_pt/main.tex. "
+            "Gerado por _gerar_artigo.py -- nao editar a mao." % b["pt"])
+
+        pastas = {}
+        for lang in ("en", "pt"):
+            p = pasta / ("overleaf_%s" % lang)
+            p.mkdir(parents=True, exist_ok=True)
+            for nome in AUXILIARES:
+                shutil.copy2(AQUI / "comum" / nome, p / nome)
+            (p / "LEIA-ME.txt").write_text(
+                LEIAME_PARTE % {
+                    "PARTE": (b["en"] if lang == "en" else b["pt"]).upper(),
+                    "IDIOMA": "INGLES" if lang == "en" else "PORTUGUES",
+                    "lang": lang, "LANG": lang.upper(),
+                    "parte_arq": slug,
+                    "passo_bibtex": (
+                        "  3. Compile, rode o bibtex uma vez e compile de "
+                        "novo, para as\n     citacoes sairem como (Autor "
+                        "Ano) e nao como [?].\n" if chaves else
+                        "  3. Compile. Esta parte ainda nao cita nenhuma "
+                        "obra, de modo que NAO\n     ha bibliografia e o "
+                        "bibtex nao precisa rodar.\n"),
+                    "refs": ", ".join(chaves) if chaves else "nenhuma ainda"},
+                encoding="utf-8")
+            pastas[lang] = p
+
+        L.gerar(pastas, titulo=TITULO, abstract=abstract, corpo=b["itens"],
+                cabeca=cabeca, bib="references", figdir=AQUI / "figuras",
+                autor=AUTOR, afiliacao=AFILIACAO)
+        for lang, p in pastas.items():
+            z = shutil.make_archive(str(pasta / ("overleaf_%s" % lang)),
+                                    "zip", root_dir=str(p))
+            print("  [OK] partes/%s/%s" % (slug, Path(z).name))
+
+        R.gerar(pasta,
+                nomes={"en": "%s_EN.docx" % slug, "pt": "%s_PT.docx" % slug},
+                corpo=para_word_itens(b["itens"]), abstract=abstract_word,
+                refs=BIB.lista(chaves), figdir=AQUI / "figuras",
+                titulo=tuple(t.replace("||", " ") for t in TITULO),
+                palavras=PALAVRAS,
+                aviso=("EXTRACT -- %s only. The abstract is included for "
+                       "context; the full paper is in ARTIGO_EN.docx."
+                       % b["en"],
+                       "EXTRATO -- somente %s. O resumo vem junto para dar "
+                       "contexto; o artigo completo esta em ARTIGO_PT.docx."
+                       % b["pt"]))
+        indice.append((slug, b["en"], b["pt"], chaves))
+    return indice
+
+
+def escreve_indice_das_partes(indice):
+    """O mapa da pasta partes/: o que existe, com que nome, e o que falta."""
+    linhas = [
+        u"PARTES DO ARTIGO -- FLAIRS-40",
+        u"=============================",
+        u"",
+        u"Gerado por _gerar_artigo.py. Uma pasta por secao do artigo; em cada",
+        u"uma, o capitulo em Word nos dois idiomas e um .zip por idioma",
+        u"pronto para o Overleaf. O arquivo unificado fica uma pasta acima:",
+        u"ARTIGO_EN.docx, ARTIGO_PT.docx, overleaf_en.zip e overleaf_pt.zip.",
+        u"",
+        u"Toda vez que _gerar_artigo.py roda, TUDO isto e reescrito -- o",
+        u"artigo inteiro e cada parte, nos dois idiomas, do mesmo texto.",
+        u"",
+    ]
+    for slug, en, pt, chaves in indice:
+        p = PARTES / slug
+        docx = sorted(x.name for x in p.glob("*.docx"))
+        linhas.append(u"%-28s %s / %s" % (slug, en, pt))
+        linhas.append(u"%-28s   Word : %s" % ("", ", ".join(docx) or "-"))
+        linhas.append(u"%-28s   zips : overleaf_en.zip, overleaf_pt.zip" % "")
+        linhas.append(u"%-28s   refs : %s" % (
+            "", ", ".join(chaves) if chaves else "nenhuma ainda"))
+        linhas.append(u"")
+    alvo = PARTES / "LEIA-ME.txt"
+    alvo.write_text("\n".join(linhas), encoding="utf-8")
+    print("  [OK] partes/LEIA-ME.txt")
+
+
 if __name__ == "__main__":
     # 1. conferir que toda chave citada existe no .bib -- a mesma protecao
     #    que cita() faz nos outros artigos
@@ -773,8 +993,29 @@ if __name__ == "__main__":
     print("Extrato para revisao (so o resumo e as referencias):")
     gera_so_abstract()
 
-    # 4. os documentos de revisao: o .md e a fonte, o .docx e a saida
+    # 4. uma pasta por parte, com .docx e .zip por idioma
+    print("Partes avulsas (uma pasta por secao):")
+    escreve_indice_das_partes(gera_partes())
+
+    # 5. os documentos de revisao: o .md e a fonte, o .docx e a saida
     print("Documentos de revisao (markdown -> Word):")
     import _md_para_docx as MD  # noqa: E402
     for nome in sorted(AQUI.glob("*.md")):
-        print("  [OK] %s" % MD.converte(nome).name)
+        # Caractere de controle no .md faz o python-docx estourar com
+        # "All strings must be XML compatible", mensagem que nao diz onde
+        # esta o problema. Ele chega quando um "\b" escapa num heredoc (o
+        # bash come uma barra, e "\b" em string nao-crua e BACKSPACE).
+        # Conferir aqui dá o nome do arquivo e a posicao.
+        bruto = nome.read_text(encoding="utf-8")
+        ruins = [m.start() for m in
+                 re.finditer(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", bruto)]
+        if ruins:
+            print("  [CARACTERE DE CONTROLE] %s, posicao %s -- o .docx nao "
+                  "pode ser gerado" % (nome.name, ruins[:5]))
+            continue
+        try:
+            print("  [OK] %s" % MD.converte(nome).name)
+        except PermissionError:
+            # Word trava a escrita do .docx que esta aberto. Avisar e seguir:
+            # um arquivo aberto nao pode abortar a geracao dos outros trinta.
+            print("  [TRAVADO NO WORD, nao gravado] %s" % nome.stem)

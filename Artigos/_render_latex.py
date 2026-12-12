@@ -149,6 +149,18 @@ FECHO = r"""
 \end{document}
 """
 
+# Parte que ainda nao cita ninguem (uma secao so, pendente de escrita) nao
+# pode levar \bibliography: o bibtex sai com erro "I found no \citation
+# commands" e o Overleaf mostra isso como falha, assustando quem abriu o
+# extrato para apenas ler. Documento sem citacao nao tem bibliografia.
+FECHO_SEM_BIB = r"""
+%--- SEM BIBLIOGRAFIA --------------------------------------------------
+% Esta parte ainda nao cita nenhuma obra, e um \bibliography sem \cite faz
+% o bibtex reclamar. A bibliografia volta sozinha quando o texto citar.
+
+\end{document}
+"""
+
 # O aviso de que a versao PT nao se submete sai em COMENTARIO, nao impresso
 # na pagina (pedido do autor, 11/12/2026: os orientadores leem o PDF e a
 # tarja vermelha atrapalha a leitura). O lugar util do aviso e o arquivo,
@@ -278,11 +290,16 @@ def gerar(pastas, titulo, abstract, corpo, cabeca, bib="references",
             texto = texto.replace("@@%s@@" % k, v)
         if lang == "pt":
             texto += "\n" + _SELO_PT + "\n"
-        texto += "\n" + _corpo_tex(
-            corpo() if callable(corpo) else corpo, figdir)
-        texto += FECHO.replace("@@bib@@", bib)
+        corpo_tex = _corpo_tex(corpo() if callable(corpo) else corpo, figdir)
+        texto += "\n" + corpo_tex
+        tem_citacao = re.search(
+            r"\\(?:cite|citeauthor|shortcite|citeyear|nocite)\{", corpo_tex)
+        texto += (FECHO.replace("@@bib@@", bib) if tem_citacao
+                  else FECHO_SEM_BIB)
         alvo = Path(pasta) / "main.tex"
         alvo.write_text(texto, encoding="utf-8")
         saidas.append(alvo)
-        print("  [OK] %s/%s" % (alvo.parent.name, alvo.name))
+        # duas pastas no caminho, nao uma: com as partes avulsas existem
+        # varios "overleaf_en/main.tex", e o log precisa dizer de qual
+        print("  [OK] %s" % "/".join(alvo.parts[-3:]))
     return saidas
