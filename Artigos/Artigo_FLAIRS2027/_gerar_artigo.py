@@ -207,9 +207,10 @@ which makes reading it automatically, alongside price history, a natural
 machine-learning application. Our contribution is a protocol for measuring how
 far it gets, a //label-ceiling test//, in which the sentiment score of a
 Portuguese financial transformer gives way to two progressively stronger
-sources of label: headlines annotated by hand, and the materiality declaration
-filed by the issuing company itself. A limitation of the model can then be
-told apart from a limitation of the task. We pair {mil(NOT['n_noticias'])}
+sources of label: human annotation over a gold set of headlines, and the
+materiality declaration filed by the issuing company itself. A limitation of
+the model can then be told apart from a limitation of the task. We pair
+{mil(NOT['n_noticias'])}
 press items with {mil(AMO['total'])} official filings and fuse sentiment with
 lagged price and risk features, training SVM (RBF) and XGBoost classifiers on
 the direction of PETR4 (B3). Direction remains indistinguishable from chance
@@ -229,9 +230,10 @@ do histórico de preços, uma aplicação natural de aprendizado de máquina.
 Nossa contribuição é um protocolo para medir o alcance real dessa aplicação,
 um //teste de teto de rótulo//, no qual o escore de sentimento de um
 Transformer ajustado ao domínio financeiro em português cede lugar a duas
-fontes de rótulo progressivamente mais fortes: manchetes anotadas à mão e a
-declaração de materialidade feita pela própria companhia emissora. Com isso, o
-limite do modelo pode ser separado do limite da tarefa. Reunimos
+fontes de rótulo progressivamente mais fortes: a anotação humana de um
+conjunto-ouro de manchetes e a declaração de materialidade feita pela própria
+companhia emissora. Com isso, o limite do modelo pode ser separado do limite
+da tarefa. Reunimos
 {mil(NOT['n_noticias'])} notícias da imprensa financeira a
 {mil(AMO['total'])} divulgações oficiais e fundimos o sentimento a atributos
 defasados de preço e risco, treinando classificadores SVM (RBF) e XGBoost na

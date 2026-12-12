@@ -334,7 +334,7 @@ introdução ou irão para a seção de resultados:
 |---|---|
 | linha de base da classe majoritária (53,14%) | a comparação com o acaso já basta no resumo; a nuance fica na introdução, onde há espaço para explicar por que vencer o acaso não é vencer a classe majoritária |
 | tamanho do conjunto-ouro (300 manchetes) | detalhe de desenho, não resultado |
-| acerto do anotador humano (46,7%) | é o degrau do meio do teste de teto; a frase "sob as três fontes de rótulo" já diz que ele também falhou |
+| acerto do anotador humano (50,91%) | é o degrau do meio do teste de teto; a frase "sob as três fontes de rótulo" já diz que ele também falhou. **Correção:** a primeira versão desta linha dizia 46,7%, número de outra medição. O valor que estava no resumo é `teto_do_classificador.json` → `direcao.humano.taxa` = 0,5091 (165 pregoes, 84 acertos), o mesmo da tabela da seção 1 |
 | quatro p-valores dos testes de teto | o resumo fica com a conclusão; o teste fica na seção de resultados |
 | comparador de pesos iguais da quantílica (3,8%) | sustenta a afirmação de que o ganho vem da ponderação, que é argumento de método e pertence ao Método |
 
@@ -441,3 +441,57 @@ doméstica --, o que faz dela um caso exigente". A regra do renderizador exigia
 espaço em branco dos dois lados do `--`. Agora aceita pontuação à direita,
 preservando o intervalo numérico, que não leva espaço: "2016--2026" continua
 saindo com o travessão curto, como deve. Conferido caso a caso.
+
+---
+
+## 11  O ajuste que o autor fez à mão (12/12/2026)
+
+O autor editou o resumo direto no Overleaf, numa passagem:
+
+| | texto |
+|---|---|
+| gerado | duas fontes de rótulo progressivamente mais fortes: **manchetes anotadas à mão** e a declaração de materialidade… |
+| ajuste do autor | duas fontes de rótulo progressivamente mais fortes: **manchetes de portais de notícias** e a declaração de materialidade… |
+
+Conferido por diferença palavra a palavra contra o `main.tex` gerado: essa é
+a **única** alteração (o ponto final ausente após "HAR" é artefato da cópia do
+PDF).
+
+### Por que o ajuste não pode ficar
+
+A frase promete **duas fontes de rótulo**. "Manchetes de portais de notícias"
+é fonte de **texto**, não de rótulo — e é o mesmo texto que o primeiro degrau
+já usa, porque o transformer pontua exatamente manchetes de imprensa. Posta
+assim, a escada perde o degrau do meio: o leitor não vê o que mudou entre o
+primeiro e o segundo, e o par deixa de ser "duas fontes de rótulo" para ser
+"uma fonte de texto e uma de rótulo".
+
+Há uma perda maior. O número do conjunto-ouro (300) saiu do resumo pelo pedido
+do coorientador, de modo que "anotadas à mão" era **a única menção à
+anotação humana** no texto. Sem ela, desaparece do resumo a resposta à objeição
+mais previsível ao segundo degrau — a de que o rótulo seria opinião dos
+próprios pesquisadores — e, com ela, a razão de o terceiro degrau existir.
+
+### O que entrou no lugar
+
+O ajuste aponta, porém, um defeito real do texto gerado: "manchetes anotadas à
+mão" nomeia uma **coisa**, enquanto o segundo item do par nomeia um **ato**
+("a declaração de materialidade feita pela companhia"). Os dois não estavam em
+paralelo, e é provável que tenha sido isso que incomodou. A redação agora
+emparelha os dois como fontes de rótulo:
+
+> …duas fontes de rótulo progressivamente mais fortes: **a anotação humana de
+> um conjunto-ouro de manchetes** e a declaração de materialidade feita pela
+> própria companhia emissora.
+
+Em inglês, "human annotation over a gold set of headlines". Custa três
+palavras, e o resumo segue em 209 na contagem bruta, abaixo das 250.
+
+### E um lembrete que vale mais que o ajuste
+
+**A edição à mão no Overleaf se perde.** O `main.tex` é gerado por
+`_gerar_artigo.py`; na próxima geração ele é reescrito por cima, e qualquer
+correção feita só no Overleaf desaparece — pior, desaparece em silêncio, e
+some apenas de um dos dois idiomas. Toda mudança de texto precisa entrar no
+gerador, que é o que mantém as versões em inglês e em português dizendo a
+mesma coisa.

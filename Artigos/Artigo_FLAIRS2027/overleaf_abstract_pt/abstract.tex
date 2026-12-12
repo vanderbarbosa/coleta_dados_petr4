@@ -8,9 +8,10 @@ do histórico de preços, uma aplicação natural de aprendizado de máquina.
 Nossa contribuição é um protocolo para medir o alcance real dessa aplicação,
 um \emph{teste de teto de rótulo}, no qual o escore de sentimento de um
 Transformer ajustado ao domínio financeiro em português cede lugar a duas
-fontes de rótulo progressivamente mais fortes: manchetes anotadas à mão e a
-declaração de materialidade feita pela própria companhia emissora. Com isso, o
-limite do modelo pode ser separado do limite da tarefa. Reunimos
+fontes de rótulo progressivamente mais fortes: a anotação humana de um
+conjunto-ouro de manchetes e a declaração de materialidade feita pela própria
+companhia emissora. Com isso, o limite do modelo pode ser separado do limite
+da tarefa. Reunimos
 205.697 notícias da imprensa financeira a
 16.437 divulgações oficiais e fundimos o sentimento a atributos
 defasados de preço e risco, treinando classificadores SVM (RBF) e XGBoost na
