@@ -71,8 +71,13 @@ def tex(s):
     out = "".join(saida).replace("\u2014", "---")
     # travessao digitado como "--": o cerco e por espaco EM BRANCO, nao por
     # espaco literal -- quando o "--" cai no fim da linha do gerador, um
-    # replace(" -- ") nao casa e o travessao sai pela metade
-    return re.sub(r"(?<=\s)--(?=\s)", "---", out)
+    # replace(" -- ") nao casa e o travessao sai pela metade.
+    # A direita aceita tambem pontuacao, porque o travessao de fechamento de
+    # aposto costuma vir colado numa virgula ("--, o que faz dela") e, com a
+    # exigencia de espaco dos dois lados, o par saia assimetrico: "---" na
+    # abertura e "--" no fechamento. O lookbehind de espaco preserva o
+    # intervalo numerico, que nao leva espaco ("2016--2026").
+    return re.sub(r"(?<=\s)--(?=[\s,.;:!?])", "---", out)
 
 
 def _t(v):

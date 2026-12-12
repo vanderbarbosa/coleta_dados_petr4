@@ -351,6 +351,93 @@ Ao concentrar o resumo na contribuição de método, a palavra "contribuição"
 passa a valer pelo protocolo — e não pelo corpus, que era o que a versão
 anterior sugeria ao abrir pelos dois tamanhos de base. É a leitura correta
 para um veículo de inteligência artificial como o FLAIRS, que avalia método.
-Mas convém que a introdução e a conclusão digam a mesma coisa, e a introdução
-hoje ainda abre pelo corpus. **Fica como pendência do pedaço 2**, para quando
-a introdução for revisada.
+Convém, então, que a introdução e a conclusão digam a mesma coisa. **Foi o que
+a seção 10 fez na introdução**, no mesmo dia.
+
+> **Correção de uma afirmação minha.** A primeira versão desta seção dizia que
+> "a introdução hoje ainda abre pelo corpus". Está errado: a introdução abre
+> pelas duas perguntas de quem detém a ação, igual ao resumo. O corpus
+> aparecia só na terceira contribuição — que era, de fato, o problema, e está
+> tratado em 10.3.
+
+---
+
+## 10  A introdução, ajustada pelos mesmos três critérios (12/12/2026)
+
+O parecer do coorientador era sobre o resumo. Aplicá-lo também à introdução não
+foi pedido explicitamente, mas as duas peças têm de dizer a mesma coisa: se o
+resumo passa a vender um protocolo e a introdução continua vendendo uma
+avaliação, o revisor lê duas teses diferentes no mesmo artigo.
+
+### 10.1  A contribuição subiu de parágrafo
+
+Antes, o segundo parágrafo terminava assim:
+
+> "This paper measures how far that construction gets, and reports where it
+> works and where it does not."
+
+Isso não é uma contribuição, é uma promessa de relatório. Agora:
+
+> "What this paper contributes is not one more such pipeline, but a protocol
+> for establishing how far any of them can get: a //label-ceiling test// that
+> tells a limitation of the model apart from a limitation of the task."
+
+O protocolo passa a ser nomeado na primeira página, no segundo parágrafo, e
+não mais só na lista de contribuições, três parágrafos adiante.
+
+### 10.2  O tamanho
+
+| | antes | agora |
+|---|---|---|
+| introdução em inglês | 977 palavras | **864** |
+| ocupação estimada | ~0,98 página | **~0,86 página** |
+
+A redução de 12% é da mesma ordem da do resumo (14%). O corte maior veio do
+parágrafo que prenunciava os resultados: ele repetia o resumo quase número por
+número, e passou de 107 para 93 palavras com os valores redundantes fora. O
+roteiro final ("The paper proceeds as follows…") caiu de 65 para 51.
+
+**O orçamento de página, para decidir depois:** são 6 páginas sem as
+referências, e sete seções. Uma alocação realista seria introdução 0,85;
+trabalhos relacionados 0,6; dados 0,9 com a tabela de reconciliação; método
+1,4; resultados 1,5 com duas tabelas; discussão 0,5; conclusão 0,3. Fecha em
+6,05 — ou seja, **a introdução está no limite do que cabe**, e qualquer
+crescimento nela sai de outra seção.
+
+### 10.3  A terceira contribuição foi reescrita
+
+Ela dizia:
+
+> "A **complete evaluation on an emerging-market asset** over two corpora…"
+
+Um revisor responde que avaliar não é contribuir — avaliar é obrigação de
+qualquer artigo. E "completa" é adjetivo que o autor não pode dar a si mesmo.
+Agora:
+
+> "**Evidence for a Portuguese-language corpus and an emerging-market asset**,
+> over 205.697 press items and 16.437 regulatory filings, with the negative
+> and the positive result reported together, a significance test on every
+> comparison, and a table reconciling the evaluation samples, which differ by
+> target."
+
+O que é novo passa a ser o **objeto** — a língua e o mercado —, não o ato de
+avaliar. É a mesma substância, defendida de uma objeção previsível.
+
+### 10.4  Dois problemas que o ajuste expôs
+
+**O primeiro é uma regra do projeto que a introdução violava.** Duas frases
+quantificavam a literatura em bloco, sem dizer quem relata: *"the available
+response is **usually** to improve the feature"* e *"a diagnosis which is
+**rarely tested**"*. Quem diz que é raro? Ninguém, no texto — e a regra do
+autor é que nada se afirma sem fonte. As duas foram reescritas sem o
+quantificador: "one response is to improve the feature" e "That response
+presumes the limitation lies in the sentiment model rather than in the
+target". O argumento não dependia do advérbio; dependia da lógica, que ficou.
+
+**O segundo é de tipografia, e vale para os sete artigos.** O par de travessões
+do aposto saía assimétrico — `---` na abertura, `--` no fechamento — sempre que
+o travessão de fechamento vinha colado numa vírgula, como em "à política
+doméstica --, o que faz dela um caso exigente". A regra do renderizador exigia
+espaço em branco dos dois lados do `--`. Agora aceita pontuação à direita,
+preservando o intervalo numérico, que não leva espaço: "2016--2026" continua
+saindo com o travessão curto, como deve. Conferido caso a caso.
