@@ -170,66 +170,80 @@ def abstract():
     hundred fifty words in length" e, em negrito, "Do not include references
     in your abstract!". Dai o resumo nao citar nada -- a Resolucao CVM 44 e o
     FinBERT-PT-BR entram citados na introducao, onde a regra nao se aplica.
+
+    REESCRITO EM 12/12/2026 pelo parecer do coorientador, Prof. Emerson:
+    "precisa deixar mais clara qual e a contribuicao cientifica; tambem pode
+    ser um pouco menor; reduza um pouco a quantidade de dados que aparece."
+    As tres mudancas, uma por pedido:
+
+    a) CONTRIBUICAO. Ela era implicita, dissolvida entre os resultados. Agora
+       ha uma frase que comeca por "Our contribution is", na terceira
+       posicao, e que nomeia o protocolo (o teste de teto de rotulo) e o que
+       ele permite fazer: separar o limite do modelo do limite da tarefa.
+       A conclusao de que a direção nao se distingue do acaso virou
+       consequencia dessa contribuicao, e nao o anuncio principal.
+    b) TAMANHO. Em ingles, de 238 para 203 palavras na contagem
+       estrita, e de 256 para 205 na contagem bruta, que e a do Word.
+       A segunda importa: pela contagem bruta o resumo anterior
+       ESTOURAVA o limite de 250 do evento, por causa dos p-valores,
+       que agora sairam. Medido nos main.tex, o antigo recuperado do
+       commit d5a988a.
+    c) DADOS. De dezesseis valores para sete. Sairam: a linha de base da
+       classe majoritaria, o tamanho do conjunto-ouro, a taxa de acerto do
+       anotador humano, os quatro p-valores dos testes de teto e o
+       comparador de pesos iguais da quantilica. Nenhum deles sustentava a
+       tese do resumo sozinho, e todos reaparecem na secao de resultados.
+       Ficaram os dois tamanhos de corpus, os pregoes de teste, a acuracia,
+       as duas razoes de magnitude e o ganho de R2.
+       Consequencia: a correcao 2 acima deixa de valer para este texto, pois
+       nenhum dos dois p-valores da direcao e mais impresso aqui; e a 3
+       continua valendo na escolha da chave (Q1_quantil_pesos_sent), ainda
+       que o comparador de pesos iguais nao apareca mais.
     """
     return (
 f"""Whoever holds a stock faces two questions: which way the price will move,
-and by how much. News flow is among the few public inputs plausibly tied to
-both -- a premise Brazilian regulation endorses, since a listed company must
-disclose any fact that may materially influence its share price. Reading such
-text automatically alongside price history is thus a natural machine-learning
-application, and we measure how far it gets. We pair
-{mil(NOT['n_noticias'])} press items labelled by a Portuguese financial
-transformer with {mil(AMO['total'])} official filings categorised by the
-issuing companies themselves. Sentiment is fused with lagged price and risk
-features to train SVM (RBF) and XGBoost classifiers on the direction of
-PETR4 (B3). Over {SIG['n_teste']} out-of-sample sessions, accuracy of
-{pc(SIG['acc_data_fusion'])} is indistinguishable from chance
-(<<{pp(SIG['p_binomial_vs_50'])}>>) and falls below the
-{pc(SIG['acc_classe_majoritaria'])} majority-class baseline. A
-//label-ceiling test// then replaces the model score with two independent
-references: {TET['n']} manually annotated headlines, and the companies' own
-materiality declaration. Direction stays indistinguishable from chance under
-both ({fr(TD_HUM['taxa'])}, <<{pp(TD_HUM['p_valor'])}>>; abnormal return
-<<{pp(FR_DIR['p'])}>>), while the same labels shift the magnitude of the
-moves (volatility ratio {nu(TV_HUM['razao'])},
-<<{pp(TV_HUM['p_valor'])}>>; absolute return {nu(FR_MAG['razao'])},
-<<{pp(FR_MAG['p'])}>>). The binding constraint is not model capacity, but the
-near-efficiency of daily price direction. For volatility, by contrast, a
-quantile-regression ensemble with inverse-error weights raises out-of-sample
+and by how much. News is one of the few public inputs plausibly tied to both,
+which makes reading it automatically, alongside price history, a natural
+machine-learning application. Our contribution is a protocol for measuring how
+far it gets, a //label-ceiling test//, in which the sentiment score of a
+Portuguese financial transformer gives way to two progressively stronger
+sources of label: headlines annotated by hand, and the materiality declaration
+filed by the issuing company itself. A limitation of the model can then be
+told apart from a limitation of the task. We pair {mil(NOT['n_noticias'])}
+press items with {mil(AMO['total'])} official filings and fuse sentiment with
+lagged price and risk features, training SVM (RBF) and XGBoost classifiers on
+the direction of PETR4 (B3). Direction remains indistinguishable from chance
+under all three sources of label ({pc(SIG['acc_data_fusion'])} over
+{SIG['n_teste']} out-of-sample sessions), which places the binding constraint
+in the near-efficiency of daily prices, not in model capacity. The same labels
+do shift the magnitude of the moves (volatility ratio {nu(TV_HUM['razao'])};
+absolute return {nu(FR_MAG['razao'])}). Risk is therefore the sounder target:
+a quantile-regression ensemble with inverse-error weights raises out-of-sample
 <<R^2>> by {pc(R2['Q1_quantil_pesos_sent'], 1)} over the linear HAR
-benchmark, against {pc(R2['Q1_pesos_iguais_sent'], 1)} with uniform weights
--- evidence that quantile modelling of risk is the sounder path.""",
+benchmark.""",
 
 f"""Quem detém uma ação enfrenta duas perguntas: para que lado o preço irá se
 mover e em qual magnitude. O fluxo noticioso é um dos poucos insumos públicos
-plausivelmente ligados a ambas as dimensões -- premissa que a própria
-regulação brasileira endossa, ao exigir que a companhia divulgue todo fato
-capaz de influir de modo ponderável na cotação dos seus papéis. Processar
-esses textos automaticamente junto com séries históricas de preços configura,
-portanto, uma aplicação natural de aprendizado de máquina, e medimos aqui o
-seu alcance real. Reunimos {mil(NOT['n_noticias'])} notícias da imprensa
-financeira, rotuladas por um Transformer ajustado ao domínio financeiro em
-português, e {mil(AMO['total'])} divulgações oficiais categorizadas pelas
-próprias companhias emissoras. O sentimento é fundido a atributos defasados
-de preço e risco para treinar classificadores SVM (RBF) e XGBoost na direção
-do ativo PETR4 (B3). Em {SIG['n_teste']} pregões de teste fora da amostra, a
-acurácia de {pc(SIG['acc_data_fusion'])} não se distingue do acaso
-(<<{pp(SIG['p_binomial_vs_50'])}>>) e fica abaixo da linha de base da classe
-majoritária, de {pc(SIG['acc_classe_majoritaria'])}. Um //teste de teto//
-substitui então o escore do modelo por duas referências independentes:
-{TET['n']} manchetes anotadas manualmente e a declaração oficial de
-materialidade das companhias. A direção permanece indistinguível do acaso em
-ambos os cenários ({fr(TD_HUM['taxa'])}, <<{pp(TD_HUM['p_valor'])}>>; retorno
-anormal <<{pp(FR_DIR['p'])}>>), enquanto os mesmos rótulos deslocam de forma
-expressiva a magnitude dos movimentos (razão de volatilidade de
-{nu(TV_HUM['razao'])}, <<{pp(TV_HUM['p_valor'])}>>; retorno absoluto de
-{nu(FR_MAG['razao'])}, <<{pp(FR_MAG['p'])}>>). O limite não reside na
-capacidade do modelo, mas na quase-eficiência da direção diária dos preços.
-Na volatilidade, por sua vez, um comitê de regressão quantílica com pesos
-inversamente proporcionais ao erro eleva o <<R^2>> fora da amostra em
-{pc(R2['Q1_quantil_pesos_sent'], 1)} sobre a referência linear HAR, contra
-{pc(R2['Q1_pesos_iguais_sent'], 1)} com pesos iguais -- evidenciando que a
-modelagem quantílica do risco é o caminho metodológico mais sólido.""")
+plausivelmente ligados a ambas, o que faz de sua leitura automática, ao lado
+do histórico de preços, uma aplicação natural de aprendizado de máquina.
+Nossa contribuição é um protocolo para medir o alcance real dessa aplicação,
+um //teste de teto de rótulo//, no qual o escore de sentimento de um
+Transformer ajustado ao domínio financeiro em português cede lugar a duas
+fontes de rótulo progressivamente mais fortes: manchetes anotadas à mão e a
+declaração de materialidade feita pela própria companhia emissora. Com isso, o
+limite do modelo pode ser separado do limite da tarefa. Reunimos
+{mil(NOT['n_noticias'])} notícias da imprensa financeira a
+{mil(AMO['total'])} divulgações oficiais e fundimos o sentimento a atributos
+defasados de preço e risco, treinando classificadores SVM (RBF) e XGBoost na
+direção do ativo PETR4 (B3). A direção permanece indistinguível do acaso sob
+as três fontes de rótulo ({pc(SIG['acc_data_fusion'])} em {SIG['n_teste']}
+pregões fora da amostra), o que situa o limite na quase-eficiência do preço
+diário, e não na capacidade do modelo. Os mesmos rótulos, porém, deslocam a
+magnitude dos movimentos (razão de volatilidade de {nu(TV_HUM['razao'])};
+retorno absoluto de {nu(FR_MAG['razao'])}). O risco é, portanto, o alvo mais
+sólido: um comitê de regressão quantílica com pesos inversamente
+proporcionais ao erro eleva o <<R^2>> fora da amostra em
+{pc(R2['Q1_quantil_pesos_sent'], 1)} sobre a referência linear HAR.""")
 
 
 def corpo():

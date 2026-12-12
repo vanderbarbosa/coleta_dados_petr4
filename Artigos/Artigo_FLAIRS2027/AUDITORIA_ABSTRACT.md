@@ -262,3 +262,95 @@ pontuação. O renderizador (`Artigos/_render_latex.py`) agora cerca com chaves
 toda vírgula entre dígitos — `0{,}24` —, o que vale para os sete artigos. O
 autor havia escrito `0{,}24` à mão na revisão, e estava certo; agora o gerador
 faz isso sozinho.
+
+---
+
+## 9  A revisão do coorientador (12/12/2026)
+
+O Prof. Emerson leu o resumo e deu três instruções: *"precisa deixar mais
+clara qual é a contribuição científica; também pode ser um pouco menor; reduza
+um pouco a quantidade de dados que aparece"*. As três foram atendidas na
+fonte única, `_gerar_artigo.py`, de modo que inglês e português mudaram juntos.
+
+### 9.1  A contribuição, que antes era implícita
+
+Na versão anterior o resumo abria pela premissa (o que a regulação exige), em
+seguida descrevia os dados, depois os resultados, e o leitor tinha de deduzir
+sozinho qual era a contribuição. Agora há uma frase que a declara, na terceira
+posição, e que nomeia o protocolo:
+
+> *Our contribution is a protocol for measuring how far it gets, a*
+> *label-ceiling test, in which the sentiment score of a Portuguese financial*
+> *transformer gives way to two progressively stronger sources of label:*
+> *headlines annotated by hand, and the materiality declaration filed by the*
+> *issuing company itself. A limitation of the model can then be told apart*
+> *from a limitation of the task.*
+
+A diferença não é de redação, é de tese. Antes o resumo anunciava um
+**resultado** — a direção não se distingue do acaso. Agora anuncia um
+**método** capaz de produzir esse resultado com autoridade, e o resultado
+aparece como consequência dele. Um resultado negativo sem protocolo é
+suspeito, porque pode ser falha do modelo; com o teste de teto, a falha do
+modelo fica excluída por construção, e é isso que se pode publicar.
+
+Também saiu do resumo a abertura sobre a Resolução CVM 44. Ela é contexto
+regulatório, não tese, e ocupava três linhas no lugar mais nobre do texto.
+Continua na introdução, onde é citada.
+
+### 9.2  O tamanho
+
+Medido nos `main.tex` gerados, o antigo recuperado do commit `d5a988a`. Duas
+contagens, porque a regra do evento não diz como contar: a **bruta** é todo
+token separado por espaço, como o Word conta (o "=" de "p = 0,24" entra como
+palavra); a **estrita** descarta os tokens que são apenas pontuação ou
+operador.
+
+| | antes | agora | limite do evento |
+|---|---|---|---|
+| inglês (submissão), bruta | 256 | **205** | 250 |
+| inglês (submissão), estrita | 238 | **203** | 250 |
+| português (leitura), bruta | 324 | **242** | — |
+| português (leitura), estrita | 302 | **240** | — |
+
+E aqui aparece um problema que o pedido do coorientador resolveu de passagem:
+pela contagem bruta, que é a do Word e a mais provavelmente usada por quem
+confere, **o resumo anterior tinha 256 palavras e estourava o limite de 250**.
+Os p-valores eram a causa — cada "$p = 0{,}24$" vale três palavras nessa
+contagem. Com eles fora, as duas contagens convergem (205 e 203) e o limite
+deixa de ser uma questão de interpretação.
+
+Reduzir mais do que isso exigiria tirar um dos dois alvos, e o artigo trata
+dos dois por desenho.
+
+### 9.3  Os números: de dezesseis para sete
+
+Ficaram os sete que sustentam a tese: os dois tamanhos de corpus, os pregões
+de teste, a acurácia da fusão, as duas razões de magnitude e o ganho de $R^2$.
+
+Saíram nove, **nenhum deles perdido** — todos continuam impressos na
+introdução ou irão para a seção de resultados:
+
+| valor retirado | por que saiu |
+|---|---|
+| linha de base da classe majoritária (53,14%) | a comparação com o acaso já basta no resumo; a nuance fica na introdução, onde há espaço para explicar por que vencer o acaso não é vencer a classe majoritária |
+| tamanho do conjunto-ouro (300 manchetes) | detalhe de desenho, não resultado |
+| acerto do anotador humano (46,7%) | é o degrau do meio do teste de teto; a frase "sob as três fontes de rótulo" já diz que ele também falhou |
+| quatro p-valores dos testes de teto | o resumo fica com a conclusão; o teste fica na seção de resultados |
+| comparador de pesos iguais da quantílica (3,8%) | sustenta a afirmação de que o ganho vem da ponderação, que é argumento de método e pertence ao Método |
+
+O que **não** mudou foi a escolha das chaves nos arquivos de dado. A acurácia
+continua vindo de `resultados_significancia_petr4.json` (achado G3) e o ganho
+de $R^2$ continua sendo `Q1_quantil_pesos_sent`, a especificação com
+sentimento. As três correções da seção 2 permanecem válidas na fonte; duas
+delas apenas deixaram de ter efeito visível, porque os valores que corrigiam
+não são mais impressos no resumo.
+
+### 9.4  Uma consequência a observar
+
+Ao concentrar o resumo na contribuição de método, a palavra "contribuição"
+passa a valer pelo protocolo — e não pelo corpus, que era o que a versão
+anterior sugeria ao abrir pelos dois tamanhos de base. É a leitura correta
+para um veículo de inteligência artificial como o FLAIRS, que avalia método.
+Mas convém que a introdução e a conclusão digam a mesma coisa, e a introdução
+hoje ainda abre pelo corpus. **Fica como pendência do pedaço 2**, para quando
+a introdução for revisada.
