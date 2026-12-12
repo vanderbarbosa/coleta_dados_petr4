@@ -355,10 +355,12 @@ transformer itself, the model under test. The second is human annotation over
 a gold set of {TET['n']} items: independent of the model, but not of the
 researcher who produced it. The third we take to be decisive -- the category
 under which the issuing company filed the document with the regulator,
-assigned by its Investor Relations Director under a legal duty to disclose,
-before this study and without knowledge of it. It is not a proxy for
-materiality but a declaration of materiality, by the party holding the most
-information about the fact.""",
+assigned by its Investor Relations Director, a finance professional acting
+under a legal duty to disclose, before this study and without knowledge of it.
+It is not a proxy for materiality but a declaration of materiality, by the
+party holding the most information about the fact. Where the second rung is
+open to the objection that the annotator is not a finance specialist, the
+third is not: expertise and access are both on the issuer's side.""",
 
 f"""Separamos as duas trocando o rótulo, e não o modelo. O ativo de avaliação
 é a ação preferencial da Petrobras na B3, com dupla exposição à notícia -- ao
@@ -370,9 +372,12 @@ teste. A segunda é a anotação humana sobre um conjunto-ouro de {TET['n']}
 itens: independente do modelo, mas não do pesquisador que a produziu. A
 terceira tomamos por decisiva -- a categoria sob a qual a companhia emissora
 protocolou o documento no regulador, atribuída pelo seu Diretor de Relações
-com Investidores sob dever legal de divulgar, antes deste estudo e sem
-conhecimento dele. Não é um proxy de materialidade, mas uma declaração de
-materialidade, feita por quem detém mais informação sobre o fato."""),
+com Investidores, um profissional de finanças agindo sob dever legal de
+divulgar, antes deste estudo e sem conhecimento dele. Não é um proxy de
+materialidade, mas uma declaração de materialidade, feita por quem detém mais
+informação sobre o fato. Onde o segundo degrau está sujeito à objeção de que
+o anotador não é especialista em finanças, o terceiro não está: perícia e
+acesso estão os dois do lado do emissor."""),
 
 ("p",
 f"""Direction fails under all three labels: the transformer reaches

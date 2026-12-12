@@ -495,3 +495,92 @@ correção feita só no Overleaf desaparece — pior, desaparece em silêncio, e
 some apenas de um dos dois idiomas. Toda mudança de texto precisa entrar no
 gerador, que é o que mantém as versões em inglês e em português dizendo a
 mesma coisa.
+
+---
+
+## 12  A objeção dos orientadores ao rótulo do autor (12/12/2026)
+
+O autor explicou o motivo do ajuste da seção 11: os orientadores sempre foram
+contrários ao rótulo feito por ele, por entenderem que, para ter relevância, a
+anotação teria de ser de um **especialista em finanças**. A ideia era, então,
+dizer que o modelo rotulou os dois corpora — as notícias de portais e os
+comunicados da CVM — e comparar os dois resultados, tirando a anotação manual
+do caminho.
+
+### 12.1  A objeção é procedente, e o artigo já a concede por escrito
+
+O texto gerado não defende a anotação do autor como padrão-ouro. A introdução
+diz, do segundo degrau: *"independent of the model, but not of the researcher
+who produced it"*. E a primeira contribuição diz que o terceiro degrau existe
+justamente para responder a essa objeção. Ou seja: a crítica dos orientadores
+não é um risco a evitar no texto — ela é a **premissa** do desenho.
+
+Foi acrescentada, hoje, uma frase que torna isso explícito no lugar em que a
+objeção nasce:
+
+> *Where the second rung is open to the objection that the annotator is not a
+> finance specialist, the third is not: expertise and access are both on the
+> issuer's side.*
+
+E o terceiro degrau passa a nomear o DRI como **profissional de finanças**, e
+não apenas como dirigente sob dever legal. Custa 34 palavras — a introdução
+vai de 864 para 898, ~0,90 página.
+
+### 12.2  O especialista que a banca pede já está na base, 16.437 vezes
+
+O rótulo do terceiro degrau **não é do modelo nem do autor**: é a categoria sob
+a qual a companhia protocolou o documento. Quem a atribui é o Diretor de
+Relações com Investidores, que é (a) profissional de finanças, (b) a pessoa com
+mais informação sobre o fato do que qualquer analista externo, (c) sob dever
+legal, e (d) agiu antes deste estudo e sem conhecimento dele. É um rótulo de
+especialista melhor do que o de um especialista contratado — que teria perícia,
+mas não o acesso.
+
+**O argumento do intervalo.** Um especialista contratado ficaria *entre* os dois
+degraus: mais perito que o autor, menos informado que o DRI. Os dois extremos
+do intervalo falham na direção. Logo, a conclusão do artigo não depende da
+qualidade da anotação do autor — e isso é dizível em duas frases, sem rotular
+nada de novo. É também a razão pela qual a rotulagem manual suspensa não
+bloqueia este artigo.
+
+### 12.3  Por que a substituição proposta custaria a contribuição
+
+Comparar *modelo sobre notícia* com *modelo sobre CVM* usa **o mesmo modelo nos
+dois braços**. Se os dois falham, não se sabe se falhou o modelo ou a tarefa —
+que é exatamente a pergunta que o teste de teto existe para responder, e que o
+resumo agora anuncia como contribuição. A comparação mede **qual corpus carrega
+sinal**, e não **se o modelo é o limite**. Com ela no lugar da escada, o artigo
+volta a ser "tentamos e não funcionou".
+
+### 12.4  Mas o experimento que o autor imaginou já existe — e tem resultado
+
+O modelo **já rotulou** o corpus da CVM: `CVM/dados/cvm_classificado.csv`,
+20.421 registros com `p_pos`, `p_neg`, `p_neu`, `Rotulo` e `Confianca`. E esses
+rótulos já entraram como atributo, em `CVM/18_pesquisa_com_cvm.py`
+(`pesquisa_com_cvm.json`):
+
+| configuração | SVM-RBF | $p$ binomial vs 50% | AUC |
+|---|---|---|---|
+| apenas preços | 52,07% | 0,309 | 0,478 |
+| fusão: preços + notícia | 52,53% | 0,210 | 0,503 |
+| **fusão + CVM** | **54,36%** | **0,028** | 0,489 |
+| fusão + CVM + embedding | 50,08% | 1,000 | 0,494 |
+| preços + CVM, sem notícia (controle) | 52,53% | 0,210 | 0,507 |
+
+É a **única** configuração que passa da classe majoritária de 53,14%. Mas o
+McNemar da pergunta "a CVM acrescenta sobre a notícia?" dá $p = 0{,}162$ no
+SVM e $p = 0{,}312$ no XGBoost: o ganho **não é significativo** contra o modelo
+anterior. E a AUC de 0,489 fica abaixo de 0,5, o que não combina com uma
+acurácia acima da majoritária. O lugar disso é a seção de resultados, como
+achado com ressalva — não como substituto do teste de teto.
+
+### 12.5  Armadilha ao usar esses números: são de outra rodada
+
+`pesquisa_com_cvm.json` traz a fusão preços + notícia em **52,53%** (SVM) e
+**52,83%** (XGBoost). O artigo imprime **51,45%**, de
+`resultados_significancia_petr4.json`. São rodadas diferentes do mesmo modelo.
+
+> **Citar 54,36% ao lado de 51,45% repetiria exatamente o erro do achado G3** —
+> tomar a acurácia de uma rodada e o $n$ e o $p$ de outra. Se o número da CVM
+> entrar no artigo, ou se reconcilia a rodada, ou se declara a procedência de
+> cada valor na própria tabela.
