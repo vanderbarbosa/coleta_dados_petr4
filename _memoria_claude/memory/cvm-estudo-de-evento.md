@@ -50,3 +50,28 @@ refazer avaliando pelos **embeddings**, não pela cabeça de sentimento (ver
 Código em `coleta_dados_petr4/CVM/`: `01_coletar_ipe.py`, `02_coletar_precos.py`,
 `03_estudo_de_evento.py`. Documento: `01_RESULTADO_CVM.docx`. O yfinance exige sessão com
 `verify=False` nesta rede (proxy interceptador), como já fazia o coletor do projeto.
+
+## A norma, conferida na fonte primaria (11/12/2026)
+
+Ate aqui a Res. CVM 44 era citada de memoria. Foi lida no texto consolidado da
+propria CVM, e tres pontos ficaram verificados:
+
+- **Art. 2o** define o fato relevante pelo que "possa influir de modo
+  **ponderavel**" na **cotacao** dos papeis, ou na decisao do investidor de
+  comprar, vender ou manter. E sobre PRECO, nao sobre importancia genérica.
+- **Art. 3o:** "cumpre ao **Diretor de Relacoes com Investidores** enviar a
+  CVM". O rotulo tem um responsavel nomeado, com dever legal.
+- **Art. 24, I:** revoga a Instrucao CVM 358, de 03/01/2002.
+- **O termo "comunicado ao mercado" NAO APARECE na norma.** As duas categorias
+  sao assimetricas em direito: o Fato Relevante e definido, o Comunicado e o
+  canal residual e nao e definido. Isso transforma o par numa variavel ordenada
+  de materialidade declarada, e nao em duas etiquetas quaisquer.
+
+**Por que isso vale ouro:** o rotulo da CVM e independente do modelo E do
+pesquisador. E a resposta a objecao de que o conjunto-ouro anotado por nos e
+"so outro julgamento subjetivo" — ver [[artigo-flairs40]]. A limitacao a
+declarar: a decisao do DRI e discricionaria; mas e a subjetividade DELE, com
+responsabilidade legal, anterior ao estudo e sem conhecimento dele.
+
+Entrada de bib pronta em `Artigos/Artigo_FLAIRS2027/comum/references.bib`
+(chave `cvm2021`), com o conferido registrado em comentario.

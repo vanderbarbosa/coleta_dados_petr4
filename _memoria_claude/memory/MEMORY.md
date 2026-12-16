@@ -57,3 +57,26 @@
 - [Revisão geral da dissertação](revisao-geral-dissertacao.md) — 09/12/2026: cinco falhas graves, todas camada não reescrita; H1 confirmada e rejeitada no mesmo capítulo
 - [Material para novos artigos](material-para-novos-artigos.md) — o teste de teto, a inversão da Bodilsen e a quantílica ficaram fora dos seis artigos
 - [Artigo do FLAIRS-40](artigo-flairs40.md) — sétimo artigo; o portão é o resumo de 22/01/2027 e a tese é medir o teto da direção
+- [Entregas em .docx e nos dois idiomas](entregas-docx-e-dois-idiomas.md) — pedido de 11/12/2026: revisão em Word, artigo em EN+PT de fonte única, um Overleaf por idioma
+- [Nada afirmar sem fonte](nada-afirmar-sem-fonte.md) — "quem relata?": proibido quantificar a literatura em bloco; a abertura é contexto, não tese
+- [Entregas por parte do artigo](entregas-por-parte-do-artigo.md) — cada seção com pasta, docx e zip próprios, além do unificado; a quebra sai do corpo()
+
+## Resgatadas do backup em 15/12/2026 (estavam no repositório, fora do índice)
+
+- [Erro: retorno log composto](retorno-log-composto-errado.md) — a coluna Retorno do ohlcv_b3.csv é LOGARÍTMICA; dois scripts a compunham com prod(1+r)
+- [Erro: o funil da CVM](funil-de-dados-da-cvm.md) — são DUAS categorias apenas (FR e CM); o que muda entre etapas é quantos sobrevivem ao filtro
+- [O objetivo é o ativo, não o índice](objetivo-e-o-ativo-nao-o-indice.md) — correção do orientando: o anormal é refinamento de medição, não troca de alvo
+- [Retorno anormal e inferência por data](retorno-anormal-e-inferencia-por-data.md) — descontar o Ibovespa inverte o sinal (0/8 para 5/8); a correção de inferência é 1,05x, não 2,3x
+- [Bonferroni explicado](bonferroni-explicado.md) — a analogia que funcionou (moeda com 20 pessoas, remédio de açúcar) e por que o limiar não derruba tudo
+- [Entregar pouco e compreensível](entregar-pouco-e-compreensivel.md) — material correto mas ilegível não serve; adversário antes do número, analogia antes do jargão
+- [Comparativo top-10 do Ibovespa](comparativo-top10-ibovespa.md) — 60 testes, 9 com p<0,05 bruto, ZERO sobrevive a Bonferroni
+- [Artigo 2: comparação por papel](artigo-2-comparacao-por-papel.md) — a dissociação se reproduz em 5 de 9, mas a cauda é heterogênea e a PETR4 é o extremo
+- [O FinBERT não acrescenta nos dois times](finbert-nao-acrescenta-nos-dois-times.md) — nem no GARCH+SVM/XGBoost nem no Prophet; e o GARCH vence o Prophet 10x0
+- [Prophet pior que não fazer nada](prophet-pior-que-nao-fazer-nada.md) — erra mais que segurar o último valor, em 10 de 10 papéis
+- [Prophet: a pendência de 16/10](pendencia-prophet-mentoria-16out.md) — usar Prophet para classificar texto é incompatível; o pedido nunca foi reformulado
+- [Dias de evento não ajudam](restringir-a-dias-de-evento-nao-ajuda.md) — avaliar só nos pregões com comunicado PIORA; o limite é a raridade do evento
+- [A janela de teste e o que ela limita](janela-de-teste-e-o-que-ela-limita.md) — dobrar o teste apertaria a margem de ±4,1 para ±2,9 pontos; nenhum resultado chega perto
+- [Piso estatístico × custo computacional](piso-estatistico-custo-computacional.md) — quanto de ganho justifica uma técnica mais cara: ~4 pontos é o piso estatístico
+- [FRE: distribuição de capital](distribuicao-capital-cvm-fre.md) — fonte ainda não usada: acionistas PF/PJ/institucional e ações em circulação por empresa, 2018-2026
+- [Seminário novembro/2026](seminario-novembro2026.md) — quando os orientadores encerraram experimentos e coleta
+- [Três propostas de artigo (nov/2026)](tres-propostas-de-artigo-nov2026.md) — a origem dos seis artigos; o tema 3 foi pedido como afirmação e os dados o refutaram

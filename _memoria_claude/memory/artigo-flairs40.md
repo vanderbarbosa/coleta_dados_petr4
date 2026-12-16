@@ -71,3 +71,199 @@ Nenhum experimento novo é necessário. Ver [[material-para-novos-artigos]].
 contrabarras** mesmo com delimitador entre apóstrofos — `\\begin` chega ao
 Python como `\begin`, que vira caractere de controle. Para escrever LaTeX, usar
 a ferramenta de escrita de arquivo, não heredoc.
+
+**Estrutura da pasta, a partir de 11/12/2026:** `comum/` guarda o estilo e o
+.bib; `overleaf_en/` e `overleaf_pt/` sao **geradas** por `_gerar_artigo.py`,
+um projeto Overleaf cada — ver [[entregas-docx-e-dois-idiomas]]. A pasta
+`overleaf/` unica deixou de existir.
+
+**Numero corrigido pela geracao a partir do JSON:** a razao de volatilidade
+sob rotulo humano e 1,2049, que arredonda para **1,20** — os textos escritos
+a mao traziam 1,21.
+
+## Virada de 11/12/2026: a CVM entrou como terceiro rotulo
+
+O autor rejeitou a primeira versao do abstract e da introducao, com tres
+objecoes certeiras, e a terceira mudou o artigo:
+
+1. **Abrir pelo contexto do mercado**, nao por afirmacao sobre a literatura.
+2. **"Quem relata?"** — ver [[nada-afirmar-sem-fonte]].
+3. **"Voce so fala do meu rotulo, nao dos comunicados da CVM, que considero
+   mais importantes porque foram rotulados pelas proprias empresas."**
+
+Ele estava certo, e por razao mais forte do que formulou. O teste de teto agora
+tem **tres degraus de independencia crescente**: (1) o transformer, (2) a
+anotacao humana de 300 itens — independente do modelo mas NAO do pesquisador —
+e (3) a categoria declarada pela companhia emissora a CVM, independente dos
+dois. A direcao falha nos tres; a magnitude responde nos tres. Nenhum revisor
+pode dizer "um classificador melhor resolveria".
+
+A tese passa a ser dita pelo regulador: a companhia avisa por obrigacao legal
+que vem movimento, acerta o TAMANHO (1,3253, p ~ 1,2e-53) e e silenciosa sobre
+a DIRECAO (p = 0,908). Ver [[cvm-estudo-de-evento]] para a norma conferida.
+
+**RISCO ABERTO, decisao dos orientadores:** com a CVM dentro, tres artigos
+usam a mesma base — DATA ("Magnitude sem direcao", onde a CVM e O OBJETO),
+RANLP (onde e O CORPUS) e agora FLAIRS (onde e O TERCEIRO ROTULO, citado em
+duas frases, sem reproduzir o estudo de evento). O FLAIRS proibe submissao
+concorrente. Registrado na secao 7 do PLANEJAMENTO. **Levar antes de
+submeter.**
+
+Tamanhos apos a reescrita: abstract 220 palavras, introducao 976 (0,98 de
+pagina). Orcamento rebalanceado na secao 6 — o corte sai do Related Work.
+
+## Auditoria do abstract revisado, 11/12/2026
+
+O autor humanizou o abstract e pediu conferencia. **Doze de dezesseis valores
+conferiam**; os quatro desvios valem como armadilhas permanentes.
+
+**1. O 52,22% e um numero VIVO e errado no lugar errado.** Nao e invencao: esta
+em `Mestrado_PETR4/modelo_meta.json` e impresso na `tab:resultados_direcao` do
+Capitulo 4. Mas a fonte unica da direcao e
+`resultados_significancia_petr4.json` — **653 pregoes, 51,45%, 336 acertos,
+p = 0,2406** —, que e o arquivo cujo binomial e McNemar conferem (achado G3 do
+parecer). O abstract tinha pego a acuracia de uma rodada e o n e o p de outra.
+**Enquanto a tabela do Cap. 4 nao for corrigida, artigo e dissertacao vao
+discordar sobre o mesmo modelo.** Esse numero vai voltar a aparecer: conferir
+sempre contra o JSON, nunca contra o capitulo.
+
+**2. O p = 0,24 e contra 50%, nao contra a classe majoritaria.** Escrever
+"nao supera a majoritaria (51,45% contra 53,14%, p = 0,24)" faz o leitor ler o
+p como teste contra 53,14%. Separar sempre as duas comparacoes.
+
+**3. No `resultados_vol_quantilica_petr4.json`, Q0 e SEM sentimento e Q1 e COM.**
+O texto comparava `Q0_quantil_pesos` (10,92) com `Q1_pesos_iguais_sent` (3,76),
+que diferem em DUAS coisas. O par limpo e `Q1_quantil_pesos_sent` (10,87) contra
+`Q1_pesos_iguais_sent` (3,76) — so o peso muda. Os dois arredondam para 10,9%,
+por isso o erro era invisivel.
+
+**4. Duas regras do FLAIRS que eu nao conhecia**, em
+`template/formatting-instructions-latex.v2.2026.tex` **linha 315**: resumo de
+**no maximo 250 palavras** e, em negrito, **"Do not include references in your
+abstract!"**. O resumo estava com 313 palavras e citava duas obras. Ficou com
+242 (EN) e sem citacao nenhuma; a CVM e o FinBERT-PT-BR passam a ser citados na
+introducao. **A versao PT nao respeita o limite de proposito** — nao se submete.
+
+**Pendente de decisao dos orientadores:** "deslocam de forma expressiva a
+magnitude" e carregado pelo numero da CVM (p ~ 1e-53); o do rotulo humano e
+apenas marginal (1,20, p = 0,0984, n = 176). Tres redacoes propostas na secao 4
+de `AUDITORIA_ABSTRACT.md`; a recomendada marca a assimetria no proprio resumo.
+
+**Saida nova, pedido do autor:** `overleaf_abstract_en.zip` e
+`overleaf_abstract_pt.zip` — titulo, resumo e referencias, uma pagina, para
+circular entre os orientadores a parte pronta. Geradas pelo mesmo
+`abstract()` do artigo, por `gera_so_abstract()`. A lista de referencias sai de
+um `\nocite` com as dez chaves ja citadas, para a bibliografia poder ser
+conferida junto; **o projeto de submissao nao leva esse `\nocite`**. Cada pasta
+traz tambem `abstract.tex`, so o bloco, para colar em projeto que ja exista.
+
+**Correcao de infra que vale para os sete artigos:** virgula decimal em modo
+matematico saia com espaco ("0, 24"), porque o LaTeX trata "," como pontuacao.
+`_render_latex.py` agora cerca com chaves toda virgula entre digitos.
+
+## Por que o artigo e UM arquivo so (pergunta do autor, 11/12/2026)
+
+Ele estranhou que o projeto do FLAIRS nao tem um .tex por secao, como a
+dissertacao tem por capitulo, e achou que teria de reimportar o projeto a cada
+correcao. Duas respostas:
+
+**`\input` e PROIBIDO pelo FLAIRS.** E o primeiro item da lista "Illegal
+Commands" em `template/formatting-instructions-latex.v2.2026.tex`, linhas
+179-186 (junto com `\vspace` perto de secao, `\addtolength`, `\columnsep` e
+`\topmargin`). Como e `\input` que faz a separacao por capitulo funcionar, o
+artigo **tem** de ser um arquivo so. Nao e escolha de desenho.
+
+**Nao e preciso reimportar o projeto.** No Overleaf, arrastar o `main.tex`
+para dentro sobrescreve o arquivo e preserva historico, comentarios e os
+convites. So dois arquivos mudam alguma vez: `main.tex` e `references.bib`
+(mexer no `flairs.sty`/`.bst` e motivo de rejeicao).
+
+E mesmo que fosse permitido seria pior: na dissertacao ele edita um capitulo a
+mao e sobe um arquivo; aqui o gerador reescreve o texto inteiro a cada rodada,
+entao sete arquivos significariam subir sete em vez de um. Quem faz o papel da
+separacao e o proprio `_gerar_artigo.py`.
+
+## Titulo, autoria e metadados (11/12/2026, depois da 1a compilacao)
+
+**Titulo escolhido** pelo autor, entre os tres do PEDACO_1 — o que nomeia o
+RESULTADO, nao o metodo:
+
+  EN: "Direction Has a Ceiling, Volatility Has a Gain: Machine Learning on
+      Financial News for a Brazilian Equity"
+  PT: "A direcao tem um teto, a volatilidade tem um ganho: aprendizado de
+      maquina sobre noticias financeiras para um ativo brasileiro"
+
+O descartado, "Model Capacity Is Not the Constraint", era mais forte mas
+deixava a volatilidade fora — e a volatilidade e o unico ganho real.
+
+**O FLAIRS-40 exige nome e filiacao ANONIMIZADOS na submissao** (confirmado na
+chamada do evento). Por isso autor e filiacao agora sao POR IDIOMA em
+`_render_latex.gerar` (aceitam `{"en":..., "pt":...}`): a EN fica anonima ate
+a camera-ready, a PT traz os tres nomes e o PPGIa/PUC-PR. O autor estranhou o
+"Anonymous Author(s)" no PDF — na versao de submissao nao era erro.
+
+**A tarja vermelha "VERSAO EM PORTUGUES" saiu da pagina** e virou comentario no
+topo do main.tex. O aviso serve no arquivo, que e por onde alguem submeteria
+por engano; na pagina so atrapalhava a leitura dos orientadores.
+
+**Metadados do PDF tem de ser ASCII puro** — "no LaTeX code or non-ASCII
+characters (including accented characters)", linha 146 das instrucoes. O
+titulo em portugues quebrava isso so por ter acento. `_render_latex._ascii()`
+agora converte titulo e autores no bloco `\pdfinfo`, mantendo o acento na
+pagina. Vale para os sete artigos.
+
+## Onde o artigo parou em 15/12/2026 (para retomar noutra máquina)
+
+**Escrito e revisado:** título, resumo e introdução. **Tudo o mais é marca de
+lugar** — em `_gerar_artigo.py`, as seções de "Related Work" em diante trazem
+só um `("p0", "//Piece N.//")`. A próxima tarefa é o **Pedaço 3: Related Work
+e Data**, que já tem o escopo anotado no próprio marcador: os dois corpora
+lado a lado e a tabela que reconcilia as amostras de avaliação (653, 491 e 795
+pregões de teste, porque elas diferem por alvo). Três chaves do `.bib` ainda
+não citadas esperam esse pedaço: `parkinson1980`, `hansen2005` e
+`bodilsen2025`.
+
+**O resumo passou pelo parecer do Prof. Emerson** (12/12/2026), com os três
+pedidos aplicados um a um: contribuição explícita ("Our contribution is", na
+terceira frase), texto menor e menos dados (de dezesseis valores para sete).
+Está documentado no `docstring` de `abstract()` e na seção 9 de
+`AUDITORIA_ABSTRACT.md`.
+
+**Tamanhos medidos em 15/12/2026**, direto do `_gerar_artigo.py`:
+
+- resumo EN **207 palavras** na contagem bruta — dentro do limite de 250;
+- resumo PT **244** — não se submete, é para ler;
+- introdução **910 palavras** na contagem estrita e **944** como sai impressa,
+  com as citações expandidas em "(Autor Ano)", em 8 parágrafos mais os três
+  marcadores de contribuição.
+
+**Divergência a conferir antes de fechar o orçamento de páginas:** em
+12/12/2026 ficou registrado que a introdução tinha 864 palavras depois do
+corte. A medição de hoje dá 910 estritas. O texto cresceu depois daquela
+contagem — entraram as frases do DRI e a terceira contribuição foi
+reescrita —, então **o orçamento da seção 6 do PLANEJAMENTO está defasado** e
+precisa ser refeito com os números de hoje. Não reaproveitar o 864.
+
+**O autor parou de editar o Overleaf à mão** (declarado em 12/12/2026): "ok,
+não vou mais alterar diretamente no overleaf". Toda mudança de texto passa
+pelo `_gerar_artigo.py`. Isso importa porque a edição à mão dele no resumo PT
+se perdeu na primeira regeração — ver a seção 11 da `AUDITORIA_ABSTRACT.md`.
+
+**A objeção dos professores ao rótulo humano já está respondida no texto**, e
+não pela defesa da anotação dele: o terceiro degrau é a categoria que a própria
+companhia declarou à CVM, atribuída pelo Diretor de Relações com Investidores
+— um profissional de finanças, sob dever legal, antes deste estudo e sem
+conhecê-lo. Especialista contratado ficaria ENTRE o segundo e o terceiro
+degrau, e os dois extremos falham na direção; por isso a conclusão do artigo
+não depende da qualidade da anotação do autor, e a rotulagem manual suspensa
+não bloqueia este artigo. Ver a seção 12 da `AUDITORIA_ABSTRACT.md` e
+[[conjunto-ouro-quatro-rotulos]].
+
+**Decisão ainda aberta para os Resultados:** o experimento que o autor imaginou
+— a CVM como atributo, rotulada pelo mesmo BERT — **já está rodado** em
+`CVM/dados/pesquisa_com_cvm.json`: fusão + CVM chega a 54,36% (SVM-RBF), a
+única configuração acima da majoritária de 53,14%. Mas o McNemar dá p = 0,162,
+a AUC é 0,489 (abaixo de 0,5) e **o arquivo é de outra rodada** — a fusão ali
+vale 52,53/52,83, não 51,45. Citar 54,36% ao lado de 51,45% repetiria o erro
+G3. Se entrar nos Resultados, ou se reconcilia a rodada, ou cada valor declara
+a sua procedência na tabela.
