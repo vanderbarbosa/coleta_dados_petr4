@@ -16,6 +16,8 @@
 \usepackage{helvet}
 \usepackage{courier}
 \usepackage[T1]{fontenc}
+\renewcommand{\tablename}{Tabela}
+\renewcommand{\figurename}{Figura}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{amsmath}
@@ -62,7 +64,8 @@ português cede lugar a duas referências progressivamente mais independentes: a
 anotação humana de um conjunto-ouro de manchetes e a declaração de
 materialidade feita pela própria companhia emissora. Essa estratégia permite
 separar o limite do modelo do limite intrínseco da tarefa. Para isso,
-avaliamos 205.697 notícias da imprensa financeira fundidas a
+avaliamos o sentimento de 261.960 notícias da imprensa
+financeira (2016–2026) fundido a
 atributos defasados de preço e risco no treinamento de classificadores SVM
 (kernel RBF) e XGBoost para a direção diária do ativo PETR4 (B3),
 complementados por um estudo de evento sobre 16.437 divulgações
@@ -93,7 +96,85 @@ apenas 3,8\% quando adotados pesos iguais.
 %=======================================================================
 \section{Dados}
 %=======================================================================
-\emph{Pedaço 3. Os dois corpora --- as notícias de imprensa e as divulgações oficiais --- e a tabela que reconcilia as amostras: elas diferem, e o artigo diz isso de saída.}
+\textbf{Preços.} Os preços diários da PETR4 cobrem de 2016 a
+2026, 2.612 pregões, ajustados por
+proventos e desdobramentos. O alvo direcional é o sinal do log-retorno do
+pregão, previsto com a informação disponível no fechamento anterior. A medida
+de volatilidade é o valor absoluto do log-retorno diário; o teste de teto
+também mede a magnitude sobre retornos absolutos, e o estudo de evento sobre
+retornos anormais absolutos. Todo modelo usa um único corte cronológico em
+treino, validação e teste (60/15/25\%), e não reestimação deslizante
+(\emph{walk-forward}), de modo que cada número dos resultados é calculado uma só
+vez, no último quarto da própria amostra.
+
+\textbf{Corpus de imprensa.} As notícias vêm de cinco portais brasileiros ---
+InfoMoney, Exame, MoneyTimes, Petronotícias e Poder360 ---, coletadas por suas
+interfaces públicas junto com o horário de publicação de cada uma. O corpus
+existe em duas safras, e as análises adiante dizem qual usam. A primeira coleta
+cobre de 2018 a 2025 e reúne 205.697
+notícias depois de uma limpeza leve (manchetes vazias ou muito curtas), que
+caem em 1.989 pregões; dela vêm o conjunto-ouro e a
+auditoria notícia a notícia. A coleta foi depois ampliada para
+2016–2026: 262.042 notícias, das
+quais restam 261.960 depois da mesma limpeza e da remoção de
+duplicatas entre portais, e é esse o corpus por trás do modelo de direção. O
+horário conduz o alinhamento: a notícia publicada depois do fechamento das 17h
+é atribuída ao pregão seguinte, para que nenhum texto seja associado a um preço
+que ele não poderia ter influenciado. Cada notícia recebe o escore do
+transformer financeiro em português, e os escores são agregados por média num
+índice diário de sentimento.
+
+\textbf{Conjunto-ouro.} 300 manchetes foram sorteadas da coleta de
+2018–2025 por amostragem estratificada e rotuladas à mão
+como positivas, negativas ou neutras. O teste de teto aposta num pregão apenas
+quando suas manchetes produzem um rótulo não neutro com maioria única, o que
+deixa 183 pregões sob os rótulos do transformer e
+165 sob os humanos.
+
+\textbf{Divulgações regulatórias.} O portal da CVM classifica toda divulgação
+de companhia aberta em uma de duas categorias, Fato Relevante e Comunicado ao
+Mercado. Coletamos 20.421
+documentos; deles, 16.437 divulgações de 54
+companhias, de janeiro de 2018 a agosto de 2026, têm os preços e a janela de estimação que o
+estudo de evento exige --- 4.470 Fatos Relevantes e
+11.967 Comunicados ao Mercado, dos quais
+537 Fatos Relevantes são da PETR4. O portal também tem anos
+anteriores; começar em 2018 é decisão de desenho, para que todo evento tenha a
+janela de estimação completa, de 120 a 21 pregões antes dele,
+dentro da base de preços.
+
+\textbf{Por que as amostras diferem.} As análises não compartilham nem uma
+amostra nem um período, e quem compara seus números precisa saber por quê
+(Tabela 1). A direção usa a série inteira de preços de
+2016–2026. O comitê de volatilidade exige três
+médias defasadas da volatilidade e um valor de sentimento em cada pregão, o que
+deixa 1.964 pregões da janela de 2018–2025 [a confirmar]. O teste de teto
+é limitado pelo conjunto-ouro, e o estudo de evento conta divulgações, e não
+pregões.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrr}
+\toprule
+Análise & Período & n \\
+\midrule
+Direção (fusão) & 2016–26 & 653 \\
+Teto, rótulo do modelo & 2018–25 & 183 \\
+Teto, rótulo humano & 2018–25 & 165 \\
+Comitê de volatilidade & 2018–25 (?) & 491 \\
+Estudo de evento (FR) & 2018–26 & 4.470 \\
+dos quais PETR4 & 2018–26 & 537 \\
+\bottomrule
+\end{tabular}
+\caption{Amostras de avaliação, por análise. Escopo: somente a
+PETR4, exceto o estudo de evento, que cobre 54 companhias, a PETR4
+entre elas. \emph{n} conta pregões da PETR4 nas quatro primeiras linhas e Fatos
+Relevantes (FR) da CVM nas duas últimas. A primeira e a quarta linhas são o
+último quarto de um corte cronológico 60/15/25 de 2.612 e
+1.964 pregões; as linhas do teto vêm do conjunto-ouro de
+300 manchetes. (?) Período ainda a confirmar no arquivo de saída da
+rodada.}
+\end{table}
 
 %--- SEM BIBLIOGRAFIA --------------------------------------------------
 % Esta parte ainda nao cita nenhuma obra, e um \bibliography sem \cite faz

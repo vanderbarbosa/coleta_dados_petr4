@@ -34,7 +34,10 @@ números de safra antiga mantidos no lugar.
   4g não o reporta. O dado existe em `Mestrado_PETR4/teto_do_classificador.json`.
 
 Médias: contagem de pregões varia entre 1.964 e 1.989 em seções diferentes; o
-funil 262.042 → 261.960 → 205.697 nunca é mostrado; o resumo declara
+funil 262.042 → 261.960 → 205.697 nunca é mostrado (explicado em 22/12/2026:
+não é um funil, são duas safras — 2016–2026 com 261.960 e 2018–2025 com
+205.697, esta pela limpeza leve de `docs/DOCUMENTACAO_BASES.md`; ver
+[[artigo-flairs40]]); o resumo declara
 2018–2025 e o Cap.3 coleta 2016–2026; `tab:ism_ponderado` foi refutada pela 4n
 e segue como resultado; "empresa" designa 64.882 numa seção e 71.003 na
 vizinha; e a distribuição de rótulos é usada como prova de H3, o que é

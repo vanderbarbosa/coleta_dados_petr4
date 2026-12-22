@@ -371,7 +371,7 @@ o gerador de novo atualiza as sete saídas nos dois idiomas, sozinho.
 
 | Arquivo de dado | O que fornece |
 |---|---|
-| `Mestrado_PETR4/acertividade_noticia.json` | tamanho do corpus (205.697) |
+| `Mestrado_PETR4/acertividade_noticia.json` | tamanho do corpus da safra 2018–2025 (205.697). **Atenção (22/12/2026):** o modelo de direção é da safra 2016–2026, com 261.960 notícias — ver seção 4 do `PEDACO_3_trabalhos_relacionados_e_dados.md` |
 | `Mestrado_PETR4/resultados_significancia_petr4.json` | direção, binomial, McNemar |
 | `Mestrado_PETR4/teto_do_classificador.json` | o teto do rótulo, nos dois alvos |
 | `Mestrado_PETR4/resultados_vol_quantilica_petr4.json` | o comitê quantílico |

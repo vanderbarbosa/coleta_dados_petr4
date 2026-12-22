@@ -81,11 +81,94 @@ if not _m:
     raise SystemExit("nao achei o numero de companhias em petr4_em_foco.json")
 N_COMPANHIAS = int(_m.group(1))
 
+# a janela de estimacao do estudo de evento, lida do proprio script que a
+# aplica -- nao digitada aqui
+_est = re.search(r"EST_INI, EST_FIM = (-?\d+), (-?\d+)",
+                 (RAIZ / "CVM" / "03_estudo_de_evento.py").read_text(encoding="utf-8"))
+if not _est:
+    raise SystemExit("nao achei EST_INI, EST_FIM em CVM/03_estudo_de_evento.py")
+EST_INI, EST_FIM = int(_est.group(1)), int(_est.group(2))
+
+# o periodo da base da CVM, de numeros_artigo1.json ("01/2018 a 08/2026")
+_MESES = {"en": ["January", "February", "March", "April", "May", "June", "July",
+                 "August", "September", "October", "November", "December"],
+          "pt": ["janeiro", "fevereiro", "março", "abril", "maio", "junho",
+                 "julho", "agosto", "setembro", "outubro", "novembro",
+                 "dezembro"]}
+_per = re.fullmatch(r"(\d\d)/(\d{4}) a (\d\d)/(\d{4})",
+                    _c("numeros_artigo1.json")["periodo"])
+if not _per:
+    raise SystemExit("periodo da CVM fora do formato MM/AAAA a MM/AAAA")
+_m1, _a1, _m2, _a2 = _per.groups()
+PERIODO_CVM = {
+    "en": "%s %s to %s %s" % (_MESES["en"][int(_m1) - 1], _a1,
+                              _MESES["en"][int(_m2) - 1], _a2),
+    "pt": "%s de %s a %s de %s" % (_MESES["pt"][int(_m1) - 1], _a1,
+                                   _MESES["pt"][int(_m2) - 1], _a2),
+    "curto": "%s–%s" % (_a1, _a2[2:]),
+}
+
+# A base de precos da imprensa: 2.612 pregoes de 2016 a 2026. Nao ha JSON que
+# guarde o total -- ele esta em Exame_qualificacao/.../3-metodologia.tex e no
+# CLAUDE.md. Para o numero nao ficar solto, ele e CONFERIDO contra o JSON da
+# direcao: o teste e o ultimo quarto do corte 60/15/25.
+N_PREGOES_IMPRENSA = 2612
+ANO_INI_IMPRENSA, ANO_FIM_IMPRENSA = 2016, 2026
+
+# ------------------------------------------------ as DUAS safras do corpus
+# Achado de 22/12/2026 (a pergunta do autor: "de onde vem a diferenca entre
+# 261.960 e 205.697?"). Nao e um filtro: sao dois periodos de coleta.
+#
+#   2018-2025: 205.716 coletadas -> 205.697 apos limpeza leve (titulo vazio
+#              ou com menos de 15 caracteres). Fonte: docs/DOCUMENTACAO_BASES.md
+#              (secoes 1 e 2). O 205.697 e lido de acertividade_noticia.json.
+#              E a safra da auditoria noticia a noticia (1.989 pregoes) e do
+#              conjunto-ouro (datas de 2018 a 2025, lidas do .xlsx abaixo).
+#   2016-2026: a mesma coleta acrescida de 2016-2017 e 2026, unida por
+#              _merge_noticias.py (limpeza + dedup por hash do titulo):
+#              262.042 -> 261.960. Fonte: Cap. 3 da dissertacao, citado em
+#              Revisao_Dissertacao/PARECER.md (item M2). O CSV consolidado
+#              NAO esta nesta maquina; seminario_novembro2026/
+#              conferir_deck_mentoria.py valida o 261.960 quando estiver.
+#              E a safra do modelo de direcao (2.612 pregoes; teste de
+#              14/11/2023 a 29/06/2026, Mestrado_PETR4/modelo_meta.json e
+#              memoria duas-bases-um-protocolo).
+#
+# O comite quantilico (491 de 1.964 pregoes) e PROVAVELMENTE da safra
+# 2018-2025: a base_master daquela safra tinha ~1.986 pregoes, e 1.964 e o
+# que sobra depois das defasagens de 22 dias. NAO CONFIRMADO: o
+# resultados_vol_quantilica_petr4.json nao esta nesta maquina e nao guarda
+# periodo. Ate conferir, o texto marca "a confirmar" -- ver PERIODO_VOL.
+N_COLETA_2016_2026, N_CORPUS_2016_2026 = 262042, 261960
+ANO_INI_2018, ANO_FIM_2025 = 2018, 2025
+
+_ouro = __import__("pandas").read_excel(
+    DADOS / "conjunto_ouro" / "conjunto_ouro_para_rotular.xlsx",
+    sheet_name="Rotular")
+_d_ouro = __import__("pandas").to_datetime(_ouro["Data"], errors="coerce")
+OURO_INI, OURO_FIM = _d_ouro.min().year, _d_ouro.max().year
+if (OURO_INI, OURO_FIM) != (ANO_INI_2018, ANO_FIM_2025):
+    raise SystemExit("o conjunto-ouro saiu da safra 2018-2025: %s-%s"
+                     % (OURO_INI, OURO_FIM))
+
+# Periodo do comite quantilico. Trocar por {"en": "2018–2025", ...} (ou
+# 2016-2026) depois de conferir o JSON da outra maquina, e apagar a marca.
+PERIODO_VOL = {"en": "2018–2025 [to confirm]",
+               "pt": "2018–2025 [a confirmar]"}
+
 BIB = B.Bib(AQUI / "comum" / "references.bib")
 
 TD_MOD, TD_HUM = TET["direcao"]["Label_Sentimento"], TET["direcao"]["humano"]
 TV_MOD, TV_HUM = TET["volatilidade"]["Label_Sentimento"], TET["volatilidade"]["humano"]
 R2 = VOL["R2_OS_vs_B0_pct"]
+
+# os dois testes sao o ultimo quarto de um corte 60/15/25 (int(n * 0.75)),
+# como fazem 06_analises_complementares e 10_volatilidade_quantilica
+if SIG["n_teste"] != N_PREGOES_IMPRENSA - int(N_PREGOES_IMPRENSA * 0.75):
+    raise SystemExit("n_teste da direcao nao e o ultimo quarto de %d"
+                     % N_PREGOES_IMPRENSA)
+if VOL["n_teste"] != VOL["n"] - int(VOL["n"] * 0.75):
+    raise SystemExit("n_teste da volatilidade nao e o ultimo quarto de n")
 MAE = VOL["MAE"]
 
 
@@ -227,8 +310,8 @@ in which the sentiment score of a Portuguese financial transformer gives way to
 two progressively more independent references: human annotation over a gold
 set of headlines, and the materiality declaration filed by the issuing company
 itself. This separates a limitation of the model from a limitation intrinsic
-to the task. We fuse {mil(NOT['n_noticias'])} press items with
-lagged price and risk features to train SVM (RBF kernel) and XGBoost
+to the task. We fuse sentiment from {mil(N_CORPUS_2016_2026)} press items
+({ANO_INI_IMPRENSA}–{ANO_FIM_IMPRENSA}) with lagged price and risk features to train SVM (RBF kernel) and XGBoost
 classifiers on the daily direction of PETR4 (B3), complemented by an event
 study over {mil(AMO['total'])} official regulatory filings. Direction remains
 indistinguishable from chance under all three sources of label (with the
@@ -255,7 +338,8 @@ português cede lugar a duas referências progressivamente mais independentes: a
 anotação humana de um conjunto-ouro de manchetes e a declaração de
 materialidade feita pela própria companhia emissora. Essa estratégia permite
 separar o limite do modelo do limite intrínseco da tarefa. Para isso,
-avaliamos {mil(NOT['n_noticias'])} notícias da imprensa financeira fundidas a
+avaliamos o sentimento de {mil(N_CORPUS_2016_2026)} notícias da imprensa
+financeira ({ANO_INI_IMPRENSA}–{ANO_FIM_IMPRENSA}) fundido a
 atributos defasados de preço e risco no treinamento de classificadores SVM
 (kernel RBF) e XGBoost para a direção diária do ativo PETR4 (B3),
 complementados por um estudo de evento sobre {mil(AMO['total'])} divulgações
@@ -527,17 +611,17 @@ sobre a referência HAR, demonstrando empiricamente que o esquema de ponderaçã
 
 ("marc",
 f"""**Empirical evidence in Portuguese and for an emerging market**, bringing
-together {mil(NOT['n_noticias'])} press items and {mil(AMO['total'])} official
+together {mil(N_CORPUS_2016_2026)} press items and {mil(AMO['total'])} official
 filings, with the negative and the positive results reported together, each
 main comparison accompanied by its significance test, and a table reconciling
-the samples evaluated for each target.""",
+the samples and periods evaluated for each target.""",
 
 f"""**Evidência empírica em língua portuguesa e em mercado emergente**,
-reunindo {mil(NOT['n_noticias'])} notícias jornalísticas e {mil(AMO['total'])}
-divulgações oficiais, com os resultados negativos e positivos relatados em
-conjunto, cada comparação principal acompanhada de seu respectivo teste de
-significância, e uma tabela de reconciliação entre as amostras avaliadas
-conforme cada alvo."""),
+reunindo {mil(N_CORPUS_2016_2026)} notícias jornalísticas e
+{mil(AMO['total'])} divulgações oficiais, com os resultados negativos e
+positivos relatados em conjunto, cada comparação principal acompanhada de seu
+respectivo teste de significância, e uma tabela de reconciliação entre as
+amostras e os períodos avaliados conforme cada alvo."""),
 
 ("p",
 f"""The rest of the paper is organized as follows: we review related work on
@@ -555,19 +639,246 @@ ao comitê quantílico ponderado; apresentamos os resultados para direção e
 volatilidade; e discutimos as limitações inerentes à análise centrada em um
 único ativo, antes das conclusões."""),
 
-# ------------------------------------------------- pedacos 3 a 6: pendentes
+# ------------------------------------------------- pedaco 3: Related Work e Data
+# Escrito em 22/12/2026. Fontes de cada afirmacao, para conferencia:
+#   - Tetlock, Loughran-McDonald, Araci, Huang: entradas do .bib da
+#     qualificacao; o que cada um fez esta no Cap. 2 da qualificacao e na
+#     memoria encoders-ingles-levantamento.
+#   - Halouskova-Lyocsa e Bodilsen-Lunde: memoria onde-a-literatura-nos-supera
+#     (os dois trabalhos que superam esta pesquisa de forma legitima).
+#   - Portais, alinhamento das 17h e conjunto-ouro estratificado:
+#     Exame_qualificacao/.../capitulos/3-metodologia.tex.
+#   - Proxy de volatilidade = |log-retorno|: src/modelagem/10_volatilidade_
+#     quantilica_petr4.py (RV = Log_Retorno_Pct.abs()). Por isso o Parkinson
+#     saiu do .bib: ele so entra na analise de 795 pregoes, que o artigo nao
+#     reporta.
+#   - Regra de sessao do teto (so aposta em rotulo nao neutro, moda por dia):
+#     src/sentimento/testar_teto_do_classificador.py, testar_direcao().
 ("secao", "Related Work", "Trabalhos relacionados"),
-("p0", "//Piece 3.//", "//Pedaço 3.//"),
+
+("p0",
+f"""Measuring the tone of financial text began with word lists.
+[[&tetlock2007]] built a daily media-pessimism measure from a //Wall Street
+Journal// column and related it to market prices, and [[&loughran2011]] showed
+that general-purpose dictionaries misread financial documents, which motivated
+domain-specific lexicons. Pre-trained transformers replaced counting with
+contextual representations: FinBERT was fine-tuned for financial sentiment
+[[araci2019]] and, in a separate line, pre-trained on a large financial corpus
+[[huang2023]]; the Portuguese financial encoder used here belongs to that
+family [[santos2023]]. The directional studies discussed in the introduction
+precede or bypass this shift, which is why our comparison with them turns on
+design rather than on the encoder.""",
+
+f"""A medição do tom de textos financeiros começou com listas de palavras.
+[[&tetlock2007]] construiu uma medida diária de pessimismo da mídia a partir de
+uma coluna do //Wall Street Journal// e a relacionou aos preços de mercado, e
+[[&loughran2011]] mostraram que dicionários de uso geral leem mal documentos
+financeiros, o que motivou léxicos específicos do domínio. Os transformers
+pré-treinados trocaram a contagem por representações contextuais: o FinBERT
+foi ajustado para sentimento financeiro [[araci2019]] e, numa linha distinta,
+pré-treinado sobre um grande corpus financeiro [[huang2023]]; o codificador
+financeiro em português usado aqui pertence a essa família [[santos2023]]. Os
+estudos direcionais discutidos na introdução antecedem essa mudança ou passam
+ao largo dela, e é por isso que nossa comparação com eles se apoia no desenho,
+e não no codificador."""),
+
+("p",
+f"""On the volatility side the benchmark is demanding. The heterogeneous
+autoregressive model [[corsi2009]] captures the persistence of volatility with
+three averages of its past values, at daily, weekly and monthly horizons, and
+[[&hansen2005]], comparing a large set of ARCH-type models, found that none
+clearly beat a GARCH(1,1) on exchange-rate data -- a reminder that a new
+feature must clear a strong linear baseline. News does help that baseline when
+measured at scale. [[&bodilsen2025]] obtained significant gains over the HAR
+family from news analytics, and [[&halouskova2025]], combining FinBERT
+sentiment with attention measures over 404 S&P 500 stocks and realized
+variance from five-minute returns, outperformed the HAR in most cases, with
+the largest gains on days of extreme variation. Both studies have what ours
+lacks -- intraday measures and hundreds of assets -- and we read our weaker
+volatility results against theirs as a matter of statistical power, not as
+evidence of a different effect.""",
+
+f"""Do lado da volatilidade, a referência é exigente. O modelo autorregressivo
+heterogêneo [[corsi2009]] captura a persistência da volatilidade com três
+médias de seus valores passados, nos horizontes diário, semanal e mensal, e
+[[&hansen2005]], ao comparar um amplo conjunto de modelos da família ARCH,
+verificaram que nenhum supera com clareza um GARCH(1,1) em dados de câmbio --
+um lembrete de que um atributo novo precisa vencer uma referência linear forte.
+A notícia ajuda essa referência quando medida em escala. [[&bodilsen2025]]
+obtiveram ganhos significativos sobre a família HAR a partir de indicadores de
+notícias, e [[&halouskova2025]], ao combinar o sentimento do FinBERT a medidas
+de atenção sobre 404 ações do S&P 500 e a variância realizada de retornos de
+cinco minutos, superaram o HAR na maior parte dos casos, com os maiores ganhos
+nos dias de variação extrema. Os dois estudos têm o que o nosso não tem --
+medidas intradiárias e centenas de ativos --, e lemos nossos resultados mais
+fracos de volatilidade, diante dos deles, como questão de poder estatístico, e
+não como evidência de um efeito diferente."""),
+
+("p",
+f"""In the work reviewed here, neither line asks how much of a negative
+directional result belongs to the label. Studies that refine the encoder assume
+that the limit lies in the model, and studies of volatility take the sentiment
+measure as given. The label-ceiling test sits between the two: it keeps the
+predictive question and changes only where the label comes from.""",
+
+f"""Nos trabalhos aqui revisados, nenhuma das duas linhas pergunta quanto de
+um resultado direcional negativo pertence ao rótulo. Os estudos que refinam o
+codificador presumem que o limite está no modelo, e os estudos de volatilidade
+tomam a medida de sentimento como dada. O teste de teto de rótulo fica entre as
+duas: mantém a pergunta preditiva e muda apenas a origem do rótulo."""),
 
 ("secao", "Data", "Dados"),
-("p0",
- "//Piece 3. Two corpora -- the press items and the regulatory filings -- "
- "and the sample-reconciliation table: the evaluation samples differ, and "
- "the paper says so up front.//",
- "//Pedaço 3. Os dois corpora -- as notícias de imprensa e as "
- "divulgações oficiais -- e a tabela que reconcilia as "
- "amostras: elas diferem, e o artigo diz isso de saída.//"),
 
+("p0",
+f"""**Prices.** Daily prices of PETR4 cover {ANO_INI_IMPRENSA} to
+{ANO_FIM_IMPRENSA}, {mil(N_PREGOES_IMPRENSA)} sessions, adjusted for dividends
+and splits. The directional target is the sign of the session's log-return,
+predicted from information available at the previous close. The volatility
+proxy is the absolute daily log-return; the ceiling test likewise measures
+magnitude on absolute returns, and the event study on absolute abnormal
+returns. Every model uses a single chronological cut into training, validation
+and test (60/15/25%), not walk-forward re-estimation, so each figure in the
+results is computed once, on the final quarter of its own sample.""",
+
+f"""**Preços.** Os preços diários da PETR4 cobrem de {ANO_INI_IMPRENSA} a
+{ANO_FIM_IMPRENSA}, {mil(N_PREGOES_IMPRENSA)} pregões, ajustados por
+proventos e desdobramentos. O alvo direcional é o sinal do log-retorno do
+pregão, previsto com a informação disponível no fechamento anterior. A medida
+de volatilidade é o valor absoluto do log-retorno diário; o teste de teto
+também mede a magnitude sobre retornos absolutos, e o estudo de evento sobre
+retornos anormais absolutos. Todo modelo usa um único corte cronológico em
+treino, validação e teste (60/15/25%), e não reestimação deslizante
+(//walk-forward//), de modo que cada número dos resultados é calculado uma só
+vez, no último quarto da própria amostra."""),
+
+("p",
+f"""**Press corpus.** News items come from five Brazilian portals --
+InfoMoney, Exame, MoneyTimes, Petronotícias and Poder360 --, collected through
+their public interfaces together with the publication time of each item. The
+corpus exists in two vintages, and the analyses below say which one they use.
+The first collection covers {ANO_INI_2018} to {ANO_FIM_2025} and holds
+{mil(NOT['n_noticias'])} items after a light quality filter (empty or very
+short headlines), falling on {mil(NOT['n_pregoes'])} sessions; the gold set and
+the item-level audit come from it. The collection was later extended to
+{ANO_INI_IMPRENSA}–{ANO_FIM_IMPRENSA}: {mil(N_COLETA_2016_2026)} items, of which
+{mil(N_CORPUS_2016_2026)} remain after the same filter and the removal of
+duplicates across portals, and this is the corpus behind the direction model.
+The timestamp drives the alignment: an item published after the 17:00 close is
+assigned to the next trading session, so that no text is matched with a price
+it could not have influenced. Each item is scored by the Portuguese financial
+transformer, and the scores are averaged into a daily sentiment index.""",
+
+f"""**Corpus de imprensa.** As notícias vêm de cinco portais brasileiros --
+InfoMoney, Exame, MoneyTimes, Petronotícias e Poder360 --, coletadas por suas
+interfaces públicas junto com o horário de publicação de cada uma. O corpus
+existe em duas safras, e as análises adiante dizem qual usam. A primeira coleta
+cobre de {ANO_INI_2018} a {ANO_FIM_2025} e reúne {mil(NOT['n_noticias'])}
+notícias depois de uma limpeza leve (manchetes vazias ou muito curtas), que
+caem em {mil(NOT['n_pregoes'])} pregões; dela vêm o conjunto-ouro e a
+auditoria notícia a notícia. A coleta foi depois ampliada para
+{ANO_INI_IMPRENSA}–{ANO_FIM_IMPRENSA}: {mil(N_COLETA_2016_2026)} notícias, das
+quais restam {mil(N_CORPUS_2016_2026)} depois da mesma limpeza e da remoção de
+duplicatas entre portais, e é esse o corpus por trás do modelo de direção. O
+horário conduz o alinhamento: a notícia publicada depois do fechamento das 17h
+é atribuída ao pregão seguinte, para que nenhum texto seja associado a um preço
+que ele não poderia ter influenciado. Cada notícia recebe o escore do
+transformer financeiro em português, e os escores são agregados por média num
+índice diário de sentimento."""),
+
+("p",
+f"""**Gold set.** {TET['n']} headlines were drawn from the
+{ANO_INI_2018}–{ANO_FIM_2025} collection by stratified sampling and labelled
+positive, negative or neutral by hand. The ceiling test bets on a session only
+when its headlines yield a non-neutral label with a single majority, which
+leaves {TD_MOD['n_pregoes']} sessions under the transformer's labels and
+{TD_HUM['n_pregoes']} under the human ones.""",
+
+f"""**Conjunto-ouro.** {TET['n']} manchetes foram sorteadas da coleta de
+{ANO_INI_2018}–{ANO_FIM_2025} por amostragem estratificada e rotuladas à mão
+como positivas, negativas ou neutras. O teste de teto aposta num pregão apenas
+quando suas manchetes produzem um rótulo não neutro com maioria única, o que
+deixa {TD_MOD['n_pregoes']} pregões sob os rótulos do transformer e
+{TD_HUM['n_pregoes']} sob os humanos."""),
+
+("p",
+f"""**Regulatory filings.** The CVM portal classifies every filing by a listed
+company under one of two categories, //Fato Relevante// (material fact) and
+//Comunicado ao Mercado// (market communication). We collected
+{mil(FUNIL['etapas_da_coleta']['1_coletados']['total'])} documents; of these,
+{mil(AMO['total'])} filings by {N_COMPANHIAS} companies, from
+{PERIODO_CVM['en']}, have the prices and the estimation window that the event
+study requires -- {mil(AMO['fato_relevante'])} material facts and
+{mil(AMO['comunicado_ao_mercado'])} market communications, of which
+{mil(FOCO_P4['n'])} material facts are PETR4's. The portal also holds earlier
+years; starting in 2018 is a design decision, so that every event has a full
+estimation window, from {-EST_INI} to {-EST_FIM} sessions before it, inside the
+price base.""",
+
+f"""**Divulgações regulatórias.** O portal da CVM classifica toda divulgação
+de companhia aberta em uma de duas categorias, Fato Relevante e Comunicado ao
+Mercado. Coletamos {mil(FUNIL['etapas_da_coleta']['1_coletados']['total'])}
+documentos; deles, {mil(AMO['total'])} divulgações de {N_COMPANHIAS}
+companhias, de {PERIODO_CVM['pt']}, têm os preços e a janela de estimação que o
+estudo de evento exige -- {mil(AMO['fato_relevante'])} Fatos Relevantes e
+{mil(AMO['comunicado_ao_mercado'])} Comunicados ao Mercado, dos quais
+{mil(FOCO_P4['n'])} Fatos Relevantes são da PETR4. O portal também tem anos
+anteriores; começar em 2018 é decisão de desenho, para que todo evento tenha a
+janela de estimação completa, de {-EST_INI} a {-EST_FIM} pregões antes dele,
+dentro da base de preços."""),
+
+("p",
+f"""**Why the samples differ.** The analyses share neither one sample nor one
+period, and a reader comparing their figures should know why (Table 1).
+Direction uses the whole {ANO_INI_IMPRENSA}–{ANO_FIM_IMPRENSA} price series.
+The volatility ensemble needs three lagged averages of volatility and a
+sentiment value for every session, which leaves {mil(VOL['n'])} sessions of
+the {PERIODO_VOL['en']} window. The ceiling test is bounded by the gold set,
+and the event study counts filings, not sessions.""",
+
+f"""**Por que as amostras diferem.** As análises não compartilham nem uma
+amostra nem um período, e quem compara seus números precisa saber por quê
+(Tabela 1). A direção usa a série inteira de preços de
+{ANO_INI_IMPRENSA}–{ANO_FIM_IMPRENSA}. O comitê de volatilidade exige três
+médias defasadas da volatilidade e um valor de sentimento em cada pregão, o que
+deixa {mil(VOL['n'])} pregões da janela de {PERIODO_VOL['pt']}. O teste de teto
+é limitado pelo conjunto-ouro, e o estudo de evento conta divulgações, e não
+pregões."""),
+
+("tab",
+ [("Analysis", "Análise"), ("Period", "Período"), "n"],
+ # Celulas curtas de proposito: a tabela ocupa UMA coluna do FLAIRS
+ # (3,3 in). Unidade de n e origem de cada amostra vao na legenda.
+ # O "(?)" do comite sai quando PERIODO_VOL for confirmado.
+ [[("Direction (fusion)", "Direção (fusão)"),
+   f"{ANO_INI_IMPRENSA}–{str(ANO_FIM_IMPRENSA)[2:]}", f"{SIG['n_teste']}"],
+  [("Ceiling, model label", "Teto, rótulo do modelo"),
+   f"{OURO_INI}–{str(OURO_FIM)[2:]}", f"{TD_MOD['n_pregoes']}"],
+  [("Ceiling, human label", "Teto, rótulo humano"),
+   f"{OURO_INI}–{str(OURO_FIM)[2:]}", f"{TD_HUM['n_pregoes']}"],
+  [("Volatility ensemble", "Comitê de volatilidade"),
+   f"{ANO_INI_2018}–{str(ANO_FIM_2025)[2:]} (?)", f"{VOL['n_teste']}"],
+  [("Event study (FR)", "Estudo de evento (FR)"),
+   f"{PERIODO_CVM['curto']}", f"{mil(AMO['fato_relevante'])}"],
+  [("of which PETR4", "dos quais PETR4"),
+   f"{PERIODO_CVM['curto']}", f"{FOCO_P4['n']}"]]),
+("leg",
+ f"""**Table 1:** Evaluation samples, by analysis. Scope: PETR4 only, except
+the event study, which covers {N_COMPANHIAS} companies with PETR4 among them.
+//n// counts PETR4 trading sessions in the first four rows and CVM material
+facts (FR) in the last two. Rows one and four are the test quarter of a
+60/15/25 chronological split of {mil(N_PREGOES_IMPRENSA)} and {mil(VOL['n'])}
+sessions; the ceiling rows come from the {TET['n']}-headline gold set. (?)
+Period still to be confirmed against the run's output file.""",
+ f"""**Tabela 1:** Amostras de avaliação, por análise. Escopo: somente a
+PETR4, exceto o estudo de evento, que cobre {N_COMPANHIAS} companhias, a PETR4
+entre elas. //n// conta pregões da PETR4 nas quatro primeiras linhas e Fatos
+Relevantes (FR) da CVM nas duas últimas. A primeira e a quarta linhas são o
+último quarto de um corte cronológico 60/15/25 de {mil(N_PREGOES_IMPRENSA)} e
+{mil(VOL['n'])} pregões; as linhas do teto vêm do conjunto-ouro de
+{TET['n']} manchetes. (?) Período ainda a confirmar no arquivo de saída da
+rodada."""),
+
+# ------------------------------------------------- pedacos 4 a 6: pendentes
 ("secao", "Method", "Método"),
 ("p0", "//Piece 4.//", "//Pedaço 4.//"),
 ("sub", "Transformer-Based Sentiment Features",
@@ -625,18 +936,20 @@ def abstract_word():
 
 # ----------------------------------------------------------------- as pastas
 CHAVES_CITADAS = ["bollen2011", "lachanski2017", "schumaker2009",
-                  "masterson2025", "fama1970",
+                  "masterson2025", "tetlock2007", "loughran2011",
+                  "araci2019", "huang2023", "hansen2005", "bodilsen2025",
+                  "halouskova2025", "fama1970",
                   "malkiel2003", "souza2020", "santos2023", "koenker1978",
                   "corsi2009", "cvm2021"]
 
 CABECA = ("FLAIRS-40 (24-27 May 2027, St. Pete Beach, Florida). Full paper, "
           "6 pages excluding references. DOUBLE-BLIND: no names, no "
           "affiliation, no repository URL until camera-ready. Status: "
-          "abstract and introduction written (pieces 1 and 2).",
+          "abstract, introduction, related work and data written (pieces 1 to 3).",
           "FLAIRS-40 (24-27/05/2027, St. Pete Beach, Florida). Full paper, "
           "6 paginas sem as referencias. REVISAO AS CEGAS: sem nomes, sem "
           "afiliacao, sem URL de repositorio ate a camera-ready. Situacao: "
-          "resumo e introducao escritos (pedacos 1 e 2).")
+          "resumo, introducao, trabalhos relacionados e dados escritos (pedacos 1 a 3).")
 
 AUXILIARES = ["flairs.sty", "flairs.bst", "references.bib"]
 
@@ -1064,11 +1377,11 @@ if __name__ == "__main__":
             refs=BIB.lista(CHAVES_CITADAS), figdir=AQUI / "figuras",
             titulo=tuple(t.replace("||", " ") for t in TITULO),
             palavras=PALAVRAS,
-            aviso=("WORKING DRAFT — pieces 1 and 2 only (abstract and "
-                   "introduction). Generated from _gerar_artigo.py; every "
+            aviso=("WORKING DRAFT — pieces 1 to 3 (abstract, introduction, "
+                   "related work and data). Generated from _gerar_artigo.py; every "
                    "figure comes from the project's JSON files.",
-                   "RASCUNHO — apenas os pedaços 1 e 2 (resumo e "
-                   "introdução). Gerado por _gerar_artigo.py; "
+                   "RASCUNHO — pedaços 1 a 3 (resumo, introdução, "
+                   "trabalhos relacionados e dados). Gerado por _gerar_artigo.py; "
                    "todo número vem dos JSON do projeto."))
 
     # 2. um .zip por idioma, pronto para "New Project > Upload Project"

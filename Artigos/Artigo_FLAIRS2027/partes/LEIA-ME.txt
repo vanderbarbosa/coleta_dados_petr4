@@ -12,7 +12,7 @@ artigo inteiro e cada parte, nos dois idiomas, do mesmo texto.
 00_resumo                    Abstract / Resumo
                                Word : 00_resumo_EN.docx, 00_resumo_PT.docx
                                zips : overleaf_en.zip, overleaf_pt.zip
-                               refs : bollen2011, lachanski2017, schumaker2009, masterson2025, fama1970, malkiel2003, souza2020, santos2023, koenker1978, corsi2009, cvm2021
+                               refs : bollen2011, lachanski2017, schumaker2009, masterson2025, tetlock2007, loughran2011, araci2019, huang2023, hansen2005, bodilsen2025, halouskova2025, fama1970, malkiel2003, souza2020, santos2023, koenker1978, corsi2009, cvm2021
 
 01_introducao                Introduction / Introdução
                                Word : 01_introducao_EN.docx, 01_introducao_PT.docx
@@ -22,7 +22,7 @@ artigo inteiro e cada parte, nos dois idiomas, do mesmo texto.
 02_trabalhos_relacionados    Related Work / Trabalhos relacionados
                                Word : 02_trabalhos_relacionados_EN.docx, 02_trabalhos_relacionados_PT.docx
                                zips : overleaf_en.zip, overleaf_pt.zip
-                               refs : nenhuma ainda
+                               refs : tetlock2007, loughran2011, araci2019, huang2023, santos2023, corsi2009, hansen2005, bodilsen2025, halouskova2025
 
 03_dados                     Data / Dados
                                Word : 03_dados_EN.docx, 03_dados_PT.docx

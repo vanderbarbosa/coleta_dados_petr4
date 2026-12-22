@@ -3,7 +3,7 @@
 %  Toda correcao vai no gerador, que reescreve as versoes EN e PT juntas.
 %  Editar este arquivo faz os dois idiomas divergirem silenciosamente.
 %
-%  FLAIRS-40 (24-27 May 2027, St. Pete Beach, Florida). Full paper, 6 pages excluding references. DOUBLE-BLIND: no names, no affiliation, no repository URL until camera-ready. Status: abstract and introduction written (pieces 1 and 2).
+%  FLAIRS-40 (24-27 May 2027, St. Pete Beach, Florida). Full paper, 6 pages excluding references. DOUBLE-BLIND: no names, no affiliation, no repository URL until camera-ready. Status: abstract, introduction, related work and data written (pieces 1 to 3).
 %
 %  Nao carregar natbib nem hyperref: flairs.sty e incompativel com natbib e
 %  ja carrega hyperref. Nao imprimir numero de pagina, cabecalho ou rodape.
@@ -58,8 +58,8 @@ in which the sentiment score of a Portuguese financial transformer gives way to
 two progressively more independent references: human annotation over a gold
 set of headlines, and the materiality declaration filed by the issuing company
 itself. This separates a limitation of the model from a limitation intrinsic
-to the task. We fuse 205,697 press items with
-lagged price and risk features to train SVM (RBF kernel) and XGBoost
+to the task. We fuse sentiment from 261,960 press items
+(2016–2026) with lagged price and risk features to train SVM (RBF kernel) and XGBoost
 classifiers on the daily direction of PETR4 (B3), complemented by an event
 study over 16,437 official regulatory filings. Direction remains
 indistinguishable from chance under all three sources of label (with the
@@ -192,10 +192,10 @@ the HAR benchmark, showing empirically that the weighting scheme is the
 mechanism behind the gain: under equal weights, the improvement falls to
 3.8\%.
 \item \textbf{Empirical evidence in Portuguese and for an emerging market}, bringing
-together 205,697 press items and 16,437 official
+together 261,960 press items and 16,437 official
 filings, with the negative and the positive results reported together, each
 main comparison accompanied by its significance test, and a table reconciling
-the samples evaluated for each target.
+the samples and periods evaluated for each target.
 \end{itemize}
 
 The rest of the paper is organized as follows: we review related work on
@@ -208,12 +208,118 @@ analysis centred on a single asset, before concluding.
 %=======================================================================
 \section{Related Work}
 %=======================================================================
-\emph{Piece 3.}
+Measuring the tone of financial text began with word lists.
+\citeauthor{tetlock2007} \shortcite{tetlock2007} built a daily media-pessimism measure from a \emph{Wall Street
+Journal} column and related it to market prices, and \citeauthor{loughran2011} \shortcite{loughran2011} showed
+that general-purpose dictionaries misread financial documents, which motivated
+domain-specific lexicons. Pre-trained transformers replaced counting with
+contextual representations: FinBERT was fine-tuned for financial sentiment
+\cite{araci2019} and, in a separate line, pre-trained on a large financial corpus
+\cite{huang2023}; the Portuguese financial encoder used here belongs to that
+family \cite{santos2023}. The directional studies discussed in the introduction
+precede or bypass this shift, which is why our comparison with them turns on
+design rather than on the encoder.
+
+On the volatility side the benchmark is demanding. The heterogeneous
+autoregressive model \cite{corsi2009} captures the persistence of volatility with
+three averages of its past values, at daily, weekly and monthly horizons, and
+\citeauthor{hansen2005} \shortcite{hansen2005}, comparing a large set of ARCH-type models, found that none
+clearly beat a GARCH(1,1) on exchange-rate data --- a reminder that a new
+feature must clear a strong linear baseline. News does help that baseline when
+measured at scale. \citeauthor{bodilsen2025} \shortcite{bodilsen2025} obtained significant gains over the HAR
+family from news analytics, and \citeauthor{halouskova2025} \shortcite{halouskova2025}, combining FinBERT
+sentiment with attention measures over 404 S\&P 500 stocks and realized
+variance from five-minute returns, outperformed the HAR in most cases, with
+the largest gains on days of extreme variation. Both studies have what ours
+lacks --- intraday measures and hundreds of assets --- and we read our weaker
+volatility results against theirs as a matter of statistical power, not as
+evidence of a different effect.
+
+In the work reviewed here, neither line asks how much of a negative
+directional result belongs to the label. Studies that refine the encoder assume
+that the limit lies in the model, and studies of volatility take the sentiment
+measure as given. The label-ceiling test sits between the two: it keeps the
+predictive question and changes only where the label comes from.
 
 %=======================================================================
 \section{Data}
 %=======================================================================
-\emph{Piece 3. Two corpora --- the press items and the regulatory filings --- and the sample-reconciliation table: the evaluation samples differ, and the paper says so up front.}
+\textbf{Prices.} Daily prices of PETR4 cover 2016 to
+2026, 2,612 sessions, adjusted for dividends
+and splits. The directional target is the sign of the session's log-return,
+predicted from information available at the previous close. The volatility
+proxy is the absolute daily log-return; the ceiling test likewise measures
+magnitude on absolute returns, and the event study on absolute abnormal
+returns. Every model uses a single chronological cut into training, validation
+and test (60/15/25\%), not walk-forward re-estimation, so each figure in the
+results is computed once, on the final quarter of its own sample.
+
+\textbf{Press corpus.} News items come from five Brazilian portals ---
+InfoMoney, Exame, MoneyTimes, Petronotícias and Poder360 ---, collected through
+their public interfaces together with the publication time of each item. The
+corpus exists in two vintages, and the analyses below say which one they use.
+The first collection covers 2018 to 2025 and holds
+205,697 items after a light quality filter (empty or very
+short headlines), falling on 1,989 sessions; the gold set and
+the item-level audit come from it. The collection was later extended to
+2016–2026: 262,042 items, of which
+261,960 remain after the same filter and the removal of
+duplicates across portals, and this is the corpus behind the direction model.
+The timestamp drives the alignment: an item published after the 17:00 close is
+assigned to the next trading session, so that no text is matched with a price
+it could not have influenced. Each item is scored by the Portuguese financial
+transformer, and the scores are averaged into a daily sentiment index.
+
+\textbf{Gold set.} 300 headlines were drawn from the
+2018–2025 collection by stratified sampling and labelled
+positive, negative or neutral by hand. The ceiling test bets on a session only
+when its headlines yield a non-neutral label with a single majority, which
+leaves 183 sessions under the transformer's labels and
+165 under the human ones.
+
+\textbf{Regulatory filings.} The CVM portal classifies every filing by a listed
+company under one of two categories, \emph{Fato Relevante} (material fact) and
+\emph{Comunicado ao Mercado} (market communication). We collected
+20,421 documents; of these,
+16,437 filings by 54 companies, from
+January 2018 to August 2026, have the prices and the estimation window that the event
+study requires --- 4,470 material facts and
+11,967 market communications, of which
+537 material facts are PETR4's. The portal also holds earlier
+years; starting in 2018 is a design decision, so that every event has a full
+estimation window, from 120 to 21 sessions before it, inside the
+price base.
+
+\textbf{Why the samples differ.} The analyses share neither one sample nor one
+period, and a reader comparing their figures should know why (Table 1).
+Direction uses the whole 2016–2026 price series.
+The volatility ensemble needs three lagged averages of volatility and a
+sentiment value for every session, which leaves 1,964 sessions of
+the 2018–2025 [to confirm] window. The ceiling test is bounded by the gold set,
+and the event study counts filings, not sessions.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrr}
+\toprule
+Analysis & Period & n \\
+\midrule
+Direction (fusion) & 2016–26 & 653 \\
+Ceiling, model label & 2018–25 & 183 \\
+Ceiling, human label & 2018–25 & 165 \\
+Volatility ensemble & 2018–25 (?) & 491 \\
+Event study (FR) & 2018–26 & 4,470 \\
+of which PETR4 & 2018–26 & 537 \\
+\bottomrule
+\end{tabular}
+\caption{Evaluation samples, by analysis. Scope: PETR4 only, except
+the event study, which covers 54 companies with PETR4 among them.
+\emph{n} counts PETR4 trading sessions in the first four rows and CVM material
+facts (FR) in the last two. Rows one and four are the test quarter of a
+60/15/25 chronological split of 2,612 and 1,964
+sessions; the ceiling rows come from the 300-headline gold set. (?)
+Period still to be confirmed against the run's output file.}
+\end{table}
 
 %=======================================================================
 \section{Method}

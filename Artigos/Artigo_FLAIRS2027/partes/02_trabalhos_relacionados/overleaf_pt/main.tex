@@ -16,6 +16,8 @@
 \usepackage{helvet}
 \usepackage{courier}
 \usepackage[T1]{fontenc}
+\renewcommand{\tablename}{Tabela}
+\renewcommand{\figurename}{Figura}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{amsmath}
@@ -62,7 +64,8 @@ português cede lugar a duas referências progressivamente mais independentes: a
 anotação humana de um conjunto-ouro de manchetes e a declaração de
 materialidade feita pela própria companhia emissora. Essa estratégia permite
 separar o limite do modelo do limite intrínseco da tarefa. Para isso,
-avaliamos 205.697 notícias da imprensa financeira fundidas a
+avaliamos o sentimento de 261.960 notícias da imprensa
+financeira (2016–2026) fundido a
 atributos defasados de preço e risco no treinamento de classificadores SVM
 (kernel RBF) e XGBoost para a direção diária do ativo PETR4 (B3),
 complementados por um estudo de evento sobre 16.437 divulgações
@@ -93,10 +96,44 @@ apenas 3,8\% quando adotados pesos iguais.
 %=======================================================================
 \section{Trabalhos relacionados}
 %=======================================================================
-\emph{Pedaço 3.}
+A medição do tom de textos financeiros começou com listas de palavras.
+\citeauthor{tetlock2007} \shortcite{tetlock2007} construiu uma medida diária de pessimismo da mídia a partir de
+uma coluna do \emph{Wall Street Journal} e a relacionou aos preços de mercado, e
+\citeauthor{loughran2011} \shortcite{loughran2011} mostraram que dicionários de uso geral leem mal documentos
+financeiros, o que motivou léxicos específicos do domínio. Os transformers
+pré-treinados trocaram a contagem por representações contextuais: o FinBERT
+foi ajustado para sentimento financeiro \cite{araci2019} e, numa linha distinta,
+pré-treinado sobre um grande corpus financeiro \cite{huang2023}; o codificador
+financeiro em português usado aqui pertence a essa família \cite{santos2023}. Os
+estudos direcionais discutidos na introdução antecedem essa mudança ou passam
+ao largo dela, e é por isso que nossa comparação com eles se apoia no desenho,
+e não no codificador.
 
-%--- SEM BIBLIOGRAFIA --------------------------------------------------
-% Esta parte ainda nao cita nenhuma obra, e um \bibliography sem \cite faz
-% o bibtex reclamar. A bibliografia volta sozinha quando o texto citar.
+Do lado da volatilidade, a referência é exigente. O modelo autorregressivo
+heterogêneo \cite{corsi2009} captura a persistência da volatilidade com três
+médias de seus valores passados, nos horizontes diário, semanal e mensal, e
+\citeauthor{hansen2005} \shortcite{hansen2005}, ao comparar um amplo conjunto de modelos da família ARCH,
+verificaram que nenhum supera com clareza um GARCH(1,1) em dados de câmbio ---
+um lembrete de que um atributo novo precisa vencer uma referência linear forte.
+A notícia ajuda essa referência quando medida em escala. \citeauthor{bodilsen2025} \shortcite{bodilsen2025}
+obtiveram ganhos significativos sobre a família HAR a partir de indicadores de
+notícias, e \citeauthor{halouskova2025} \shortcite{halouskova2025}, ao combinar o sentimento do FinBERT a medidas
+de atenção sobre 404 ações do S\&P 500 e a variância realizada de retornos de
+cinco minutos, superaram o HAR na maior parte dos casos, com os maiores ganhos
+nos dias de variação extrema. Os dois estudos têm o que o nosso não tem ---
+medidas intradiárias e centenas de ativos ---, e lemos nossos resultados mais
+fracos de volatilidade, diante dos deles, como questão de poder estatístico, e
+não como evidência de um efeito diferente.
+
+Nos trabalhos aqui revisados, nenhuma das duas linhas pergunta quanto de
+um resultado direcional negativo pertence ao rótulo. Os estudos que refinam o
+codificador presumem que o limite está no modelo, e os estudos de volatilidade
+tomam a medida de sentimento como dada. O teste de teto de rótulo fica entre as
+duas: mantém a pergunta preditiva e muda apenas a origem do rótulo.
+
+%--- BIBLIOGRAFIA ------------------------------------------------------
+% flairs.bst da citacao (Autor Ano) pelo \cite comum -- sem natbib.
+\bibliographystyle{flairs}
+\bibliography{references}
 
 \end{document}

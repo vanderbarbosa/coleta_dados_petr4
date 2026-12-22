@@ -215,8 +215,21 @@ def _corpo_tex(itens, figdir):
             linhas.append(r"\end{figure}")
             linhas.append("")
         elif tipo == "leg":
-            linhas.append(r"\caption{%s}" % tex(X.T(item[1], item[2])))
-            linhas.append("")
+            # A legenda pertence a figura ou tabela que vem logo antes. Antes
+            # ela saia solta, depois do \end{...}, e "\caption outside float"
+            # e erro de compilacao. Agora entra dentro do ambiente, antes do
+            # \end. O "**Table 1:**" que o texto traz se apaga: o \caption do
+            # LaTeX ja numera e escreve "Table 1:" sozinho.
+            leg = re.sub(r"^\s*\\textbf\{(Table|Tabela|Figure|Figura)\s+\d+:\}\s*",
+                         "", tex(X.T(item[1], item[2])))
+            k = len(linhas) - 1
+            while k >= 0 and linhas[k] == "":
+                k -= 1
+            if k >= 0 and linhas[k] in (r"\end{table}", r"\end{figure}"):
+                linhas.insert(k, r"\caption{%s}" % leg)
+            else:
+                linhas.append(r"\caption{%s}" % leg)
+                linhas.append("")
         elif tipo == "tab":
             cab = [tex(_t(c)) for c in item[1]]
             corpo = [[tex(_t(c)) for c in lin] for lin in item[2]]
@@ -276,7 +289,13 @@ def gerar(pastas, titulo, abstract, corpo, cabeca, bib="references",
         X.set_idioma(lang)
         cab = {
             "cabeca": X.T(cabeca[0], cabeca[1]),
-            "fontenc": "" if lang == "en" else "\\usepackage[T1]{fontenc}\n",
+            # Na versao PT, "Tabela"/"Figura" no \caption: sem babel o LaTeX
+            # escreveria "Table 1" e "Figure 1" no meio do texto em portugues.
+            # (A PT nao se submete; a EN fica intocada.)
+            "fontenc": "" if lang == "en" else (
+                "\\usepackage[T1]{fontenc}\n"
+                "\\renewcommand{\\tablename}{Tabela}\n"
+                "\\renewcommand{\\figurename}{Figura}\n"),
             # "||" no titulo marca onde quebrar a linha na capa
             "pdftitle": _ascii(_t(titulo).replace("||", " ")),
             "pdfautor": _ascii(_por_idioma(autor, lang)),

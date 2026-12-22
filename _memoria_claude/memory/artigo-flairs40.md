@@ -325,6 +325,42 @@ Resumo EN foi a 253 palavras e voltou a <=250 cortando quatro expressões. O
 autor reintroduziu 53,14% e 3,8% no resumo, contra o pedido do Emerson de menos
 dados — decisão dele, avisar o Emerson.
 
+## Pedaço 3 escrito em 22/12/2026: Related Work e Data
+
+Detalhes e fontes em `PEDACO_3_trabalhos_relacionados_e_dados.md`. O que vale
+lembrar:
+
+- **A volatilidade do comitê é |log-retorno|, NÃO Parkinson** (script 10,
+  `RV = Log_Retorno_Pct.abs()`). O Parkinson e os 795 pregões são da análise
+  do ISM, que o artigo não reporta. `parkinson1980` saiu do `.bib`.
+- Tabela 1 (reconciliação): 653 direção / 183 e 165 teto / 491 comitê / 4.470
+  FR em 54 companhias / 537 da PETR4. O gerador **confere** 653 = último quarto
+  de 2.612 e 491 = último quarto de 1.964 — o 2.612 não tem JSON (vem do Cap. 3
+  da qualificação).
+- Janela de estimação −120/−21 é lida de `CVM/03_estudo_de_evento.py`; período
+  da CVM, de `numeros_artigo1.json`.
+- Novas chaves: tetlock2007, loughran2011, araci2019, huang2023,
+  halouskova2025 (copiadas do `.bib` da qualificação); hansen2005 e
+  bodilsen2025 passaram a ser citadas.
+- **Defeito corrigido em `Artigos/_render_latex.py`, vale para os 7 artigos:**
+  a legenda (`leg`) saía fora do `\end{table}` → "caption outside float". Na
+  PT, `\tablename`/`\figurename` em português.
+- **AS DUAS SAFRAS (resolvido em 22/12):** 205.697 NÃO é filtro de 261.960.
+  São dois períodos: 2018–2025 (205.716 → 205.697 pela limpeza leve,
+  `docs/DOCUMENTACAO_BASES.md`) e 2016–2026 (262.042 → 261.960, Cap. 3 da
+  dissertação via `PARECER.md` M2, `_merge_noticias.py`). **A direção (653,
+  51,45%) é da safra 2016–2026** → o artigo cita 261.960 no resumo, na 3ª
+  contribuição e nos Dados; conjunto-ouro e auditoria notícia a notícia são
+  2018–2025. Tabela 1 tem coluna Período. **O comitê quantílico (491/1.964) é
+  provavelmente 2018–2025, NÃO CONFIRMADO** — `PERIODO_VOL` no gerador e "(?)"
+  na tabela até conferir o JSON da outra máquina; se o autor quiser safra
+  única, rodar de novo o script 10 em 2016–2026.
+- **Pendentes com o autor:** Mino e
+  Williamson (2025) é revisão ou estudo empírico (o título diz revisão);
+  conferir no Overleaf se a Tabela 1 cabe numa coluna (não há LaTeX nesta
+  máquina).
+- Próximo: Pedaço 4, Method.
+
 **Entregáveis versionados a pedido do autor (22/12):** os `.docx` e `.zip` do
 resumo e da introdução, apesar do `.gitignore`, foram adicionados com
 `git add -f`.

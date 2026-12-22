@@ -10,8 +10,8 @@ in which the sentiment score of a Portuguese financial transformer gives way to
 two progressively more independent references: human annotation over a gold
 set of headlines, and the materiality declaration filed by the issuing company
 itself. This separates a limitation of the model from a limitation intrinsic
-to the task. We fuse 205,697 press items with
-lagged price and risk features to train SVM (RBF kernel) and XGBoost
+to the task. We fuse sentiment from 261,960 press items
+(2016–2026) with lagged price and risk features to train SVM (RBF kernel) and XGBoost
 classifiers on the daily direction of PETR4 (B3), complemented by an event
 study over 16,437 official regulatory filings. Direction remains
 indistinguishable from chance under all three sources of label (with the
