@@ -3,26 +3,28 @@
 \begin{quote}
 Whoever holds a stock faces two questions: which way the price will move,
 and by how much. News is one of the few public inputs plausibly tied to both,
-which makes reading it automatically, alongside price history, a natural
-machine-learning application. Our contribution is a protocol for measuring how
-far it gets, a \emph{label-ceiling test}, in which the sentiment score of a
-Portuguese financial transformer gives way to two progressively stronger
-sources of label: human annotation over a gold set of headlines, and the
-materiality declaration filed by the issuing company itself. A limitation of
-the model can then be told apart from a limitation of the task. We pair
-205,697
-press items with 16,437 official filings and fuse sentiment with
-lagged price and risk features, training SVM (RBF) and XGBoost classifiers on
-the direction of PETR4 (B3). Direction remains indistinguishable from chance
-under all three sources of label (51.45\% over
-653 out-of-sample sessions), which places the binding constraint
-in the near-efficiency of daily prices, not in model capacity. Magnitude
-responds instead, and more clearly the more independent the label: marginally
-under human annotation (volatility ratio 1.20) and strongly
-under the issuer's declaration (absolute return ratio 1.33).
-Risk is therefore the sounder target:
-a quantile-regression ensemble with inverse-error weights raises out-of-sample
-$R^2$ by 10.9\% over the linear HAR
-benchmark.
+which makes reading it automatically, together with price history,
+a natural machine-learning application. Our main contribution is a protocol
+for measuring how far this approach gets, a \emph{label-ceiling test},
+in which the sentiment score of a Portuguese financial transformer gives way to
+two progressively more independent references: human annotation over a gold
+set of headlines, and the materiality declaration filed by the issuing company
+itself. This separates a limitation of the model from a limitation intrinsic
+to the task. We fuse 205,697 press items with
+lagged price and risk features to train SVM (RBF kernel) and XGBoost
+classifiers on the daily direction of PETR4 (B3), complemented by an event
+study over 16,437 official regulatory filings. Direction remains
+indistinguishable from chance under all three sources of label (with the
+transformer's labels, 51.45\% against a majority class of
+53.14\% over 653 out-of-sample
+sessions), which places the barrier in the near-efficiency of daily prices,
+not in the capacity of the algorithm. Magnitude, in contrast, responds more
+clearly as the independence of the label grows: marginally under human
+annotation (volatility ratio 1.20) and strongly under the
+issuer's declaration (absolute return ratio 1.33). Risk is
+therefore the sounder target: a quantile-regression
+ensemble with inverse-error weights raises out-of-sample $R^2$ by
+10.9\% over the linear HAR benchmark, against
+only 3.8\% under equal weights.
 \end{quote}
 \end{abstract}

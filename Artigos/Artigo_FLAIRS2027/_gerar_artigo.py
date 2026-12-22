@@ -128,12 +128,14 @@ def pp(x, c=2):
 
 # ---------------------------------------------------------------------- texto
 # Titulo escolhido pelo autor em 11/12/2026, entre as tres propostas do
-# PEDACO_1: o que nomeia o RESULTADO em vez do metodo, e cobre os dois alvos.
+# PEDACO_1, e reescrito por ele em 22/12/2026 ("encontra um teto",
+# "revela um ganho"); a versao EN acompanha a PT.
+# Nomeia o RESULTADO em vez do metodo, e cobre os dois alvos.
 # "||" marca onde quebrar a linha na capa.
 TITULO = (
-    "Direction Has a Ceiling, Volatility Has a Gain:||"
+    "Direction Meets a Ceiling, Volatility Reveals a Gain:||"
     "Machine Learning on Financial News for a Brazilian Equity",
-    "A direção tem um teto, a volatilidade tem um ganho:||"
+    "A direção encontra um teto, a volatilidade revela um ganho:||"
     "aprendizado de máquina sobre notícias financeiras "
     "para um ativo brasileiro",
 )
@@ -208,57 +210,69 @@ def abstract():
     p < 1e-52). Fonte: teto_do_classificador.json e
     estudo_evento_resultado.json. O resumo agora diz a gradacao, como a
     introducao.
+
+    REVISADO PELO AUTOR EM 22/12/2026, na versao PT; a EN foi traduzida
+    dela. Volta o comparador de pesos iguais (3,8%) e volta a classe
+    majoritaria (53,14%), contra o pedido c) acima -- decisao do autor.
+    Correcao aplicada: os 51,45% sao so do primeiro degrau, e a frase
+    agora diz "com os rotulos do Transformer".
     """
     return (
 f"""Whoever holds a stock faces two questions: which way the price will move,
 and by how much. News is one of the few public inputs plausibly tied to both,
-which makes reading it automatically, alongside price history, a natural
-machine-learning application. Our contribution is a protocol for measuring how
-far it gets, a //label-ceiling test//, in which the sentiment score of a
-Portuguese financial transformer gives way to two progressively stronger
-sources of label: human annotation over a gold set of headlines, and the
-materiality declaration filed by the issuing company itself. A limitation of
-the model can then be told apart from a limitation of the task. We pair
-{mil(NOT['n_noticias'])}
-press items with {mil(AMO['total'])} official filings and fuse sentiment with
-lagged price and risk features, training SVM (RBF) and XGBoost classifiers on
-the direction of PETR4 (B3). Direction remains indistinguishable from chance
-under all three sources of label ({pc(SIG['acc_data_fusion'])} over
-{SIG['n_teste']} out-of-sample sessions), which places the binding constraint
-in the near-efficiency of daily prices, not in model capacity. Magnitude
-responds instead, and more clearly the more independent the label: marginally
-under human annotation (volatility ratio {nu(TV_HUM['razao'])}) and strongly
-under the issuer's declaration (absolute return ratio {nu(FR_MAG['razao'])}).
-Risk is therefore the sounder target:
-a quantile-regression ensemble with inverse-error weights raises out-of-sample
-<<R^2>> by {pc(R2['Q1_quantil_pesos_sent'], 1)} over the linear HAR
-benchmark.""",
+which makes reading it automatically, together with price history,
+a natural machine-learning application. Our main contribution is a protocol
+for measuring how far this approach gets, a //label-ceiling test//,
+in which the sentiment score of a Portuguese financial transformer gives way to
+two progressively more independent references: human annotation over a gold
+set of headlines, and the materiality declaration filed by the issuing company
+itself. This separates a limitation of the model from a limitation intrinsic
+to the task. We fuse {mil(NOT['n_noticias'])} press items with
+lagged price and risk features to train SVM (RBF kernel) and XGBoost
+classifiers on the daily direction of PETR4 (B3), complemented by an event
+study over {mil(AMO['total'])} official regulatory filings. Direction remains
+indistinguishable from chance under all three sources of label (with the
+transformer's labels, {pc(SIG['acc_data_fusion'])} against a majority class of
+{pc(SIG['acc_classe_majoritaria'])} over {SIG['n_teste']} out-of-sample
+sessions), which places the barrier in the near-efficiency of daily prices,
+not in the capacity of the algorithm. Magnitude, in contrast, responds more
+clearly as the independence of the label grows: marginally under human
+annotation (volatility ratio {nu(TV_HUM['razao'])}) and strongly under the
+issuer's declaration (absolute return ratio {nu(FR_MAG['razao'])}). Risk is
+therefore the sounder target: a quantile-regression
+ensemble with inverse-error weights raises out-of-sample <<R^2>> by
+{pc(R2['Q1_quantil_pesos_sent'], 1)} over the linear HAR benchmark, against
+only {pc(R2['Q1_pesos_iguais_sent'], 1)} under equal weights.""",
 
 f"""Quem detém uma ação enfrenta duas perguntas: para que lado o preço irá se
-mover e em qual magnitude. O fluxo noticioso é um dos poucos insumos públicos
-plausivelmente ligados a ambas, o que faz de sua leitura automática, ao lado
-do histórico de preços, uma aplicação natural de aprendizado de máquina.
-Nossa contribuição é um protocolo para medir o alcance real dessa aplicação,
-um //teste de teto de rótulo//, no qual o escore de sentimento de um
-Transformer ajustado ao domínio financeiro em português cede lugar a duas
-fontes de rótulo progressivamente mais fortes: a anotação humana de um
-conjunto-ouro de manchetes e a declaração de materialidade feita pela própria
-companhia emissora. Com isso, o limite do modelo pode ser separado do limite
-da tarefa. Reunimos
-{mil(NOT['n_noticias'])} notícias da imprensa financeira a
-{mil(AMO['total'])} divulgações oficiais e fundimos o sentimento a atributos
-defasados de preço e risco, treinando classificadores SVM (RBF) e XGBoost na
-direção do ativo PETR4 (B3). A direção permanece indistinguível do acaso sob
-as três fontes de rótulo ({pc(SIG['acc_data_fusion'])} em {SIG['n_teste']}
-pregões fora da amostra), o que situa o limite na quase-eficiência do preço
-diário, e não na capacidade do modelo. A magnitude, ao contrário, responde, e
-com mais nitidez quanto mais independente é o rótulo: marginalmente sob a
-anotação humana (razão de volatilidade de {nu(TV_HUM['razao'])}) e com força
-sob a declaração do emissor (razão de retorno absoluto de
-{nu(FR_MAG['razao'])}). O risco é, portanto, o alvo mais
-sólido: um comitê de regressão quantílica com pesos inversamente
-proporcionais ao erro eleva o <<R^2>> fora da amostra em
-{pc(R2['Q1_quantil_pesos_sent'], 1)} sobre a referência linear HAR.""")
+mover e em que magnitude. O fluxo noticioso é um dos poucos insumos públicos
+plausivelmente ligados a ambas as dimensões, o que torna sua leitura
+automática, em conjunto com o histórico de preços, uma aplicação natural de
+aprendizado de máquina. Nossa principal contribuição é um protocolo para medir
+o alcance real dessa abordagem -- um //teste de teto de rótulo// -- no qual o
+escore de sentimento de um Transformer ajustado ao domínio financeiro em
+português cede lugar a duas referências progressivamente mais independentes: a
+anotação humana de um conjunto-ouro de manchetes e a declaração de
+materialidade feita pela própria companhia emissora. Essa estratégia permite
+separar o limite do modelo do limite intrínseco da tarefa. Para isso,
+avaliamos {mil(NOT['n_noticias'])} notícias da imprensa financeira fundidas a
+atributos defasados de preço e risco no treinamento de classificadores SVM
+(kernel RBF) e XGBoost para a direção diária do ativo PETR4 (B3),
+complementados por um estudo de evento sobre {mil(AMO['total'])} divulgações
+regulatórias oficiais. A previsão de direção permanece indistinguível do acaso
+sob as três fontes de rótulo (com os rótulos do Transformer,
+{pc(SIG['acc_data_fusion'])} contra {pc(SIG['acc_classe_majoritaria'])} da
+classe majoritária em {SIG['n_teste']} pregões fora da amostra), situando a
+barreira na quase-eficiência do preço diário, e não na capacidade do
+algoritmo. A magnitude dos movimentos, em contraste, responde com nitidez
+crescente conforme aumenta a independência do rótulo: de forma marginal sob a
+anotação humana (razão de volatilidade de {nu(TV_HUM['razao'])}) e com forte
+expressividade sob a declaração do emissor (razão de retorno absoluto de
+{nu(FR_MAG['razao'])}). O risco mostra-se, portanto, o alvo mais sólido: na
+previsão de volatilidade, um comitê de regressão quantílica com pesos
+inversamente proporcionais ao erro eleva o <<R^2>> fora da amostra em
+{pc(R2['Q1_quantil_pesos_sent'], 1)} sobre a referência linear HAR, frente a
+apenas {pc(R2['Q1_pesos_iguais_sent'], 1)} quando adotados pesos iguais.""")
 
 
 def corpo():
@@ -275,253 +289,271 @@ def corpo():
 ("secao", "Introduction", "Introdução"),
 
 ("p0",
-f"""An investor holding a single stock faces two questions, and they are not
-one question asked twice. The first is directional: will the price close above
-or below today's close. The second is about magnitude: how far will it travel,
-in either direction. The first decides whether to hold or to sell; the second
-decides position size, option prices and the capital a desk must set aside.
-Neither is easy to anticipate from the price series alone, and news is among
-the few inputs that plausibly speak to both.""",
+f"""An investor holding a stock faces two questions, and they are not the same
+question asked twice. The first is directional: will the price close the
+session above or below today's close? The second is about magnitude: how far
+will it swing, whatever the direction? The first guides the decision to hold
+or to sell; the second sets the position size, the pricing of options and the
+capital a trading desk must set aside as margin. Neither is simple to
+anticipate from the price history alone, and the news flow is among the few
+public inputs that plausibly carry information about both.""",
 
-f"""Quem detém uma ação enfrenta duas perguntas, e elas
-não são uma pergunta feita duas vezes. A primeira é
-direcional: o preço vai fechar acima ou abaixo do fechamento de hoje. A
-segunda é de magnitude: quanto ele vai andar, para qualquer lado. A
-primeira decide manter ou vender; a segunda decide o tamanho da
-posição, o preço das opções e o capital que uma mesa
-precisa reservar. Nenhuma das duas é fácil de antecipar só
-pela série de preços, e a notícia é um dos poucos insumos
-que plausivelmente dizem algo sobre as duas."""),
-
-("p",
-f"""Brazilian securities regulation treats that link as settled rather than
-hypothetical: a listed company must disclose any fact it judges capable of
-materially influencing the quoted price of its securities, or investors'
-decision to buy, sell or hold them [[cvm2021]]. Reading such text
-automatically and combining it with price
-history is therefore a natural application of machine learning. What this
-paper contributes is not one more such pipeline, but a protocol for
-establishing how far any of them can get: a //label-ceiling test// that tells
-a limitation of the model apart from a limitation of the task.""",
-
-f"""A regulação brasileira trata esse elo como assentado, e não como
-hipótese: a companhia aberta deve divulgar todo fato que julgue capaz de
-influir de modo ponderável na cotação de seus valores mobiliários, ou na
-decisão dos investidores de comprá-los, vendê-los ou mantê-los [[cvm2021]].
-Ler esse texto automaticamente e combiná-lo com o
-histórico de preços é, portanto, uma aplicação natural de aprendizado de
-máquina. O que este artigo contribui não é mais uma pipeline dessas, mas um
-protocolo para estabelecer até onde qualquer uma delas chega: um //teste de
-teto de rótulo// que separa o limite do modelo do limite da tarefa."""),
+f"""Quem detém uma ação enfrenta duas perguntas, e elas não são a mesma
+pergunta formulada duas vezes. A primeira é direcional: o preço vai encerrar o
+pregão acima ou abaixo do fechamento de hoje? A segunda é de magnitude: quanto
+ele vai oscilar, independentemente do sentido? A primeira orienta a decisão de
+manter ou vender o ativo; a segunda define o tamanho da posição, a precificação
+de opções e o capital que uma mesa de operações precisa reservar como margem.
+Nenhuma das duas é simples de antecipar apenas pela série histórica de preços,
+e o noticiário figura entre os poucos insumos públicos que plausivelmente
+carregam informação sobre ambas."""),
 
 ("p",
-f"""Individual studies report high figures for the directional task, under
-designs that differ from ours in ways that bear on the figure.
-[[&bollen2011]] reported 86.7% accuracy on the daily direction of the Dow
-Jones Industrial Average from mood extracted at social-media scale: thirteen
-correct calls in a fifteen-session test window, on an index rather than a
-single stock, and a result that [[&lachanski2017]] did not find out of sample
-when they extended the series. [[&schumaker2009]] reported 71.18% directional
-accuracy from news articles, with a simulated return above that of the
-S&P 500, but for the price twenty minutes after publication -- the market's
-reaction to the article rather than the next session -- and as the best of
-several partitioning schemes. At this conference, [[&masterson2025]] improved
-precision and F1 across four classifiers by adding lexicon-based sentiment
-scores and political-climate indices to historical price features, over trades
-recorded between September and December 2024; their strongest model, at 70%
-accuracy, also draws on in-house features the paper does not disclose. None of
-the three read the text with a transformer encoder: what separates their
-figures from ours is the target, the horizon and the test window, not the
-reader of the text. The efficient-market argument -- that public information
-is already impounded in prices [[fama1970,malkiel2003]] -- adds a reason to
-ask whether any such construction transfers to the next session of a liquid
-single stock. Our reference point is stricter than chance: a
-predictor that always names the more frequent class attains
-{pc(SIG['acc_classe_majoritaria'])} in our test window, so every directional
-figure below is stated against that majority class and not against 50%.""",
+f"""Brazilian securities regulation treats that link as a settled premise
+rather than a mere hypothesis: a listed company must disclose any act or fact
+it judges capable of materially influencing the quoted price of its
+securities, or investors' decision to buy, sell or hold them [[cvm2021]].
+Processing such text automatically and integrating it with price history is
+therefore a natural application of machine learning. What this paper offers is
+not merely one more predictive pipeline of this kind, but a protocol for
+establishing how far any similar approach can get: a //label-ceiling test//
+that tells a limitation of the algorithm apart from a limitation of the task
+itself.""",
 
-f"""Estudos individuais relatam números altos na tarefa direcional, sob
-desenhos que diferem do nosso em pontos que pesam no número.
-[[&bollen2011]] relatou 86,7% de acurácia na direção diária do Dow Jones
-Industrial Average a partir do humor extraído em escala de mídia social:
-treze acertos numa janela de teste de quinze pregões, sobre um índice e não
-sobre uma ação individual, e um resultado que [[&lachanski2017]] não
-encontraram fora da amostra ao estender a série. [[&schumaker2009]] relatou
-71,18% de acurácia direcional a partir de artigos de notícia, com retorno
-simulado superior ao do S&P 500, mas para o preço vinte minutos após a
-publicação -- a reação do mercado à notícia, e não o pregão seguinte -- e
-como o melhor entre vários esquemas de particionamento. Neste próprio evento,
-[[&masterson2025]] melhorou precisão e F1 em quatro classificadores ao
-acrescentar escores de sentimento baseados em léxico e índices de clima
-político a atributos históricos de preço, sobre operações registradas entre
-setembro e dezembro de 2024; o modelo mais forte, com 70% de acurácia,
-recorre também a atributos próprios que o artigo não divulga. Nenhum dos três
-leu o texto com um codificador transformer: o que separa os números deles dos
-nossos é o alvo, o horizonte e a janela de teste, e não o leitor do texto. O
-argumento de eficiência de mercado -- o de que a informação pública já está
-incorporada aos preços [[fama1970,malkiel2003]] -- acrescenta uma razão para
-perguntar se qualquer construção dessas se transfere ao pregão seguinte de
-uma ação individual líquida. Nosso ponto de
-referência é mais severo que o acaso: um preditor que sempre aponte a classe
-mais frequente alcança {pc(SIG['acc_classe_majoritaria'])} na nossa janela de
-teste, de modo que todo número direcional adiante é declarado contra essa
-classe majoritária, e não contra 50%."""),
+f"""A regulação brasileira trata esse vínculo como premissa consolidada, e
+não como mera hipótese: a companhia aberta deve divulgar todo ato ou fato que
+julgue capaz de influir de modo ponderável na cotação de seus valores
+mobiliários ou na decisão dos investidores de comprá-los, vendê-los ou
+mantê-los [[cvm2021]]. Processar esses textos automaticamente e integrá-los ao
+histórico de preços constitui, portanto, uma aplicação natural de aprendizado
+de máquina. O que este artigo oferece não é apenas mais um fluxo preditivo
+desse tipo, mas um protocolo para estabelecer até onde qualquer abordagem
+semelhante consegue chegar: um //teste de teto de rótulo// que distingue a
+limitação do algoritmo da limitação própria da tarefa."""),
 
 ("p",
-f"""When a sentiment feature fails to help, one response is to improve the
-feature: domain-specific encoders are pre-trained and fine-tuned, and for
-Portuguese this line has produced a general-purpose encoder [[souza2020]] and
-a financial one [[santos2023]]. That response presumes the limitation lies in
-the sentiment model rather than in the target, and the two possibilities have
-opposite consequences: a weak model is worth replacing, while a target not
-learnable from the information available will not yield to any encoder.""",
+f"""Several individual studies report high figures for the directional task,
+but under experimental designs that differ from ours in decisive respects.
+[[&bollen2011]] obtained 86.7% accuracy on the daily direction of the Dow Jones
+Industrial Average from collective mood on social media -- thirteen correct
+calls in a test window of only fifteen sessions, on an aggregate index, and a
+result that did not hold out of sample when [[&lachanski2017]] extended the
+series. [[&schumaker2009]] reached 71.18% directional accuracy from financial
+news, with a simulated return above that of the S&P 500, but targeting the
+price twenty minutes after publication -- the market's immediate reaction, not
+the close of the next session -- and reporting the best of several
+partitioning schemes. At this conference, [[&masterson2025]] raised precision
+and F1-score across four classifiers by adding lexicon-based sentiment scores
+and political-climate indices to historical price features, on trades carried
+out between September and December 2024; their best-performing model, at 70%
+accuracy, also relies on proprietary features not disclosed in the paper. None
+of the three employed a transformer-based encoder: what separates their
+figures from ours is the target, the time horizon and the evaluation window,
+not the reader of the text. The efficient-market hypothesis -- under which
+public information is quickly impounded in prices [[fama1970,malkiel2003]] --
+reinforces the question of whether such results transfer to the next session
+of a highly liquid individual stock. Moreover, our benchmark is stricter than
+mere chance: a naive predictor that always names the more frequent class
+reaches {pc(SIG['acc_classe_majoritaria'])} in the test window, which is why
+every directional figure in this study is set against that majority baseline,
+and not against 50%.""",
 
-f"""Quando um atributo de sentimento não ajuda, uma resposta é melhorar o
-atributo: codificadores específicos de domínio são pré-treinados e ajustados,
-e em português essa linha produziu um codificador de propósito geral
-[[souza2020]] e um financeiro [[santos2023]]. Essa resposta presume que a
-limitação está no modelo de sentimento, e não no alvo, e as duas
-possibilidades têm consequências opostas: um modelo fraco vale ser
-substituído, enquanto um alvo não aprendível a partir da informação
-disponível não cederá a codificador nenhum."""),
-
-("p",
-f"""We separate the two by changing the label rather than the model. The
-evaluation asset is the preferred share of Petrobras on the B3 exchange,
-doubly exposed to news -- to the international oil market and to domestic
-politics -- which makes it a demanding case rather than a convenient one. The
-question is held fixed while the label is drawn, in turn, from three sources
-of increasing independence. The first is the transformer itself, the model
-under test, whose scores feed the fused classifiers. The second is human
-annotation over a gold set of {TET['n']} headlines, read under the same
-decision rule as the transformer's labels for those same items: independent of
-the model, but not of the researcher who produced it. The third we take to be
-decisive -- the category
-under which the issuing company filed the document with the regulator,
-assigned by its Investor Relations Director, a finance professional acting
-under a legal duty to disclose, before this study and without knowledge of it.
-It is not a proxy for materiality but a declaration of materiality, by the
-party holding the most information about the fact. Where the second rung is
-open to the objection that the annotator is not a finance specialist, the
-third is not: expertise and access are both on the issuer's side. Because this
-label exists only for the filings, it is tested where it lives, in an event
-study over {mil(AMO['total'])} disclosures by {N_COMPANHIAS} companies, rather
-than as one more column in the classifier.""",
-
-f"""Separamos as duas trocando o rótulo, e não o modelo. O ativo de avaliação
-é a ação preferencial da Petrobras na B3, com dupla exposição à notícia -- ao
-mercado internacional de petróleo e à política doméstica --, o que faz dela um
-caso exigente, e não um caso conveniente. A pergunta é mantida fixa enquanto
-o rótulo é tomado, um a um, de três fontes de independência crescente. A
-primeira é o próprio transformer, o modelo sob teste, cujos escores alimentam
-os classificadores com fusão. A segunda é a anotação humana sobre um
-conjunto-ouro de {TET['n']} manchetes, lida sob a mesma regra de decisão
-aplicada aos rótulos do transformer para esses mesmos itens: independente do
-modelo, mas não do pesquisador que a produziu. A
-terceira tomamos por decisiva -- a categoria sob a qual a companhia emissora
-protocolou o documento no regulador, atribuída pelo seu Diretor de Relações
-com Investidores, um profissional de finanças agindo sob dever legal de
-divulgar, antes deste estudo e sem conhecimento dele. Não é um proxy de
-materialidade, mas uma declaração de materialidade, feita por quem detém mais
-informação sobre o fato. Onde o segundo degrau está sujeito à objeção de que
-o anotador não é especialista em finanças, o terceiro não está: perícia e
-acesso estão os dois do lado do emissor. Como esse rótulo só existe para as
-divulgações, ele é testado onde vive, num estudo de evento sobre
-{mil(AMO['total'])} divulgações de {N_COMPANHIAS} companhias, e não como mais
-uma coluna do classificador."""),
+f"""Diversos estudos individuais relatam métricas elevadas na tarefa
+direcional, porém sob desenhos experimentais que diferem do nosso em aspectos
+determinantes. [[&bollen2011]] obtiveram 86,7% de acurácia na direção diária
+do índice Dow Jones Industrial Average a partir do humor coletivo em mídias
+sociais -- treze acertos em uma janela de teste de apenas quinze pregões,
+avaliados sobre um índice agregado, e um resultado que não se sustentou fora
+da amostra quando [[&lachanski2017]] estenderam a série. [[&schumaker2009]]
+alcançaram 71,18% de acurácia direcional com notícias financeiras e retorno
+simulado superior ao do S&P 500, mas mirando o preço vinte minutos após a
+publicação -- isto é, a reação imediata do mercado, e não o fechamento do
+pregão seguinte -- e reportando o melhor recorte entre múltiplos esquemas de
+particionamento. Neste próprio evento, [[&masterson2025]] elevaram precisão e
+F1-score em quatro classificadores ao incorporar escores léxicos de sentimento
+e índices de clima político a atributos históricos de preço, em operações
+realizadas entre setembro e dezembro de 2024; o modelo de maior desempenho,
+com 70% de acurácia, apoia-se também em atributos proprietários não divulgados
+no artigo. Nenhum desses três estudos empregou um codificador baseado em
+Transformers: o que separa os números relatados por eles dos nossos é o alvo,
+o horizonte temporal e a janela de avaliação, e não o leitor textual. A
+hipótese de eficiência informacional -- segundo a qual informações públicas
+são rapidamente incorporadas aos preços [[fama1970,malkiel2003]] -- reforça o
+questionamento sobre a transferência desses resultados para o pregão seguinte
+de uma ação individual de alta liquidez. Ademais, nosso critério de comparação
+é mais rigoroso do que o mero acaso: um preditor ingênuo que sempre aponte a
+classe mais frequente atinge {pc(SIG['acc_classe_majoritaria'])} na janela de
+teste, razão pela qual todo desempenho direcional neste estudo é confrontado
+com essa linha de base majoritária, e não com 50%."""),
 
 ("p",
-f"""Direction fails under all three labels: fused with price features, the
-transformer reaches {pc(SIG['acc_data_fusion'])} against that majority class
-over {SIG['n_teste']} sessions; on the gold set, human annotation stays at
-chance; and on the regulatory corpus the average abnormal return on the day a
-material fact is disclosed is indistinguishable from zero. Magnitude responds,
-and more clearly the more independent the label: not at all under the
-transformer's labels, marginally under human annotation, and strongly under
-the issuer's declaration. What news carries about this asset appears to concern how
-much, not which way, and we follow it there: a quantile-regression ensemble
-[[koenker1978]] with inverse-error weights improves volatility forecasts over
-the heterogeneous autoregressive baseline [[corsi2009]] by a margin that
-uniform weighting does not reproduce.""",
+f"""When a sentiment variable adds no predictive power, one response is to try
+to improve the text encoder; for Portuguese, this line has produced
+general-purpose models [[souza2020]] and versions adapted to the financial
+domain [[santos2023]]. That strategy, however, presumes that the bottleneck
+lies in the language model rather than in the target itself. The two
+hypotheses lead to opposite decisions: a weak model is worth replacing,
+whereas a target that cannot be learned from the public information available
+will not yield to any encoder.""",
 
-f"""A direção falha nos três rótulos: em fusão com os atributos de preço, o
-transformer chega a {pc(SIG['acc_data_fusion'])} contra essa classe
-majoritária em {SIG['n_teste']} pregões; no conjunto-ouro, a anotação humana
-fica no acaso; e, no corpus regulatório, o retorno anormal médio no dia em
-que se divulga um fato relevante não se distingue de zero. A magnitude
-responde, e com mais nitidez quanto mais independente é o rótulo: nada sob os
-rótulos do transformer, marginalmente sob a anotação humana e com força sob a
-declaração do emissor. O que a notícia carrega sobre este ativo parece dizer
-respeito a quanto, e não a para que lado, e seguimos nessa direção: um comitê
-de regressão quantílica [[koenker1978]] com pesos inversos ao erro melhora a
-previsão de volatilidade sobre a referência autorregressiva heterogênea
-[[corsi2009]] por uma margem que a ponderação uniforme não reproduz."""),
+f"""Quando uma variável de sentimento não agrega poder preditivo, uma resposta
+é tentar aprimorar o codificador textual; em português, essa trajetória
+produziu modelos de propósito geral [[souza2020]] e versões adaptadas ao
+domínio financeiro [[santos2023]]. Tal estratégia, contudo, parte do
+pressuposto de que o gargalo reside no modelo de linguagem, e não no próprio
+alvo. As duas hipóteses levam a decisões opostas: justifica-se substituir um
+modelo fraco, ao passo que um alvo não aprendível a partir da informação
+pública disponível não cederá a nenhum codificador."""),
 
 ("p",
- "This paper makes three contributions:",
- "Este artigo traz três contribuições:"),
+f"""We separate these two explanations by changing the source of the label,
+not the predictive architecture. The asset under evaluation is the preferred
+share of Petrobras on the B3 exchange (PETR4), whose double informational
+exposure -- to international oil prices and to domestic political risk --
+makes it a demanding test case rather than a convenient one. Holding the
+predictive question fixed, we draw the labels in turn from three sources of
+increasing independence. The first is the financial transformer under
+scrutiny itself, whose scores feed the classifiers in fusion with market data.
+The second is human annotation over a gold set of {TET['n']} headlines,
+evaluated under the same decision rule applied to the automatic model:
+independent of the algorithm, though still tied to the researchers'
+interpretation. The third source, which we take to be decisive, is the
+regulatory category under which the company filed the document with the CVM,
+assigned by its Investor Relations Director -- a finance executive acting under
+a legal duty to disclose, before this study and without knowledge of it. It is
+not a proxy for materiality but a formal declaration of materiality, issued by
+the party holding the primary information about the fact. While the second
+rung remains open to the objection that the academic annotator is not a
+finance specialist, the third is immune to it: both technical expertise and
+informational access lie on the issuer's side. Because this classification
+exists only for the official filings, it is evaluated through an event study
+over {mil(AMO['total'])} disclosures by {N_COMPANHIAS} listed companies, rather
+than as one more column in the PETR4 classifier; the same dissociation
+reappears in the {FOCO_P4['n']} material facts of PETR4 itself.""",
+
+f"""Separamos essas duas explicações alterando a fonte do rótulo, e não a
+arquitetura preditiva. O ativo avaliado é a ação preferencial da Petrobras na
+B3 (PETR4), cuja dupla exposição informacional -- às cotações internacionais
+do petróleo e ao risco político doméstico -- faz dela um caso de teste
+exigente, e não conveniente. Mantendo a pergunta preditiva fixa, extraímos os
+rótulos sequencialmente de três fontes com independência crescente. A
+primeira é o próprio Transformer financeiro sob escrutínio, cujos escores
+alimentam os classificadores em fusão com os dados de mercado. A segunda é a
+anotação humana sobre um conjunto-ouro de {TET['n']} manchetes, avaliada sob a
+mesma regra de decisão aplicada ao modelo automático -- independente do
+algoritmo, embora ainda vinculada à interpretação dos pesquisadores. A
+terceira fonte, que assumimos como decisiva, é a categoria regulatória sob a
+qual a companhia protocolou o documento na CVM, atribuída por seu Diretor de
+Relações com Investidores -- um executivo de finanças agindo sob dever legal de
+divulgação, previamente a este estudo e sem conhecimento dele. Não se trata de
+uma proxy de materialidade, mas de uma declaração formal de materialidade
+emitida por quem detém a informação primária sobre o fato. Enquanto o segundo
+degrau permanece sujeito à objeção de que o anotador acadêmico não é
+especialista em finanças, o terceiro está imune a essa crítica: tanto a
+perícia técnica quanto o acesso informacional encontram-se do lado do emissor.
+Como essa classificação existe apenas nos comunicados oficiais, ela é avaliada
+por meio de um estudo de evento sobre {mil(AMO['total'])} divulgações de
+{N_COMPANHIAS} companhias listadas, e não como uma coluna adicional do
+classificador de PETR4; a mesma dissociação reaparece nos {FOCO_P4['n']}
+fatos relevantes da própria PETR4."""),
+
+("p",
+f"""Direction prediction fails under all three sources of label: fused with
+price features, the transformer reaches {pc(SIG['acc_data_fusion'])} against
+the majority class over {SIG['n_teste']} sessions; on the gold set, human
+annotation stays at the level of chance; and on the regulatory corpus the
+average abnormal return on the day a material fact is disclosed is
+statistically indistinguishable from zero. Magnitude, by contrast, responds
+the more clearly the more independent the label: it stays inert under the
+automatic scores, shows up marginally under human annotation and emerges
+clearly under the issuer's declaration. The information that news carries
+about this asset seems to concern the amplitude of the swing, not its sign;
+that is the path we pursue in the second stage of the work, where a
+quantile-regression ensemble [[koenker1978]] with inverse-error weights
+improves volatility forecasts over the heterogeneous autoregressive HAR model
+[[corsi2009]] by a margin that uniform weighting does not reproduce.""",
+
+f"""A previsão de direção falha sob as três fontes de rótulo: em fusão com os
+atributos de preço, o Transformer atinge {pc(SIG['acc_data_fusion'])} diante
+da classe majoritária em {SIG['n_teste']} pregões; no conjunto-ouro, a
+anotação humana permanece no patamar do acaso; e, no corpus regulatório, o
+retorno anormal médio no dia de divulgação de um fato relevante não se
+distingue estatisticamente de zero. A magnitude, em contrapartida, responde de
+forma tanto mais nítida quanto mais independente é o rótulo: permanece inerte
+sob os escores automáticos, manifesta-se marginalmente sob a anotação humana e
+emerge com clareza sob a declaração do emissor. O conteúdo informacional das
+notícias sobre esse ativo parece dizer respeito à amplitude da oscilação, e
+não ao seu sentido; é justamente essa via que exploramos na segunda etapa do
+trabalho, na qual um comitê de regressão quantílica [[koenker1978]] com pesos
+inversamente proporcionais ao erro aprimora a previsão de volatilidade frente
+ao modelo autorregressivo heterogêneo HAR [[corsi2009]] por uma margem que a
+ponderação uniforme não reproduz."""),
+
+("p",
+ "In short, this paper makes three main contributions:",
+ "Em síntese, este artigo apresenta três contribuições principais:"),
 
 ("marc",
-f"""A **label-ceiling test** that separates two explanations easily conflated:
-a weak model and an unlearnable target. The question is held fixed, the source
-of the label is replaced, the test is repeated; if the result does not move,
-the limit is not in the model. The test answers the standard objection to a
-negative result -- that a stronger classifier would have succeeded -- and its
-third rung, the issuer's own declaration of materiality, answers the objection
-to hand annotation: the labels are not the researchers' judgment.""",
+f"""A **label-ceiling test** that dissociates two explanations often
+conflated: a weak model and an unlearnable target. The question is held fixed,
+the source of the label is replaced and the experiment is repeated; if
+performance does not move, the constraint is not in the algorithm. The
+protocol answers the recurring objection to negative results -- that a more
+sophisticated classifier would have succeeded -- and its third rung, based on
+the issuer's declaration of materiality, overcomes the limitation inherent to
+manual labelling.""",
 
-f"""Um **teste de teto do rótulo** que separa duas explicações facilmente
-confundidas: um modelo fraco e um alvo não aprendível. A pergunta é mantida
-fixa, a fonte do rótulo é substituída, o teste é repetido; se o resultado não
-se move, o limite não está no modelo. O teste responde à objeção padrão a um
-resultado negativo -- a de que um classificador mais forte teria obtido
-sucesso -- e seu terceiro degrau, a declaração de materialidade do próprio
-emissor, responde à objeção à anotação manual: o rótulo não é o julgamento
-dos pesquisadores."""),
+f"""Um **teste de teto de rótulo** que dissocia duas explicações
+frequentemente confundidas: um modelo fraco e um alvo não aprendível.
+Mantém-se a pergunta fixa, substitui-se a fonte do rótulo e repete-se o
+experimento; se o desempenho não avança, a restrição não está no algoritmo. O
+protocolo responde à objeção recorrente a resultados negativos -- de que um
+classificador mais sofisticado teria êxito -- e seu terceiro degrau, baseado na
+declaração de materialidade do emissor, supera a limitação inerente à
+rotulagem manual."""),
 
 ("marc",
 f"""A **weighted quantile-regression ensemble** that raises out-of-sample
-<<R^2>> for volatility by {pc(R2['Q1_quantil_pesos_sent'], 1)} over a HAR
-baseline,
-with the demonstration that the weighting is the mechanism and not a detail:
-under uniform weights the gain falls to
+<<R^2>> in volatility forecasting by {pc(R2['Q1_quantil_pesos_sent'], 1)} over
+the HAR benchmark, showing empirically that the weighting scheme is the
+mechanism behind the gain: under equal weights, the improvement falls to
 {pc(R2['Q1_pesos_iguais_sent'], 1)}.""",
 
-f"""Um **comitê de regressão quantílica ponderado** que eleva o
-<<R^2>> fora da amostra para a volatilidade em
-{pc(R2['Q1_quantil_pesos_sent'], 1)} sobre a referência HAR, com a
-demonstração de que a ponderação é o mecanismo, e
-não um detalhe: com pesos iguais o ganho cai para
+f"""Um **comitê de regressão quantílica ponderado** que eleva o <<R^2>> fora
+da amostra na previsão de volatilidade em {pc(R2['Q1_quantil_pesos_sent'], 1)}
+sobre a referência HAR, demonstrando empiricamente que o esquema de ponderação
+é o mecanismo determinante do ganho: sob pesos iguais, a melhora cai para
 {pc(R2['Q1_pesos_iguais_sent'], 1)}."""),
 
 ("marc",
-f"""**Evidence for a Portuguese-language corpus and an emerging-market
-asset**, over {mil(NOT['n_noticias'])} press items and {mil(AMO['total'])}
-regulatory filings, with the negative and the positive result reported
-together, each headline comparison stated with its significance test, and a
-table reconciling
-the evaluation samples, which differ by target.""",
+f"""**Empirical evidence in Portuguese and for an emerging market**, bringing
+together {mil(NOT['n_noticias'])} press items and {mil(AMO['total'])} official
+filings, with the negative and the positive results reported together, each
+main comparison accompanied by its significance test, and a table reconciling
+the samples evaluated for each target.""",
 
-f"""**Evidência para um corpus em língua portuguesa e um ativo de mercado
-emergente**, sobre {mil(NOT['n_noticias'])} notícias de imprensa e
-{mil(AMO['total'])} divulgações oficiais, com o resultado negativo e o
-positivo reportados em conjunto, cada comparação principal acompanhada do seu
-teste de significância e
-uma tabela que reconcilia as amostras de avaliação, que diferem conforme o
-alvo."""),
+f"""**Evidência empírica em língua portuguesa e em mercado emergente**,
+reunindo {mil(NOT['n_noticias'])} notícias jornalísticas e {mil(AMO['total'])}
+divulgações oficiais, com os resultados negativos e positivos relatados em
+conjunto, cada comparação principal acompanhada de seu respectivo teste de
+significância, e uma tabela de reconciliação entre as amostras avaliadas
+conforme cada alvo."""),
 
 ("p",
-f"""The paper proceeds as follows: related work on sentiment-based direction
-and on volatility forecasting; the two corpora and the evaluation samples; the
-method, from feature fusion to the ceiling test and the weighted ensemble;
-results for direction and then for volatility; and the limits of what a single
-asset can establish.""",
+f"""The rest of the paper is organized as follows: we review related work on
+sentiment-based direction prediction and volatility modelling; describe the
+two corpora and the evaluation samples; detail the method, from feature fusion
+to the ceiling test and the weighted quantile ensemble; present the results
+for direction and for volatility; and discuss the limitations inherent to an
+analysis centred on a single asset, before concluding.""",
 
-f"""O artigo prossegue assim: trabalhos relacionados sobre direção baseada em
-sentimento e sobre previsão de volatilidade; os dois corpora e as amostras de
-avaliação; o método, da fusão de atributos ao teste de teto e ao comitê
-ponderado; os resultados para a direção e depois para a volatilidade; e os
-limites do que um único ativo pode estabelecer."""),
+f"""O restante do artigo organiza-se da seguinte forma: revisamos os
+trabalhos relacionados sobre previsão direcional baseada em sentimento e
+modelagem de volatilidade; descrevemos os dois corpora e as amostras de
+avaliação; detalhamos a metodologia, da fusão de atributos ao teste de teto e
+ao comitê quantílico ponderado; apresentamos os resultados para direção e
+volatilidade; e discutimos as limitações inerentes à análise centrada em um
+único ativo, antes das conclusões."""),
 
 # ------------------------------------------------- pedacos 3 a 6: pendentes
 ("secao", "Related Work", "Trabalhos relacionados"),

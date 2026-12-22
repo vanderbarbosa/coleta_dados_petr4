@@ -27,14 +27,14 @@
 % de LaTeX -- exigencia das instrucoes do evento (linha 146 do
 % formatting-instructions). Por isso passam pelo _ascii().
 \pdfinfo{
-/Title (Direction Has a Ceiling, Volatility Has a Gain: Machine Learning on Financial News for a Brazilian Equity)
+/Title (Direction Meets a Ceiling, Volatility Reveals a Gain: Machine Learning on Financial News for a Brazilian Equity)
 /Author (Anonymous Authors)}
 
 \setcounter{secnumdepth}{0}
 
 \begin{document}
 
-\title{Direction Has a Ceiling, Volatility Has a Gain:\\
+\title{Direction Meets a Ceiling, Volatility Reveals a Gain:\\
 Machine Learning on Financial News for a Brazilian Equity}
 
 %--- AUTORES -----------------------------------------------------------
@@ -51,148 +51,159 @@ Affiliation withheld for double-blind review\\
 \begin{quote}
 Whoever holds a stock faces two questions: which way the price will move,
 and by how much. News is one of the few public inputs plausibly tied to both,
-which makes reading it automatically, alongside price history, a natural
-machine-learning application. Our contribution is a protocol for measuring how
-far it gets, a \emph{label-ceiling test}, in which the sentiment score of a
-Portuguese financial transformer gives way to two progressively stronger
-sources of label: human annotation over a gold set of headlines, and the
-materiality declaration filed by the issuing company itself. A limitation of
-the model can then be told apart from a limitation of the task. We pair
-205,697
-press items with 16,437 official filings and fuse sentiment with
-lagged price and risk features, training SVM (RBF) and XGBoost classifiers on
-the direction of PETR4 (B3). Direction remains indistinguishable from chance
-under all three sources of label (51.45\% over
-653 out-of-sample sessions), which places the binding constraint
-in the near-efficiency of daily prices, not in model capacity. Magnitude
-responds instead, and more clearly the more independent the label: marginally
-under human annotation (volatility ratio 1.20) and strongly
-under the issuer's declaration (absolute return ratio 1.33).
-Risk is therefore the sounder target:
-a quantile-regression ensemble with inverse-error weights raises out-of-sample
-$R^2$ by 10.9\% over the linear HAR
-benchmark.
+which makes reading it automatically, together with price history,
+a natural machine-learning application. Our main contribution is a protocol
+for measuring how far this approach gets, a \emph{label-ceiling test},
+in which the sentiment score of a Portuguese financial transformer gives way to
+two progressively more independent references: human annotation over a gold
+set of headlines, and the materiality declaration filed by the issuing company
+itself. This separates a limitation of the model from a limitation intrinsic
+to the task. We fuse 205,697 press items with
+lagged price and risk features to train SVM (RBF kernel) and XGBoost
+classifiers on the daily direction of PETR4 (B3), complemented by an event
+study over 16,437 official regulatory filings. Direction remains
+indistinguishable from chance under all three sources of label (with the
+transformer's labels, 51.45\% against a majority class of
+53.14\% over 653 out-of-sample
+sessions), which places the barrier in the near-efficiency of daily prices,
+not in the capacity of the algorithm. Magnitude, in contrast, responds more
+clearly as the independence of the label grows: marginally under human
+annotation (volatility ratio 1.20) and strongly under the
+issuer's declaration (absolute return ratio 1.33). Risk is
+therefore the sounder target: a quantile-regression
+ensemble with inverse-error weights raises out-of-sample $R^2$ by
+10.9\% over the linear HAR benchmark, against
+only 3.8\% under equal weights.
 \end{quote}
 \end{abstract}
 
 %=======================================================================
 \section{Introduction}
 %=======================================================================
-An investor holding a single stock faces two questions, and they are not
-one question asked twice. The first is directional: will the price close above
-or below today's close. The second is about magnitude: how far will it travel,
-in either direction. The first decides whether to hold or to sell; the second
-decides position size, option prices and the capital a desk must set aside.
-Neither is easy to anticipate from the price series alone, and news is among
-the few inputs that plausibly speak to both.
+An investor holding a stock faces two questions, and they are not the same
+question asked twice. The first is directional: will the price close the
+session above or below today's close? The second is about magnitude: how far
+will it swing, whatever the direction? The first guides the decision to hold
+or to sell; the second sets the position size, the pricing of options and the
+capital a trading desk must set aside as margin. Neither is simple to
+anticipate from the price history alone, and the news flow is among the few
+public inputs that plausibly carry information about both.
 
-Brazilian securities regulation treats that link as settled rather than
-hypothetical: a listed company must disclose any fact it judges capable of
-materially influencing the quoted price of its securities, or investors'
-decision to buy, sell or hold them \cite{cvm2021}. Reading such text
-automatically and combining it with price
-history is therefore a natural application of machine learning. What this
-paper contributes is not one more such pipeline, but a protocol for
-establishing how far any of them can get: a \emph{label-ceiling test} that tells
-a limitation of the model apart from a limitation of the task.
+Brazilian securities regulation treats that link as a settled premise
+rather than a mere hypothesis: a listed company must disclose any act or fact
+it judges capable of materially influencing the quoted price of its
+securities, or investors' decision to buy, sell or hold them \cite{cvm2021}.
+Processing such text automatically and integrating it with price history is
+therefore a natural application of machine learning. What this paper offers is
+not merely one more predictive pipeline of this kind, but a protocol for
+establishing how far any similar approach can get: a \emph{label-ceiling test}
+that tells a limitation of the algorithm apart from a limitation of the task
+itself.
 
-Individual studies report high figures for the directional task, under
-designs that differ from ours in ways that bear on the figure.
-\citeauthor{bollen2011} \shortcite{bollen2011} reported 86.7\% accuracy on the daily direction of the Dow
-Jones Industrial Average from mood extracted at social-media scale: thirteen
-correct calls in a fifteen-session test window, on an index rather than a
-single stock, and a result that \citeauthor{lachanski2017} \shortcite{lachanski2017} did not find out of sample
-when they extended the series. \citeauthor{schumaker2009} \shortcite{schumaker2009} reported 71.18\% directional
-accuracy from news articles, with a simulated return above that of the
-S\&P 500, but for the price twenty minutes after publication --- the market's
-reaction to the article rather than the next session --- and as the best of
-several partitioning schemes. At this conference, \citeauthor{masterson2025} \shortcite{masterson2025} improved
-precision and F1 across four classifiers by adding lexicon-based sentiment
-scores and political-climate indices to historical price features, over trades
-recorded between September and December 2024; their strongest model, at 70\%
-accuracy, also draws on in-house features the paper does not disclose. None of
-the three read the text with a transformer encoder: what separates their
-figures from ours is the target, the horizon and the test window, not the
-reader of the text. The efficient-market argument --- that public information
-is already impounded in prices \cite{fama1970,malkiel2003} --- adds a reason to
-ask whether any such construction transfers to the next session of a liquid
-single stock. Our reference point is stricter than chance: a
-predictor that always names the more frequent class attains
-53,14\% in our test window, so every directional
-figure below is stated against that majority class and not against 50\%.
+Several individual studies report high figures for the directional task,
+but under experimental designs that differ from ours in decisive respects.
+\citeauthor{bollen2011} \shortcite{bollen2011} obtained 86.7\% accuracy on the daily direction of the Dow Jones
+Industrial Average from collective mood on social media --- thirteen correct
+calls in a test window of only fifteen sessions, on an aggregate index, and a
+result that did not hold out of sample when \citeauthor{lachanski2017} \shortcite{lachanski2017} extended the
+series. \citeauthor{schumaker2009} \shortcite{schumaker2009} reached 71.18\% directional accuracy from financial
+news, with a simulated return above that of the S\&P 500, but targeting the
+price twenty minutes after publication --- the market's immediate reaction, not
+the close of the next session --- and reporting the best of several
+partitioning schemes. At this conference, \citeauthor{masterson2025} \shortcite{masterson2025} raised precision
+and F1-score across four classifiers by adding lexicon-based sentiment scores
+and political-climate indices to historical price features, on trades carried
+out between September and December 2024; their best-performing model, at 70\%
+accuracy, also relies on proprietary features not disclosed in the paper. None
+of the three employed a transformer-based encoder: what separates their
+figures from ours is the target, the time horizon and the evaluation window,
+not the reader of the text. The efficient-market hypothesis --- under which
+public information is quickly impounded in prices \cite{fama1970,malkiel2003} ---
+reinforces the question of whether such results transfer to the next session
+of a highly liquid individual stock. Moreover, our benchmark is stricter than
+mere chance: a naive predictor that always names the more frequent class
+reaches 53,14\% in the test window, which is why
+every directional figure in this study is set against that majority baseline,
+and not against 50\%.
 
-When a sentiment feature fails to help, one response is to improve the
-feature: domain-specific encoders are pre-trained and fine-tuned, and for
-Portuguese this line has produced a general-purpose encoder \cite{souza2020} and
-a financial one \cite{santos2023}. That response presumes the limitation lies in
-the sentiment model rather than in the target, and the two possibilities have
-opposite consequences: a weak model is worth replacing, while a target not
-learnable from the information available will not yield to any encoder.
+When a sentiment variable adds no predictive power, one response is to try
+to improve the text encoder; for Portuguese, this line has produced
+general-purpose models \cite{souza2020} and versions adapted to the financial
+domain \cite{santos2023}. That strategy, however, presumes that the bottleneck
+lies in the language model rather than in the target itself. The two
+hypotheses lead to opposite decisions: a weak model is worth replacing,
+whereas a target that cannot be learned from the public information available
+will not yield to any encoder.
 
-We separate the two by changing the label rather than the model. The
-evaluation asset is the preferred share of Petrobras on the B3 exchange,
-doubly exposed to news --- to the international oil market and to domestic
-politics --- which makes it a demanding case rather than a convenient one. The
-question is held fixed while the label is drawn, in turn, from three sources
-of increasing independence. The first is the transformer itself, the model
-under test, whose scores feed the fused classifiers. The second is human
-annotation over a gold set of 300 headlines, read under the same
-decision rule as the transformer's labels for those same items: independent of
-the model, but not of the researcher who produced it. The third we take to be
-decisive --- the category
-under which the issuing company filed the document with the regulator,
-assigned by its Investor Relations Director, a finance professional acting
-under a legal duty to disclose, before this study and without knowledge of it.
-It is not a proxy for materiality but a declaration of materiality, by the
-party holding the most information about the fact. Where the second rung is
-open to the objection that the annotator is not a finance specialist, the
-third is not: expertise and access are both on the issuer's side. Because this
-label exists only for the filings, it is tested where it lives, in an event
-study over 16.437 disclosures by 54 companies, rather
-than as one more column in the classifier.
+We separate these two explanations by changing the source of the label,
+not the predictive architecture. The asset under evaluation is the preferred
+share of Petrobras on the B3 exchange (PETR4), whose double informational
+exposure --- to international oil prices and to domestic political risk ---
+makes it a demanding test case rather than a convenient one. Holding the
+predictive question fixed, we draw the labels in turn from three sources of
+increasing independence. The first is the financial transformer under
+scrutiny itself, whose scores feed the classifiers in fusion with market data.
+The second is human annotation over a gold set of 300 headlines,
+evaluated under the same decision rule applied to the automatic model:
+independent of the algorithm, though still tied to the researchers'
+interpretation. The third source, which we take to be decisive, is the
+regulatory category under which the company filed the document with the CVM,
+assigned by its Investor Relations Director --- a finance executive acting under
+a legal duty to disclose, before this study and without knowledge of it. It is
+not a proxy for materiality but a formal declaration of materiality, issued by
+the party holding the primary information about the fact. While the second
+rung remains open to the objection that the academic annotator is not a
+finance specialist, the third is immune to it: both technical expertise and
+informational access lie on the issuer's side. Because this classification
+exists only for the official filings, it is evaluated through an event study
+over 16.437 disclosures by 54 listed companies, rather
+than as one more column in the PETR4 classifier; the same dissociation
+reappears in the 537 material facts of PETR4 itself.
 
-Direction fails under all three labels: fused with price features, the
-transformer reaches 51,45\% against that majority class
-over 653 sessions; on the gold set, human annotation stays at
-chance; and on the regulatory corpus the average abnormal return on the day a
-material fact is disclosed is indistinguishable from zero. Magnitude responds,
-and more clearly the more independent the label: not at all under the
-transformer's labels, marginally under human annotation, and strongly under
-the issuer's declaration. What news carries about this asset appears to concern how
-much, not which way, and we follow it there: a quantile-regression ensemble
-\cite{koenker1978} with inverse-error weights improves volatility forecasts over
-the heterogeneous autoregressive baseline \cite{corsi2009} by a margin that
-uniform weighting does not reproduce.
+Direction prediction fails under all three sources of label: fused with
+price features, the transformer reaches 51,45\% against
+the majority class over 653 sessions; on the gold set, human
+annotation stays at the level of chance; and on the regulatory corpus the
+average abnormal return on the day a material fact is disclosed is
+statistically indistinguishable from zero. Magnitude, by contrast, responds
+the more clearly the more independent the label: it stays inert under the
+automatic scores, shows up marginally under human annotation and emerges
+clearly under the issuer's declaration. The information that news carries
+about this asset seems to concern the amplitude of the swing, not its sign;
+that is the path we pursue in the second stage of the work, where a
+quantile-regression ensemble \cite{koenker1978} with inverse-error weights
+improves volatility forecasts over the heterogeneous autoregressive HAR model
+\cite{corsi2009} by a margin that uniform weighting does not reproduce.
 
-This paper makes three contributions:
+In short, this paper makes three main contributions:
 
 \begin{itemize}
-\item A \textbf{label-ceiling test} that separates two explanations easily conflated:
-a weak model and an unlearnable target. The question is held fixed, the source
-of the label is replaced, the test is repeated; if the result does not move,
-the limit is not in the model. The test answers the standard objection to a
-negative result --- that a stronger classifier would have succeeded --- and its
-third rung, the issuer's own declaration of materiality, answers the objection
-to hand annotation: the labels are not the researchers' judgment.
+\item A \textbf{label-ceiling test} that dissociates two explanations often
+conflated: a weak model and an unlearnable target. The question is held fixed,
+the source of the label is replaced and the experiment is repeated; if
+performance does not move, the constraint is not in the algorithm. The
+protocol answers the recurring objection to negative results --- that a more
+sophisticated classifier would have succeeded --- and its third rung, based on
+the issuer's declaration of materiality, overcomes the limitation inherent to
+manual labelling.
 \item A \textbf{weighted quantile-regression ensemble} that raises out-of-sample
-$R^2$ for volatility by 10,9\% over a HAR
-baseline,
-with the demonstration that the weighting is the mechanism and not a detail:
-under uniform weights the gain falls to
+$R^2$ in volatility forecasting by 10,9\% over
+the HAR benchmark, showing empirically that the weighting scheme is the
+mechanism behind the gain: under equal weights, the improvement falls to
 3,8\%.
-\item \textbf{Evidence for a Portuguese-language corpus and an emerging-market
-asset}, over 205.697 press items and 16.437
-regulatory filings, with the negative and the positive result reported
-together, each headline comparison stated with its significance test, and a
-table reconciling
-the evaluation samples, which differ by target.
+\item \textbf{Empirical evidence in Portuguese and for an emerging market}, bringing
+together 205.697 press items and 16.437 official
+filings, with the negative and the positive results reported together, each
+main comparison accompanied by its significance test, and a table reconciling
+the samples evaluated for each target.
 \end{itemize}
 
-The paper proceeds as follows: related work on sentiment-based direction
-and on volatility forecasting; the two corpora and the evaluation samples; the
-method, from feature fusion to the ceiling test and the weighted ensemble;
-results for direction and then for volatility; and the limits of what a single
-asset can establish.
+The rest of the paper is organized as follows: we review related work on
+sentiment-based direction prediction and volatility modelling; describe the
+two corpora and the evaluation samples; detail the method, from feature fusion
+to the ceiling test and the weighted quantile ensemble; present the results
+for direction and for volatility; and discuss the limitations inherent to an
+analysis centred on a single asset, before concluding.
 
 %--- BIBLIOGRAFIA ------------------------------------------------------
 % flairs.bst da citacao (Autor Ano) pelo \cite comum -- sem natbib.

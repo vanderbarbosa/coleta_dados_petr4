@@ -246,7 +246,38 @@ Trabalhos Relacionados, que não precisam mais discutir esses três trabalhos.
 
 ---
 
-## 8  Como mexer no texto
+## 8  A sua revisão de 22/12/2026, e o que ajustei nela
+
+Você reescreveu título, resumo e introdução em português. O texto entrou no
+gerador como veio, a versão em inglês foi traduzida dele, e todos os números
+continuam lidos dos JSON. Ajustei seis pontos, cada um por uma razão
+verificável:
+
+| # | Onde | O que estava | O que ficou | Por quê |
+|---|---|---|---|---|
+| 1 | último parágrafo | "a Seção 2 … a Seção 6" | as seções citadas pelo conteúdo, sem número | o FLAIRS exige seções **sem numeração** (`secnumdepth{0}`); "Seção 2" não existiria no PDF. E Discussão e Conclusão são duas seções, não uma |
+| 2 | 5º parágrafo | "o volume de fatos relevantes de uma única empresa é restrito para inferência estatística" | "a mesma dissociação reaparece nos 537 fatos relevantes da própria PETR4" | a frase era desmentida pelos dados: só com a PETR4 a magnitude é significativa (1,268, p = 1,24×10⁻⁴) e a direção não (p = 0,093) — `CVM/dados/petr4_em_foco.json`. Atende também à regra do destaque da PETR4 |
+| 3 | resumo | "(51,45% contra 53,14% …)" logo após "sob as três fontes" | "(com os rótulos do Transformer, 51,45% …)" | o número é só do primeiro degrau; o humano tem outra amostra (165 pregões) |
+| 4 | 4º parágrafo | "a reação habitual na literatura" | "uma resposta" | afirmação sobre a literatura em bloco, sem fonte — a sua regra "quem relata?" |
+| 5 | 5º parágrafo | "o anotador acadêmico não é um operador de mercado" | "… não é especialista em finanças" | o terceiro degrau é um executivo de finanças, não um operador: só responde à objeção se ela for sobre especialidade em finanças, que é a objeção dos professores |
+| 6 | 3º parágrafo e 3ª contribuição | "a atributos históricos entre setembro e dezembro"; "acompanhada de seu teste … e de uma tabela" | "a atributos históricos de preço, em operações realizadas entre setembro e dezembro"; "…teste de significância, e uma tabela" | o período é o das operações do TradeWise, não dos atributos; e a tabela não acompanha cada comparação |
+
+**Título em inglês** acompanhou o seu: *Direction Meets a Ceiling, Volatility
+Reveals a Gain*.
+
+**Resumo em inglês:** a tradução literal dava 253 palavras, acima do limite de
+250. Tirei quatro expressões sem conteúdo próprio ("dimensions", "actually",
+"financial", "in volatility forecasting"). O português, que não se submete,
+ficou como você escreveu.
+
+**Uma decisão sua que contraria o parecer do Prof. Emerson:** o resumo voltou
+a ter a classe majoritária (53,14%) e o comparador de pesos iguais (3,8%), que
+ele tinha pedido para tirar ("reduza a quantidade de dados"). Não mexi — é
+escolha sua, mas vale avisá-lo.
+
+---
+
+## 9  Como mexer no texto
 
 **Não edite o `main.tex` nem os `.docx`.** São gerados. Toda correção vai em
 `_gerar_artigo.py`, que reescreve as duas línguas juntas — foi assim que o 1,21

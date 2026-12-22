@@ -313,6 +313,18 @@ valores JÁ impressos no `main.tex` versionado, e antes conferiu que ele
 reproduzia o `main.tex` byte a byte nos dois idiomas. Trazer os JSONs da outra
 máquina e rodar `python _gerar_artigo.py` de novo.
 
+**Segunda revisão, do próprio autor, no mesmo 22/12:** ele reescreveu título,
+resumo e introdução em PT; a EN foi traduzida dele. Título novo: "A direção
+encontra um teto, a volatilidade revela um ganho" / "Direction Meets a
+Ceiling, Volatility Reveals a Gain". Seis ajustes meus, tabela na seção 8 do
+`PEDACO_2_introducao.md`. Os dois que valem como armadilha:
+- **Nunca "Seção N"**: o FLAIRS não numera seções.
+- **"Uma empresa só tem poucos fatos relevantes para inferência" é FALSO**: os
+  537 FR da PETR4 dão magnitude significativa sozinhos (petr4_em_foco.json).
+Resumo EN foi a 253 palavras e voltou a <=250 cortando quatro expressões. O
+autor reintroduziu 53,14% e 3,8% no resumo, contra o pedido do Emerson de menos
+dados — decisão dele, avisar o Emerson.
+
 **Entregáveis versionados a pedido do autor (22/12):** os `.docx` e `.zip` do
 resumo e da introdução, apesar do `.gitignore`, foram adicionados com
 `git add -f`.

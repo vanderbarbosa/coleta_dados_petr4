@@ -28,14 +28,14 @@
 % de LaTeX -- exigencia das instrucoes do evento (linha 146 do
 % formatting-instructions). Por isso passam pelo _ascii().
 \pdfinfo{
-/Title (A direcao tem um teto, a volatilidade tem um ganho: aprendizado de maquina sobre noticias financeiras para um ativo brasileiro)
+/Title (A direcao encontra um teto, a volatilidade revela um ganho: aprendizado de maquina sobre noticias financeiras para um ativo brasileiro)
 /Author (Vanderlei Barbosa da Silva, Julio Cesar Nievola, Emerson Cabrera Paraiso)}
 
 \setcounter{secnumdepth}{0}
 
 \begin{document}
 
-\title{A direção tem um teto, a volatilidade tem um ganho:\\
+\title{A direção encontra um teto, a volatilidade revela um ganho:\\
 aprendizado de máquina sobre notícias financeiras para um ativo brasileiro}
 
 %--- AUTORES -----------------------------------------------------------
@@ -52,30 +52,34 @@ Pontif\'icia Universidade Cat\'olica do Paran\'a, Curitiba, Brasil\\
 \begin{abstract}
 \begin{quote}
 Quem detém uma ação enfrenta duas perguntas: para que lado o preço irá se
-mover e em qual magnitude. O fluxo noticioso é um dos poucos insumos públicos
-plausivelmente ligados a ambas, o que faz de sua leitura automática, ao lado
-do histórico de preços, uma aplicação natural de aprendizado de máquina.
-Nossa contribuição é um protocolo para medir o alcance real dessa aplicação,
-um \emph{teste de teto de rótulo}, no qual o escore de sentimento de um
-Transformer ajustado ao domínio financeiro em português cede lugar a duas
-fontes de rótulo progressivamente mais fortes: a anotação humana de um
-conjunto-ouro de manchetes e a declaração de materialidade feita pela própria
-companhia emissora. Com isso, o limite do modelo pode ser separado do limite
-da tarefa. Reunimos
-205.697 notícias da imprensa financeira a
-16.437 divulgações oficiais e fundimos o sentimento a atributos
-defasados de preço e risco, treinando classificadores SVM (RBF) e XGBoost na
-direção do ativo PETR4 (B3). A direção permanece indistinguível do acaso sob
-as três fontes de rótulo (51,45\% em 653
-pregões fora da amostra), o que situa o limite na quase-eficiência do preço
-diário, e não na capacidade do modelo. A magnitude, ao contrário, responde, e
-com mais nitidez quanto mais independente é o rótulo: marginalmente sob a
-anotação humana (razão de volatilidade de 1,20) e com força
-sob a declaração do emissor (razão de retorno absoluto de
-1,33). O risco é, portanto, o alvo mais
-sólido: um comitê de regressão quantílica com pesos inversamente
-proporcionais ao erro eleva o $R^2$ fora da amostra em
-10,9\% sobre a referência linear HAR.
+mover e em que magnitude. O fluxo noticioso é um dos poucos insumos públicos
+plausivelmente ligados a ambas as dimensões, o que torna sua leitura
+automática, em conjunto com o histórico de preços, uma aplicação natural de
+aprendizado de máquina. Nossa principal contribuição é um protocolo para medir
+o alcance real dessa abordagem --- um \emph{teste de teto de rótulo} --- no qual o
+escore de sentimento de um Transformer ajustado ao domínio financeiro em
+português cede lugar a duas referências progressivamente mais independentes: a
+anotação humana de um conjunto-ouro de manchetes e a declaração de
+materialidade feita pela própria companhia emissora. Essa estratégia permite
+separar o limite do modelo do limite intrínseco da tarefa. Para isso,
+avaliamos 205.697 notícias da imprensa financeira fundidas a
+atributos defasados de preço e risco no treinamento de classificadores SVM
+(kernel RBF) e XGBoost para a direção diária do ativo PETR4 (B3),
+complementados por um estudo de evento sobre 16.437 divulgações
+regulatórias oficiais. A previsão de direção permanece indistinguível do acaso
+sob as três fontes de rótulo (com os rótulos do Transformer,
+51,45\% contra 53,14\% da
+classe majoritária em 653 pregões fora da amostra), situando a
+barreira na quase-eficiência do preço diário, e não na capacidade do
+algoritmo. A magnitude dos movimentos, em contraste, responde com nitidez
+crescente conforme aumenta a independência do rótulo: de forma marginal sob a
+anotação humana (razão de volatilidade de 1,20) e com forte
+expressividade sob a declaração do emissor (razão de retorno absoluto de
+1,33). O risco mostra-se, portanto, o alvo mais sólido: na
+previsão de volatilidade, um comitê de regressão quantílica com pesos
+inversamente proporcionais ao erro eleva o $R^2$ fora da amostra em
+10,9\% sobre a referência linear HAR, frente a
+apenas 3,8\% quando adotados pesos iguais.
 \end{quote}
 \end{abstract}
 
@@ -89,128 +93,137 @@ proporcionais ao erro eleva o $R^2$ fora da amostra em
 %=======================================================================
 \section{Introdução}
 %=======================================================================
-Quem detém uma ação enfrenta duas perguntas, e elas
-não são uma pergunta feita duas vezes. A primeira é
-direcional: o preço vai fechar acima ou abaixo do fechamento de hoje. A
-segunda é de magnitude: quanto ele vai andar, para qualquer lado. A
-primeira decide manter ou vender; a segunda decide o tamanho da
-posição, o preço das opções e o capital que uma mesa
-precisa reservar. Nenhuma das duas é fácil de antecipar só
-pela série de preços, e a notícia é um dos poucos insumos
-que plausivelmente dizem algo sobre as duas.
+Quem detém uma ação enfrenta duas perguntas, e elas não são a mesma
+pergunta formulada duas vezes. A primeira é direcional: o preço vai encerrar o
+pregão acima ou abaixo do fechamento de hoje? A segunda é de magnitude: quanto
+ele vai oscilar, independentemente do sentido? A primeira orienta a decisão de
+manter ou vender o ativo; a segunda define o tamanho da posição, a precificação
+de opções e o capital que uma mesa de operações precisa reservar como margem.
+Nenhuma das duas é simples de antecipar apenas pela série histórica de preços,
+e o noticiário figura entre os poucos insumos públicos que plausivelmente
+carregam informação sobre ambas.
 
-A regulação brasileira trata esse elo como assentado, e não como
-hipótese: a companhia aberta deve divulgar todo fato que julgue capaz de
-influir de modo ponderável na cotação de seus valores mobiliários, ou na
-decisão dos investidores de comprá-los, vendê-los ou mantê-los \cite{cvm2021}.
-Ler esse texto automaticamente e combiná-lo com o
-histórico de preços é, portanto, uma aplicação natural de aprendizado de
-máquina. O que este artigo contribui não é mais uma pipeline dessas, mas um
-protocolo para estabelecer até onde qualquer uma delas chega: um \emph{teste de
-teto de rótulo} que separa o limite do modelo do limite da tarefa.
+A regulação brasileira trata esse vínculo como premissa consolidada, e
+não como mera hipótese: a companhia aberta deve divulgar todo ato ou fato que
+julgue capaz de influir de modo ponderável na cotação de seus valores
+mobiliários ou na decisão dos investidores de comprá-los, vendê-los ou
+mantê-los \cite{cvm2021}. Processar esses textos automaticamente e integrá-los ao
+histórico de preços constitui, portanto, uma aplicação natural de aprendizado
+de máquina. O que este artigo oferece não é apenas mais um fluxo preditivo
+desse tipo, mas um protocolo para estabelecer até onde qualquer abordagem
+semelhante consegue chegar: um \emph{teste de teto de rótulo} que distingue a
+limitação do algoritmo da limitação própria da tarefa.
 
-Estudos individuais relatam números altos na tarefa direcional, sob
-desenhos que diferem do nosso em pontos que pesam no número.
-\citeauthor{bollen2011} \shortcite{bollen2011} relatou 86,7\% de acurácia na direção diária do Dow Jones
-Industrial Average a partir do humor extraído em escala de mídia social:
-treze acertos numa janela de teste de quinze pregões, sobre um índice e não
-sobre uma ação individual, e um resultado que \citeauthor{lachanski2017} \shortcite{lachanski2017} não
-encontraram fora da amostra ao estender a série. \citeauthor{schumaker2009} \shortcite{schumaker2009} relatou
-71,18\% de acurácia direcional a partir de artigos de notícia, com retorno
-simulado superior ao do S\&P 500, mas para o preço vinte minutos após a
-publicação --- a reação do mercado à notícia, e não o pregão seguinte --- e
-como o melhor entre vários esquemas de particionamento. Neste próprio evento,
-\citeauthor{masterson2025} \shortcite{masterson2025} melhorou precisão e F1 em quatro classificadores ao
-acrescentar escores de sentimento baseados em léxico e índices de clima
-político a atributos históricos de preço, sobre operações registradas entre
-setembro e dezembro de 2024; o modelo mais forte, com 70\% de acurácia,
-recorre também a atributos próprios que o artigo não divulga. Nenhum dos três
-leu o texto com um codificador transformer: o que separa os números deles dos
-nossos é o alvo, o horizonte e a janela de teste, e não o leitor do texto. O
-argumento de eficiência de mercado --- o de que a informação pública já está
-incorporada aos preços \cite{fama1970,malkiel2003} --- acrescenta uma razão para
-perguntar se qualquer construção dessas se transfere ao pregão seguinte de
-uma ação individual líquida. Nosso ponto de
-referência é mais severo que o acaso: um preditor que sempre aponte a classe
-mais frequente alcança 53,14\% na nossa janela de
-teste, de modo que todo número direcional adiante é declarado contra essa
-classe majoritária, e não contra 50\%.
+Diversos estudos individuais relatam métricas elevadas na tarefa
+direcional, porém sob desenhos experimentais que diferem do nosso em aspectos
+determinantes. \citeauthor{bollen2011} \shortcite{bollen2011} obtiveram 86,7\% de acurácia na direção diária
+do índice Dow Jones Industrial Average a partir do humor coletivo em mídias
+sociais --- treze acertos em uma janela de teste de apenas quinze pregões,
+avaliados sobre um índice agregado, e um resultado que não se sustentou fora
+da amostra quando \citeauthor{lachanski2017} \shortcite{lachanski2017} estenderam a série. \citeauthor{schumaker2009} \shortcite{schumaker2009}
+alcançaram 71,18\% de acurácia direcional com notícias financeiras e retorno
+simulado superior ao do S\&P 500, mas mirando o preço vinte minutos após a
+publicação --- isto é, a reação imediata do mercado, e não o fechamento do
+pregão seguinte --- e reportando o melhor recorte entre múltiplos esquemas de
+particionamento. Neste próprio evento, \citeauthor{masterson2025} \shortcite{masterson2025} elevaram precisão e
+F1-score em quatro classificadores ao incorporar escores léxicos de sentimento
+e índices de clima político a atributos históricos de preço, em operações
+realizadas entre setembro e dezembro de 2024; o modelo de maior desempenho,
+com 70\% de acurácia, apoia-se também em atributos proprietários não divulgados
+no artigo. Nenhum desses três estudos empregou um codificador baseado em
+Transformers: o que separa os números relatados por eles dos nossos é o alvo,
+o horizonte temporal e a janela de avaliação, e não o leitor textual. A
+hipótese de eficiência informacional --- segundo a qual informações públicas
+são rapidamente incorporadas aos preços \cite{fama1970,malkiel2003} --- reforça o
+questionamento sobre a transferência desses resultados para o pregão seguinte
+de uma ação individual de alta liquidez. Ademais, nosso critério de comparação
+é mais rigoroso do que o mero acaso: um preditor ingênuo que sempre aponte a
+classe mais frequente atinge 53,14\% na janela de
+teste, razão pela qual todo desempenho direcional neste estudo é confrontado
+com essa linha de base majoritária, e não com 50\%.
 
-Quando um atributo de sentimento não ajuda, uma resposta é melhorar o
-atributo: codificadores específicos de domínio são pré-treinados e ajustados,
-e em português essa linha produziu um codificador de propósito geral
-\cite{souza2020} e um financeiro \cite{santos2023}. Essa resposta presume que a
-limitação está no modelo de sentimento, e não no alvo, e as duas
-possibilidades têm consequências opostas: um modelo fraco vale ser
-substituído, enquanto um alvo não aprendível a partir da informação
-disponível não cederá a codificador nenhum.
+Quando uma variável de sentimento não agrega poder preditivo, uma resposta
+é tentar aprimorar o codificador textual; em português, essa trajetória
+produziu modelos de propósito geral \cite{souza2020} e versões adaptadas ao
+domínio financeiro \cite{santos2023}. Tal estratégia, contudo, parte do
+pressuposto de que o gargalo reside no modelo de linguagem, e não no próprio
+alvo. As duas hipóteses levam a decisões opostas: justifica-se substituir um
+modelo fraco, ao passo que um alvo não aprendível a partir da informação
+pública disponível não cederá a nenhum codificador.
 
-Separamos as duas trocando o rótulo, e não o modelo. O ativo de avaliação
-é a ação preferencial da Petrobras na B3, com dupla exposição à notícia --- ao
-mercado internacional de petróleo e à política doméstica ---, o que faz dela um
-caso exigente, e não um caso conveniente. A pergunta é mantida fixa enquanto
-o rótulo é tomado, um a um, de três fontes de independência crescente. A
-primeira é o próprio transformer, o modelo sob teste, cujos escores alimentam
-os classificadores com fusão. A segunda é a anotação humana sobre um
-conjunto-ouro de 300 manchetes, lida sob a mesma regra de decisão
-aplicada aos rótulos do transformer para esses mesmos itens: independente do
-modelo, mas não do pesquisador que a produziu. A
-terceira tomamos por decisiva --- a categoria sob a qual a companhia emissora
-protocolou o documento no regulador, atribuída pelo seu Diretor de Relações
-com Investidores, um profissional de finanças agindo sob dever legal de
-divulgar, antes deste estudo e sem conhecimento dele. Não é um proxy de
-materialidade, mas uma declaração de materialidade, feita por quem detém mais
-informação sobre o fato. Onde o segundo degrau está sujeito à objeção de que
-o anotador não é especialista em finanças, o terceiro não está: perícia e
-acesso estão os dois do lado do emissor. Como esse rótulo só existe para as
-divulgações, ele é testado onde vive, num estudo de evento sobre
-16.437 divulgações de 54 companhias, e não como mais
-uma coluna do classificador.
+Separamos essas duas explicações alterando a fonte do rótulo, e não a
+arquitetura preditiva. O ativo avaliado é a ação preferencial da Petrobras na
+B3 (PETR4), cuja dupla exposição informacional --- às cotações internacionais
+do petróleo e ao risco político doméstico --- faz dela um caso de teste
+exigente, e não conveniente. Mantendo a pergunta preditiva fixa, extraímos os
+rótulos sequencialmente de três fontes com independência crescente. A
+primeira é o próprio Transformer financeiro sob escrutínio, cujos escores
+alimentam os classificadores em fusão com os dados de mercado. A segunda é a
+anotação humana sobre um conjunto-ouro de 300 manchetes, avaliada sob a
+mesma regra de decisão aplicada ao modelo automático --- independente do
+algoritmo, embora ainda vinculada à interpretação dos pesquisadores. A
+terceira fonte, que assumimos como decisiva, é a categoria regulatória sob a
+qual a companhia protocolou o documento na CVM, atribuída por seu Diretor de
+Relações com Investidores --- um executivo de finanças agindo sob dever legal de
+divulgação, previamente a este estudo e sem conhecimento dele. Não se trata de
+uma proxy de materialidade, mas de uma declaração formal de materialidade
+emitida por quem detém a informação primária sobre o fato. Enquanto o segundo
+degrau permanece sujeito à objeção de que o anotador acadêmico não é
+especialista em finanças, o terceiro está imune a essa crítica: tanto a
+perícia técnica quanto o acesso informacional encontram-se do lado do emissor.
+Como essa classificação existe apenas nos comunicados oficiais, ela é avaliada
+por meio de um estudo de evento sobre 16.437 divulgações de
+54 companhias listadas, e não como uma coluna adicional do
+classificador de PETR4; a mesma dissociação reaparece nos 537
+fatos relevantes da própria PETR4.
 
-A direção falha nos três rótulos: em fusão com os atributos de preço, o
-transformer chega a 51,45\% contra essa classe
-majoritária em 653 pregões; no conjunto-ouro, a anotação humana
-fica no acaso; e, no corpus regulatório, o retorno anormal médio no dia em
-que se divulga um fato relevante não se distingue de zero. A magnitude
-responde, e com mais nitidez quanto mais independente é o rótulo: nada sob os
-rótulos do transformer, marginalmente sob a anotação humana e com força sob a
-declaração do emissor. O que a notícia carrega sobre este ativo parece dizer
-respeito a quanto, e não a para que lado, e seguimos nessa direção: um comitê
-de regressão quantílica \cite{koenker1978} com pesos inversos ao erro melhora a
-previsão de volatilidade sobre a referência autorregressiva heterogênea
-\cite{corsi2009} por uma margem que a ponderação uniforme não reproduz.
+A previsão de direção falha sob as três fontes de rótulo: em fusão com os
+atributos de preço, o Transformer atinge 51,45\% diante
+da classe majoritária em 653 pregões; no conjunto-ouro, a
+anotação humana permanece no patamar do acaso; e, no corpus regulatório, o
+retorno anormal médio no dia de divulgação de um fato relevante não se
+distingue estatisticamente de zero. A magnitude, em contrapartida, responde de
+forma tanto mais nítida quanto mais independente é o rótulo: permanece inerte
+sob os escores automáticos, manifesta-se marginalmente sob a anotação humana e
+emerge com clareza sob a declaração do emissor. O conteúdo informacional das
+notícias sobre esse ativo parece dizer respeito à amplitude da oscilação, e
+não ao seu sentido; é justamente essa via que exploramos na segunda etapa do
+trabalho, na qual um comitê de regressão quantílica \cite{koenker1978} com pesos
+inversamente proporcionais ao erro aprimora a previsão de volatilidade frente
+ao modelo autorregressivo heterogêneo HAR \cite{corsi2009} por uma margem que a
+ponderação uniforme não reproduz.
 
-Este artigo traz três contribuições:
+Em síntese, este artigo apresenta três contribuições principais:
 
 \begin{itemize}
-\item Um \textbf{teste de teto do rótulo} que separa duas explicações facilmente
-confundidas: um modelo fraco e um alvo não aprendível. A pergunta é mantida
-fixa, a fonte do rótulo é substituída, o teste é repetido; se o resultado não
-se move, o limite não está no modelo. O teste responde à objeção padrão a um
-resultado negativo --- a de que um classificador mais forte teria obtido
-sucesso --- e seu terceiro degrau, a declaração de materialidade do próprio
-emissor, responde à objeção à anotação manual: o rótulo não é o julgamento
-dos pesquisadores.
-\item Um \textbf{comitê de regressão quantílica ponderado} que eleva o
-$R^2$ fora da amostra para a volatilidade em
-10,9\% sobre a referência HAR, com a
-demonstração de que a ponderação é o mecanismo, e
-não um detalhe: com pesos iguais o ganho cai para
+\item Um \textbf{teste de teto de rótulo} que dissocia duas explicações
+frequentemente confundidas: um modelo fraco e um alvo não aprendível.
+Mantém-se a pergunta fixa, substitui-se a fonte do rótulo e repete-se o
+experimento; se o desempenho não avança, a restrição não está no algoritmo. O
+protocolo responde à objeção recorrente a resultados negativos --- de que um
+classificador mais sofisticado teria êxito --- e seu terceiro degrau, baseado na
+declaração de materialidade do emissor, supera a limitação inerente à
+rotulagem manual.
+\item Um \textbf{comitê de regressão quantílica ponderado} que eleva o $R^2$ fora
+da amostra na previsão de volatilidade em 10,9\%
+sobre a referência HAR, demonstrando empiricamente que o esquema de ponderação
+é o mecanismo determinante do ganho: sob pesos iguais, a melhora cai para
 3,8\%.
-\item \textbf{Evidência para um corpus em língua portuguesa e um ativo de mercado
-emergente}, sobre 205.697 notícias de imprensa e
-16.437 divulgações oficiais, com o resultado negativo e o
-positivo reportados em conjunto, cada comparação principal acompanhada do seu
-teste de significância e
-uma tabela que reconcilia as amostras de avaliação, que diferem conforme o
-alvo.
+\item \textbf{Evidência empírica em língua portuguesa e em mercado emergente},
+reunindo 205.697 notícias jornalísticas e 16.437
+divulgações oficiais, com os resultados negativos e positivos relatados em
+conjunto, cada comparação principal acompanhada de seu respectivo teste de
+significância, e uma tabela de reconciliação entre as amostras avaliadas
+conforme cada alvo.
 \end{itemize}
 
-O artigo prossegue assim: trabalhos relacionados sobre direção baseada em
-sentimento e sobre previsão de volatilidade; os dois corpora e as amostras de
-avaliação; o método, da fusão de atributos ao teste de teto e ao comitê
-ponderado; os resultados para a direção e depois para a volatilidade; e os
-limites do que um único ativo pode estabelecer.
+O restante do artigo organiza-se da seguinte forma: revisamos os
+trabalhos relacionados sobre previsão direcional baseada em sentimento e
+modelagem de volatilidade; descrevemos os dois corpora e as amostras de
+avaliação; detalhamos a metodologia, da fusão de atributos ao teste de teto e
+ao comitê quantílico ponderado; apresentamos os resultados para direção e
+volatilidade; e discutimos as limitações inerentes à análise centrada em um
+único ativo, antes das conclusões.
 
 %--- BIBLIOGRAFIA ------------------------------------------------------
 % flairs.bst da citacao (Autor Ano) pelo \cite comum -- sem natbib.

@@ -2,29 +2,33 @@
 \begin{abstract}
 \begin{quote}
 Quem detém uma ação enfrenta duas perguntas: para que lado o preço irá se
-mover e em qual magnitude. O fluxo noticioso é um dos poucos insumos públicos
-plausivelmente ligados a ambas, o que faz de sua leitura automática, ao lado
-do histórico de preços, uma aplicação natural de aprendizado de máquina.
-Nossa contribuição é um protocolo para medir o alcance real dessa aplicação,
-um \emph{teste de teto de rótulo}, no qual o escore de sentimento de um
-Transformer ajustado ao domínio financeiro em português cede lugar a duas
-fontes de rótulo progressivamente mais fortes: a anotação humana de um
-conjunto-ouro de manchetes e a declaração de materialidade feita pela própria
-companhia emissora. Com isso, o limite do modelo pode ser separado do limite
-da tarefa. Reunimos
-205.697 notícias da imprensa financeira a
-16.437 divulgações oficiais e fundimos o sentimento a atributos
-defasados de preço e risco, treinando classificadores SVM (RBF) e XGBoost na
-direção do ativo PETR4 (B3). A direção permanece indistinguível do acaso sob
-as três fontes de rótulo (51,45\% em 653
-pregões fora da amostra), o que situa o limite na quase-eficiência do preço
-diário, e não na capacidade do modelo. A magnitude, ao contrário, responde, e
-com mais nitidez quanto mais independente é o rótulo: marginalmente sob a
-anotação humana (razão de volatilidade de 1,20) e com força
-sob a declaração do emissor (razão de retorno absoluto de
-1,33). O risco é, portanto, o alvo mais
-sólido: um comitê de regressão quantílica com pesos inversamente
-proporcionais ao erro eleva o $R^2$ fora da amostra em
-10,9\% sobre a referência linear HAR.
+mover e em que magnitude. O fluxo noticioso é um dos poucos insumos públicos
+plausivelmente ligados a ambas as dimensões, o que torna sua leitura
+automática, em conjunto com o histórico de preços, uma aplicação natural de
+aprendizado de máquina. Nossa principal contribuição é um protocolo para medir
+o alcance real dessa abordagem --- um \emph{teste de teto de rótulo} --- no qual o
+escore de sentimento de um Transformer ajustado ao domínio financeiro em
+português cede lugar a duas referências progressivamente mais independentes: a
+anotação humana de um conjunto-ouro de manchetes e a declaração de
+materialidade feita pela própria companhia emissora. Essa estratégia permite
+separar o limite do modelo do limite intrínseco da tarefa. Para isso,
+avaliamos 205.697 notícias da imprensa financeira fundidas a
+atributos defasados de preço e risco no treinamento de classificadores SVM
+(kernel RBF) e XGBoost para a direção diária do ativo PETR4 (B3),
+complementados por um estudo de evento sobre 16.437 divulgações
+regulatórias oficiais. A previsão de direção permanece indistinguível do acaso
+sob as três fontes de rótulo (com os rótulos do Transformer,
+51,45\% contra 53,14\% da
+classe majoritária em 653 pregões fora da amostra), situando a
+barreira na quase-eficiência do preço diário, e não na capacidade do
+algoritmo. A magnitude dos movimentos, em contraste, responde com nitidez
+crescente conforme aumenta a independência do rótulo: de forma marginal sob a
+anotação humana (razão de volatilidade de 1,20) e com forte
+expressividade sob a declaração do emissor (razão de retorno absoluto de
+1,33). O risco mostra-se, portanto, o alvo mais sólido: na
+previsão de volatilidade, um comitê de regressão quantílica com pesos
+inversamente proporcionais ao erro eleva o $R^2$ fora da amostra em
+10,9\% sobre a referência linear HAR, frente a
+apenas 3,8\% quando adotados pesos iguais.
 \end{quote}
 \end{abstract}
