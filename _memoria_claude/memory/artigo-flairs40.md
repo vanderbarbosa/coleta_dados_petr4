@@ -267,3 +267,52 @@ a AUC é 0,489 (abaixo de 0,5) e **o arquivo é de outra rodada** — a fusão a
 vale 52,53/52,83, não 51,45. Citar 54,36% ao lado de 51,45% repetiria o erro
 G3. Se entrar nos Resultados, ou se reconcilia a rodada, ou cada valor declara
 a sua procedência na tabela.
+
+## Revisão da introdução e do resumo, 22/12/2026 (máquina nova)
+
+**Pergunta do autor ao revisar:** "usamos os encoders de Bollen, Schumaker e
+TradeWise? Por que eles tiveram acurácia tão maior? Não dá para usar os mesmos?"
+Resposta: nenhum dos três usou transformer (léxico, saco de palavras, VADER);
+os números altos vêm do desenho — Bollen 13/15 pregões sobre índice, refutado
+por Lachanski e Pav (2017); Schumaker preço a 20 min, melhor entre esquemas;
+TradeWise operações de set–dez/2024, modelo de 70% com atributos NÃO
+divulgados (li o PDF em `referencia/`). E o teste de teto já mostra que nem o
+rótulo perfeito acerta a direção. **A explicação entrou na própria introdução**,
+no parágrafo que cita os três — é onde o revisor faz a mesma pergunta. Nova
+chave no `.bib`: `lachanski2017` (copiada do `.bib` da qualificação, onde é
+`lachanski_shy_2017`). Ver [[numeros-altos-da-literatura]].
+
+**Quatro afirmações corrigidas**, achadas conferindo o texto contra os scripts:
+
+1. "A pipeline é mantida fixa" era FALSO: o degrau humano roda numa regra de
+   decisão simples (`src/sentimento/testar_teto_do_classificador.py`, 165
+   pregões), não no SVM/XGBoost; a CVM é estudo de evento em 54 companhias.
+   Agora: "a pergunta é mantida fixa".
+2. "Os mesmos rótulos deslocam a magnitude" era FALSO para o degrau 1 (razão
+   0,965, p = 0,502). Agora em gradação: nada / marginal (1,20, p = 0,098) /
+   forte (CVM 1,33). **Corrigido também no resumo** — que já tinha passado
+   pelo Emerson; avisar a ele da mudança.
+3. Retorno anormal nulo vale para Fato Relevante (p = 0,91); Comunicado ao
+   Mercado tem p = 0,027. O texto diz "fato relevante".
+4. "Teste em cada comparação" → "cada comparação principal com seu teste".
+
+**Tamanhos:** resumo EN 219 palavras brutas (limite 250); introdução ~1.150
+(era ~910). O corte de página sai do Related Work, que não precisa mais
+discutir esses três trabalhos.
+
+**Risco aberto:** a frase sobre os atributos não divulgados do TradeWise é
+fato do artigo deles, mas o texto será lido no mesmo evento. O autor pode
+pedir para suavizar.
+
+**BLOQUEIO NESTA MÁQUINA:** faltam em `Mestrado_PETR4/` os JSONs
+`resultados_significancia_petr4.json`, `teto_do_classificador.json` e
+`resultados_vol_quantilica_petr4.json` (o `.gitignore` exclui
+`Mestrado_PETR4/*`; busca em C:\Mestrado, Documentos, Downloads, Desktop e
+OneDrive não achou). A geração de 22/12 usou um script de substituição com os
+valores JÁ impressos no `main.tex` versionado, e antes conferiu que ele
+reproduzia o `main.tex` byte a byte nos dois idiomas. Trazer os JSONs da outra
+máquina e rodar `python _gerar_artigo.py` de novo.
+
+**Entregáveis versionados a pedido do autor (22/12):** os `.docx` e `.zip` do
+resumo e da introdução, apesar do `.gitignore`, foram adicionados com
+`git add -f`.

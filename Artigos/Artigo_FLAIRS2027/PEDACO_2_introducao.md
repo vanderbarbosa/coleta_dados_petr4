@@ -209,7 +209,44 @@ Related Work e Data, com:
 
 ---
 
-## 7  Como mexer no texto
+## 7  Revisão de 22/12/2026 — por que a literatura tem números altos
+
+Sua pergunta: *"nós usamos os encoders dessas pesquisas? Por que elas tiveram
+acurácia tão superior?"* A resposta entrou na própria introdução, no parágrafo
+que cita os três trabalhos, porque é ali que o leitor faz a mesma pergunta.
+
+| Trabalho | Como leu o texto | O que previu | Fonte da ressalva |
+|---|---|---|---|
+| Bollen, Mao e Zeng (2011) | léxico, sem transformer | índice DJIA; 86,7% = 13 de 15 pregões; não confirmado fora da amostra por Lachanski e Pav (2017) | Cap. 4 da qualificação, `4-resultados.tex` |
+| Schumaker e Chen (2009) | saco de palavras, sem transformer | preço 20 minutos após a notícia; melhor entre vários esquemas | idem |
+| Masterson e Marpaung (2025) | VADER (léxico) | operações de set. a dez. de 2024; o modelo de 70% usa atributos não divulgados | `referencia/TradeWise ... .pdf` |
+
+Nenhum dos três usou transformer. O que separa os números deles dos nossos é
+alvo, horizonte e janela de teste. E o teste de teto mostra que nem um rótulo
+perfeito (o seu) acerta a direção: trocar de encoder não resolveria.
+
+**Quatro correções feitas na mesma revisão**, apontadas na conferência contra
+os scripts:
+
+1. "A pipeline é mantida fixa" era impreciso: o rótulo humano roda numa regra
+   de decisão (`src/sentimento/testar_teto_do_classificador.py`), não no
+   SVM/XGBoost, e a CVM num estudo de evento. Agora: "a pergunta é mantida
+   fixa".
+2. "Os mesmos rótulos deslocam a magnitude" era falso para o transformer
+   (razão 0,965, p = 0,502). Agora a magnitude é dita em gradação: nada sob o
+   transformer, marginal sob o humano (1,20, p = 0,098), forte sob a CVM
+   (1,33, p < 10⁻⁵²). **Corrigido também no resumo.**
+3. O retorno anormal nulo vale para o Fato Relevante (p = 0,91), não para o
+   Comunicado ao Mercado (p = 0,027). O texto agora diz "fato relevante".
+4. "Teste de significância em cada comparação" virou "cada comparação
+   principal acompanhada do seu teste".
+
+**Custo:** a introdução passou de ~910 para ~1.150 palavras. O corte sai dos
+Trabalhos Relacionados, que não precisam mais discutir esses três trabalhos.
+
+---
+
+## 8  Como mexer no texto
 
 **Não edite o `main.tex` nem os `.docx`.** São gerados. Toda correção vai em
 `_gerar_artigo.py`, que reescreve as duas línguas juntas — foi assim que o 1,21

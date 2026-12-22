@@ -200,6 +200,14 @@ def abstract():
        nenhum dos dois p-valores da direcao e mais impresso aqui; e a 3
        continua valendo na escolha da chave (Q1_quantil_pesos_sent), ainda
        que o comparador de pesos iguais nao apareca mais.
+
+    CORRIGIDO EM 22/12/2026: a frase "the same labels do shift the
+    magnitude" era falsa para o primeiro degrau. Sob o rotulo do proprio
+    transformer a razao de volatilidade e 0,965 (p = 0,502), sem efeito;
+    sob o humano e 1,20 (p = 0,098), marginal; so a CVM e forte (1,33,
+    p < 1e-52). Fonte: teto_do_classificador.json e
+    estudo_evento_resultado.json. O resumo agora diz a gradacao, como a
+    introducao.
     """
     return (
 f"""Whoever holds a stock faces two questions: which way the price will move,
@@ -217,9 +225,11 @@ lagged price and risk features, training SVM (RBF) and XGBoost classifiers on
 the direction of PETR4 (B3). Direction remains indistinguishable from chance
 under all three sources of label ({pc(SIG['acc_data_fusion'])} over
 {SIG['n_teste']} out-of-sample sessions), which places the binding constraint
-in the near-efficiency of daily prices, not in model capacity. The same labels
-do shift the magnitude of the moves (volatility ratio {nu(TV_HUM['razao'])};
-absolute return {nu(FR_MAG['razao'])}). Risk is therefore the sounder target:
+in the near-efficiency of daily prices, not in model capacity. Magnitude
+responds instead, and more clearly the more independent the label: marginally
+under human annotation (volatility ratio {nu(TV_HUM['razao'])}) and strongly
+under the issuer's declaration (absolute return ratio {nu(FR_MAG['razao'])}).
+Risk is therefore the sounder target:
 a quantile-regression ensemble with inverse-error weights raises out-of-sample
 <<R^2>> by {pc(R2['Q1_quantil_pesos_sent'], 1)} over the linear HAR
 benchmark.""",
@@ -241,15 +251,26 @@ defasados de preço e risco, treinando classificadores SVM (RBF) e XGBoost na
 direção do ativo PETR4 (B3). A direção permanece indistinguível do acaso sob
 as três fontes de rótulo ({pc(SIG['acc_data_fusion'])} em {SIG['n_teste']}
 pregões fora da amostra), o que situa o limite na quase-eficiência do preço
-diário, e não na capacidade do modelo. Os mesmos rótulos, porém, deslocam a
-magnitude dos movimentos (razão de volatilidade de {nu(TV_HUM['razao'])};
-retorno absoluto de {nu(FR_MAG['razao'])}). O risco é, portanto, o alvo mais
+diário, e não na capacidade do modelo. A magnitude, ao contrário, responde, e
+com mais nitidez quanto mais independente é o rótulo: marginalmente sob a
+anotação humana (razão de volatilidade de {nu(TV_HUM['razao'])}) e com força
+sob a declaração do emissor (razão de retorno absoluto de
+{nu(FR_MAG['razao'])}). O risco é, portanto, o alvo mais
 sólido: um comitê de regressão quantílica com pesos inversamente
 proporcionais ao erro eleva o <<R^2>> fora da amostra em
 {pc(R2['Q1_quantil_pesos_sent'], 1)} sobre a referência linear HAR.""")
 
 
 def corpo():
+    # Introducao revista em 22/12/2026, depois da pergunta do autor sobre os
+    # numeros altos da literatura: (1) o paragrafo de Bollen, Schumaker e
+    # Masterson diz POR QUE os numeros sao altos (13/15 pregoes e refutacao;
+    # 20 minutos; operacoes e atributos nao divulgados), com fonte no Cap. 4
+    # da qualificacao e no PDF em referencia/; (2) "a pipeline e mantida
+    # fixa" virou "a pergunta e mantida fixa" -- o rotulo humano roda numa
+    # regra de decisao, nao no SVM/XGBoost, e a CVM num estudo de evento;
+    # (3) a magnitude passou a ser dita em gradacao; (4) "fato relevante",
+    # porque o Comunicado ao Mercado tem p = 0,027 na direcao.
     return [
 ("secao", "Introduction", "Introdução"),
 
@@ -294,34 +315,53 @@ protocolo para estabelecer até onde qualquer uma delas chega: um //teste de
 teto de rótulo// que separa o limite do modelo do limite da tarefa."""),
 
 ("p",
-f"""Individual studies report high figures for the directional task.
+f"""Individual studies report high figures for the directional task, under
+designs that differ from ours in ways that bear on the figure.
 [[&bollen2011]] reported 86.7% accuracy on the daily direction of the Dow
-Jones Industrial Average from mood extracted at social-media scale;
-[[&schumaker2009]] reported 71.18% directional accuracy from news articles,
-with a simulated return above that of the S&P 500; and at this conference,
-[[&masterson2025]] improved precision and F1 across four classifiers by adding
-sentiment scores and political-climate indices to historical price features.
-Each result holds for a particular asset, period and design, and the
-efficient-market argument -- that public information is already impounded in
-prices [[fama1970,malkiel2003]] -- is reason enough to ask whether the
-construction transfers. Our reference point is stricter than chance: a
+Jones Industrial Average from mood extracted at social-media scale: thirteen
+correct calls in a fifteen-session test window, on an index rather than a
+single stock, and a result that [[&lachanski2017]] did not find out of sample
+when they extended the series. [[&schumaker2009]] reported 71.18% directional
+accuracy from news articles, with a simulated return above that of the
+S&P 500, but for the price twenty minutes after publication -- the market's
+reaction to the article rather than the next session -- and as the best of
+several partitioning schemes. At this conference, [[&masterson2025]] improved
+precision and F1 across four classifiers by adding lexicon-based sentiment
+scores and political-climate indices to historical price features, over trades
+recorded between September and December 2024; their strongest model, at 70%
+accuracy, also draws on in-house features the paper does not disclose. None of
+the three read the text with a transformer encoder: what separates their
+figures from ours is the target, the horizon and the test window, not the
+reader of the text. The efficient-market argument -- that public information
+is already impounded in prices [[fama1970,malkiel2003]] -- adds a reason to
+ask whether any such construction transfers to the next session of a liquid
+single stock. Our reference point is stricter than chance: a
 predictor that always names the more frequent class attains
 {pc(SIG['acc_classe_majoritaria'])} in our test window, so every directional
 figure below is stated against that majority class and not against 50%.""",
 
-f"""Estudos individuais relatam números altos na tarefa direcional.
-[[&bollen2011]] relatou 86,7% de acurácia na direção
-diária do Dow Jones Industrial Average a partir do humor extraído em
-escala de mídia social; [[&schumaker2009]] relatou 71,18% de
-acurácia direcional a partir de artigos de notícia, com retorno
-simulado superior ao do S&P 500; e, neste próprio evento,
+f"""Estudos individuais relatam números altos na tarefa direcional, sob
+desenhos que diferem do nosso em pontos que pesam no número.
+[[&bollen2011]] relatou 86,7% de acurácia na direção diária do Dow Jones
+Industrial Average a partir do humor extraído em escala de mídia social:
+treze acertos numa janela de teste de quinze pregões, sobre um índice e não
+sobre uma ação individual, e um resultado que [[&lachanski2017]] não
+encontraram fora da amostra ao estender a série. [[&schumaker2009]] relatou
+71,18% de acurácia direcional a partir de artigos de notícia, com retorno
+simulado superior ao do S&P 500, mas para o preço vinte minutos após a
+publicação -- a reação do mercado à notícia, e não o pregão seguinte -- e
+como o melhor entre vários esquemas de particionamento. Neste próprio evento,
 [[&masterson2025]] melhorou precisão e F1 em quatro classificadores ao
-acrescentar escores de sentimento e índices de clima político a
-atributos históricos de preço. Cada resultado vale para um ativo, um
-período e um desenho determinados, e o argumento de eficiência de
-mercado -- o de que a informação pública já está
-incorporada aos preços [[fama1970,malkiel2003]] -- é razão
-suficiente para perguntar se a construção se transfere. Nosso ponto de
+acrescentar escores de sentimento baseados em léxico e índices de clima
+político a atributos históricos de preço, sobre operações registradas entre
+setembro e dezembro de 2024; o modelo mais forte, com 70% de acurácia,
+recorre também a atributos próprios que o artigo não divulga. Nenhum dos três
+leu o texto com um codificador transformer: o que separa os números deles dos
+nossos é o alvo, o horizonte e a janela de teste, e não o leitor do texto. O
+argumento de eficiência de mercado -- o de que a informação pública já está
+incorporada aos preços [[fama1970,malkiel2003]] -- acrescenta uma razão para
+perguntar se qualquer construção dessas se transfere ao pregão seguinte de
+uma ação individual líquida. Nosso ponto de
 referência é mais severo que o acaso: um preditor que sempre aponte a classe
 mais frequente alcança {pc(SIG['acc_classe_majoritaria'])} na nossa janela de
 teste, de modo que todo número direcional adiante é declarado contra essa
@@ -350,27 +390,34 @@ f"""We separate the two by changing the label rather than the model. The
 evaluation asset is the preferred share of Petrobras on the B3 exchange,
 doubly exposed to news -- to the international oil market and to domestic
 politics -- which makes it a demanding case rather than a convenient one. The
-pipeline is held fixed while the sentiment column is replaced, in turn, by
-labels from three sources of increasing independence. The first is the
-transformer itself, the model under test. The second is human annotation over
-a gold set of {TET['n']} items: independent of the model, but not of the
-researcher who produced it. The third we take to be decisive -- the category
+question is held fixed while the label is drawn, in turn, from three sources
+of increasing independence. The first is the transformer itself, the model
+under test, whose scores feed the fused classifiers. The second is human
+annotation over a gold set of {TET['n']} headlines, read under the same
+decision rule as the transformer's labels for those same items: independent of
+the model, but not of the researcher who produced it. The third we take to be
+decisive -- the category
 under which the issuing company filed the document with the regulator,
 assigned by its Investor Relations Director, a finance professional acting
 under a legal duty to disclose, before this study and without knowledge of it.
 It is not a proxy for materiality but a declaration of materiality, by the
 party holding the most information about the fact. Where the second rung is
 open to the objection that the annotator is not a finance specialist, the
-third is not: expertise and access are both on the issuer's side.""",
+third is not: expertise and access are both on the issuer's side. Because this
+label exists only for the filings, it is tested where it lives, in an event
+study over {mil(AMO['total'])} disclosures by {N_COMPANHIAS} companies, rather
+than as one more column in the classifier.""",
 
 f"""Separamos as duas trocando o rótulo, e não o modelo. O ativo de avaliação
 é a ação preferencial da Petrobras na B3, com dupla exposição à notícia -- ao
 mercado internacional de petróleo e à política doméstica --, o que faz dela um
-caso exigente, e não um caso conveniente. A pipeline é mantida fixa enquanto
-a coluna de sentimento é substituída, uma a uma, por rótulos de três fontes
-de independência crescente. A primeira é o próprio transformer, o modelo sob
-teste. A segunda é a anotação humana sobre um conjunto-ouro de {TET['n']}
-itens: independente do modelo, mas não do pesquisador que a produziu. A
+caso exigente, e não um caso conveniente. A pergunta é mantida fixa enquanto
+o rótulo é tomado, um a um, de três fontes de independência crescente. A
+primeira é o próprio transformer, o modelo sob teste, cujos escores alimentam
+os classificadores com fusão. A segunda é a anotação humana sobre um
+conjunto-ouro de {TET['n']} manchetes, lida sob a mesma regra de decisão
+aplicada aos rótulos do transformer para esses mesmos itens: independente do
+modelo, mas não do pesquisador que a produziu. A
 terceira tomamos por decisiva -- a categoria sob a qual a companhia emissora
 protocolou o documento no regulador, atribuída pelo seu Diretor de Relações
 com Investidores, um profissional de finanças agindo sob dever legal de
@@ -378,26 +425,33 @@ divulgar, antes deste estudo e sem conhecimento dele. Não é um proxy de
 materialidade, mas uma declaração de materialidade, feita por quem detém mais
 informação sobre o fato. Onde o segundo degrau está sujeito à objeção de que
 o anotador não é especialista em finanças, o terceiro não está: perícia e
-acesso estão os dois do lado do emissor."""),
+acesso estão os dois do lado do emissor. Como esse rótulo só existe para as
+divulgações, ele é testado onde vive, num estudo de evento sobre
+{mil(AMO['total'])} divulgações de {N_COMPANHIAS} companhias, e não como mais
+uma coluna do classificador."""),
 
 ("p",
-f"""Direction fails under all three labels: the transformer reaches
-{pc(SIG['acc_data_fusion'])} against that majority class over
-{SIG['n_teste']} sessions, human
-annotation does no better, and on the regulatory corpus the average abnormal
-return on the disclosure day is indistinguishable from zero. The same labels
-do move magnitude. What news carries about this asset appears to concern how
+f"""Direction fails under all three labels: fused with price features, the
+transformer reaches {pc(SIG['acc_data_fusion'])} against that majority class
+over {SIG['n_teste']} sessions; on the gold set, human annotation stays at
+chance; and on the regulatory corpus the average abnormal return on the day a
+material fact is disclosed is indistinguishable from zero. Magnitude responds,
+and more clearly the more independent the label: not at all under the
+transformer's labels, marginally under human annotation, and strongly under
+the issuer's declaration. What news carries about this asset appears to concern how
 much, not which way, and we follow it there: a quantile-regression ensemble
 [[koenker1978]] with inverse-error weights improves volatility forecasts over
 the heterogeneous autoregressive baseline [[corsi2009]] by a margin that
 uniform weighting does not reproduce.""",
 
-f"""A direção falha nos três rótulos: o transformer chega a
-{pc(SIG['acc_data_fusion'])} contra essa classe majoritária em
-{SIG['n_teste']} pregões, a anotação
-humana não vai melhor e, no corpus regulatório, o retorno anormal médio no
-dia da divulgação não se distingue de zero. Os mesmos rótulos, porém,
-deslocam a magnitude. O que a notícia carrega sobre este ativo parece dizer
+f"""A direção falha nos três rótulos: em fusão com os atributos de preço, o
+transformer chega a {pc(SIG['acc_data_fusion'])} contra essa classe
+majoritária em {SIG['n_teste']} pregões; no conjunto-ouro, a anotação humana
+fica no acaso; e, no corpus regulatório, o retorno anormal médio no dia em
+que se divulga um fato relevante não se distingue de zero. A magnitude
+responde, e com mais nitidez quanto mais independente é o rótulo: nada sob os
+rótulos do transformer, marginalmente sob a anotação humana e com força sob a
+declaração do emissor. O que a notícia carrega sobre este ativo parece dizer
 respeito a quanto, e não a para que lado, e seguimos nessa direção: um comitê
 de regressão quantílica [[koenker1978]] com pesos inversos ao erro melhora a
 previsão de volatilidade sobre a referência autorregressiva heterogênea
@@ -409,16 +463,16 @@ previsão de volatilidade sobre a referência autorregressiva heterogênea
 
 ("marc",
 f"""A **label-ceiling test** that separates two explanations easily conflated:
-a weak model and an unlearnable target. The pipeline is held fixed, the labels
-are replaced, the prediction is repeated; if performance does not move, the
-limit is not in the model. The test answers the standard objection to a
+a weak model and an unlearnable target. The question is held fixed, the source
+of the label is replaced, the test is repeated; if the result does not move,
+the limit is not in the model. The test answers the standard objection to a
 negative result -- that a stronger classifier would have succeeded -- and its
 third rung, the issuer's own declaration of materiality, answers the objection
 to hand annotation: the labels are not the researchers' judgment.""",
 
 f"""Um **teste de teto do rótulo** que separa duas explicações facilmente
-confundidas: um modelo fraco e um alvo não aprendível. A pipeline é mantida
-fixa, os rótulos são substituídos, a previsão é repetida; se o desempenho não
+confundidas: um modelo fraco e um alvo não aprendível. A pergunta é mantida
+fixa, a fonte do rótulo é substituída, o teste é repetido; se o resultado não
 se move, o limite não está no modelo. O teste responde à objeção padrão a um
 resultado negativo -- a de que um classificador mais forte teria obtido
 sucesso -- e seu terceiro degrau, a declaração de materialidade do próprio
@@ -444,13 +498,15 @@ não um detalhe: com pesos iguais o ganho cai para
 f"""**Evidence for a Portuguese-language corpus and an emerging-market
 asset**, over {mil(NOT['n_noticias'])} press items and {mil(AMO['total'])}
 regulatory filings, with the negative and the positive result reported
-together, a significance test on every comparison, and a table reconciling
+together, each headline comparison stated with its significance test, and a
+table reconciling
 the evaluation samples, which differ by target.""",
 
 f"""**Evidência para um corpus em língua portuguesa e um ativo de mercado
 emergente**, sobre {mil(NOT['n_noticias'])} notícias de imprensa e
 {mil(AMO['total'])} divulgações oficiais, com o resultado negativo e o
-positivo reportados em conjunto, teste de significância em cada comparação e
+positivo reportados em conjunto, cada comparação principal acompanhada do seu
+teste de significância e
 uma tabela que reconcilia as amostras de avaliação, que diferem conforme o
 alvo."""),
 
@@ -536,7 +592,8 @@ def abstract_word():
 
 
 # ----------------------------------------------------------------- as pastas
-CHAVES_CITADAS = ["bollen2011", "schumaker2009", "masterson2025", "fama1970",
+CHAVES_CITADAS = ["bollen2011", "lachanski2017", "schumaker2009",
+                  "masterson2025", "fama1970",
                   "malkiel2003", "souza2020", "santos2023", "koenker1978",
                   "corsi2009", "cvm2021"]
 

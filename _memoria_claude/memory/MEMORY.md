@@ -56,7 +56,7 @@
 - [Armadilhas: números remedidos](armadilhas-numeros-medidos.md) — dois números não tinham fonte e duas armadilhas estavam trocadas; os fatores mudaram
 - [Revisão geral da dissertação](revisao-geral-dissertacao.md) — 09/12/2026: cinco falhas graves, todas camada não reescrita; H1 confirmada e rejeitada no mesmo capítulo
 - [Material para novos artigos](material-para-novos-artigos.md) — o teste de teto, a inversão da Bodilsen e a quantílica ficaram fora dos seis artigos
-- [Artigo do FLAIRS-40](artigo-flairs40.md) — sétimo artigo; o portão é o resumo de 22/01/2027 e a tese é medir o teto da direção
+- [Artigo do FLAIRS-40](artigo-flairs40.md) — sétimo artigo; o portão é o resumo de 22/01/2027 e a tese é medir o teto da direção; introdução e resumo revistos em 22/12 (gradação da magnitude, por que a literatura tem números altos); 3 JSONs faltam na máquina nova
 - [Entregas em .docx e nos dois idiomas](entregas-docx-e-dois-idiomas.md) — pedido de 11/12/2026: revisão em Word, artigo em EN+PT de fonte única, um Overleaf por idioma
 - [Nada afirmar sem fonte](nada-afirmar-sem-fonte.md) — "quem relata?": proibido quantificar a literatura em bloco; a abertura é contexto, não tese
 - [Entregas por parte do artigo](entregas-por-parte-do-artigo.md) — cada seção com pasta, docx e zip próprios, além do unificado; a quebra sai do corpo()

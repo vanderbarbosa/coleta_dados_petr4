@@ -64,9 +64,11 @@ lagged price and risk features, training SVM (RBF) and XGBoost classifiers on
 the direction of PETR4 (B3). Direction remains indistinguishable from chance
 under all three sources of label (51.45\% over
 653 out-of-sample sessions), which places the binding constraint
-in the near-efficiency of daily prices, not in model capacity. The same labels
-do shift the magnitude of the moves (volatility ratio 1.20;
-absolute return 1.33). Risk is therefore the sounder target:
+in the near-efficiency of daily prices, not in model capacity. Magnitude
+responds instead, and more clearly the more independent the label: marginally
+under human annotation (volatility ratio 1.20) and strongly
+under the issuer's declaration (absolute return ratio 1.33).
+Risk is therefore the sounder target:
 a quantile-regression ensemble with inverse-error weights raises out-of-sample
 $R^2$ by 10.9\% over the linear HAR
 benchmark.
@@ -94,17 +96,27 @@ paper contributes is not one more such pipeline, but a protocol for
 establishing how far any of them can get: a \emph{label-ceiling test} that tells
 a limitation of the model apart from a limitation of the task.
 
-Individual studies report high figures for the directional task.
+Individual studies report high figures for the directional task, under
+designs that differ from ours in ways that bear on the figure.
 \citeauthor{bollen2011} \shortcite{bollen2011} reported 86.7\% accuracy on the daily direction of the Dow
-Jones Industrial Average from mood extracted at social-media scale;
-\citeauthor{schumaker2009} \shortcite{schumaker2009} reported 71.18\% directional accuracy from news articles,
-with a simulated return above that of the S\&P 500; and at this conference,
-\citeauthor{masterson2025} \shortcite{masterson2025} improved precision and F1 across four classifiers by adding
-sentiment scores and political-climate indices to historical price features.
-Each result holds for a particular asset, period and design, and the
-efficient-market argument --- that public information is already impounded in
-prices \cite{fama1970,malkiel2003} --- is reason enough to ask whether the
-construction transfers. Our reference point is stricter than chance: a
+Jones Industrial Average from mood extracted at social-media scale: thirteen
+correct calls in a fifteen-session test window, on an index rather than a
+single stock, and a result that \citeauthor{lachanski2017} \shortcite{lachanski2017} did not find out of sample
+when they extended the series. \citeauthor{schumaker2009} \shortcite{schumaker2009} reported 71.18\% directional
+accuracy from news articles, with a simulated return above that of the
+S\&P 500, but for the price twenty minutes after publication --- the market's
+reaction to the article rather than the next session --- and as the best of
+several partitioning schemes. At this conference, \citeauthor{masterson2025} \shortcite{masterson2025} improved
+precision and F1 across four classifiers by adding lexicon-based sentiment
+scores and political-climate indices to historical price features, over trades
+recorded between September and December 2024; their strongest model, at 70\%
+accuracy, also draws on in-house features the paper does not disclose. None of
+the three read the text with a transformer encoder: what separates their
+figures from ours is the target, the horizon and the test window, not the
+reader of the text. The efficient-market argument --- that public information
+is already impounded in prices \cite{fama1970,malkiel2003} --- adds a reason to
+ask whether any such construction transfers to the next session of a liquid
+single stock. Our reference point is stricter than chance: a
 predictor that always names the more frequent class attains
 53.14\% in our test window, so every directional
 figure below is stated against that majority class and not against 50\%.
@@ -121,25 +133,32 @@ We separate the two by changing the label rather than the model. The
 evaluation asset is the preferred share of Petrobras on the B3 exchange,
 doubly exposed to news --- to the international oil market and to domestic
 politics --- which makes it a demanding case rather than a convenient one. The
-pipeline is held fixed while the sentiment column is replaced, in turn, by
-labels from three sources of increasing independence. The first is the
-transformer itself, the model under test. The second is human annotation over
-a gold set of 300 items: independent of the model, but not of the
-researcher who produced it. The third we take to be decisive --- the category
+question is held fixed while the label is drawn, in turn, from three sources
+of increasing independence. The first is the transformer itself, the model
+under test, whose scores feed the fused classifiers. The second is human
+annotation over a gold set of 300 headlines, read under the same
+decision rule as the transformer's labels for those same items: independent of
+the model, but not of the researcher who produced it. The third we take to be
+decisive --- the category
 under which the issuing company filed the document with the regulator,
 assigned by its Investor Relations Director, a finance professional acting
 under a legal duty to disclose, before this study and without knowledge of it.
 It is not a proxy for materiality but a declaration of materiality, by the
 party holding the most information about the fact. Where the second rung is
 open to the objection that the annotator is not a finance specialist, the
-third is not: expertise and access are both on the issuer's side.
+third is not: expertise and access are both on the issuer's side. Because this
+label exists only for the filings, it is tested where it lives, in an event
+study over 16,437 disclosures by 54 companies, rather
+than as one more column in the classifier.
 
-Direction fails under all three labels: the transformer reaches
-51.45\% against that majority class over
-653 sessions, human
-annotation does no better, and on the regulatory corpus the average abnormal
-return on the disclosure day is indistinguishable from zero. The same labels
-do move magnitude. What news carries about this asset appears to concern how
+Direction fails under all three labels: fused with price features, the
+transformer reaches 51.45\% against that majority class
+over 653 sessions; on the gold set, human annotation stays at
+chance; and on the regulatory corpus the average abnormal return on the day a
+material fact is disclosed is indistinguishable from zero. Magnitude responds,
+and more clearly the more independent the label: not at all under the
+transformer's labels, marginally under human annotation, and strongly under
+the issuer's declaration. What news carries about this asset appears to concern how
 much, not which way, and we follow it there: a quantile-regression ensemble
 \cite{koenker1978} with inverse-error weights improves volatility forecasts over
 the heterogeneous autoregressive baseline \cite{corsi2009} by a margin that
@@ -149,9 +168,9 @@ This paper makes three contributions:
 
 \begin{itemize}
 \item A \textbf{label-ceiling test} that separates two explanations easily conflated:
-a weak model and an unlearnable target. The pipeline is held fixed, the labels
-are replaced, the prediction is repeated; if performance does not move, the
-limit is not in the model. The test answers the standard objection to a
+a weak model and an unlearnable target. The question is held fixed, the source
+of the label is replaced, the test is repeated; if the result does not move,
+the limit is not in the model. The test answers the standard objection to a
 negative result --- that a stronger classifier would have succeeded --- and its
 third rung, the issuer's own declaration of materiality, answers the objection
 to hand annotation: the labels are not the researchers' judgment.
@@ -164,7 +183,8 @@ under uniform weights the gain falls to
 \item \textbf{Evidence for a Portuguese-language corpus and an emerging-market
 asset}, over 205,697 press items and 16,437
 regulatory filings, with the negative and the positive result reported
-together, a significance test on every comparison, and a table reconciling
+together, each headline comparison stated with its significance test, and a
+table reconciling
 the evaluation samples, which differ by target.
 \end{itemize}
 

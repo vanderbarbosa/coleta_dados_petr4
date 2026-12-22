@@ -64,16 +64,18 @@ lagged price and risk features, training SVM (RBF) and XGBoost classifiers on
 the direction of PETR4 (B3). Direction remains indistinguishable from chance
 under all three sources of label (51.45\% over
 653 out-of-sample sessions), which places the binding constraint
-in the near-efficiency of daily prices, not in model capacity. The same labels
-do shift the magnitude of the moves (volatility ratio 1.20;
-absolute return 1.33). Risk is therefore the sounder target:
+in the near-efficiency of daily prices, not in model capacity. Magnitude
+responds instead, and more clearly the more independent the label: marginally
+under human annotation (volatility ratio 1.20) and strongly
+under the issuer's declaration (absolute return ratio 1.33).
+Risk is therefore the sounder target:
 a quantile-regression ensemble with inverse-error weights raises out-of-sample
 $R^2$ by 10.9\% over the linear HAR
 benchmark.
 \end{quote}
 \end{abstract}
 
-\nocite{bollen2011,schumaker2009,masterson2025,fama1970,malkiel2003,souza2020,santos2023,koenker1978,corsi2009,cvm2021}
+\nocite{bollen2011,lachanski2017,schumaker2009,masterson2025,fama1970,malkiel2003,souza2020,santos2023,koenker1978,corsi2009,cvm2021}
 
 The reference list below is the article's bibliography as it stands, not a list of works cited in the abstract: the venue's formatting instructions forbid references inside the abstract.
 
