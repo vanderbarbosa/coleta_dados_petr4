@@ -361,6 +361,9 @@ apenas {pc(R2['Q1_pesos_iguais_sent'], 1)} quando adotados pesos iguais.""")
 
 def corpo():
     # Introducao revista em 22/12/2026, depois da pergunta do autor sobre os
+    # [24/12/2026: o paragrafo de Bollen, Schumaker e Masterson foi movido
+    # para Related Work; aqui ficou uma ponte de uma frase e a linha de
+    # base majoritaria.]
     # numeros altos da literatura: (1) o paragrafo de Bollen, Schumaker e
     # Masterson diz POR QUE os numeros sao altos (13/15 pregoes e refutacao;
     # 20 minutos; operacoes e atributos nao divulgados), com fonte no Cap. 4
@@ -416,59 +419,21 @@ semelhante consegue chegar: um //teste de teto de rótulo// que distingue a
 limitação do algoritmo da limitação própria da tarefa."""),
 
 ("p",
-f"""Several individual studies report high figures for the directional task,
-but under experimental designs that differ from ours in decisive respects.
-[[&bollen2011]] obtained 86.7% accuracy on the daily direction of the Dow Jones
-Industrial Average from collective mood on social media -- thirteen correct
-calls in a test window of only fifteen sessions, on an aggregate index, and a
-result that did not hold out of sample when [[&lachanski2017]] extended the
-series. [[&schumaker2009]] reached 71.18% directional accuracy from financial
-news, with a simulated return above that of the S&P 500, but targeting the
-price twenty minutes after publication -- the market's immediate reaction, not
-the close of the next session -- and reporting the best of several
-partitioning schemes. At this conference, [[&masterson2025]] raised precision
-and F1-score across four classifiers by adding lexicon-based sentiment scores
-and political-climate indices to historical price features, on trades carried
-out between September and December 2024; their best-performing model, at 70%
-accuracy, also relies on proprietary features not disclosed in the paper. None
-of the three employed a transformer-based encoder: what separates their
-figures from ours is the target, the time horizon and the evaluation window,
-not the reader of the text. The efficient-market hypothesis -- under which
-public information is quickly impounded in prices [[fama1970,malkiel2003]] --
-reinforces the question of whether such results transfer to the next session
-of a highly liquid individual stock. Moreover, our benchmark is stricter than
-mere chance: a naive predictor that always names the more frequent class
-reaches {pc(SIG['acc_classe_majoritaria'])} in the test window, which is why
-every directional figure in this study is set against that majority baseline,
-and not against 50%.""",
+f"""The literature does report much higher directional figures, but under
+designs that differ from ours in target, time horizon and evaluation window,
+as the next section shows. Our benchmark is also stricter than mere chance: a
+naive predictor that always names the more frequent class reaches
+{pc(SIG['acc_classe_majoritaria'])} in the test window, which is why every
+directional figure in this study is set against that majority baseline, and
+not against 50%.""",
 
-f"""Diversos estudos individuais relatam métricas elevadas na tarefa
-direcional, porém sob desenhos experimentais que diferem do nosso em aspectos
-determinantes. [[&bollen2011]] obtiveram 86,7% de acurácia na direção diária
-do índice Dow Jones Industrial Average a partir do humor coletivo em mídias
-sociais -- treze acertos em uma janela de teste de apenas quinze pregões,
-avaliados sobre um índice agregado, e um resultado que não se sustentou fora
-da amostra quando [[&lachanski2017]] estenderam a série. [[&schumaker2009]]
-alcançaram 71,18% de acurácia direcional com notícias financeiras e retorno
-simulado superior ao do S&P 500, mas mirando o preço vinte minutos após a
-publicação -- isto é, a reação imediata do mercado, e não o fechamento do
-pregão seguinte -- e reportando o melhor recorte entre múltiplos esquemas de
-particionamento. Neste próprio evento, [[&masterson2025]] elevaram precisão e
-F1-score em quatro classificadores ao incorporar escores léxicos de sentimento
-e índices de clima político a atributos históricos de preço, em operações
-realizadas entre setembro e dezembro de 2024; o modelo de maior desempenho,
-com 70% de acurácia, apoia-se também em atributos proprietários não divulgados
-no artigo. Nenhum desses três estudos empregou um codificador baseado em
-Transformers: o que separa os números relatados por eles dos nossos é o alvo,
-o horizonte temporal e a janela de avaliação, e não o leitor textual. A
-hipótese de eficiência informacional -- segundo a qual informações públicas
-são rapidamente incorporadas aos preços [[fama1970,malkiel2003]] -- reforça o
-questionamento sobre a transferência desses resultados para o pregão seguinte
-de uma ação individual de alta liquidez. Ademais, nosso critério de comparação
-é mais rigoroso do que o mero acaso: um preditor ingênuo que sempre aponte a
-classe mais frequente atinge {pc(SIG['acc_classe_majoritaria'])} na janela de
-teste, razão pela qual todo desempenho direcional neste estudo é confrontado
-com essa linha de base majoritária, e não com 50%."""),
+f"""A literatura relata, sim, números direcionais bem mais altos, mas sob
+desenhos que diferem do nosso no alvo, no horizonte temporal e na janela de
+avaliação, como mostra a seção seguinte. Nosso critério de comparação é,
+ademais, mais rigoroso do que o mero acaso: um preditor ingênuo que sempre
+aponte a classe mais frequente atinge {pc(SIG['acc_classe_majoritaria'])} na
+janela de teste, razão pela qual todo desempenho direcional neste estudo é
+confrontado com essa linha de base majoritária, e não com 50%."""),
 
 ("p",
 f"""When a sentiment variable adds no predictive power, one response is to try
@@ -640,92 +605,299 @@ volatilidade; e discutimos as limitações inerentes à análise centrada em um
 único ativo, antes das conclusões."""),
 
 # ------------------------------------------------- pedaco 3: Related Work e Data
-# Escrito em 22/12/2026. Fontes de cada afirmacao, para conferencia:
-#   - Tetlock, Loughran-McDonald, Araci, Huang: entradas do .bib da
-#     qualificacao; o que cada um fez esta no Cap. 2 da qualificacao e na
-#     memoria encoders-ingles-levantamento.
-#   - Halouskova-Lyocsa e Bodilsen-Lunde: memoria onde-a-literatura-nos-supera
-#     (os dois trabalhos que superam esta pesquisa de forma legitima).
-#   - Portais, alinhamento das 17h e conjunto-ouro estratificado:
-#     Exame_qualificacao/.../capitulos/3-metodologia.tex.
-#   - Proxy de volatilidade = |log-retorno|: src/modelagem/10_volatilidade_
-#     quantilica_petr4.py (RV = Log_Retorno_Pct.abs()). Por isso o Parkinson
-#     saiu do .bib: ele so entra na analise de 795 pregoes, que o artigo nao
-#     reporta.
-#   - Regra de sessao do teto (so aposta em rotulo nao neutro, moda por dia):
+# Related Work reescrito em 24/12/2026 a partir da versao do autor (tres
+# subsecoes). Fontes de cada afirmacao, para conferencia:
+#   - Descricao de cada trabalho: prosa do Cap. 2 da dissertacao
+#     (Exame_qualificacao/.../capitulos/2-referencial.tex) e entradas do .bib
+#     da qualificacao, copiadas para comum/references.bib com a chave original
+#     em comentario.
+#   - Tetlock: o que o resumo do artigo afirma (pressao de queda seguida de
+#     reversao; pessimismo extremo preve volume). A elevacao de volatilidade
+#     da versao do autor nao tem fonte no repositorio e saiu.
+#   - Corredor et al.: a prosa do Cap. 2 e o titulo do artigo (caracteristicas
+#     do ativo e fatores do pais). O "mais forte em crises" so aparece na
+#     tabela-resumo do Cap. 2 e nao foi mantido.
+#   - Calomiris e Mamaysky: efeito mais forte em emergentes (Cap. 1). O "risco
+#     politico" da versao do autor nao esta na fonte.
+#   - Bollen, Schumaker, Masterson: paragrafo que estava na introducao,
+#     movido para ca (memoria numeros-altos-da-literatura).
+#   - Silva (2018): memoria dissertacao-enriquecimento-silva2018 (45.304
+#     noticias do Valor, 2011-2017, LASSO, GARCH, quantilica condicionada a
+#     incerteza; o ganho em volatilidade veio da combinacao quantilica com
+#     pesos variaveis).
+#   - Halouskova-Lyocsa e Bodilsen-Lunde: memorias encoders-ingles-
+#     levantamento e onde-a-literatura-nos-supera (98,76% dos casos; reducao
+#     media de 12,74% do EQM; 14,99% nos dias extremos).
+#   - Comite: src/modelagem/10_volatilidade_quantilica_petr4.py -- pesos =
+#     inverso do MAE na VALIDACAO (nao "fora da amostra"), inspirado em Silva
+#     (2018), avaliado por MAE e R2-OS. Por isso Parkinson, QLIKE e
+#     Diebold-Mariano NAO entram: o artigo nao os usa.
+#   - Narde et al. e Cardoso e Nakane ficaram de fora: as duas entradas do
+#     .bib da dissertacao nao tem ano.
+#   - Proxy de volatilidade = |log-retorno|; regra de sessao do teto:
 #     src/sentimento/testar_teto_do_classificador.py, testar_direcao().
 ("secao", "Related Work", "Trabalhos relacionados"),
 
 ("p0",
-f"""Measuring the tone of financial text began with word lists.
-[[&tetlock2007]] built a daily media-pessimism measure from a //Wall Street
-Journal// column and related it to market prices, and [[&loughran2011]] showed
-that general-purpose dictionaries misread financial documents, which motivated
-domain-specific lexicons. Pre-trained transformers replaced counting with
-contextual representations: FinBERT was fine-tuned for financial sentiment
-[[araci2019]] and, in a separate line, pre-trained on a large financial corpus
-[[huang2023]]; the Portuguese financial encoder used here belongs to that
-family [[santos2023]]. The directional studies discussed in the introduction
-precede or bypass this shift, which is why our comparison with them turns on
-design rather than on the encoder.""",
+f"""Research on the role of financial text in asset pricing runs along three
+complementary fronts: the evidence on directional predictability and its
+boundary conditions; the evolution of text representations and learning
+models, including work in Portuguese and on the Brazilian market; and the
+quantitative modelling of volatility.""",
 
-f"""A medição do tom de textos financeiros começou com listas de palavras.
-[[&tetlock2007]] construiu uma medida diária de pessimismo da mídia a partir de
-uma coluna do //Wall Street Journal// e a relacionou aos preços de mercado, e
-[[&loughran2011]] mostraram que dicionários de uso geral leem mal documentos
-financeiros, o que motivou léxicos específicos do domínio. Os transformers
-pré-treinados trocaram a contagem por representações contextuais: o FinBERT
-foi ajustado para sentimento financeiro [[araci2019]] e, numa linha distinta,
-pré-treinado sobre um grande corpus financeiro [[huang2023]]; o codificador
-financeiro em português usado aqui pertence a essa família [[santos2023]]. Os
-estudos direcionais discutidos na introdução antecedem essa mudança ou passam
-ao largo dela, e é por isso que nossa comparação com eles se apoia no desenho,
-e não no codificador."""),
+f"""A investigação sobre o papel de textos financeiros na precificação de
+ativos percorre três frentes complementares: a evidência sobre a
+previsibilidade direcional e suas condições de contorno; a evolução das
+representações textuais e dos modelos de aprendizado, inclusive em língua
+portuguesa e no mercado brasileiro; e a modelagem quantitativa da
+volatilidade."""),
+
+("sub", "Textual Sentiment, Market Efficiency and Direction",
+        "Sentimento textual, eficiência informacional e direção"),
+
+("p0",
+f"""Under the efficient-market hypothesis, public information is quickly
+impounded in prices, which limits consistent abnormal returns from past data
+[[fama1970,malkiel2003]]. Behavioural finance nonetheless found information in
+the news flow. [[&tetlock2007]] built a daily pessimism measure from a //Wall
+Street Journal// column and showed that high pessimism predicts downward
+pressure on prices followed by a reversal, and that unusually high or low
+pessimism predicts high trading volume. [[&antweiler2004]] found that
+messages on stock forums, noisy as they are, carry information about
+volatility; [[&corredor2013]] documented, in four European markets, that the
+strength of the sentiment effect depends on stock characteristics and on
+country-specific factors; and [[&calomiris2019]] found the effect of news on
+risk and returns to be stronger in emerging markets.""",
+
+f"""Sob a hipótese de mercados eficientes, a informação pública é rapidamente
+incorporada aos preços, o que restringe a obtenção consistente de retornos
+anormais a partir de dados passados [[fama1970,malkiel2003]]. As finanças
+comportamentais, ainda assim, encontraram informação no fluxo noticioso.
+[[&tetlock2007]] construiu uma medida diária de pessimismo a partir de uma
+coluna do //Wall Street Journal// e mostrou que o pessimismo elevado antecede
+pressão de queda nos preços, seguida de reversão, e que o pessimismo
+extremo, alto ou baixo, antecede volume elevado de negociação.
+[[&antweiler2004]] verificaram que mensagens de fóruns financeiros, apesar do
+ruído, carregam informação sobre a volatilidade; [[&corredor2013]]
+documentaram, em quatro mercados europeus, que a intensidade do efeito do
+sentimento depende de características dos ativos e de fatores próprios de
+cada país; e [[&calomiris2019]] encontraram um efeito do noticiário sobre
+risco e retorno mais forte em mercados emergentes."""),
 
 ("p",
-f"""On the volatility side the benchmark is demanding. The heterogeneous
-autoregressive model [[corsi2009]] captures the persistence of volatility with
-three averages of its past values, at daily, weekly and monthly horizons, and
-[[&hansen2005]], comparing a large set of ARCH-type models, found that none
-clearly beat a GARCH(1,1) on exchange-rate data -- a reminder that a new
-feature must clear a strong linear baseline. News does help that baseline when
-measured at scale. [[&bodilsen2025]] obtained significant gains over the HAR
-family from news analytics, and [[&halouskova2025]], combining FinBERT
+f"""Studies that report high directional accuracy, however, work under designs
+that differ from next-session prediction for a liquid individual stock.
+[[&bollen2011]] obtained 86.7% accuracy on the daily direction of the Dow Jones
+Industrial Average from collective mood on social media -- thirteen correct
+calls in a test window of only fifteen sessions, on an aggregate index, and a
+result that did not hold out of sample when [[&lachanski2017]] extended the
+series. [[&schumaker2009]] reached 71.18% directional accuracy from financial
+news, with a simulated return above that of the S&P 500, but targeting the
+price twenty minutes after publication -- the market's immediate reaction, a
+line also pursued at high frequency by [[&grossklussmann2011]] -- and
+reporting the best of several partitioning schemes. At this conference,
+[[&masterson2025]] raised precision and F1-score across four classifiers by
+adding lexicon-based sentiment scores and political-climate indices to
+historical price features, on trades carried out between September and
+December 2024; their best-performing model, at 70% accuracy, also relies on
+proprietary features not disclosed in the paper. None of the three employed a
+transformer-based encoder: what separates their figures from ours is the
+target, the time horizon and the evaluation window, not the reader of the
+text.""",
+
+f"""Os estudos que relatam acurácia direcional elevada, contudo, trabalham sob
+desenhos distintos da previsão do pregão seguinte para uma ação individual
+líquida. [[&bollen2011]] obtiveram 86,7% de acurácia na direção diária do
+índice Dow Jones Industrial Average a partir do humor coletivo em mídias
+sociais -- treze acertos em uma janela de teste de apenas quinze pregões,
+sobre um índice agregado, e um resultado que não se sustentou fora da amostra
+quando [[&lachanski2017]] estenderam a série. [[&schumaker2009]] alcançaram
+71,18% de acurácia direcional com notícias financeiras e retorno simulado
+superior ao do S&P 500, mas mirando o preço vinte minutos após a publicação --
+isto é, a reação imediata do mercado, linha também explorada em alta
+frequência por [[&grossklussmann2011]] -- e reportando o melhor recorte entre
+múltiplos esquemas de particionamento. Neste próprio evento,
+[[&masterson2025]] elevaram precisão e F1-score em quatro classificadores ao
+incorporar escores léxicos de sentimento e índices de clima político a
+atributos históricos de preço, em operações realizadas entre setembro e
+dezembro de 2024; o modelo de maior desempenho, com 70% de acurácia, apoia-se
+também em atributos proprietários não divulgados no artigo. Nenhum desses três
+estudos empregou um codificador baseado em Transformers: o que separa os
+números relatados por eles dos nossos é o alvo, o horizonte temporal e a
+janela de avaliação, e não o leitor textual."""),
+
+("sub", "Text Representation, Machine Learning and the Brazilian Context",
+        "Representação textual, aprendizado de máquina e o contexto brasileiro"),
+
+("p0",
+f"""Computationally, the field moved from static dictionaries and term counts
+(bag-of-words, TF-IDF) to contextual representations and deep models
+[[farimani2022]]. [[&loughran2011]] showed that general-purpose dictionaries
+misread financial documents; [[&hagenau2013]] showed that context-capturing
+features outperform isolated term counts; [[&nguyen2015]] added topic-level
+sentiment from social media; and [[&fernandezgavilanes2016]] reduced the
+reliance on fixed lexicons with an unsupervised method. On the classifier
+side, a review of machine learning in financial prediction places support
+vector machines among the most suitable techniques [[henrique2019]];
+[[&ballings2015]] compared single and ensemble classifiers on the direction of
+European stocks, [[&nobre2019]] combined principal components, wavelets and
+XGBoost, and [[&omuya2021]] showed the benefit of feature selection by
+information gain. Deep architectures sought temporal memory, from the
+convolutional and recurrent networks of [[&vargas2017]] to the ensemble of
+deep Q-learning agents of [[&carta2021]].""",
+
+f"""Do ponto de vista computacional, a área migrou de dicionários estáticos e
+contagens de termos (//bag-of-words//, TF-IDF) para representações sensíveis
+ao contexto e modelos profundos [[farimani2022]]. [[&loughran2011]] mostraram
+que dicionários de uso geral leem mal documentos financeiros;
+[[&hagenau2013]] mostraram que atributos que capturam o contexto superam a
+contagem isolada de termos; [[&nguyen2015]] incorporaram o sentimento por
+tópico em mídias sociais; e [[&fernandezgavilanes2016]] reduziram a dependência
+de léxicos fixos com um método não supervisionado. Do lado dos
+classificadores, uma revisão sobre aprendizado de máquina na previsão
+financeira situa as máquinas de vetores de suporte entre as técnicas mais
+adequadas [[henrique2019]]; [[&ballings2015]] compararam classificadores
+isolados e em comitê na direção de ações europeias, [[&nobre2019]] combinaram
+componentes principais, transformada //wavelet// e XGBoost, e [[&omuya2021]]
+mostraram o ganho da seleção de atributos por ganho de informação. As
+arquiteturas profundas buscaram memória temporal, das redes convolucionais e
+recorrentes de [[&vargas2017]] ao comitê de agentes de //deep Q-learning//
+de [[&carta2021]]."""),
+
+("p",
+f"""Integrating text with market series -- often called data fusion -- forms
+a line of its own. [[&wang2012]] showed that combining linear and nonlinear
+components beats each one alone in index forecasting, and [[&barak2017]] fused
+diverse predictors of return and risk on the Tehran exchange, a task distinct
+from the next-session direction of a Brazilian stock. [[&li2014]] analysed the
+joint effect of firm news and public mood, and [[&li2020]] showed, for Hong
+Kong, that models fusing prices and news sentiment beat either source alone,
+with an edge for finance-specific lexicons.""",
+
+f"""A integração entre texto e séries de mercado -- frequentemente chamada de
+fusão de dados -- forma uma linha própria. [[&wang2012]] mostraram que a
+combinação de componentes lineares e não lineares supera cada um deles
+isoladamente na previsão de índices, e [[&barak2017]] fundiram preditores
+diversos de retorno e risco na bolsa de Teerã, em tarefa distinta da direção
+do pregão seguinte de uma ação brasileira. [[&li2014]] analisaram o efeito
+conjunto de notícias corporativas e do humor público, e [[&li2020]]
+mostraram, para Hong Kong, que modelos que fundem preços e sentimento de
+notícias superam cada fonte isolada, com vantagem para os léxicos do domínio
+financeiro."""),
+
+("p",
+f"""The transformer architecture [[vaswani2017]] replaced static
+representations with pre-trained models that capture long-range bidirectional
+context. In English, FinBERT set the pattern of domain adaptation for
+financial sentiment [[araci2019]], and a model of the same name was
+pre-trained on a large financial corpus [[huang2023]]. For Brazilian
+Portuguese, [[&souza2020]] introduced BERTimbau, and [[&santos2023]] derived
+from it FinBERT-PT-BR through additional pre-training on more than one million
+Portuguese financial texts. The work that uses these encoders, however,
+seldom checks how much performance degrades when moving from general market
+news to the headlines of a single asset, or whether the directional
+bottleneck persists when the automatic label is replaced by human annotation
+or by an official declaration of materiality.""",
+
+f"""A arquitetura Transformer [[vaswani2017]] substituiu as representações
+estáticas por modelos pré-treinados que capturam o contexto bidirecional de
+longo alcance. Em inglês, o FinBERT firmou o paradigma da adaptação de
+domínio para o sentimento financeiro [[araci2019]], e um modelo homônimo foi
+pré-treinado sobre um grande corpus financeiro [[huang2023]]. Em português
+brasileiro, [[&souza2020]] introduziram o BERTimbau, e [[&santos2023]]
+derivaram dele o FinBERT-PT-BR, por meio de pré-treinamento adicional sobre
+mais de um milhão de textos financeiros em português. Os trabalhos que usam
+esses codificadores, porém, raramente verificam quanto o desempenho se degrada
+ao passar de notícias gerais de mercado para as manchetes de um único ativo,
+ou se o gargalo direcional persiste quando o rótulo automático é substituído
+pela anotação humana ou por uma declaração oficial de materialidade."""),
+
+("p",
+f"""In the Brazilian market, [[&nizer2011]] pioneered the use of bag-of-words
+and TF-IDF representations to detect the effect of news on Bovespa-listed
+stocks. The closest national precedent is [[&silva2018]], who related more
+than forty-five thousand //Valor Econômico// news items, from 2011 to 2017, to
+the IBOVESPA index using lexical counts, LASSO selection, GARCH models and
+quantile regression conditioned on economic uncertainty, finding asymmetric
+effects along the return distribution and gains in volatility forecasting. We
+depart from that study on three fronts: a Portuguese financial transformer
+replaces lexical counts; the object moves from the aggregate index to a
+single, politically exposed stock; and the reach of the textual signal is
+confronted through the label-ceiling test.""",
+
+f"""No mercado brasileiro, [[&nizer2011]] foi precursor ao empregar
+representações //bag-of-words// e TF-IDF para detectar o efeito de notícias
+sobre ações da Bovespa. O precedente nacional mais próximo desta pesquisa é a
+tese de [[&silva2018]], que relacionou mais de quarenta e cinco mil notícias
+do //Valor Econômico//, de 2011 a 2017, ao índice IBOVESPA por meio de
+contagem léxica, seleção LASSO, modelos GARCH e regressão quantílica
+condicionada à incerteza econômica, e encontrou efeitos assimétricos ao longo
+da distribuição do retorno e ganhos na previsão da volatilidade. Afastamo-nos
+desse estudo em três frentes: um Transformer financeiro em português substitui
+a contagem léxica; o objeto passa do índice agregado para uma única ação,
+politicamente exposta; e o alcance do sinal textual é confrontado por meio do
+teste de teto de rótulo."""),
+
+("sub", "Volatility Modelling and Quantile Regression",
+        "Modelagem de volatilidade e regressão quantílica"),
+
+("p0",
+f"""Whereas daily direction tends to approach near-efficiency, the size of
+price moves clusters and persists in ways that econometric models capture,
+starting with the GARCH(1,1) [[bollerslev1986]]; [[&hansen2005]], comparing a
+large set of ARCH-type models, found that none clearly beat it on
+exchange-rate data. The heterogeneous autoregressive model [[corsi2009]]
+became the linear benchmark for realized volatility by combining daily,
+weekly and monthly averages of its past values. Text has been tied to risk
+for some time: [[&oliveira2017]] evaluated microblog indicators as predictors
+of returns, volatility and trading volume. Measured at scale, news does
+improve on the benchmark. [[&bodilsen2025]] obtained significant gains over
+the HAR family from news analytics, and [[&halouskova2025]], combining FinBERT
 sentiment with attention measures over 404 S&P 500 stocks and realized
-variance from five-minute returns, outperformed the HAR in most cases, with
-the largest gains on days of extreme variation. Both studies have what ours
-lacks -- intraday measures and hundreds of assets -- and we read our weaker
-volatility results against theirs as a matter of statistical power, not as
-evidence of a different effect.""",
+variance from five-minute returns, outperformed the HAR in 98.76% of cases,
+with the largest gains on days of extreme price variation -- a 14.99%
+reduction in mean squared error, against 12.74% on average. Both studies have
+what ours lacks, intraday measures and hundreds of assets, and their results
+are the standard against which our daily, single-asset evidence must be
+read.""",
 
-f"""Do lado da volatilidade, a referência é exigente. O modelo autorregressivo
-heterogêneo [[corsi2009]] captura a persistência da volatilidade com três
-médias de seus valores passados, nos horizontes diário, semanal e mensal, e
-[[&hansen2005]], ao comparar um amplo conjunto de modelos da família ARCH,
-verificaram que nenhum supera com clareza um GARCH(1,1) em dados de câmbio --
-um lembrete de que um atributo novo precisa vencer uma referência linear forte.
-A notícia ajuda essa referência quando medida em escala. [[&bodilsen2025]]
-obtiveram ganhos significativos sobre a família HAR a partir de indicadores de
-notícias, e [[&halouskova2025]], ao combinar o sentimento do FinBERT a medidas
-de atenção sobre 404 ações do S&P 500 e a variância realizada de retornos de
-cinco minutos, superaram o HAR na maior parte dos casos, com os maiores ganhos
-nos dias de variação extrema. Os dois estudos têm o que o nosso não tem --
-medidas intradiárias e centenas de ativos --, e lemos nossos resultados mais
-fracos de volatilidade, diante dos deles, como questão de poder estatístico, e
-não como evidência de um efeito diferente."""),
+f"""Enquanto a direção diária tende à quase eficiência, a amplitude dos
+movimentos se agrupa e persiste de modos que os modelos econométricos
+capturam, a começar pelo GARCH(1,1) [[bollerslev1986]]; [[&hansen2005]], ao
+comparar um amplo conjunto de modelos da família ARCH, verificaram que nenhum
+o supera com clareza em dados de câmbio. O modelo autorregressivo heterogêneo
+[[corsi2009]] tornou-se a referência linear para a volatilidade realizada ao
+combinar médias diária, semanal e mensal de seus valores passados. O vínculo
+entre texto e risco não é recente: [[&oliveira2017]] avaliaram indicadores
+extraídos de microblogs como preditores de retorno, volatilidade e volume.
+Medida em escala, a notícia de fato melhora essa referência.
+[[&bodilsen2025]] obtiveram ganhos significativos sobre a família HAR a partir
+de indicadores de notícias, e [[&halouskova2025]], ao combinar o sentimento do
+FinBERT a medidas de atenção sobre 404 ações do S&P 500 e a variância
+realizada de retornos de cinco minutos, superaram o HAR em 98,76% dos casos,
+com os maiores ganhos nos dias de variação extrema de preço -- redução de
+14,99% no erro quadrático médio, contra 12,74% na média. Os dois estudos têm o
+que o nosso não tem, medidas intradiárias e centenas de ativos, e seus
+resultados são o padrão diante do qual nossa evidência diária, de um único
+ativo, deve ser lida."""),
 
 ("p",
-f"""In the work reviewed here, neither line asks how much of a negative
-directional result belongs to the label. Studies that refine the encoder assume
-that the limit lies in the model, and studies of volatility take the sentiment
-measure as given. The label-ceiling test sits between the two: it keeps the
-predictive question and changes only where the label comes from.""",
+f"""That concentration of the effect in the tails fits the quantile-regression
+framework [[koenker1978]], which models chosen conditional quantiles without
+assuming normality or homoscedasticity. [[&silva2018]] obtained her
+volatility gains precisely by combining quantile regressions with variable
+weights. We adapt that design to the HAR, weighting each quantile by the
+inverse of its error on the validation set, and test whether the weighting is
+what carries the gain.""",
 
-f"""Nos trabalhos aqui revisados, nenhuma das duas linhas pergunta quanto de
-um resultado direcional negativo pertence ao rótulo. Os estudos que refinam o
-codificador presumem que o limite está no modelo, e os estudos de volatilidade
-tomam a medida de sentimento como dada. O teste de teto de rótulo fica entre as
-duas: mantém a pergunta preditiva e muda apenas a origem do rótulo."""),
+f"""Essa concentração do efeito nas caudas da distribuição se ajusta ao
+arcabouço da regressão quantílica [[koenker1978]], que modela quantis
+condicionais escolhidos sem supor normalidade nem homocedasticidade.
+[[&silva2018]] obteve seus ganhos em volatilidade justamente ao combinar
+regressões quantílicas com pesos variáveis. Adaptamos esse desenho ao HAR,
+ponderando cada quantil pelo inverso de seu erro no conjunto de validação, e
+testamos se é a ponderação que sustenta o ganho."""),
+
 
 ("secao", "Data", "Dados"),
 
@@ -940,7 +1112,13 @@ CHAVES_CITADAS = ["bollen2011", "lachanski2017", "schumaker2009",
                   "araci2019", "huang2023", "hansen2005", "bodilsen2025",
                   "halouskova2025", "fama1970",
                   "malkiel2003", "souza2020", "santos2023", "koenker1978",
-                  "corsi2009", "cvm2021"]
+                  "corsi2009", "cvm2021", "antweiler2004", "corredor2013",
+                  "calomiris2019", "grossklussmann2011", "farimani2022",
+                  "hagenau2013", "nguyen2015", "fernandezgavilanes2016",
+                  "henrique2019", "ballings2015", "nobre2019", "omuya2021",
+                  "vargas2017", "carta2021", "wang2012", "barak2017",
+                  "li2014", "li2020", "vaswani2017", "nizer2011", "silva2018",
+                  "bollerslev1986", "oliveira2017"]
 
 CABECA = ("FLAIRS-40 (24-27 May 2027, St. Pete Beach, Florida). Full paper, "
           "6 pages excluding references. DOUBLE-BLIND: no names, no "

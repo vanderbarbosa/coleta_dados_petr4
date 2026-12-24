@@ -105,7 +105,63 @@ sobre o corpus de 261.960 notícias", quando o Cap. 4 usa as duas safras.
 
 ---
 
-## 5  Como mexer no texto
+## 5  A sua versão de Trabalhos relacionados (24/12/2026)
+
+Você reescreveu a seção em três subseções. A estrutura ficou, e a seção
+passou a cobrir o que a versão de 22/12 não cobria: a fusão de dados, a
+linha brasileira (Nizer, Silva) e a evolução dos classificadores. Antes de
+entrar no artigo, cada afirmação foi conferida contra a prosa do Cap. 2 da
+dissertação, as memórias do projeto e o script do comitê.
+
+### 5.1 Correções de conteúdo
+
+| Onde | Sua versão | Problema | Como ficou |
+|---|---|---|---|
+| 2.1, Tetlock (2007) | pessimismo antecede queda **e elevação da volatilidade** | a volatilidade não está no resumo do artigo nem tem fonte no repositório | queda seguida de reversão, e pessimismo extremo antecede **volume** elevado (o que o resumo afirma) |
+| 2.1, Corredor et al. (2013) | efeitos assimétricos **mais pronunciados em crises** | só a tabela-resumo do Cap. 2 diz isso; a prosa do mesmo capítulo e o título do artigo falam em características do ativo e fatores do país | quatro mercados europeus; a intensidade depende do ativo e do país |
+| 2.1, Calomiris e Mamaysky (2019) | sensibilidade maior **por risco político** | a fonte fala em incerteza institucional, não em risco político | efeito mais forte em emergentes, sem o mecanismo |
+| 2.1, 2º parágrafo | Bollen, Schumaker e Masterson | o parágrafo é quase literal ao da introdução; o artigo repetiria o mesmo texto duas vezes | **movido da introdução para cá**; na introdução ficou uma ponte de uma frase e a linha de base majoritária |
+| 2.2, Henrique et al. (2019) | predominância de SVM, florestas e *gradient boosting* | a dissertação só atribui à revisão as SVM entre as mais adequadas | SVM entre as técnicas mais adequadas |
+| 2.2, Nizer (2011) | BoW/TF-IDF **e modelos econométricos** | os modelos econométricos não aparecem na fonte | só BoW e TF-IDF |
+| 2.2, Narde et al. e Cardoso e Nakane | 2024 | as duas entradas do `.bib` da dissertação **não têm ano**; o 2024 só aparece na tabela-resumo | **ficaram de fora**: data sem fonte não entra (regra 1) |
+| 2.3, Parkinson, QLIKE, Diebold-Mariano | citados como padrão de avaliação do HAR | o comitê do artigo não usa nenhum dos três (proxy \|log-retorno\|, MAE e R²-OS); o arguidor perguntaria "por que não aplicaram?" | **saíram** |
+| 2.3, última frase | comitê ponderado pelo **inverso do erro fora da amostra** supera o HAR por **margem substancial** | (a) os pesos são o inverso do MAE na **validação**, não fora da amostra; (b) é resultado, e resultado vai em Resultados, com número; (c) a frase deixava entender que o texto produz o ganho, quando o planejamento diz o contrário | o comitê é apresentado como **adaptação do desenho de Silva (2018)**, que obteve o ganho em volatilidade com quantis de pesos variáveis, e a seção só anuncia o teste |
+| 2.3, Halousková e Lyócsa | — | a versão anterior dizia que eles têm o que nós não temos (dados intradiários, 404 ativos); a sua não dizia | o balanço volta (memória *onde-a-literatura-nos-supera*) |
+
+A atribuição a Silva (2018) não é cortesia: o próprio script do comitê
+(`src/modelagem/10_volatilidade_quantilica_petr4.py`, linhas 4 e 9) diz que
+o desenho é inspirado nela. Um revisor que conheça a tese veria a omissão.
+
+### 5.2 O que foi mantido da versão de 22/12
+
+Loughran e McDonald (2011), Huang et al. (2023), Hansen e Lunde (2005) e
+Bodilsen e Lunde (2025) não estavam na sua versão. Voltaram, cada um em uma
+oração, porque sustentam afirmações que o resto do artigo usa: o léxico
+geral lê mal finanças, existem dois FinBERT diferentes, o GARCH(1,1) é
+difícil de vencer e a notícia supera o HAR quando medida em escala.
+
+### 5.3 Referências novas
+
+Vinte e três entradas copiadas do `.bib` da dissertação para
+`comum/references.bib`, com a chave original em comentário e sem os campos
+pesados (`abstract`, `url`, `file`). O artigo passa a citar 41 trabalhos,
+todos resolvidos nas duas versões.
+
+### 5.4 Espaço
+
+Compilado localmente (Tectonic, com o pacote de acessibilidade desligado só
+na cópia de medição), o artigo em inglês fecha em **6 páginas no total**, e
+o corpo, do resumo até Dados, termina na página 4, onde começam as
+referências. Sobram cerca de 2,4 páginas para Método, Resultados, Discussão
+e Conclusão, com as tabelas e a figura. **É apertado, mas cabe.** Se não
+couber, os candidatos a corte, nesta ordem, são o parágrafo de fusão de dados
+(Wang, Barak, Li e Li) e a enumeração de classificadores do 2.2 (cerca de
+250 palavras juntos). A Tabela 1 cabe na coluna: a compilação não teve
+nenhuma linha estourando a margem.
+
+---
+
+## 6  Como mexer no texto
 
 Igual aos pedaços anteriores: toda mudança vai em `_gerar_artigo.py`, que
 regenera os dois idiomas, o artigo inteiro e as partes.

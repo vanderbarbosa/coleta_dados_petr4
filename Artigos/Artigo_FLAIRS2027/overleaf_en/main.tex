@@ -100,31 +100,13 @@ establishing how far any similar approach can get: a \emph{label-ceiling test}
 that tells a limitation of the algorithm apart from a limitation of the task
 itself.
 
-Several individual studies report high figures for the directional task,
-but under experimental designs that differ from ours in decisive respects.
-\citeauthor{bollen2011} \shortcite{bollen2011} obtained 86.7\% accuracy on the daily direction of the Dow Jones
-Industrial Average from collective mood on social media --- thirteen correct
-calls in a test window of only fifteen sessions, on an aggregate index, and a
-result that did not hold out of sample when \citeauthor{lachanski2017} \shortcite{lachanski2017} extended the
-series. \citeauthor{schumaker2009} \shortcite{schumaker2009} reached 71.18\% directional accuracy from financial
-news, with a simulated return above that of the S\&P 500, but targeting the
-price twenty minutes after publication --- the market's immediate reaction, not
-the close of the next session --- and reporting the best of several
-partitioning schemes. At this conference, \citeauthor{masterson2025} \shortcite{masterson2025} raised precision
-and F1-score across four classifiers by adding lexicon-based sentiment scores
-and political-climate indices to historical price features, on trades carried
-out between September and December 2024; their best-performing model, at 70\%
-accuracy, also relies on proprietary features not disclosed in the paper. None
-of the three employed a transformer-based encoder: what separates their
-figures from ours is the target, the time horizon and the evaluation window,
-not the reader of the text. The efficient-market hypothesis --- under which
-public information is quickly impounded in prices \cite{fama1970,malkiel2003} ---
-reinforces the question of whether such results transfer to the next session
-of a highly liquid individual stock. Moreover, our benchmark is stricter than
-mere chance: a naive predictor that always names the more frequent class
-reaches 53.14\% in the test window, which is why
-every directional figure in this study is set against that majority baseline,
-and not against 50\%.
+The literature does report much higher directional figures, but under
+designs that differ from ours in target, time horizon and evaluation window,
+as the next section shows. Our benchmark is also stricter than mere chance: a
+naive predictor that always names the more frequent class reaches
+53.14\% in the test window, which is why every
+directional figure in this study is set against that majority baseline, and
+not against 50\%.
 
 When a sentiment variable adds no predictive power, one response is to try
 to improve the text encoder; for Portuguese, this line has produced
@@ -208,38 +190,124 @@ analysis centred on a single asset, before concluding.
 %=======================================================================
 \section{Related Work}
 %=======================================================================
-Measuring the tone of financial text began with word lists.
-\citeauthor{tetlock2007} \shortcite{tetlock2007} built a daily media-pessimism measure from a \emph{Wall Street
-Journal} column and related it to market prices, and \citeauthor{loughran2011} \shortcite{loughran2011} showed
-that general-purpose dictionaries misread financial documents, which motivated
-domain-specific lexicons. Pre-trained transformers replaced counting with
-contextual representations: FinBERT was fine-tuned for financial sentiment
-\cite{araci2019} and, in a separate line, pre-trained on a large financial corpus
-\cite{huang2023}; the Portuguese financial encoder used here belongs to that
-family \cite{santos2023}. The directional studies discussed in the introduction
-precede or bypass this shift, which is why our comparison with them turns on
-design rather than on the encoder.
+Research on the role of financial text in asset pricing runs along three
+complementary fronts: the evidence on directional predictability and its
+boundary conditions; the evolution of text representations and learning
+models, including work in Portuguese and on the Brazilian market; and the
+quantitative modelling of volatility.
 
-On the volatility side the benchmark is demanding. The heterogeneous
-autoregressive model \cite{corsi2009} captures the persistence of volatility with
-three averages of its past values, at daily, weekly and monthly horizons, and
-\citeauthor{hansen2005} \shortcite{hansen2005}, comparing a large set of ARCH-type models, found that none
-clearly beat a GARCH(1,1) on exchange-rate data --- a reminder that a new
-feature must clear a strong linear baseline. News does help that baseline when
-measured at scale. \citeauthor{bodilsen2025} \shortcite{bodilsen2025} obtained significant gains over the HAR
-family from news analytics, and \citeauthor{halouskova2025} \shortcite{halouskova2025}, combining FinBERT
+\subsection{Textual Sentiment, Market Efficiency and Direction}
+Under the efficient-market hypothesis, public information is quickly
+impounded in prices, which limits consistent abnormal returns from past data
+\cite{fama1970,malkiel2003}. Behavioural finance nonetheless found information in
+the news flow. \citeauthor{tetlock2007} \shortcite{tetlock2007} built a daily pessimism measure from a \emph{Wall
+Street Journal} column and showed that high pessimism predicts downward
+pressure on prices followed by a reversal, and that unusually high or low
+pessimism predicts high trading volume. \citeauthor{antweiler2004} \shortcite{antweiler2004} found that
+messages on stock forums, noisy as they are, carry information about
+volatility; \citeauthor{corredor2013} \shortcite{corredor2013} documented, in four European markets, that the
+strength of the sentiment effect depends on stock characteristics and on
+country-specific factors; and \citeauthor{calomiris2019} \shortcite{calomiris2019} found the effect of news on
+risk and returns to be stronger in emerging markets.
+
+Studies that report high directional accuracy, however, work under designs
+that differ from next-session prediction for a liquid individual stock.
+\citeauthor{bollen2011} \shortcite{bollen2011} obtained 86.7\% accuracy on the daily direction of the Dow Jones
+Industrial Average from collective mood on social media --- thirteen correct
+calls in a test window of only fifteen sessions, on an aggregate index, and a
+result that did not hold out of sample when \citeauthor{lachanski2017} \shortcite{lachanski2017} extended the
+series. \citeauthor{schumaker2009} \shortcite{schumaker2009} reached 71.18\% directional accuracy from financial
+news, with a simulated return above that of the S\&P 500, but targeting the
+price twenty minutes after publication --- the market's immediate reaction, a
+line also pursued at high frequency by \citeauthor{grossklussmann2011} \shortcite{grossklussmann2011} --- and
+reporting the best of several partitioning schemes. At this conference,
+\citeauthor{masterson2025} \shortcite{masterson2025} raised precision and F1-score across four classifiers by
+adding lexicon-based sentiment scores and political-climate indices to
+historical price features, on trades carried out between September and
+December 2024; their best-performing model, at 70\% accuracy, also relies on
+proprietary features not disclosed in the paper. None of the three employed a
+transformer-based encoder: what separates their figures from ours is the
+target, the time horizon and the evaluation window, not the reader of the
+text.
+
+\subsection{Text Representation, Machine Learning and the Brazilian Context}
+Computationally, the field moved from static dictionaries and term counts
+(bag-of-words, TF-IDF) to contextual representations and deep models
+\cite{farimani2022}. \citeauthor{loughran2011} \shortcite{loughran2011} showed that general-purpose dictionaries
+misread financial documents; \citeauthor{hagenau2013} \shortcite{hagenau2013} showed that context-capturing
+features outperform isolated term counts; \citeauthor{nguyen2015} \shortcite{nguyen2015} added topic-level
+sentiment from social media; and \citeauthor{fernandezgavilanes2016} \shortcite{fernandezgavilanes2016} reduced the
+reliance on fixed lexicons with an unsupervised method. On the classifier
+side, a review of machine learning in financial prediction places support
+vector machines among the most suitable techniques \cite{henrique2019};
+\citeauthor{ballings2015} \shortcite{ballings2015} compared single and ensemble classifiers on the direction of
+European stocks, \citeauthor{nobre2019} \shortcite{nobre2019} combined principal components, wavelets and
+XGBoost, and \citeauthor{omuya2021} \shortcite{omuya2021} showed the benefit of feature selection by
+information gain. Deep architectures sought temporal memory, from the
+convolutional and recurrent networks of \citeauthor{vargas2017} \shortcite{vargas2017} to the ensemble of
+deep Q-learning agents of \citeauthor{carta2021} \shortcite{carta2021}.
+
+Integrating text with market series --- often called data fusion --- forms
+a line of its own. \citeauthor{wang2012} \shortcite{wang2012} showed that combining linear and nonlinear
+components beats each one alone in index forecasting, and \citeauthor{barak2017} \shortcite{barak2017} fused
+diverse predictors of return and risk on the Tehran exchange, a task distinct
+from the next-session direction of a Brazilian stock. \citeauthor{li2014} \shortcite{li2014} analysed the
+joint effect of firm news and public mood, and \citeauthor{li2020} \shortcite{li2020} showed, for Hong
+Kong, that models fusing prices and news sentiment beat either source alone,
+with an edge for finance-specific lexicons.
+
+The transformer architecture \cite{vaswani2017} replaced static
+representations with pre-trained models that capture long-range bidirectional
+context. In English, FinBERT set the pattern of domain adaptation for
+financial sentiment \cite{araci2019}, and a model of the same name was
+pre-trained on a large financial corpus \cite{huang2023}. For Brazilian
+Portuguese, \citeauthor{souza2020} \shortcite{souza2020} introduced BERTimbau, and \citeauthor{santos2023} \shortcite{santos2023} derived
+from it FinBERT-PT-BR through additional pre-training on more than one million
+Portuguese financial texts. The work that uses these encoders, however,
+seldom checks how much performance degrades when moving from general market
+news to the headlines of a single asset, or whether the directional
+bottleneck persists when the automatic label is replaced by human annotation
+or by an official declaration of materiality.
+
+In the Brazilian market, \citeauthor{nizer2011} \shortcite{nizer2011} pioneered the use of bag-of-words
+and TF-IDF representations to detect the effect of news on Bovespa-listed
+stocks. The closest national precedent is \citeauthor{silva2018} \shortcite{silva2018}, who related more
+than forty-five thousand \emph{Valor Econômico} news items, from 2011 to 2017, to
+the IBOVESPA index using lexical counts, LASSO selection, GARCH models and
+quantile regression conditioned on economic uncertainty, finding asymmetric
+effects along the return distribution and gains in volatility forecasting. We
+depart from that study on three fronts: a Portuguese financial transformer
+replaces lexical counts; the object moves from the aggregate index to a
+single, politically exposed stock; and the reach of the textual signal is
+confronted through the label-ceiling test.
+
+\subsection{Volatility Modelling and Quantile Regression}
+Whereas daily direction tends to approach near-efficiency, the size of
+price moves clusters and persists in ways that econometric models capture,
+starting with the GARCH(1,1) \cite{bollerslev1986}; \citeauthor{hansen2005} \shortcite{hansen2005}, comparing a
+large set of ARCH-type models, found that none clearly beat it on
+exchange-rate data. The heterogeneous autoregressive model \cite{corsi2009}
+became the linear benchmark for realized volatility by combining daily,
+weekly and monthly averages of its past values. Text has been tied to risk
+for some time: \citeauthor{oliveira2017} \shortcite{oliveira2017} evaluated microblog indicators as predictors
+of returns, volatility and trading volume. Measured at scale, news does
+improve on the benchmark. \citeauthor{bodilsen2025} \shortcite{bodilsen2025} obtained significant gains over
+the HAR family from news analytics, and \citeauthor{halouskova2025} \shortcite{halouskova2025}, combining FinBERT
 sentiment with attention measures over 404 S\&P 500 stocks and realized
-variance from five-minute returns, outperformed the HAR in most cases, with
-the largest gains on days of extreme variation. Both studies have what ours
-lacks --- intraday measures and hundreds of assets --- and we read our weaker
-volatility results against theirs as a matter of statistical power, not as
-evidence of a different effect.
+variance from five-minute returns, outperformed the HAR in 98.76\% of cases,
+with the largest gains on days of extreme price variation --- a 14.99\%
+reduction in mean squared error, against 12.74\% on average. Both studies have
+what ours lacks, intraday measures and hundreds of assets, and their results
+are the standard against which our daily, single-asset evidence must be
+read.
 
-In the work reviewed here, neither line asks how much of a negative
-directional result belongs to the label. Studies that refine the encoder assume
-that the limit lies in the model, and studies of volatility take the sentiment
-measure as given. The label-ceiling test sits between the two: it keeps the
-predictive question and changes only where the label comes from.
+That concentration of the effect in the tails fits the quantile-regression
+framework \cite{koenker1978}, which models chosen conditional quantiles without
+assuming normality or homoscedasticity. \citeauthor{silva2018} \shortcite{silva2018} obtained her
+volatility gains precisely by combining quantile regressions with variable
+weights. We adapt that design to the HAR, weighting each quantile by the
+inverse of its error on the validation set, and test whether the weighting is
+what carries the gain.
 
 %=======================================================================
 \section{Data}

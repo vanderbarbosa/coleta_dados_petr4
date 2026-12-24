@@ -277,7 +277,22 @@ escolha sua, mas vale avisá-lo.
 
 ---
 
-## 9  Como mexer no texto
+## 9  24/12/2026 — o parágrafo dos números altos mudou de seção
+
+A sua versão de Trabalhos relacionados trouxe Bollen, Schumaker e Masterson
+para a subseção de previsão direcional. O parágrafo da introdução dizia a
+mesma coisa quase com as mesmas palavras, e o artigo repetiria o texto duas
+vezes. **O parágrafo foi movido inteiro para Trabalhos relacionados**, sem
+mudança de conteúdo. A frase da hipótese de mercados eficientes foi junto,
+porque agora abre aquela subseção.
+
+Na introdução ficou uma ponte: a literatura relata números bem mais altos,
+mas com desenho diferente no alvo, no horizonte e na janela, como mostra a
+seção seguinte; e a linha de base é a classe majoritária, não 50%. A
+introdução caiu de cerca de 1.250 para 1.040 palavras em inglês. Detalhes na
+seção 5 de `PEDACO_3_trabalhos_relacionados_e_dados.md`.
+
+## 10  Como mexer no texto
 
 **Não edite o `main.tex` nem os `.docx`.** São gerados. Toda correção vai em
 `_gerar_artigo.py`, que reescreve as duas línguas juntas — foi assim que o 1,21

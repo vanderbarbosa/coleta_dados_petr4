@@ -100,31 +100,13 @@ establishing how far any similar approach can get: a \emph{label-ceiling test}
 that tells a limitation of the algorithm apart from a limitation of the task
 itself.
 
-Several individual studies report high figures for the directional task,
-but under experimental designs that differ from ours in decisive respects.
-\citeauthor{bollen2011} \shortcite{bollen2011} obtained 86.7\% accuracy on the daily direction of the Dow Jones
-Industrial Average from collective mood on social media --- thirteen correct
-calls in a test window of only fifteen sessions, on an aggregate index, and a
-result that did not hold out of sample when \citeauthor{lachanski2017} \shortcite{lachanski2017} extended the
-series. \citeauthor{schumaker2009} \shortcite{schumaker2009} reached 71.18\% directional accuracy from financial
-news, with a simulated return above that of the S\&P 500, but targeting the
-price twenty minutes after publication --- the market's immediate reaction, not
-the close of the next session --- and reporting the best of several
-partitioning schemes. At this conference, \citeauthor{masterson2025} \shortcite{masterson2025} raised precision
-and F1-score across four classifiers by adding lexicon-based sentiment scores
-and political-climate indices to historical price features, on trades carried
-out between September and December 2024; their best-performing model, at 70\%
-accuracy, also relies on proprietary features not disclosed in the paper. None
-of the three employed a transformer-based encoder: what separates their
-figures from ours is the target, the time horizon and the evaluation window,
-not the reader of the text. The efficient-market hypothesis --- under which
-public information is quickly impounded in prices \cite{fama1970,malkiel2003} ---
-reinforces the question of whether such results transfer to the next session
-of a highly liquid individual stock. Moreover, our benchmark is stricter than
-mere chance: a naive predictor that always names the more frequent class
-reaches 53,14\% in the test window, which is why
-every directional figure in this study is set against that majority baseline,
-and not against 50\%.
+The literature does report much higher directional figures, but under
+designs that differ from ours in target, time horizon and evaluation window,
+as the next section shows. Our benchmark is also stricter than mere chance: a
+naive predictor that always names the more frequent class reaches
+53,14\% in the test window, which is why every
+directional figure in this study is set against that majority baseline, and
+not against 50\%.
 
 When a sentiment variable adds no predictive power, one response is to try
 to improve the text encoder; for Portuguese, this line has produced

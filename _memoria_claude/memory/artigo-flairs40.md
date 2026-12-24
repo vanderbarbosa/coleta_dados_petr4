@@ -364,3 +364,30 @@ lembrar:
 **Entregáveis versionados a pedido do autor (22/12):** os `.docx` e `.zip` do
 resumo e da introdução, apesar do `.gitignore`, foram adicionados com
 `git add -f`.
+
+## Related Work na versão do autor (24/12/2026)
+
+O autor reescreveu Trabalhos relacionados em três subseções (sentimento e
+direção; representação, ML e Brasil; volatilidade e quantílica). Entrou com
+correções; tabela completa na seção 5 de `PEDACO_3_trabalhos_relacionados_e_dados.md`.
+
+- **O parágrafo Bollen/Schumaker/Masterson saiu da introdução** e foi para o
+  Related Work (repetiria o texto). Na introdução ficou uma ponte e a linha
+  de base majoritária.
+- **Afirmações sem fonte removidas:** Tetlock com volatilidade (o resumo dele
+  fala em volume), Corredor "em crises" (só a tabela-resumo do Cap. 2 diz
+  isso), Calomiris "risco político", Nizer "modelos econométricos".
+- **Narde et al. e Cardoso e Nakane fora:** as entradas do .bib da
+  dissertação não têm ano; o 2024 só está na tabela-resumo do Cap. 2.
+- **Parkinson, QLIKE e Diebold-Mariano fora:** o comitê usa |log-retorno|,
+  MAE e R²-OS. Citar o padrão que não aplicamos convida a pergunta.
+- **O comitê é adaptação de Silva (2018)** (pesos variáveis nos quantis), e
+  os pesos são o inverso do MAE **na validação**. O próprio script 10 diz
+  isso. O Related Work agora atribui.
+- 23 referências novas no `comum/references.bib`; o artigo cita 41.
+- **Espaço medido:** compilado com o Tectonic (acessibilidade desligada só na
+  cópia), o EN fecha em 6 páginas no total, e o corpo termina na página 4.
+  Sobram cerca de 2,4 páginas para Método, Resultados, Discussão e Conclusão.
+  Se faltar espaço, cortar primeiro a fusão de dados e a lista de
+  classificadores do 2.2. **A Tabela 1 cabe** (nenhuma linha estoura a
+  margem): pendência resolvida.
