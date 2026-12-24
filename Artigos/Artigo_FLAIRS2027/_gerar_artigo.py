@@ -259,6 +259,26 @@ def pp(x, c=2):
     return "p < 10^{%d}" % math.ceil(math.log10(x))
 
 
+# a rodada com selecao pela AUC de validacao (script 04): esta no disco
+META = _j("modelo_meta.json")
+
+
+def pcel(x):
+    """p-valor em celula de tabela: casas decimais, ou "<0.001"."""
+    return nu(x, 3) if x >= 0.001 else "<" + nu(0.001, 3)
+
+
+def sg(x, c=1):
+    """Porcentagem com sinal explicito: +10.9%, -4.1%."""
+    return ("+" if x > 0 else "") + pc(x, c)
+
+
+def _mes(iso, lang):
+    """2023-11-14 -> November 2023 / novembro de 2023."""
+    nome = _MESES[lang][int(iso[5:7]) - 1]
+    return f"{nome} {iso[:4]}" if lang == "en" else f"{nome.lower()} de {iso[:4]}"
+
+
 # ---------------------------------------------------------------------- texto
 # Titulo escolhido pelo autor em 11/12/2026, entre as tres propostas do
 # PEDACO_1, e reescrito por ele em 22/12/2026 ("encontra um teto",
@@ -645,298 +665,141 @@ volatilidade; e discutimos as limitações inerentes à análise centrada em um
 único ativo, antes das conclusões."""),
 
 # ------------------------------------------------- pedaco 3: Related Work e Data
-# Related Work reescrito em 24/12/2026 a partir da versao do autor (tres
-# subsecoes). Fontes de cada afirmacao, para conferencia:
-#   - Descricao de cada trabalho: prosa do Cap. 2 da dissertacao
-#     (Exame_qualificacao/.../capitulos/2-referencial.tex) e entradas do .bib
-#     da qualificacao, copiadas para comum/references.bib com a chave original
-#     em comentario.
-#   - Tetlock: o que o resumo do artigo afirma (pressao de queda seguida de
-#     reversao; pessimismo extremo preve volume). A elevacao de volatilidade
-#     da versao do autor nao tem fonte no repositorio e saiu.
-#   - Corredor et al.: a prosa do Cap. 2 e o titulo do artigo (caracteristicas
-#     do ativo e fatores do pais). O "mais forte em crises" so aparece na
-#     tabela-resumo do Cap. 2 e nao foi mantido.
-#   - Calomiris e Mamaysky: efeito mais forte em emergentes (Cap. 1). O "risco
-#     politico" da versao do autor nao esta na fonte.
-#   - Bollen, Schumaker, Masterson: paragrafo que estava na introducao,
-#     movido para ca (memoria numeros-altos-da-literatura).
-#   - Silva (2018): memoria dissertacao-enriquecimento-silva2018 (45.304
-#     noticias do Valor, 2011-2017, LASSO, GARCH, quantilica condicionada a
-#     incerteza; o ganho em volatilidade veio da combinacao quantilica com
-#     pesos variaveis).
-#   - Halouskova-Lyocsa e Bodilsen-Lunde: memorias encoders-ingles-
-#     levantamento e onde-a-literatura-nos-supera (98,76% dos casos; reducao
-#     media de 12,74% do EQM; 14,99% nos dias extremos).
-#   - Comite: src/modelagem/10_volatilidade_quantilica_petr4.py -- pesos =
-#     inverso do MAE na VALIDACAO (nao "fora da amostra"), inspirado em Silva
-#     (2018), avaliado por MAE e R2-OS. Por isso Parkinson, QLIKE e
-#     Diebold-Mariano NAO entram: o artigo nao os usa.
-#   - Narde et al. e Cardoso e Nakane ficaram de fora: as duas entradas do
-#     .bib da dissertacao nao tem ano.
-#   - Proxy de volatilidade = |log-retorno|; regra de sessao do teto:
-#     src/sentimento/testar_teto_do_classificador.py, testar_direcao().
+# Related Work encurtado em 24/12/2026 (de ~1.050 para ~560 palavras), a
+# pedido do autor, para abrir espaco aos Resultados. Criterio: fica o que
+# sustenta uma afirmacao que o artigo usa; sai o catalogo. Sairam Corredor,
+# Gross-Klussmann, Nguyen, Fernandez-Gavilanes, Ballings, Nobre, Omuya,
+# Vargas, Carta, Wang, Barak, Li (2014), Huang, Nizer e Oliveira; as entradas
+# continuam no .bib, fora de CHAVES_CITADAS. Detalhe em PEDACO_5_resultados.md.
+# Fontes de cada afirmacao: as mesmas da versao anterior (Cap. 2 da
+# dissertacao; memorias numeros-altos-da-literatura, encoders-ingles-
+# levantamento, onde-a-literatura-nos-supera, dissertacao-enriquecimento-
+# silva2018; script 10 para o desenho do comite).
 ("secao", "Related Work", "Trabalhos relacionados"),
 
-("p0",
-f"""Research on the role of financial text in asset pricing runs along three
-complementary fronts: the evidence on directional predictability and its
-boundary conditions; the evolution of text representations and learning
-models, including work in Portuguese and on the Brazilian market; and the
-quantitative modelling of volatility.""",
-
-f"""A investigação sobre o papel de textos financeiros na precificação de
-ativos percorre três frentes complementares: a evidência sobre a
-previsibilidade direcional e suas condições de contorno; a evolução das
-representações textuais e dos modelos de aprendizado, inclusive em língua
-portuguesa e no mercado brasileiro; e a modelagem quantitativa da
-volatilidade."""),
-
-("sub", "Textual Sentiment, Market Efficiency and Direction",
-        "Sentimento textual, eficiência informacional e direção"),
+("sub", "Sentiment and Directional Prediction",
+        "Sentimento e previsão direcional"),
 
 ("p0",
 f"""Under the efficient-market hypothesis, public information is quickly
-impounded in prices, which limits consistent abnormal returns from past data
-[[fama1970,malkiel2003]]. Behavioural finance nonetheless found information in
-the news flow. [[&tetlock2007]] built a daily pessimism measure from a //Wall
-Street Journal// column and showed that high pessimism predicts downward
-pressure on prices followed by a reversal, and that unusually high or low
-pessimism predicts high trading volume. [[&antweiler2004]] found that
-messages on stock forums, noisy as they are, carry information about
-volatility; [[&corredor2013]] documented, in four European markets, that the
-strength of the sentiment effect depends on stock characteristics and on
-country-specific factors; and [[&calomiris2019]] found the effect of news on
-risk and returns to be stronger in emerging markets.""",
+impounded in prices [[fama1970,malkiel2003]]; the news flow nonetheless
+carries information. [[&tetlock2007]] showed that media pessimism predicts
+downward pressure on prices followed by a reversal, [[&antweiler2004]] found
+information about volatility in stock-forum messages, and [[&calomiris2019]]
+found the effect of news on risk and returns to be stronger in emerging
+markets. High directional accuracies, however, come from designs that differ
+from next-session prediction for a liquid stock. [[&bollen2011]] reported
+86.7% on the daily direction of the Dow Jones -- thirteen correct calls in a
+fifteen-session test on an index, a result that did not survive the longer
+series of [[&lachanski2017]]. [[&schumaker2009]] reached 71.18% for the price
+twenty minutes after publication, the best of several partitioning schemes.
+At this conference, [[&masterson2025]] reached 70% accuracy on trades from
+September to December 2024 by adding lexicon sentiment and political-climate
+indices to price features, helped by proprietary features not disclosed. None
+of the three used a transformer encoder: what separates their figures from
+ours is the target, the horizon and the evaluation window, not the reader of
+the text.""",
 
 f"""Sob a hipótese de mercados eficientes, a informação pública é rapidamente
-incorporada aos preços, o que restringe a obtenção consistente de retornos
-anormais a partir de dados passados [[fama1970,malkiel2003]]. As finanças
-comportamentais, ainda assim, encontraram informação no fluxo noticioso.
-[[&tetlock2007]] construiu uma medida diária de pessimismo a partir de uma
-coluna do //Wall Street Journal// e mostrou que o pessimismo elevado antecede
-pressão de queda nos preços, seguida de reversão, e que o pessimismo
-extremo, alto ou baixo, antecede volume elevado de negociação.
-[[&antweiler2004]] verificaram que mensagens de fóruns financeiros, apesar do
-ruído, carregam informação sobre a volatilidade; [[&corredor2013]]
-documentaram, em quatro mercados europeus, que a intensidade do efeito do
-sentimento depende de características dos ativos e de fatores próprios de
-cada país; e [[&calomiris2019]] encontraram um efeito do noticiário sobre
-risco e retorno mais forte em mercados emergentes."""),
+incorporada aos preços [[fama1970,malkiel2003]]; o noticiário, ainda assim,
+carrega informação. [[&tetlock2007]] mostrou que o pessimismo da mídia
+antecede pressão de queda nos preços, seguida de reversão;
+[[&antweiler2004]] encontraram informação sobre a volatilidade em mensagens
+de fóruns financeiros; e [[&calomiris2019]] verificaram que o efeito do
+noticiário sobre risco e retorno é mais forte em mercados emergentes. As
+acurácias direcionais elevadas, porém, vêm de desenhos distintos da previsão
+do pregão seguinte para uma ação líquida. [[&bollen2011]] relataram 86,7% na
+direção diária do Dow Jones -- treze acertos num teste de quinze pregões,
+sobre um índice, resultado que não resistiu à série mais longa de
+[[&lachanski2017]]. [[&schumaker2009]] chegaram a 71,18% para o preço vinte
+minutos após a publicação, o melhor entre vários esquemas de particionamento.
+Neste próprio evento, [[&masterson2025]] atingiram 70% de acurácia em
+operações de setembro a dezembro de 2024 ao somar sentimento léxico e índices
+de clima político aos atributos de preço, com apoio de atributos proprietários
+não divulgados. Nenhum dos três usou um codificador Transformer: o que separa
+os números deles dos nossos é o alvo, o horizonte e a janela de avaliação, e
+não o leitor do texto."""),
 
-("p",
-f"""Studies that report high directional accuracy, however, work under designs
-that differ from next-session prediction for a liquid individual stock.
-[[&bollen2011]] obtained 86.7% accuracy on the daily direction of the Dow Jones
-Industrial Average from collective mood on social media -- thirteen correct
-calls in a test window of only fifteen sessions, on an aggregate index, and a
-result that did not hold out of sample when [[&lachanski2017]] extended the
-series. [[&schumaker2009]] reached 71.18% directional accuracy from financial
-news, with a simulated return above that of the S&P 500, but targeting the
-price twenty minutes after publication -- the market's immediate reaction, a
-line also pursued at high frequency by [[&grossklussmann2011]] -- and
-reporting the best of several partitioning schemes. At this conference,
-[[&masterson2025]] raised precision and F1-score across four classifiers by
-adding lexicon-based sentiment scores and political-climate indices to
-historical price features, on trades carried out between September and
-December 2024; their best-performing model, at 70% accuracy, also relies on
-proprietary features not disclosed in the paper. None of the three employed a
-transformer-based encoder: what separates their figures from ours is the
-target, the time horizon and the evaluation window, not the reader of the
-text.""",
-
-f"""Os estudos que relatam acurácia direcional elevada, contudo, trabalham sob
-desenhos distintos da previsão do pregão seguinte para uma ação individual
-líquida. [[&bollen2011]] obtiveram 86,7% de acurácia na direção diária do
-índice Dow Jones Industrial Average a partir do humor coletivo em mídias
-sociais -- treze acertos em uma janela de teste de apenas quinze pregões,
-sobre um índice agregado, e um resultado que não se sustentou fora da amostra
-quando [[&lachanski2017]] estenderam a série. [[&schumaker2009]] alcançaram
-71,18% de acurácia direcional com notícias financeiras e retorno simulado
-superior ao do S&P 500, mas mirando o preço vinte minutos após a publicação --
-isto é, a reação imediata do mercado, linha também explorada em alta
-frequência por [[&grossklussmann2011]] -- e reportando o melhor recorte entre
-múltiplos esquemas de particionamento. Neste próprio evento,
-[[&masterson2025]] elevaram precisão e F1-score em quatro classificadores ao
-incorporar escores léxicos de sentimento e índices de clima político a
-atributos históricos de preço, em operações realizadas entre setembro e
-dezembro de 2024; o modelo de maior desempenho, com 70% de acurácia, apoia-se
-também em atributos proprietários não divulgados no artigo. Nenhum desses três
-estudos empregou um codificador baseado em Transformers: o que separa os
-números relatados por eles dos nossos é o alvo, o horizonte temporal e a
-janela de avaliação, e não o leitor textual."""),
-
-("sub", "Text Representation, Machine Learning and the Brazilian Context",
-        "Representação textual, aprendizado de máquina e o contexto brasileiro"),
+("sub", "Text Representation and the Brazilian Case",
+        "Representação textual e o caso brasileiro"),
 
 ("p0",
-f"""Computationally, the field moved from static dictionaries and term counts
-(bag-of-words, TF-IDF) to contextual representations and deep models
-[[farimani2022]]. [[&loughran2011]] showed that general-purpose dictionaries
-misread financial documents; [[&hagenau2013]] showed that context-capturing
-features outperform isolated term counts; [[&nguyen2015]] added topic-level
-sentiment from social media; and [[&fernandezgavilanes2016]] reduced the
-reliance on fixed lexicons with an unsupervised method. On the classifier
-side, a review of machine learning in financial prediction places support
-vector machines among the most suitable techniques [[henrique2019]];
-[[&ballings2015]] compared single and ensemble classifiers on the direction of
-European stocks, [[&nobre2019]] combined principal components, wavelets and
-XGBoost, and [[&omuya2021]] showed the benefit of feature selection by
-information gain. Deep architectures sought temporal memory, from the
-convolutional and recurrent networks of [[&vargas2017]] to the ensemble of
-deep Q-learning agents of [[&carta2021]].""",
+f"""Text representation moved from dictionaries and term counts to contextual
+models [[farimani2022]]. [[&loughran2011]] showed that general-purpose
+dictionaries misread financial documents, and [[&hagenau2013]] that
+context-capturing features beat isolated counts. Among classifiers, support
+vector machines figure among the most suitable for financial prediction
+[[henrique2019]], and fusing prices with news sentiment beats either source
+alone [[li2020]]. Transformers [[vaswani2017]] brought pre-trained contextual
+encoders: FinBERT adapted BERT to English financial sentiment [[araci2019]],
+and FinBERT-PT-BR [[santos2023]] derives from the Portuguese BERTimbau
+[[souza2020]] through additional pre-training on more than one million
+financial texts. Work with these encoders seldom asks whether the directional
+bottleneck survives once the automatic label is replaced by human annotation
+or by an official declaration of materiality. The closest Brazilian precedent
+is [[&silva2018]], who related more than forty-five thousand //Valor
+Econômico// items (2011–2017) to the IBOVESPA through lexical counts, LASSO,
+GARCH and quantile regression conditioned on economic uncertainty, finding
+asymmetric effects on returns and gains in volatility forecasting. We depart
+from it with a Portuguese financial transformer, a single politically exposed
+stock instead of the index, and the label-ceiling test.""",
 
-f"""Do ponto de vista computacional, a área migrou de dicionários estáticos e
-contagens de termos (//bag-of-words//, TF-IDF) para representações sensíveis
-ao contexto e modelos profundos [[farimani2022]]. [[&loughran2011]] mostraram
-que dicionários de uso geral leem mal documentos financeiros;
-[[&hagenau2013]] mostraram que atributos que capturam o contexto superam a
-contagem isolada de termos; [[&nguyen2015]] incorporaram o sentimento por
-tópico em mídias sociais; e [[&fernandezgavilanes2016]] reduziram a dependência
-de léxicos fixos com um método não supervisionado. Do lado dos
-classificadores, uma revisão sobre aprendizado de máquina na previsão
-financeira situa as máquinas de vetores de suporte entre as técnicas mais
-adequadas [[henrique2019]]; [[&ballings2015]] compararam classificadores
-isolados e em comitê na direção de ações europeias, [[&nobre2019]] combinaram
-componentes principais, transformada //wavelet// e XGBoost, e [[&omuya2021]]
-mostraram o ganho da seleção de atributos por ganho de informação. As
-arquiteturas profundas buscaram memória temporal, das redes convolucionais e
-recorrentes de [[&vargas2017]] ao comitê de agentes de //deep Q-learning//
-de [[&carta2021]]."""),
+f"""A representação textual migrou de dicionários e contagens de termos para
+modelos contextuais [[farimani2022]]. [[&loughran2011]] mostraram que
+dicionários de uso geral leem mal documentos financeiros, e [[&hagenau2013]],
+que atributos que capturam o contexto superam a contagem isolada. Entre os
+classificadores, as máquinas de vetores de suporte figuram entre as mais
+adequadas à previsão financeira [[henrique2019]], e fundir preços e
+sentimento de notícias supera cada fonte isolada [[li2020]]. Os Transformers
+[[vaswani2017]] trouxeram codificadores contextuais pré-treinados: o FinBERT
+adaptou o BERT ao sentimento financeiro em inglês [[araci2019]], e o
+FinBERT-PT-BR [[santos2023]] deriva do BERTimbau [[souza2020]] por
+pré-treinamento adicional sobre mais de um milhão de textos financeiros. Os
+trabalhos com esses codificadores raramente perguntam se o gargalo direcional
+resiste quando o rótulo automático é trocado pela anotação humana ou por uma
+declaração oficial de materialidade. O precedente brasileiro mais próximo é
+[[&silva2018]], que relacionou mais de quarenta e cinco mil notícias do
+//Valor Econômico// (2011–2017) ao IBOVESPA por contagem léxica, LASSO, GARCH
+e regressão quantílica condicionada à incerteza econômica, e encontrou efeitos
+assimétricos no retorno e ganhos na previsão da volatilidade. Afastamo-nos
+dele com um Transformer financeiro em português, uma única ação
+politicamente exposta no lugar do índice e o teste de teto de rótulo."""),
 
-("p",
-f"""Integrating text with market series -- often called data fusion -- forms
-a line of its own. [[&wang2012]] showed that combining linear and nonlinear
-components beats each one alone in index forecasting, and [[&barak2017]] fused
-diverse predictors of return and risk on the Tehran exchange, a task distinct
-from the next-session direction of a Brazilian stock. [[&li2014]] analysed the
-joint effect of firm news and public mood, and [[&li2020]] showed, for Hong
-Kong, that models fusing prices and news sentiment beat either source alone,
-with an edge for finance-specific lexicons.""",
-
-f"""A integração entre texto e séries de mercado -- frequentemente chamada de
-fusão de dados -- forma uma linha própria. [[&wang2012]] mostraram que a
-combinação de componentes lineares e não lineares supera cada um deles
-isoladamente na previsão de índices, e [[&barak2017]] fundiram preditores
-diversos de retorno e risco na bolsa de Teerã, em tarefa distinta da direção
-do pregão seguinte de uma ação brasileira. [[&li2014]] analisaram o efeito
-conjunto de notícias corporativas e do humor público, e [[&li2020]]
-mostraram, para Hong Kong, que modelos que fundem preços e sentimento de
-notícias superam cada fonte isolada, com vantagem para os léxicos do domínio
-financeiro."""),
-
-("p",
-f"""The transformer architecture [[vaswani2017]] replaced static
-representations with pre-trained models that capture long-range bidirectional
-context. In English, FinBERT set the pattern of domain adaptation for
-financial sentiment [[araci2019]], and a model of the same name was
-pre-trained on a large financial corpus [[huang2023]]. For Brazilian
-Portuguese, [[&souza2020]] introduced BERTimbau, and [[&santos2023]] derived
-from it FinBERT-PT-BR through additional pre-training on more than one million
-Portuguese financial texts. The work that uses these encoders, however,
-seldom checks how much performance degrades when moving from general market
-news to the headlines of a single asset, or whether the directional
-bottleneck persists when the automatic label is replaced by human annotation
-or by an official declaration of materiality.""",
-
-f"""A arquitetura Transformer [[vaswani2017]] substituiu as representações
-estáticas por modelos pré-treinados que capturam o contexto bidirecional de
-longo alcance. Em inglês, o FinBERT firmou o paradigma da adaptação de
-domínio para o sentimento financeiro [[araci2019]], e um modelo homônimo foi
-pré-treinado sobre um grande corpus financeiro [[huang2023]]. Em português
-brasileiro, [[&souza2020]] introduziram o BERTimbau, e [[&santos2023]]
-derivaram dele o FinBERT-PT-BR, por meio de pré-treinamento adicional sobre
-mais de um milhão de textos financeiros em português. Os trabalhos que usam
-esses codificadores, porém, raramente verificam quanto o desempenho se degrada
-ao passar de notícias gerais de mercado para as manchetes de um único ativo,
-ou se o gargalo direcional persiste quando o rótulo automático é substituído
-pela anotação humana ou por uma declaração oficial de materialidade."""),
-
-("p",
-f"""In the Brazilian market, [[&nizer2011]] pioneered the use of bag-of-words
-and TF-IDF representations to detect the effect of news on Bovespa-listed
-stocks. The closest national precedent is [[&silva2018]], who related more
-than forty-five thousand //Valor Econômico// news items, from 2011 to 2017, to
-the IBOVESPA index using lexical counts, LASSO selection, GARCH models and
-quantile regression conditioned on economic uncertainty, finding asymmetric
-effects along the return distribution and gains in volatility forecasting. We
-depart from that study on three fronts: a Portuguese financial transformer
-replaces lexical counts; the object moves from the aggregate index to a
-single, politically exposed stock; and the reach of the textual signal is
-confronted through the label-ceiling test.""",
-
-f"""No mercado brasileiro, [[&nizer2011]] foi precursor ao empregar
-representações //bag-of-words// e TF-IDF para detectar o efeito de notícias
-sobre ações da Bovespa. O precedente nacional mais próximo desta pesquisa é a
-tese de [[&silva2018]], que relacionou mais de quarenta e cinco mil notícias
-do //Valor Econômico//, de 2011 a 2017, ao índice IBOVESPA por meio de
-contagem léxica, seleção LASSO, modelos GARCH e regressão quantílica
-condicionada à incerteza econômica, e encontrou efeitos assimétricos ao longo
-da distribuição do retorno e ganhos na previsão da volatilidade. Afastamo-nos
-desse estudo em três frentes: um Transformer financeiro em português substitui
-a contagem léxica; o objeto passa do índice agregado para uma única ação,
-politicamente exposta; e o alcance do sinal textual é confrontado por meio do
-teste de teto de rótulo."""),
-
-("sub", "Volatility Modelling and Quantile Regression",
-        "Modelagem de volatilidade e regressão quantílica"),
+("sub", "Volatility Modelling", "Modelagem de volatilidade"),
 
 ("p0",
-f"""Whereas daily direction tends to approach near-efficiency, the size of
-price moves clusters and persists in ways that econometric models capture,
-starting with the GARCH(1,1) [[bollerslev1986]]; [[&hansen2005]], comparing a
-large set of ARCH-type models, found that none clearly beat it on
-exchange-rate data. The heterogeneous autoregressive model [[corsi2009]]
-became the linear benchmark for realized volatility by combining daily,
-weekly and monthly averages of its past values. Text has been tied to risk
-for some time: [[&oliveira2017]] evaluated microblog indicators as predictors
-of returns, volatility and trading volume. Measured at scale, news does
-improve on the benchmark. [[&bodilsen2025]] obtained significant gains over
-the HAR family from news analytics, and [[&halouskova2025]], combining FinBERT
-sentiment with attention measures over 404 S&P 500 stocks and realized
-variance from five-minute returns, outperformed the HAR in 98.76% of cases,
-with the largest gains on days of extreme price variation -- a 14.99%
-reduction in mean squared error, against 12.74% on average. Both studies have
-what ours lacks, intraday measures and hundreds of assets, and their results
-are the standard against which our daily, single-asset evidence must be
-read.""",
+f"""Volatility clusters and persists, as the GARCH(1,1) captures
+[[bollerslev1986]], and [[&hansen2005]] found no ARCH-type model that clearly
+beats it on exchange-rate data. The HAR [[corsi2009]] became the linear
+benchmark for realized volatility with daily, weekly and monthly averages of
+its past values. Measured at scale, news improves on it: [[&bodilsen2025]]
+obtained significant gains over the HAR family from news analytics, and
+[[&halouskova2025]], combining FinBERT sentiment with attention over 404 S&P
+500 stocks and five-minute realized variance, beat the HAR in 98.76% of
+cases, with the largest gains on days of extreme variation (a 14.99% cut in
+mean squared error, against 12.74% on average). Both have what ours lacks,
+intraday data and hundreds of assets, and set the standard for reading our
+daily, single-asset evidence. The concentration of the effect in the tails
+suits quantile regression [[koenker1978]]; [[&silva2018]] obtained her
+volatility gains by combining quantile regressions with variable weights, the
+design we adapt to the HAR.""",
 
-f"""Enquanto a direção diária tende à quase eficiência, a amplitude dos
-movimentos se agrupa e persiste de modos que os modelos econométricos
-capturam, a começar pelo GARCH(1,1) [[bollerslev1986]]; [[&hansen2005]], ao
-comparar um amplo conjunto de modelos da família ARCH, verificaram que nenhum
-o supera com clareza em dados de câmbio. O modelo autorregressivo heterogêneo
-[[corsi2009]] tornou-se a referência linear para a volatilidade realizada ao
-combinar médias diária, semanal e mensal de seus valores passados. O vínculo
-entre texto e risco não é recente: [[&oliveira2017]] avaliaram indicadores
-extraídos de microblogs como preditores de retorno, volatilidade e volume.
-Medida em escala, a notícia de fato melhora essa referência.
-[[&bodilsen2025]] obtiveram ganhos significativos sobre a família HAR a partir
-de indicadores de notícias, e [[&halouskova2025]], ao combinar o sentimento do
+f"""A volatilidade se agrupa e persiste, como captura a GARCH(1,1)
+[[bollerslev1986]], e [[&hansen2005]] não encontraram modelo da família ARCH
+que a supere com clareza em dados de câmbio. O HAR [[corsi2009]] tornou-se a
+referência linear para a volatilidade realizada, com médias diária, semanal e
+mensal de seus valores passados. Medida em escala, a notícia o supera:
+[[&bodilsen2025]] obtiveram ganhos significativos sobre a família HAR com
+indicadores de notícias, e [[&halouskova2025]], ao combinar o sentimento do
 FinBERT a medidas de atenção sobre 404 ações do S&P 500 e a variância
-realizada de retornos de cinco minutos, superaram o HAR em 98,76% dos casos,
-com os maiores ganhos nos dias de variação extrema de preço -- redução de
-14,99% no erro quadrático médio, contra 12,74% na média. Os dois estudos têm o
-que o nosso não tem, medidas intradiárias e centenas de ativos, e seus
-resultados são o padrão diante do qual nossa evidência diária, de um único
-ativo, deve ser lida."""),
-
-("p",
-f"""That concentration of the effect in the tails fits the quantile-regression
-framework [[koenker1978]], which models chosen conditional quantiles without
-assuming normality or homoscedasticity. [[&silva2018]] obtained her
-volatility gains precisely by combining quantile regressions with variable
-weights. We adapt that design to the HAR, weighting each quantile by the
-inverse of its error on the validation set, and test whether the weighting is
-what carries the gain.""",
-
-f"""Essa concentração do efeito nas caudas da distribuição se ajusta ao
-arcabouço da regressão quantílica [[koenker1978]], que modela quantis
-condicionais escolhidos sem supor normalidade nem homocedasticidade.
-[[&silva2018]] obteve seus ganhos em volatilidade justamente ao combinar
-regressões quantílicas com pesos variáveis. Adaptamos esse desenho ao HAR,
-ponderando cada quantil pelo inverso de seu erro no conjunto de validação, e
-testamos se é a ponderação que sustenta o ganho."""),
+realizada de cinco minutos, venceram o HAR em 98,76% dos casos, com os
+maiores ganhos nos dias de variação extrema (redução de 14,99% no erro
+quadrático médio, contra 12,74% na média). Os dois têm o que o nosso não tem,
+dados intradiários e centenas de ativos, e são o padrão para ler nossa
+evidência diária, de um único ativo. A concentração do efeito nas caudas
+convida à regressão quantílica [[koenker1978]]; [[&silva2018]] obteve seus
+ganhos em volatilidade combinando regressões quantílicas com pesos variáveis,
+o desenho que adaptamos ao HAR."""),
 
 
 ("secao", "Data", "Dados"),
@@ -1305,12 +1168,208 @@ previsões são avaliadas no quarto de teste pelo erro absoluto médio e pelo
 de erros quadráticos. Nenhum teste formal de acurácia preditiva é aplicado a
 essa comparação, e seu ganho é uma estimativa pontual."""),
 
-# ------------------------------------------------- pedacos 5 e 6: pendentes
+# ------------------------------------------------- pedaco 5: Results
+# Escrito em 24/12/2026. Fontes:
+#   - direcao: resultados_significancia_petr4.json (script 06) e
+#     modelo_meta.json (script 04, selecao pela AUC de validacao);
+#   - teto: teto_do_classificador.json; estudo de evento:
+#     CVM/dados/estudo_evento_resultado.json e petr4_em_foco.json;
+#   - comite: resultados_vol_quantilica_petr4.json (script 10).
+# Os tres JSONs de Mestrado_PETR4 faltam nesta maquina: a geracao local usa
+# um substituto com os mesmos nomes de chave (PEDACO_5_resultados.md, sec. 4).
 ("secao", "Results", "Resultados"),
-("p0", "//Piece 5.//", "//Pedaço 5.//"),
-("sub", "Direction", "Direção"),
-("sub", "Volatility", "Volatilidade"),
 
+("sub", "Direction", "Direção"),
+
+("p0",
+f"""Fused with price features, the transformer's sentiment reaches
+{pc(SIG['acc_data_fusion'])} on the {SIG['n_teste']} test sessions
+({SIG['acertos_fusion']} correct calls), below the
+{pc(SIG['acc_classe_majoritaria'])} of always naming the majority class and
+indistinguishable from chance (one-sided binomial
+<<{pp(SIG['p_binomial_vs_50'])}>>). The price-only model reaches
+{pc(SIG['acc_apenas_precos'])}, and the exact McNemar test finds no
+difference between the two: the price-only model is right on
+{SIG['mcnemar_precos_acerta_fusion_erra']} sessions where the fusion errs, and
+the fusion on {SIG['mcnemar_fusion_acerta_precos_erra']} where the price-only
+model errs (<<{pp(SIG['p_mcnemar_fusion_vs_precos'])}>>). The fusion model
+selected by validation AUC fares no better: {pc(META['acuracia_teste_fusion'])}
+on its test quarter, from {_mes(META['periodo_teste'][0], 'en')} to
+{_mes(META['periodo_teste'][1], 'en')} (AUC {nu(META['auc_teste_fusion'], 3)}), still
+below the majority class.""",
+
+f"""Em fusão com os atributos de preço, o sentimento do transformer atinge
+{pc(SIG['acc_data_fusion'])} nos {SIG['n_teste']} pregões de teste
+({SIG['acertos_fusion']} acertos), abaixo dos
+{pc(SIG['acc_classe_majoritaria'])} de apontar sempre a classe majoritária e
+indistinguível do acaso (binomial unilateral,
+<<{pp(SIG['p_binomial_vs_50'])}>>). O modelo só de preço atinge
+{pc(SIG['acc_apenas_precos'])}, e o teste exato de McNemar não encontra
+diferença entre os dois: o modelo de preço acerta
+{SIG['mcnemar_precos_acerta_fusion_erra']} pregões em que a fusão erra, e a
+fusão, {SIG['mcnemar_fusion_acerta_precos_erra']} em que o de preço erra
+(<<{pp(SIG['p_mcnemar_fusion_vs_precos'])}>>). O modelo de fusão escolhido
+pela AUC de validação não se sai melhor: {pc(META['acuracia_teste_fusion'])}
+no seu quarto de teste, de {_mes(META['periodo_teste'][0], 'pt')} a
+{_mes(META['periodo_teste'][1], 'pt')} (AUC
+{nu(META['auc_teste_fusion'], 3)}), ainda abaixo da classe majoritária."""),
+
+("p",
+f"""Table 2 holds the label-ceiling test. On the gold set, replacing the
+transformer's labels with the human ones lifts the hit rate from
+{fr(TD_MOD['taxa'])} to {fr(TD_HUM['taxa'])}, a gain of
+{nu(TET['ganho_direcao_pp'], 1)} points that leaves both below the
+{fr(TET['baseline_alta'], 1)} of always betting on a rise in the same period.
+The issuer's declaration tells the same story: the mean abnormal return on the
+day a material fact is filed is {pc(FR_DIR['car_medio_pct'], 4)}
+(<<{pp(FR_DIR['p'])}>>), and the {FOCO_P4['n']} material facts of PETR4 show
+no direction either (<<{pp(FOCO_P4['p_direcao'])}>>). A better label does not
+rescue direction: the bottleneck lies in the target, not in the encoder.""",
+
+f"""A Tabela 2 traz o teste de teto de rótulo. No conjunto-ouro, trocar os
+rótulos do transformer pelos humanos eleva a taxa de acerto de
+{fr(TD_MOD['taxa'])} para {fr(TD_HUM['taxa'])}, ganho de
+{nu(TET['ganho_direcao_pp'], 1)} ponto percentual que deixa os dois abaixo dos
+{fr(TET['baseline_alta'], 1)} de apostar sempre em alta no mesmo período. A
+declaração do emissor conta a mesma história: o retorno anormal médio no dia
+em que um fato relevante é divulgado é de {pc(FR_DIR['car_medio_pct'], 4)}
+(<<{pp(FR_DIR['p'])}>>), e os {FOCO_P4['n']} fatos relevantes da PETR4
+também não mostram direção (<<{pp(FOCO_P4['p_direcao'])}>>). Um rótulo melhor
+não resgata a direção: o gargalo está no alvo, e não no codificador."""),
+
+("tab",
+ [("Label", "Rótulo"), "n", ("Dir. p", "p dir."), ("Ratio", "Razão"),
+  ("Mag. p", "p mag.")],
+ [[("Transformer", "Transformer"), f"{TD_MOD['n_pregoes']}",
+   pcel(TD_MOD['p_valor']), nu(TV_MOD['razao'], 3), pcel(TV_MOD['p_valor'])],
+  [("Human", "Humano"), f"{TD_HUM['n_pregoes']}",
+   pcel(TD_HUM['p_valor']), nu(TV_HUM['razao'], 3), pcel(TV_HUM['p_valor'])],
+  [("CVM, all FR", "CVM, todos os FR"), mil(FR_DIR['n']),
+   pcel(FR_DIR['p']), nu(FR_MAG['razao'], 3), pcel(FR_MAG['p'])],
+  [("CVM, PETR4 FR", "CVM, FR da PETR4"), f"{FOCO_P4['n']}",
+   pcel(FOCO_P4['p_direcao']), nu(FOCO_P4['razao'], 3),
+   pcel(FOCO_P4['p_magnitude'])]]),
+("leg",
+ f"""**Table 2:** The label-ceiling test, three label sources. Scope: PETR4,
+except the third row, which covers {N_COMPANHIAS} companies with PETR4 among
+them. //n// counts sessions with a bet on the gold set (rows 1–2) and
+material facts (FR) in the event study (rows 3–4). Direction: two-sided
+binomial test of the hit rate against 50% (rows 1–2); //t// test of the
+event-day abnormal return against zero (rows 3–4). Magnitude: median absolute
+next-session return after negative over positive headlines, one-sided
+Mann-Whitney (rows 1–2); mean absolute abnormal return over days 0 and +1
+relative to an ordinary day, //t// test against 1 (rows 3–4). The two
+magnitude ratios measure different contrasts.""",
+ f"""**Tabela 2:** O teste de teto de rótulo, três fontes de rótulo. Escopo:
+PETR4, exceto a terceira linha, que cobre {N_COMPANHIAS} companhias, a PETR4
+entre elas. //n// conta pregões com aposta no conjunto-ouro (linhas 1–2) e
+Fatos Relevantes (FR) no estudo de evento (linhas 3–4). Direção: teste
+binomial bilateral da taxa de acerto contra 50% (linhas 1–2); teste //t// do
+retorno anormal do dia do evento contra zero (linhas 3–4). Magnitude:
+mediana do retorno absoluto do pregão seguinte após manchetes negativas
+sobre a após positivas, Mann-Whitney unilateral (linhas 1–2); retorno
+anormal absoluto médio nos dias 0 e +1 relativo a um dia comum, teste //t//
+contra 1 (linhas 3–4). As duas razões de magnitude medem contrastes
+diferentes."""),
+
+("sub", "Magnitude", "Magnitude"),
+
+("p0",
+f"""Magnitude behaves differently. Under the transformer's labels, negative
+headlines are followed by moves no larger than positive ones (median ratio
+{nu(TV_MOD['razao'], 3)}, <<{pp(TV_MOD['p_valor'], 3)}>>); under the human
+labels the ratio rises to {nu(TV_HUM['razao'], 2)}, a tendency that falls
+short of the 5% level (<<{pp(TV_HUM['p_valor'], 3)}>>). Under the issuer's
+declaration the effect is unmistakable: over days 0 and +1, the absolute
+abnormal return of a material fact is {nu(FR_MAG['razao'], 2)} times that of
+an ordinary day (<<{pp(FR_MAG['p'])}>>), above the {nu(FRCM['cm'], 2)} of market
+communications (Welch, <<{pp(FRCM['p'])}>>), and PETR4's own material facts
+reach {nu(FOCO_P4['razao'], 3)} (<<{pp(FOCO_P4['p_magnitude'])}>>), below the
+Bonferroni threshold. The more independent the label, the clearer the
+separation of large moves -- with the caveat, stated in the method, that the
+gold-set and event-study ratios measure different contrasts.""",
+
+f"""A magnitude se comporta de outro modo. Sob os rótulos do transformer, as
+manchetes negativas não são seguidas de movimentos maiores que as positivas
+(razão de medianas de {nu(TV_MOD['razao'], 3)},
+<<{pp(TV_MOD['p_valor'], 3)}>>); sob os rótulos humanos, a razão sobe para
+{nu(TV_HUM['razao'], 2)}, uma tendência que não alcança o nível de 5%
+(<<{pp(TV_HUM['p_valor'], 3)}>>). Sob a declaração do emissor, o efeito é
+inequívoco: nos dias 0 e +1, o retorno anormal absoluto de um fato relevante
+é {nu(FR_MAG['razao'], 2)} vezes o de um dia comum (<<{pp(FR_MAG['p'])}>>),
+acima dos {nu(FRCM['cm'], 2)} dos comunicados ao mercado (Welch,
+<<{pp(FRCM['p'])}>>), e os fatos relevantes da própria PETR4 chegam a
+{nu(FOCO_P4['razao'], 3)} (<<{pp(FOCO_P4['p_magnitude'])}>>), abaixo do limiar
+de Bonferroni. Quanto mais independente o rótulo, mais nítida a separação dos
+movimentos grandes -- com a ressalva, declarada no método, de que as razões
+do conjunto-ouro e do estudo de evento medem contrastes diferentes."""),
+
+("p",
+f"""Table 3 turns to forecasting. Over {VOL['n_teste']} test sessions, the HAR
+already beats the historical mean by
+{pc(VOL['R2_OS_vs_media_hist_pct']['B0_HAR'], 1)} of out-of-sample <<R^2>>,
+a demanding benchmark, and adding sentiment to it linearly makes it worse
+({sg(R2['B1_HAR_sent'])}). The weighted quantile ensemble cuts the mean
+absolute error from {nu(MAE['B0_HAR'], 3)} to {nu(MAE['Q0_quantil_pesos'], 3)}
+and raises out-of-sample <<R^2>> by {pc(R2['Q1_quantil_pesos_sent'], 1)};
+with equal weights, the same five quantiles gain only
+{pc(R2['Q1_pesos_iguais_sent'], 1)}, so the weighting carries most of the
+gain. The text does not: inside the ensemble, sentiment changes the
+out-of-sample squared error by {pc(VOL['ganho_sentimento_no_quantil_pct'], 2)},
+and the version without it has the lower MAE
+({nu(MAE['Q0_quantil_pesos'], 3)} against
+{nu(MAE['Q1_quantil_pesos_sent'], 3)}). The positive result of this paper is
+thus a machine-learning result about how to combine quantile forecasts; on
+this daily, single-asset sample, what news says about magnitude shows up
+under independent labels, not as a forecasting feature. These gains are point
+estimates on one test window, without a formal test of predictive
+accuracy.""",
+
+f"""A Tabela 3 passa à previsão. Nos {VOL['n_teste']} pregões de teste, o HAR
+já supera a média histórica em
+{pc(VOL['R2_OS_vs_media_hist_pct']['B0_HAR'], 1)} de <<R^2>> fora da
+amostra, uma referência exigente, e somar-lhe o sentimento de forma linear o
+piora ({sg(R2['B1_HAR_sent'])}). O comitê quantílico ponderado reduz o erro
+absoluto médio de {nu(MAE['B0_HAR'], 3)} para
+{nu(MAE['Q0_quantil_pesos'], 3)} e eleva o <<R^2>> fora da amostra em
+{pc(R2['Q1_quantil_pesos_sent'], 1)}; com pesos iguais, os mesmos cinco
+quantis ganham só {pc(R2['Q1_pesos_iguais_sent'], 1)}, de modo que a
+ponderação responde pela maior parte do ganho. O texto, não: dentro do
+comitê, o sentimento altera o erro quadrático fora da amostra em
+{pc(VOL['ganho_sentimento_no_quantil_pct'], 2)}, e a versão sem ele tem o
+menor MAE ({nu(MAE['Q0_quantil_pesos'], 3)} contra
+{nu(MAE['Q1_quantil_pesos_sent'], 3)}). O resultado positivo deste artigo é,
+portanto, um resultado de aprendizado de máquina sobre como combinar
+previsões quantílicas; nesta amostra diária, de um único ativo, o que a
+notícia diz sobre a magnitude aparece sob rótulos independentes, e não como
+atributo de previsão. Esses ganhos são estimativas pontuais numa única janela
+de teste, sem teste formal de acurácia preditiva."""),
+
+("tab",
+ [("Model", "Modelo"), "MAE", "<<R^2>>-OS"],
+ [[("Historical mean", "Média histórica"), nu(MAE['media_historica'], 3), "–"],
+  [("HAR (benchmark)", "HAR (referência)"), nu(MAE['B0_HAR'], 3), "–"],
+  [("HAR + sentiment", "HAR + sentimento"), nu(MAE['B1_HAR_sent'], 3),
+   sg(R2['B1_HAR_sent'])],
+  [("Quantile, equal w., + sent.", "Quantílico, pesos iguais, + sent."), "–",
+   sg(R2['Q1_pesos_iguais_sent'])],
+  [("Quantile, weighted", "Quantílico ponderado"),
+   nu(MAE['Q0_quantil_pesos'], 3), sg(R2['Q0_quantil_pesos'])],
+  [("Quantile, weighted, + sent.", "Quantílico ponderado, + sent."),
+   nu(MAE['Q1_quantil_pesos_sent'], 3), sg(R2['Q1_quantil_pesos_sent'])]]),
+("leg",
+ f"""**Table 3:** Volatility forecasts on the test quarter ({VOL['n_teste']}
+of {mil(VOL['n'])} sessions). Scope: PETR4 only. Target: absolute daily
+log-return (%). <<R^2>>-OS is relative to the HAR. The run does not compute
+the MAE of the equal-weight ensemble. Point estimates, without a test of
+predictive accuracy.""",
+ f"""**Tabela 3:** Previsões de volatilidade no quarto de teste
+({VOL['n_teste']} de {mil(VOL['n'])} pregões). Escopo: somente a PETR4. Alvo:
+log-retorno diário absoluto (%). O <<R^2>>-OS é relativo ao HAR. A rodada não
+calcula o MAE do comitê de pesos iguais. Estimativas pontuais, sem teste de
+acurácia preditiva."""),
+
+# ------------------------------------------------- pedaco 6: pendente
 ("secao", "Discussion and Limitations",
  "Discussão e limitações"),
 ("p0", "//Piece 6.//", "//Pedaço 6.//"),
@@ -1332,11 +1391,21 @@ def para_word_itens(itens):
     pela mesma conversao -- e o Word nao tem BibTeX, de modo que [[chave]]
     tem de virar "(Autor Ano)" aqui.
     """
+    def cel(c):
+        # celula de tabela: texto unico ou par (en, pt); a marcacao
+        # (<<R^2>>, p-valores) tambem precisa virar texto no Word
+        if isinstance(c, tuple):
+            return tuple(B.para_word(x, BIB) for x in c)
+        return B.para_word(c, BIB) if isinstance(c, str) else c
+
     saida = []
     for it in itens:
         if it[0] in _TEXTUAL:
             saida.append((it[0], B.para_word(it[1], BIB),
                           B.para_word(it[2], BIB)))
+        elif it[0] == "tab":
+            saida.append(("tab", [cel(c) for c in it[1]],
+                          [[cel(c) for c in lin] for lin in it[2]]))
         else:
             saida.append(it)
     return saida
@@ -1353,25 +1422,21 @@ def abstract_word():
 # ----------------------------------------------------------------- as pastas
 CHAVES_CITADAS = ["bollen2011", "lachanski2017", "schumaker2009",
                   "masterson2025", "tetlock2007", "loughran2011",
-                  "araci2019", "huang2023", "hansen2005", "bodilsen2025",
-                  "halouskova2025", "fama1970",
-                  "malkiel2003", "souza2020", "santos2023", "koenker1978",
-                  "corsi2009", "cvm2021", "antweiler2004", "corredor2013",
-                  "calomiris2019", "grossklussmann2011", "farimani2022",
-                  "hagenau2013", "nguyen2015", "fernandezgavilanes2016",
-                  "henrique2019", "ballings2015", "nobre2019", "omuya2021",
-                  "vargas2017", "carta2021", "wang2012", "barak2017",
-                  "li2014", "li2020", "vaswani2017", "nizer2011", "silva2018",
-                  "bollerslev1986", "oliveira2017"]
+                  "araci2019", "hansen2005", "bodilsen2025",
+                  "halouskova2025", "fama1970", "malkiel2003", "souza2020",
+                  "santos2023", "koenker1978", "corsi2009", "cvm2021",
+                  "antweiler2004", "calomiris2019", "farimani2022",
+                  "hagenau2013", "henrique2019", "li2020", "vaswani2017",
+                  "silva2018", "bollerslev1986"]
 
 CABECA = ("FLAIRS-40 (24-27 May 2027, St. Pete Beach, Florida). Full paper, "
           "6 pages excluding references. DOUBLE-BLIND: no names, no "
           "affiliation, no repository URL until camera-ready. Status: "
-          "abstract, introduction, related work, data and method written (pieces 1 to 4).",
+          "abstract, introduction, related work, data, method and results written (pieces 1 to 5).",
           "FLAIRS-40 (24-27/05/2027, St. Pete Beach, Florida). Full paper, "
           "6 paginas sem as referencias. REVISAO AS CEGAS: sem nomes, sem "
           "afiliacao, sem URL de repositorio ate a camera-ready. Situacao: "
-          "resumo, introducao, trabalhos relacionados, dados e metodo escritos (pedacos 1 a 4).")
+          "resumo, introducao, trabalhos relacionados, dados, metodo e resultados escritos (pedacos 1 a 5).")
 
 AUXILIARES = ["flairs.sty", "flairs.bst", "references.bib"]
 
@@ -1799,11 +1864,11 @@ if __name__ == "__main__":
             refs=BIB.lista(CHAVES_CITADAS), figdir=AQUI / "figuras",
             titulo=tuple(t.replace("||", " ") for t in TITULO),
             palavras=PALAVRAS,
-            aviso=("WORKING DRAFT — pieces 1 to 4 (abstract, introduction, "
-                   "related work, data and method). Generated from _gerar_artigo.py; every "
+            aviso=("WORKING DRAFT — pieces 1 to 5 (abstract, introduction, "
+                   "related work, data, method and results). Generated from _gerar_artigo.py; every "
                    "figure comes from the project's JSON files.",
-                   "RASCUNHO — pedaços 1 a 4 (resumo, introdução, "
-                   "trabalhos relacionados, dados e método). Gerado por _gerar_artigo.py; "
+                   "RASCUNHO — pedaços 1 a 5 (resumo, introdução, "
+                   "trabalhos relacionados, dados, método e resultados). Gerado por _gerar_artigo.py; "
                    "todo número vem dos JSON do projeto."))
 
     # 2. um .zip por idioma, pronto para "New Project > Upload Project"

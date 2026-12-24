@@ -3,7 +3,7 @@
 %  Toda correcao vai no gerador, que reescreve as versoes EN e PT juntas.
 %  Editar este arquivo faz os dois idiomas divergirem silenciosamente.
 %
-%  FLAIRS-40 (24-27/05/2027, St. Pete Beach, Florida). Full paper, 6 paginas sem as referencias. REVISAO AS CEGAS: sem nomes, sem afiliacao, sem URL de repositorio ate a camera-ready. Situacao: resumo, introducao, trabalhos relacionados, dados e metodo escritos (pedacos 1 a 4).
+%  FLAIRS-40 (24-27/05/2027, St. Pete Beach, Florida). Full paper, 6 paginas sem as referencias. REVISAO AS CEGAS: sem nomes, sem afiliacao, sem URL de repositorio ate a camera-ready. Situacao: resumo, introducao, trabalhos relacionados, dados, metodo e resultados escritos (pedacos 1 a 5).
 %
 %  Nao carregar natbib nem hyperref: flairs.sty e incompativel com natbib e
 %  ja carrega hyperref. Nao imprimir numero de pagina, cabecalho ou rodape.
@@ -206,134 +206,66 @@ volatilidade; e discutimos as limitações inerentes à análise centrada em um
 %=======================================================================
 \section{Trabalhos relacionados}
 %=======================================================================
-A investigação sobre o papel de textos financeiros na precificação de
-ativos percorre três frentes complementares: a evidência sobre a
-previsibilidade direcional e suas condições de contorno; a evolução das
-representações textuais e dos modelos de aprendizado, inclusive em língua
-portuguesa e no mercado brasileiro; e a modelagem quantitativa da
-volatilidade.
-
-\subsection{Sentimento textual, eficiência informacional e direção}
+\subsection{Sentimento e previsão direcional}
 Sob a hipótese de mercados eficientes, a informação pública é rapidamente
-incorporada aos preços, o que restringe a obtenção consistente de retornos
-anormais a partir de dados passados \cite{fama1970,malkiel2003}. As finanças
-comportamentais, ainda assim, encontraram informação no fluxo noticioso.
-\citeauthor{tetlock2007} \shortcite{tetlock2007} construiu uma medida diária de pessimismo a partir de uma
-coluna do \emph{Wall Street Journal} e mostrou que o pessimismo elevado antecede
-pressão de queda nos preços, seguida de reversão, e que o pessimismo
-extremo, alto ou baixo, antecede volume elevado de negociação.
-\citeauthor{antweiler2004} \shortcite{antweiler2004} verificaram que mensagens de fóruns financeiros, apesar do
-ruído, carregam informação sobre a volatilidade; \citeauthor{corredor2013} \shortcite{corredor2013}
-documentaram, em quatro mercados europeus, que a intensidade do efeito do
-sentimento depende de características dos ativos e de fatores próprios de
-cada país; e \citeauthor{calomiris2019} \shortcite{calomiris2019} encontraram um efeito do noticiário sobre
-risco e retorno mais forte em mercados emergentes.
+incorporada aos preços \cite{fama1970,malkiel2003}; o noticiário, ainda assim,
+carrega informação. \citeauthor{tetlock2007} \shortcite{tetlock2007} mostrou que o pessimismo da mídia
+antecede pressão de queda nos preços, seguida de reversão;
+\citeauthor{antweiler2004} \shortcite{antweiler2004} encontraram informação sobre a volatilidade em mensagens
+de fóruns financeiros; e \citeauthor{calomiris2019} \shortcite{calomiris2019} verificaram que o efeito do
+noticiário sobre risco e retorno é mais forte em mercados emergentes. As
+acurácias direcionais elevadas, porém, vêm de desenhos distintos da previsão
+do pregão seguinte para uma ação líquida. \citeauthor{bollen2011} \shortcite{bollen2011} relataram 86,7\% na
+direção diária do Dow Jones --- treze acertos num teste de quinze pregões,
+sobre um índice, resultado que não resistiu à série mais longa de
+\citeauthor{lachanski2017} \shortcite{lachanski2017}. \citeauthor{schumaker2009} \shortcite{schumaker2009} chegaram a 71,18\% para o preço vinte
+minutos após a publicação, o melhor entre vários esquemas de particionamento.
+Neste próprio evento, \citeauthor{masterson2025} \shortcite{masterson2025} atingiram 70\% de acurácia em
+operações de setembro a dezembro de 2024 ao somar sentimento léxico e índices
+de clima político aos atributos de preço, com apoio de atributos proprietários
+não divulgados. Nenhum dos três usou um codificador Transformer: o que separa
+os números deles dos nossos é o alvo, o horizonte e a janela de avaliação, e
+não o leitor do texto.
 
-Os estudos que relatam acurácia direcional elevada, contudo, trabalham sob
-desenhos distintos da previsão do pregão seguinte para uma ação individual
-líquida. \citeauthor{bollen2011} \shortcite{bollen2011} obtiveram 86,7\% de acurácia na direção diária do
-índice Dow Jones Industrial Average a partir do humor coletivo em mídias
-sociais --- treze acertos em uma janela de teste de apenas quinze pregões,
-sobre um índice agregado, e um resultado que não se sustentou fora da amostra
-quando \citeauthor{lachanski2017} \shortcite{lachanski2017} estenderam a série. \citeauthor{schumaker2009} \shortcite{schumaker2009} alcançaram
-71,18\% de acurácia direcional com notícias financeiras e retorno simulado
-superior ao do S\&P 500, mas mirando o preço vinte minutos após a publicação ---
-isto é, a reação imediata do mercado, linha também explorada em alta
-frequência por \citeauthor{grossklussmann2011} \shortcite{grossklussmann2011} --- e reportando o melhor recorte entre
-múltiplos esquemas de particionamento. Neste próprio evento,
-\citeauthor{masterson2025} \shortcite{masterson2025} elevaram precisão e F1-score em quatro classificadores ao
-incorporar escores léxicos de sentimento e índices de clima político a
-atributos históricos de preço, em operações realizadas entre setembro e
-dezembro de 2024; o modelo de maior desempenho, com 70\% de acurácia, apoia-se
-também em atributos proprietários não divulgados no artigo. Nenhum desses três
-estudos empregou um codificador baseado em Transformers: o que separa os
-números relatados por eles dos nossos é o alvo, o horizonte temporal e a
-janela de avaliação, e não o leitor textual.
+\subsection{Representação textual e o caso brasileiro}
+A representação textual migrou de dicionários e contagens de termos para
+modelos contextuais \cite{farimani2022}. \citeauthor{loughran2011} \shortcite{loughran2011} mostraram que
+dicionários de uso geral leem mal documentos financeiros, e \citeauthor{hagenau2013} \shortcite{hagenau2013},
+que atributos que capturam o contexto superam a contagem isolada. Entre os
+classificadores, as máquinas de vetores de suporte figuram entre as mais
+adequadas à previsão financeira \cite{henrique2019}, e fundir preços e
+sentimento de notícias supera cada fonte isolada \cite{li2020}. Os Transformers
+\cite{vaswani2017} trouxeram codificadores contextuais pré-treinados: o FinBERT
+adaptou o BERT ao sentimento financeiro em inglês \cite{araci2019}, e o
+FinBERT-PT-BR \cite{santos2023} deriva do BERTimbau \cite{souza2020} por
+pré-treinamento adicional sobre mais de um milhão de textos financeiros. Os
+trabalhos com esses codificadores raramente perguntam se o gargalo direcional
+resiste quando o rótulo automático é trocado pela anotação humana ou por uma
+declaração oficial de materialidade. O precedente brasileiro mais próximo é
+\citeauthor{silva2018} \shortcite{silva2018}, que relacionou mais de quarenta e cinco mil notícias do
+\emph{Valor Econômico} (2011–2017) ao IBOVESPA por contagem léxica, LASSO, GARCH
+e regressão quantílica condicionada à incerteza econômica, e encontrou efeitos
+assimétricos no retorno e ganhos na previsão da volatilidade. Afastamo-nos
+dele com um Transformer financeiro em português, uma única ação
+politicamente exposta no lugar do índice e o teste de teto de rótulo.
 
-\subsection{Representação textual, aprendizado de máquina e o contexto brasileiro}
-Do ponto de vista computacional, a área migrou de dicionários estáticos e
-contagens de termos (\emph{bag-of-words}, TF-IDF) para representações sensíveis
-ao contexto e modelos profundos \cite{farimani2022}. \citeauthor{loughran2011} \shortcite{loughran2011} mostraram
-que dicionários de uso geral leem mal documentos financeiros;
-\citeauthor{hagenau2013} \shortcite{hagenau2013} mostraram que atributos que capturam o contexto superam a
-contagem isolada de termos; \citeauthor{nguyen2015} \shortcite{nguyen2015} incorporaram o sentimento por
-tópico em mídias sociais; e \citeauthor{fernandezgavilanes2016} \shortcite{fernandezgavilanes2016} reduziram a dependência
-de léxicos fixos com um método não supervisionado. Do lado dos
-classificadores, uma revisão sobre aprendizado de máquina na previsão
-financeira situa as máquinas de vetores de suporte entre as técnicas mais
-adequadas \cite{henrique2019}; \citeauthor{ballings2015} \shortcite{ballings2015} compararam classificadores
-isolados e em comitê na direção de ações europeias, \citeauthor{nobre2019} \shortcite{nobre2019} combinaram
-componentes principais, transformada \emph{wavelet} e XGBoost, e \citeauthor{omuya2021} \shortcite{omuya2021}
-mostraram o ganho da seleção de atributos por ganho de informação. As
-arquiteturas profundas buscaram memória temporal, das redes convolucionais e
-recorrentes de \citeauthor{vargas2017} \shortcite{vargas2017} ao comitê de agentes de \emph{deep Q-learning}
-de \citeauthor{carta2021} \shortcite{carta2021}.
-
-A integração entre texto e séries de mercado --- frequentemente chamada de
-fusão de dados --- forma uma linha própria. \citeauthor{wang2012} \shortcite{wang2012} mostraram que a
-combinação de componentes lineares e não lineares supera cada um deles
-isoladamente na previsão de índices, e \citeauthor{barak2017} \shortcite{barak2017} fundiram preditores
-diversos de retorno e risco na bolsa de Teerã, em tarefa distinta da direção
-do pregão seguinte de uma ação brasileira. \citeauthor{li2014} \shortcite{li2014} analisaram o efeito
-conjunto de notícias corporativas e do humor público, e \citeauthor{li2020} \shortcite{li2020}
-mostraram, para Hong Kong, que modelos que fundem preços e sentimento de
-notícias superam cada fonte isolada, com vantagem para os léxicos do domínio
-financeiro.
-
-A arquitetura Transformer \cite{vaswani2017} substituiu as representações
-estáticas por modelos pré-treinados que capturam o contexto bidirecional de
-longo alcance. Em inglês, o FinBERT firmou o paradigma da adaptação de
-domínio para o sentimento financeiro \cite{araci2019}, e um modelo homônimo foi
-pré-treinado sobre um grande corpus financeiro \cite{huang2023}. Em português
-brasileiro, \citeauthor{souza2020} \shortcite{souza2020} introduziram o BERTimbau, e \citeauthor{santos2023} \shortcite{santos2023}
-derivaram dele o FinBERT-PT-BR, por meio de pré-treinamento adicional sobre
-mais de um milhão de textos financeiros em português. Os trabalhos que usam
-esses codificadores, porém, raramente verificam quanto o desempenho se degrada
-ao passar de notícias gerais de mercado para as manchetes de um único ativo,
-ou se o gargalo direcional persiste quando o rótulo automático é substituído
-pela anotação humana ou por uma declaração oficial de materialidade.
-
-No mercado brasileiro, \citeauthor{nizer2011} \shortcite{nizer2011} foi precursor ao empregar
-representações \emph{bag-of-words} e TF-IDF para detectar o efeito de notícias
-sobre ações da Bovespa. O precedente nacional mais próximo desta pesquisa é a
-tese de \citeauthor{silva2018} \shortcite{silva2018}, que relacionou mais de quarenta e cinco mil notícias
-do \emph{Valor Econômico}, de 2011 a 2017, ao índice IBOVESPA por meio de
-contagem léxica, seleção LASSO, modelos GARCH e regressão quantílica
-condicionada à incerteza econômica, e encontrou efeitos assimétricos ao longo
-da distribuição do retorno e ganhos na previsão da volatilidade. Afastamo-nos
-desse estudo em três frentes: um Transformer financeiro em português substitui
-a contagem léxica; o objeto passa do índice agregado para uma única ação,
-politicamente exposta; e o alcance do sinal textual é confrontado por meio do
-teste de teto de rótulo.
-
-\subsection{Modelagem de volatilidade e regressão quantílica}
-Enquanto a direção diária tende à quase eficiência, a amplitude dos
-movimentos se agrupa e persiste de modos que os modelos econométricos
-capturam, a começar pelo GARCH(1,1) \cite{bollerslev1986}; \citeauthor{hansen2005} \shortcite{hansen2005}, ao
-comparar um amplo conjunto de modelos da família ARCH, verificaram que nenhum
-o supera com clareza em dados de câmbio. O modelo autorregressivo heterogêneo
-\cite{corsi2009} tornou-se a referência linear para a volatilidade realizada ao
-combinar médias diária, semanal e mensal de seus valores passados. O vínculo
-entre texto e risco não é recente: \citeauthor{oliveira2017} \shortcite{oliveira2017} avaliaram indicadores
-extraídos de microblogs como preditores de retorno, volatilidade e volume.
-Medida em escala, a notícia de fato melhora essa referência.
-\citeauthor{bodilsen2025} \shortcite{bodilsen2025} obtiveram ganhos significativos sobre a família HAR a partir
-de indicadores de notícias, e \citeauthor{halouskova2025} \shortcite{halouskova2025}, ao combinar o sentimento do
+\subsection{Modelagem de volatilidade}
+A volatilidade se agrupa e persiste, como captura a GARCH(1,1)
+\cite{bollerslev1986}, e \citeauthor{hansen2005} \shortcite{hansen2005} não encontraram modelo da família ARCH
+que a supere com clareza em dados de câmbio. O HAR \cite{corsi2009} tornou-se a
+referência linear para a volatilidade realizada, com médias diária, semanal e
+mensal de seus valores passados. Medida em escala, a notícia o supera:
+\citeauthor{bodilsen2025} \shortcite{bodilsen2025} obtiveram ganhos significativos sobre a família HAR com
+indicadores de notícias, e \citeauthor{halouskova2025} \shortcite{halouskova2025}, ao combinar o sentimento do
 FinBERT a medidas de atenção sobre 404 ações do S\&P 500 e a variância
-realizada de retornos de cinco minutos, superaram o HAR em 98,76\% dos casos,
-com os maiores ganhos nos dias de variação extrema de preço --- redução de
-14,99\% no erro quadrático médio, contra 12,74\% na média. Os dois estudos têm o
-que o nosso não tem, medidas intradiárias e centenas de ativos, e seus
-resultados são o padrão diante do qual nossa evidência diária, de um único
-ativo, deve ser lida.
-
-Essa concentração do efeito nas caudas da distribuição se ajusta ao
-arcabouço da regressão quantílica \cite{koenker1978}, que modela quantis
-condicionais escolhidos sem supor normalidade nem homocedasticidade.
-\citeauthor{silva2018} \shortcite{silva2018} obteve seus ganhos em volatilidade justamente ao combinar
-regressões quantílicas com pesos variáveis. Adaptamos esse desenho ao HAR,
-ponderando cada quantil pelo inverso de seu erro no conjunto de validação, e
-testamos se é a ponderação que sustenta o ganho.
+realizada de cinco minutos, venceram o HAR em 98,76\% dos casos, com os
+maiores ganhos nos dias de variação extrema (redução de 14,99\% no erro
+quadrático médio, contra 12,74\% na média). Os dois têm o que o nosso não tem,
+dados intradiários e centenas de ativos, e são o padrão para ler nossa
+evidência diária, de um único ativo. A concentração do efeito nas caudas
+convida à regressão quantílica \cite{koenker1978}; \citeauthor{silva2018} \shortcite{silva2018} obteve seus
+ganhos em volatilidade combinando regressões quantílicas com pesos variáveis,
+o desenho que adaptamos ao HAR.
 
 %=======================================================================
 \section{Dados}
@@ -514,10 +446,116 @@ essa comparação, e seu ganho é uma estimativa pontual.
 %=======================================================================
 \section{Resultados}
 %=======================================================================
-\emph{Pedaço 5.}
-
 \subsection{Direção}
-\subsection{Volatilidade}
+Em fusão com os atributos de preço, o sentimento do transformer atinge
+51,45\% nos 653 pregões de teste
+(336 acertos), abaixo dos
+53,14\% de apontar sempre a classe majoritária e
+indistinguível do acaso (binomial unilateral,
+$p = 0{,}24$). O modelo só de preço atinge
+51,61\%, e o teste exato de McNemar não encontra
+diferença entre os dois: o modelo de preço acerta
+53 pregões em que a fusão erra, e a
+fusão, 52 em que o de preço erra
+($p = 1{,}00$). O modelo de fusão escolhido
+pela AUC de validação não se sai melhor: 52,22\%
+no seu quarto de teste, de novembro de 2023 a
+junho de 2026 (AUC
+0,514), ainda abaixo da classe majoritária.
+
+A Tabela 2 traz o teste de teto de rótulo. No conjunto-ouro, trocar os
+rótulos do transformer pelos humanos eleva a taxa de acerto de
+49,73\% para 50,91\%, ganho de
+1,2 ponto percentual que deixa os dois abaixo dos
+52,8\% de apostar sempre em alta no mesmo período. A
+declaração do emissor conta a mesma história: o retorno anormal médio no dia
+em que um fato relevante é divulgado é de 0,0063\%
+($p = 0{,}91$), e os 537 fatos relevantes da PETR4
+também não mostram direção ($p = 0{,}09$). Um rótulo melhor
+não resgata a direção: o gargalo está no alvo, e não no codificador.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+Rótulo & n & p dir. & Razão & p mag. \\
+\midrule
+Transformer & 183 & 1,000 & 0,965 & 0,502 \\
+Humano & 165 & 0,876 & 1,205 & 0,098 \\
+CVM, todos os FR & 4.470 & 0,908 & 1,325 & \textless{}0,001 \\
+CVM, FR da PETR4 & 537 & 0,093 & 1,268 & \textless{}0,001 \\
+\bottomrule
+\end{tabular}
+\caption{O teste de teto de rótulo, três fontes de rótulo. Escopo:
+PETR4, exceto a terceira linha, que cobre 54 companhias, a PETR4
+entre elas. \emph{n} conta pregões com aposta no conjunto-ouro (linhas 1–2) e
+Fatos Relevantes (FR) no estudo de evento (linhas 3–4). Direção: teste
+binomial bilateral da taxa de acerto contra 50\% (linhas 1–2); teste \emph{t} do
+retorno anormal do dia do evento contra zero (linhas 3–4). Magnitude:
+mediana do retorno absoluto do pregão seguinte após manchetes negativas
+sobre a após positivas, Mann-Whitney unilateral (linhas 1–2); retorno
+anormal absoluto médio nos dias 0 e +1 relativo a um dia comum, teste \emph{t}
+contra 1 (linhas 3–4). As duas razões de magnitude medem contrastes
+diferentes.}
+\end{table}
+
+\subsection{Magnitude}
+A magnitude se comporta de outro modo. Sob os rótulos do transformer, as
+manchetes negativas não são seguidas de movimentos maiores que as positivas
+(razão de medianas de 0,965,
+$p = 0{,}502$); sob os rótulos humanos, a razão sobe para
+1,20, uma tendência que não alcança o nível de 5\%
+($p = 0{,}098$). Sob a declaração do emissor, o efeito é
+inequívoco: nos dias 0 e +1, o retorno anormal absoluto de um fato relevante
+é 1,33 vezes o de um dia comum ($p < 10^{-52}$),
+acima dos 1,18 dos comunicados ao mercado (Welch,
+$p < 10^{-9}$), e os fatos relevantes da própria PETR4 chegam a
+1,268 ($p < 10^{-3}$), abaixo do limiar
+de Bonferroni. Quanto mais independente o rótulo, mais nítida a separação dos
+movimentos grandes --- com a ressalva, declarada no método, de que as razões
+do conjunto-ouro e do estudo de evento medem contrastes diferentes.
+
+A Tabela 3 passa à previsão. Nos 491 pregões de teste, o HAR
+já supera a média histórica em
+37,6\% de $R^2$ fora da
+amostra, uma referência exigente, e somar-lhe o sentimento de forma linear o
+piora (-4,1\%). O comitê quantílico ponderado reduz o erro
+absoluto médio de 0,865 para
+0,761 e eleva o $R^2$ fora da amostra em
+10,9\%; com pesos iguais, os mesmos cinco
+quantis ganham só 3,8\%, de modo que a
+ponderação responde pela maior parte do ganho. O texto, não: dentro do
+comitê, o sentimento altera o erro quadrático fora da amostra em
+-0,05\%, e a versão sem ele tem o
+menor MAE (0,761 contra
+0,769). O resultado positivo deste artigo é,
+portanto, um resultado de aprendizado de máquina sobre como combinar
+previsões quantílicas; nesta amostra diária, de um único ativo, o que a
+notícia diz sobre a magnitude aparece sob rótulos independentes, e não como
+atributo de previsão. Esses ganhos são estimativas pontuais numa única janela
+de teste, sem teste formal de acurácia preditiva.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrr}
+\toprule
+Modelo & MAE & $R^2$-OS \\
+\midrule
+Média histórica & 1,274 & – \\
+HAR (referência) & 0,865 & – \\
+HAR + sentimento & 0,897 & -4,1\% \\
+Quantílico, pesos iguais, + sent. & – & +3,8\% \\
+Quantílico ponderado & 0,761 & +10,9\% \\
+Quantílico ponderado, + sent. & 0,769 & +10,9\% \\
+\bottomrule
+\end{tabular}
+\caption{Previsões de volatilidade no quarto de teste
+(491 de 1.964 pregões). Escopo: somente a PETR4. Alvo:
+log-retorno diário absoluto (\%). O $R^2$-OS é relativo ao HAR. A rodada não
+calcula o MAE do comitê de pesos iguais. Estimativas pontuais, sem teste de
+acurácia preditiva.}
+\end{table}
+
 %=======================================================================
 \section{Discussão e limitações}
 %=======================================================================

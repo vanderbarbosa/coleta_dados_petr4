@@ -12,7 +12,7 @@ artigo inteiro e cada parte, nos dois idiomas, do mesmo texto.
 00_resumo                    Abstract / Resumo
                                Word : 00_resumo_EN.docx, 00_resumo_PT.docx
                                zips : overleaf_en.zip, overleaf_pt.zip
-                               refs : bollen2011, lachanski2017, schumaker2009, masterson2025, tetlock2007, loughran2011, araci2019, huang2023, hansen2005, bodilsen2025, halouskova2025, fama1970, malkiel2003, souza2020, santos2023, koenker1978, corsi2009, cvm2021, antweiler2004, corredor2013, calomiris2019, grossklussmann2011, farimani2022, hagenau2013, nguyen2015, fernandezgavilanes2016, henrique2019, ballings2015, nobre2019, omuya2021, vargas2017, carta2021, wang2012, barak2017, li2014, li2020, vaswani2017, nizer2011, silva2018, bollerslev1986, oliveira2017
+                               refs : bollen2011, lachanski2017, schumaker2009, masterson2025, tetlock2007, loughran2011, araci2019, hansen2005, bodilsen2025, halouskova2025, fama1970, malkiel2003, souza2020, santos2023, koenker1978, corsi2009, cvm2021, antweiler2004, calomiris2019, farimani2022, hagenau2013, henrique2019, li2020, vaswani2017, silva2018, bollerslev1986
 
 01_introducao                Introduction / Introdução
                                Word : 01_introducao_EN.docx, 01_introducao_PT.docx
@@ -22,7 +22,7 @@ artigo inteiro e cada parte, nos dois idiomas, do mesmo texto.
 02_trabalhos_relacionados    Related Work / Trabalhos relacionados
                                Word : 02_trabalhos_relacionados_EN.docx, 02_trabalhos_relacionados_PT.docx
                                zips : overleaf_en.zip, overleaf_pt.zip
-                               refs : fama1970, malkiel2003, tetlock2007, antweiler2004, corredor2013, calomiris2019, bollen2011, lachanski2017, schumaker2009, grossklussmann2011, masterson2025, farimani2022, loughran2011, hagenau2013, nguyen2015, fernandezgavilanes2016, henrique2019, ballings2015, nobre2019, omuya2021, vargas2017, carta2021, wang2012, barak2017, li2014, li2020, vaswani2017, araci2019, huang2023, souza2020, santos2023, nizer2011, silva2018, bollerslev1986, hansen2005, corsi2009, oliveira2017, bodilsen2025, halouskova2025, koenker1978
+                               refs : fama1970, malkiel2003, tetlock2007, antweiler2004, calomiris2019, bollen2011, lachanski2017, schumaker2009, masterson2025, farimani2022, loughran2011, hagenau2013, henrique2019, li2020, vaswani2017, araci2019, santos2023, souza2020, silva2018, bollerslev1986, hansen2005, corsi2009, bodilsen2025, halouskova2025, koenker1978
 
 03_dados                     Data / Dados
                                Word : 03_dados_EN.docx, 03_dados_PT.docx

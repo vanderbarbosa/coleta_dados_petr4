@@ -201,6 +201,9 @@ _MAT = [("^2", "\u00b2"), ("^{2}", "\u00b2"), (r"\times", "\u00d7"),
         (r"\tau", "τ"), (r"\pi", "π"), (r"\{", "{"), (r"\}", "}")]
 
 
+_SOBRESCRITO = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
+
+
 def para_word(s, bib):
     """Traduz a marcacao comum para texto corrido, para as versoes em Word.
 
@@ -212,7 +215,9 @@ def para_word(s, bib):
         if mat is not None:
             for a, b in _MAT:
                 mat = mat.replace(a, b)
-            return mat
+            # expoente entre chaves vira sobrescrito: 10^{-52} -> 10⁻⁵²
+            return re.sub(r"\^\{([-\d]+)\}",
+                          lambda e: e.group(1).translate(_SOBRESCRITO), mat)
         if cit.startswith("&"):                      # citacao narrativa
             return bib.autor_ano(cit[1:].strip())
         return " ".join(bib.curto(c.strip()) for c in cit.split(","))

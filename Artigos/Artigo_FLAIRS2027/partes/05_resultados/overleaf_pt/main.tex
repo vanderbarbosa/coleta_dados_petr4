@@ -96,10 +96,116 @@ apenas 3,8\% quando adotados pesos iguais.
 %=======================================================================
 \section{Resultados}
 %=======================================================================
-\emph{Pedaço 5.}
-
 \subsection{Direção}
-\subsection{Volatilidade}
+Em fusão com os atributos de preço, o sentimento do transformer atinge
+51,45\% nos 653 pregões de teste
+(336 acertos), abaixo dos
+53,14\% de apontar sempre a classe majoritária e
+indistinguível do acaso (binomial unilateral,
+$p = 0{,}24$). O modelo só de preço atinge
+51,61\%, e o teste exato de McNemar não encontra
+diferença entre os dois: o modelo de preço acerta
+53 pregões em que a fusão erra, e a
+fusão, 52 em que o de preço erra
+($p = 1{,}00$). O modelo de fusão escolhido
+pela AUC de validação não se sai melhor: 52,22\%
+no seu quarto de teste, de novembro de 2023 a
+junho de 2026 (AUC
+0,514), ainda abaixo da classe majoritária.
+
+A Tabela 2 traz o teste de teto de rótulo. No conjunto-ouro, trocar os
+rótulos do transformer pelos humanos eleva a taxa de acerto de
+49,73\% para 50,91\%, ganho de
+1,2 ponto percentual que deixa os dois abaixo dos
+52,8\% de apostar sempre em alta no mesmo período. A
+declaração do emissor conta a mesma história: o retorno anormal médio no dia
+em que um fato relevante é divulgado é de 0,0063\%
+($p = 0{,}91$), e os 537 fatos relevantes da PETR4
+também não mostram direção ($p = 0{,}09$). Um rótulo melhor
+não resgata a direção: o gargalo está no alvo, e não no codificador.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+Rótulo & n & p dir. & Razão & p mag. \\
+\midrule
+Transformer & 183 & 1,000 & 0,965 & 0,502 \\
+Humano & 165 & 0,876 & 1,205 & 0,098 \\
+CVM, todos os FR & 4.470 & 0,908 & 1,325 & \textless{}0,001 \\
+CVM, FR da PETR4 & 537 & 0,093 & 1,268 & \textless{}0,001 \\
+\bottomrule
+\end{tabular}
+\caption{O teste de teto de rótulo, três fontes de rótulo. Escopo:
+PETR4, exceto a terceira linha, que cobre 54 companhias, a PETR4
+entre elas. \emph{n} conta pregões com aposta no conjunto-ouro (linhas 1–2) e
+Fatos Relevantes (FR) no estudo de evento (linhas 3–4). Direção: teste
+binomial bilateral da taxa de acerto contra 50\% (linhas 1–2); teste \emph{t} do
+retorno anormal do dia do evento contra zero (linhas 3–4). Magnitude:
+mediana do retorno absoluto do pregão seguinte após manchetes negativas
+sobre a após positivas, Mann-Whitney unilateral (linhas 1–2); retorno
+anormal absoluto médio nos dias 0 e +1 relativo a um dia comum, teste \emph{t}
+contra 1 (linhas 3–4). As duas razões de magnitude medem contrastes
+diferentes.}
+\end{table}
+
+\subsection{Magnitude}
+A magnitude se comporta de outro modo. Sob os rótulos do transformer, as
+manchetes negativas não são seguidas de movimentos maiores que as positivas
+(razão de medianas de 0,965,
+$p = 0{,}502$); sob os rótulos humanos, a razão sobe para
+1,20, uma tendência que não alcança o nível de 5\%
+($p = 0{,}098$). Sob a declaração do emissor, o efeito é
+inequívoco: nos dias 0 e +1, o retorno anormal absoluto de um fato relevante
+é 1,33 vezes o de um dia comum ($p < 10^{-52}$),
+acima dos 1,18 dos comunicados ao mercado (Welch,
+$p < 10^{-9}$), e os fatos relevantes da própria PETR4 chegam a
+1,268 ($p < 10^{-3}$), abaixo do limiar
+de Bonferroni. Quanto mais independente o rótulo, mais nítida a separação dos
+movimentos grandes --- com a ressalva, declarada no método, de que as razões
+do conjunto-ouro e do estudo de evento medem contrastes diferentes.
+
+A Tabela 3 passa à previsão. Nos 491 pregões de teste, o HAR
+já supera a média histórica em
+37,6\% de $R^2$ fora da
+amostra, uma referência exigente, e somar-lhe o sentimento de forma linear o
+piora (-4,1\%). O comitê quantílico ponderado reduz o erro
+absoluto médio de 0,865 para
+0,761 e eleva o $R^2$ fora da amostra em
+10,9\%; com pesos iguais, os mesmos cinco
+quantis ganham só 3,8\%, de modo que a
+ponderação responde pela maior parte do ganho. O texto, não: dentro do
+comitê, o sentimento altera o erro quadrático fora da amostra em
+-0,05\%, e a versão sem ele tem o
+menor MAE (0,761 contra
+0,769). O resultado positivo deste artigo é,
+portanto, um resultado de aprendizado de máquina sobre como combinar
+previsões quantílicas; nesta amostra diária, de um único ativo, o que a
+notícia diz sobre a magnitude aparece sob rótulos independentes, e não como
+atributo de previsão. Esses ganhos são estimativas pontuais numa única janela
+de teste, sem teste formal de acurácia preditiva.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrr}
+\toprule
+Modelo & MAE & $R^2$-OS \\
+\midrule
+Média histórica & 1,274 & – \\
+HAR (referência) & 0,865 & – \\
+HAR + sentimento & 0,897 & -4,1\% \\
+Quantílico, pesos iguais, + sent. & – & +3,8\% \\
+Quantílico ponderado & 0,761 & +10,9\% \\
+Quantílico ponderado, + sent. & 0,769 & +10,9\% \\
+\bottomrule
+\end{tabular}
+\caption{Previsões de volatilidade no quarto de teste
+(491 de 1.964 pregões). Escopo: somente a PETR4. Alvo:
+log-retorno diário absoluto (\%). O $R^2$-OS é relativo ao HAR. A rodada não
+calcula o MAE do comitê de pesos iguais. Estimativas pontuais, sem teste de
+acurácia preditiva.}
+\end{table}
+
 %--- SEM BIBLIOGRAFIA --------------------------------------------------
 % Esta parte ainda nao cita nenhuma obra, e um \bibliography sem \cite faz
 % o bibtex reclamar. A bibliografia volta sozinha quando o texto citar.

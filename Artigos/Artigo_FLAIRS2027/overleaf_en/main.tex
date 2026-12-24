@@ -3,7 +3,7 @@
 %  Toda correcao vai no gerador, que reescreve as versoes EN e PT juntas.
 %  Editar este arquivo faz os dois idiomas divergirem silenciosamente.
 %
-%  FLAIRS-40 (24-27 May 2027, St. Pete Beach, Florida). Full paper, 6 pages excluding references. DOUBLE-BLIND: no names, no affiliation, no repository URL until camera-ready. Status: abstract, introduction, related work, data and method written (pieces 1 to 4).
+%  FLAIRS-40 (24-27 May 2027, St. Pete Beach, Florida). Full paper, 6 pages excluding references. DOUBLE-BLIND: no names, no affiliation, no repository URL until camera-ready. Status: abstract, introduction, related work, data, method and results written (pieces 1 to 5).
 %
 %  Nao carregar natbib nem hyperref: flairs.sty e incompativel com natbib e
 %  ja carrega hyperref. Nao imprimir numero de pagina, cabecalho ou rodape.
@@ -185,124 +185,63 @@ analysis centred on a single asset, before concluding.
 %=======================================================================
 \section{Related Work}
 %=======================================================================
-Research on the role of financial text in asset pricing runs along three
-complementary fronts: the evidence on directional predictability and its
-boundary conditions; the evolution of text representations and learning
-models, including work in Portuguese and on the Brazilian market; and the
-quantitative modelling of volatility.
-
-\subsection{Textual Sentiment, Market Efficiency and Direction}
+\subsection{Sentiment and Directional Prediction}
 Under the efficient-market hypothesis, public information is quickly
-impounded in prices, which limits consistent abnormal returns from past data
-\cite{fama1970,malkiel2003}. Behavioural finance nonetheless found information in
-the news flow. \citeauthor{tetlock2007} \shortcite{tetlock2007} built a daily pessimism measure from a \emph{Wall
-Street Journal} column and showed that high pessimism predicts downward
-pressure on prices followed by a reversal, and that unusually high or low
-pessimism predicts high trading volume. \citeauthor{antweiler2004} \shortcite{antweiler2004} found that
-messages on stock forums, noisy as they are, carry information about
-volatility; \citeauthor{corredor2013} \shortcite{corredor2013} documented, in four European markets, that the
-strength of the sentiment effect depends on stock characteristics and on
-country-specific factors; and \citeauthor{calomiris2019} \shortcite{calomiris2019} found the effect of news on
-risk and returns to be stronger in emerging markets.
+impounded in prices \cite{fama1970,malkiel2003}; the news flow nonetheless
+carries information. \citeauthor{tetlock2007} \shortcite{tetlock2007} showed that media pessimism predicts
+downward pressure on prices followed by a reversal, \citeauthor{antweiler2004} \shortcite{antweiler2004} found
+information about volatility in stock-forum messages, and \citeauthor{calomiris2019} \shortcite{calomiris2019}
+found the effect of news on risk and returns to be stronger in emerging
+markets. High directional accuracies, however, come from designs that differ
+from next-session prediction for a liquid stock. \citeauthor{bollen2011} \shortcite{bollen2011} reported
+86.7\% on the daily direction of the Dow Jones --- thirteen correct calls in a
+fifteen-session test on an index, a result that did not survive the longer
+series of \citeauthor{lachanski2017} \shortcite{lachanski2017}. \citeauthor{schumaker2009} \shortcite{schumaker2009} reached 71.18\% for the price
+twenty minutes after publication, the best of several partitioning schemes.
+At this conference, \citeauthor{masterson2025} \shortcite{masterson2025} reached 70\% accuracy on trades from
+September to December 2024 by adding lexicon sentiment and political-climate
+indices to price features, helped by proprietary features not disclosed. None
+of the three used a transformer encoder: what separates their figures from
+ours is the target, the horizon and the evaluation window, not the reader of
+the text.
 
-Studies that report high directional accuracy, however, work under designs
-that differ from next-session prediction for a liquid individual stock.
-\citeauthor{bollen2011} \shortcite{bollen2011} obtained 86.7\% accuracy on the daily direction of the Dow Jones
-Industrial Average from collective mood on social media --- thirteen correct
-calls in a test window of only fifteen sessions, on an aggregate index, and a
-result that did not hold out of sample when \citeauthor{lachanski2017} \shortcite{lachanski2017} extended the
-series. \citeauthor{schumaker2009} \shortcite{schumaker2009} reached 71.18\% directional accuracy from financial
-news, with a simulated return above that of the S\&P 500, but targeting the
-price twenty minutes after publication --- the market's immediate reaction, a
-line also pursued at high frequency by \citeauthor{grossklussmann2011} \shortcite{grossklussmann2011} --- and
-reporting the best of several partitioning schemes. At this conference,
-\citeauthor{masterson2025} \shortcite{masterson2025} raised precision and F1-score across four classifiers by
-adding lexicon-based sentiment scores and political-climate indices to
-historical price features, on trades carried out between September and
-December 2024; their best-performing model, at 70\% accuracy, also relies on
-proprietary features not disclosed in the paper. None of the three employed a
-transformer-based encoder: what separates their figures from ours is the
-target, the time horizon and the evaluation window, not the reader of the
-text.
+\subsection{Text Representation and the Brazilian Case}
+Text representation moved from dictionaries and term counts to contextual
+models \cite{farimani2022}. \citeauthor{loughran2011} \shortcite{loughran2011} showed that general-purpose
+dictionaries misread financial documents, and \citeauthor{hagenau2013} \shortcite{hagenau2013} that
+context-capturing features beat isolated counts. Among classifiers, support
+vector machines figure among the most suitable for financial prediction
+\cite{henrique2019}, and fusing prices with news sentiment beats either source
+alone \cite{li2020}. Transformers \cite{vaswani2017} brought pre-trained contextual
+encoders: FinBERT adapted BERT to English financial sentiment \cite{araci2019},
+and FinBERT-PT-BR \cite{santos2023} derives from the Portuguese BERTimbau
+\cite{souza2020} through additional pre-training on more than one million
+financial texts. Work with these encoders seldom asks whether the directional
+bottleneck survives once the automatic label is replaced by human annotation
+or by an official declaration of materiality. The closest Brazilian precedent
+is \citeauthor{silva2018} \shortcite{silva2018}, who related more than forty-five thousand \emph{Valor
+Econômico} items (2011–2017) to the IBOVESPA through lexical counts, LASSO,
+GARCH and quantile regression conditioned on economic uncertainty, finding
+asymmetric effects on returns and gains in volatility forecasting. We depart
+from it with a Portuguese financial transformer, a single politically exposed
+stock instead of the index, and the label-ceiling test.
 
-\subsection{Text Representation, Machine Learning and the Brazilian Context}
-Computationally, the field moved from static dictionaries and term counts
-(bag-of-words, TF-IDF) to contextual representations and deep models
-\cite{farimani2022}. \citeauthor{loughran2011} \shortcite{loughran2011} showed that general-purpose dictionaries
-misread financial documents; \citeauthor{hagenau2013} \shortcite{hagenau2013} showed that context-capturing
-features outperform isolated term counts; \citeauthor{nguyen2015} \shortcite{nguyen2015} added topic-level
-sentiment from social media; and \citeauthor{fernandezgavilanes2016} \shortcite{fernandezgavilanes2016} reduced the
-reliance on fixed lexicons with an unsupervised method. On the classifier
-side, a review of machine learning in financial prediction places support
-vector machines among the most suitable techniques \cite{henrique2019};
-\citeauthor{ballings2015} \shortcite{ballings2015} compared single and ensemble classifiers on the direction of
-European stocks, \citeauthor{nobre2019} \shortcite{nobre2019} combined principal components, wavelets and
-XGBoost, and \citeauthor{omuya2021} \shortcite{omuya2021} showed the benefit of feature selection by
-information gain. Deep architectures sought temporal memory, from the
-convolutional and recurrent networks of \citeauthor{vargas2017} \shortcite{vargas2017} to the ensemble of
-deep Q-learning agents of \citeauthor{carta2021} \shortcite{carta2021}.
-
-Integrating text with market series --- often called data fusion --- forms
-a line of its own. \citeauthor{wang2012} \shortcite{wang2012} showed that combining linear and nonlinear
-components beats each one alone in index forecasting, and \citeauthor{barak2017} \shortcite{barak2017} fused
-diverse predictors of return and risk on the Tehran exchange, a task distinct
-from the next-session direction of a Brazilian stock. \citeauthor{li2014} \shortcite{li2014} analysed the
-joint effect of firm news and public mood, and \citeauthor{li2020} \shortcite{li2020} showed, for Hong
-Kong, that models fusing prices and news sentiment beat either source alone,
-with an edge for finance-specific lexicons.
-
-The transformer architecture \cite{vaswani2017} replaced static
-representations with pre-trained models that capture long-range bidirectional
-context. In English, FinBERT set the pattern of domain adaptation for
-financial sentiment \cite{araci2019}, and a model of the same name was
-pre-trained on a large financial corpus \cite{huang2023}. For Brazilian
-Portuguese, \citeauthor{souza2020} \shortcite{souza2020} introduced BERTimbau, and \citeauthor{santos2023} \shortcite{santos2023} derived
-from it FinBERT-PT-BR through additional pre-training on more than one million
-Portuguese financial texts. The work that uses these encoders, however,
-seldom checks how much performance degrades when moving from general market
-news to the headlines of a single asset, or whether the directional
-bottleneck persists when the automatic label is replaced by human annotation
-or by an official declaration of materiality.
-
-In the Brazilian market, \citeauthor{nizer2011} \shortcite{nizer2011} pioneered the use of bag-of-words
-and TF-IDF representations to detect the effect of news on Bovespa-listed
-stocks. The closest national precedent is \citeauthor{silva2018} \shortcite{silva2018}, who related more
-than forty-five thousand \emph{Valor Econômico} news items, from 2011 to 2017, to
-the IBOVESPA index using lexical counts, LASSO selection, GARCH models and
-quantile regression conditioned on economic uncertainty, finding asymmetric
-effects along the return distribution and gains in volatility forecasting. We
-depart from that study on three fronts: a Portuguese financial transformer
-replaces lexical counts; the object moves from the aggregate index to a
-single, politically exposed stock; and the reach of the textual signal is
-confronted through the label-ceiling test.
-
-\subsection{Volatility Modelling and Quantile Regression}
-Whereas daily direction tends to approach near-efficiency, the size of
-price moves clusters and persists in ways that econometric models capture,
-starting with the GARCH(1,1) \cite{bollerslev1986}; \citeauthor{hansen2005} \shortcite{hansen2005}, comparing a
-large set of ARCH-type models, found that none clearly beat it on
-exchange-rate data. The heterogeneous autoregressive model \cite{corsi2009}
-became the linear benchmark for realized volatility by combining daily,
-weekly and monthly averages of its past values. Text has been tied to risk
-for some time: \citeauthor{oliveira2017} \shortcite{oliveira2017} evaluated microblog indicators as predictors
-of returns, volatility and trading volume. Measured at scale, news does
-improve on the benchmark. \citeauthor{bodilsen2025} \shortcite{bodilsen2025} obtained significant gains over
-the HAR family from news analytics, and \citeauthor{halouskova2025} \shortcite{halouskova2025}, combining FinBERT
-sentiment with attention measures over 404 S\&P 500 stocks and realized
-variance from five-minute returns, outperformed the HAR in 98.76\% of cases,
-with the largest gains on days of extreme price variation --- a 14.99\%
-reduction in mean squared error, against 12.74\% on average. Both studies have
-what ours lacks, intraday measures and hundreds of assets, and their results
-are the standard against which our daily, single-asset evidence must be
-read.
-
-That concentration of the effect in the tails fits the quantile-regression
-framework \cite{koenker1978}, which models chosen conditional quantiles without
-assuming normality or homoscedasticity. \citeauthor{silva2018} \shortcite{silva2018} obtained her
-volatility gains precisely by combining quantile regressions with variable
-weights. We adapt that design to the HAR, weighting each quantile by the
-inverse of its error on the validation set, and test whether the weighting is
-what carries the gain.
+\subsection{Volatility Modelling}
+Volatility clusters and persists, as the GARCH(1,1) captures
+\cite{bollerslev1986}, and \citeauthor{hansen2005} \shortcite{hansen2005} found no ARCH-type model that clearly
+beats it on exchange-rate data. The HAR \cite{corsi2009} became the linear
+benchmark for realized volatility with daily, weekly and monthly averages of
+its past values. Measured at scale, news improves on it: \citeauthor{bodilsen2025} \shortcite{bodilsen2025}
+obtained significant gains over the HAR family from news analytics, and
+\citeauthor{halouskova2025} \shortcite{halouskova2025}, combining FinBERT sentiment with attention over 404 S\&P
+500 stocks and five-minute realized variance, beat the HAR in 98.76\% of
+cases, with the largest gains on days of extreme variation (a 14.99\% cut in
+mean squared error, against 12.74\% on average). Both have what ours lacks,
+intraday data and hundreds of assets, and set the standard for reading our
+daily, single-asset evidence. The concentration of the effect in the tails
+suits quantile regression \cite{koenker1978}; \citeauthor{silva2018} \shortcite{silva2018} obtained her
+volatility gains by combining quantile regressions with variable weights, the
+design we adapt to the HAR.
 
 %=======================================================================
 \section{Data}
@@ -479,10 +418,114 @@ estimate.
 %=======================================================================
 \section{Results}
 %=======================================================================
-\emph{Piece 5.}
-
 \subsection{Direction}
-\subsection{Volatility}
+Fused with price features, the transformer's sentiment reaches
+51.45\% on the 653 test sessions
+(336 correct calls), below the
+53.14\% of always naming the majority class and
+indistinguishable from chance (one-sided binomial
+$p = 0.24$). The price-only model reaches
+51.61\%, and the exact McNemar test finds no
+difference between the two: the price-only model is right on
+53 sessions where the fusion errs, and
+the fusion on 52 where the price-only
+model errs ($p = 1.00$). The fusion model
+selected by validation AUC fares no better: 52.22\%
+on its test quarter, from November 2023 to
+June 2026 (AUC 0.514), still
+below the majority class.
+
+Table 2 holds the label-ceiling test. On the gold set, replacing the
+transformer's labels with the human ones lifts the hit rate from
+49.73\% to 50.91\%, a gain of
+1.2 points that leaves both below the
+52.8\% of always betting on a rise in the same period.
+The issuer's declaration tells the same story: the mean abnormal return on the
+day a material fact is filed is 0.0063\%
+($p = 0.91$), and the 537 material facts of PETR4 show
+no direction either ($p = 0.09$). A better label does not
+rescue direction: the bottleneck lies in the target, not in the encoder.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+Label & n & Dir. p & Ratio & Mag. p \\
+\midrule
+Transformer & 183 & 1.000 & 0.965 & 0.502 \\
+Human & 165 & 0.876 & 1.205 & 0.098 \\
+CVM, all FR & 4,470 & 0.908 & 1.325 & \textless{}0.001 \\
+CVM, PETR4 FR & 537 & 0.093 & 1.268 & \textless{}0.001 \\
+\bottomrule
+\end{tabular}
+\caption{The label-ceiling test, three label sources. Scope: PETR4,
+except the third row, which covers 54 companies with PETR4 among
+them. \emph{n} counts sessions with a bet on the gold set (rows 1–2) and
+material facts (FR) in the event study (rows 3–4). Direction: two-sided
+binomial test of the hit rate against 50\% (rows 1–2); \emph{t} test of the
+event-day abnormal return against zero (rows 3–4). Magnitude: median absolute
+next-session return after negative over positive headlines, one-sided
+Mann-Whitney (rows 1–2); mean absolute abnormal return over days 0 and +1
+relative to an ordinary day, \emph{t} test against 1 (rows 3–4). The two
+magnitude ratios measure different contrasts.}
+\end{table}
+
+\subsection{Magnitude}
+Magnitude behaves differently. Under the transformer's labels, negative
+headlines are followed by moves no larger than positive ones (median ratio
+0.965, $p = 0.502$); under the human
+labels the ratio rises to 1.20, a tendency that falls
+short of the 5\% level ($p = 0.098$). Under the issuer's
+declaration the effect is unmistakable: over days 0 and +1, the absolute
+abnormal return of a material fact is 1.33 times that of
+an ordinary day ($p < 10^{-52}$), above the 1.18 of market
+communications (Welch, $p < 10^{-9}$), and PETR4's own material facts
+reach 1.268 ($p < 10^{-3}$), below the
+Bonferroni threshold. The more independent the label, the clearer the
+separation of large moves --- with the caveat, stated in the method, that the
+gold-set and event-study ratios measure different contrasts.
+
+Table 3 turns to forecasting. Over 491 test sessions, the HAR
+already beats the historical mean by
+37.6\% of out-of-sample $R^2$,
+a demanding benchmark, and adding sentiment to it linearly makes it worse
+(-4.1\%). The weighted quantile ensemble cuts the mean
+absolute error from 0.865 to 0.761
+and raises out-of-sample $R^2$ by 10.9\%;
+with equal weights, the same five quantiles gain only
+3.8\%, so the weighting carries most of the
+gain. The text does not: inside the ensemble, sentiment changes the
+out-of-sample squared error by -0.05\%,
+and the version without it has the lower MAE
+(0.761 against
+0.769). The positive result of this paper is
+thus a machine-learning result about how to combine quantile forecasts; on
+this daily, single-asset sample, what news says about magnitude shows up
+under independent labels, not as a forecasting feature. These gains are point
+estimates on one test window, without a formal test of predictive
+accuracy.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrr}
+\toprule
+Model & MAE & $R^2$-OS \\
+\midrule
+Historical mean & 1.274 & – \\
+HAR (benchmark) & 0.865 & – \\
+HAR + sentiment & 0.897 & -4.1\% \\
+Quantile, equal w., + sent. & – & +3.8\% \\
+Quantile, weighted & 0.761 & +10.9\% \\
+Quantile, weighted, + sent. & 0.769 & +10.9\% \\
+\bottomrule
+\end{tabular}
+\caption{Volatility forecasts on the test quarter (491
+of 1,964 sessions). Scope: PETR4 only. Target: absolute daily
+log-return (\%). $R^2$-OS is relative to the HAR. The run does not compute
+the MAE of the equal-weight ensemble. Point estimates, without a test of
+predictive accuracy.}
+\end{table}
+
 %=======================================================================
 \section{Discussion and Limitations}
 %=======================================================================

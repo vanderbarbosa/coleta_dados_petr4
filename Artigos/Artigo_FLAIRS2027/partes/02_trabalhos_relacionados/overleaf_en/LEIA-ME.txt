@@ -25,4 +25,4 @@ Onde esta o resto, a partir desta pasta:
   ..\02_trabalhos_relacionados_EN.docx   esta parte em Word
   ..\..\LEIA-ME.txt            o indice de todas as partes
 
-Referencias desta parte: fama1970, malkiel2003, tetlock2007, antweiler2004, corredor2013, calomiris2019, bollen2011, lachanski2017, schumaker2009, grossklussmann2011, masterson2025, farimani2022, loughran2011, hagenau2013, nguyen2015, fernandezgavilanes2016, henrique2019, ballings2015, nobre2019, omuya2021, vargas2017, carta2021, wang2012, barak2017, li2014, li2020, vaswani2017, araci2019, huang2023, souza2020, santos2023, nizer2011, silva2018, bollerslev1986, hansen2005, corsi2009, oliveira2017, bodilsen2025, halouskova2025, koenker1978
+Referencias desta parte: fama1970, malkiel2003, tetlock2007, antweiler2004, calomiris2019, bollen2011, lachanski2017, schumaker2009, masterson2025, farimani2022, loughran2011, hagenau2013, henrique2019, li2020, vaswani2017, araci2019, santos2023, souza2020, silva2018, bollerslev1986, hansen2005, corsi2009, bodilsen2025, halouskova2025, koenker1978

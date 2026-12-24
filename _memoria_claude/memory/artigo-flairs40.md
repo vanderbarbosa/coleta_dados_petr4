@@ -431,3 +431,33 @@ palavras, contra 0,55 página orçada): fusão de dados, a lista de
 classificadores e a de representação textual. A decisão ficou com o autor.
 
 Próximo: Pedaço 5, Resultados, depois de decidir o corte.
+
+## Related Work enxuto e Pedaço 5, Resultados (24/12/2026)
+
+- **Related Work cortado** para 3 subseções, ~511 palavras EN (Sentiment and
+  Directional Prediction; Text Representation and the Brazilian Case;
+  Volatility Modelling). Saíram 15 referências que não sustentam nenhuma das
+  três teses (Corredor, Gross-Klussmann, Nguyen, Fernández-Gavilanes,
+  Ballings, Nobre, Omuya, Vargas, Carta, Wang, Barak, Li2014, Huang, Nizer,
+  Oliveira). Ficam no .bib, não impressas. CHAVES_CITADAS = 26.
+- **Resultados escritos**: Direção (fusão 51,45% < majoritária 53,14%; McNemar
+  53×52 p=1; rodada AUC 52,22%) + Tabela 2 (teto: Transformer, Humano, CVM
+  todos FR, CVM FR PETR4; colunas n, p dir., razão, p mag.); Magnitude + Tabela
+  3 (comitê; sentimento não ajuda; estimativa pontual sem teste).
+- **Gerar nesta máquina:** `python Artigos/Artigo_FLAIRS2027/_gerar_com_substituto.py`
+  (versionado). Substitui os 3 JSONs ausentes por valores registrados; o JSON
+  real tem precedência se voltar ao disco.
+- **Correção:** o substituto antigo (scratchpad) trocava R²-OS do comitê.
+  Certo: Q0 (sem sent.) = 10,92, Q1 (com) = 10,87 — única ordem coerente com
+  ganho_sentimento −0,05% = 1 − SSE_Q1/SSE_Q0. Impresso 10,9 nos dois.
+- `_render_latex.py`: "<" e ">" escapam para \textless{}/\textgreater{} (OT1
+  imprimia "¡0,001"). `_bib.py`: √(2/π), σ, τ, π, chaves e expoentes
+  sobrescritos no Word.
+- **Espaço:** 6 págs, 0 overfull, corpo termina na pág. 5 linha ~90/105 →
+  ~1,1 pág. para Pedaço 6 (Discussão e Limitações + Conclusão).
+- Pedaço 6 deve cobrir: teto da direção; discricionariedade do DRI; GARCH na
+  série inteira; ativo único; comitê sem teste (DM é o 1º reforço); contrastes
+  de magnitude em escalas diferentes; notícias de fim de semana perdidas; o
+  que generaliza.
+- Pendente com o autor: CSV do SVM (ou tirar SVM do resumo), 3 JSONs,
+  PERIODO_VOL.

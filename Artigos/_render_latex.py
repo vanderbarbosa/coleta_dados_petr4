@@ -30,7 +30,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _artigo_docx as X  # noqa: E402
 
-_ESCAPA = {"%": r"\%", "&": r"\&", "_": r"\_", "#": r"\#", "~": r"\textasciitilde{}"}
+# "<" e ">" em modo texto saem como "¡" e "¿" na codificacao OT1 (a padrao
+# do times); a marcacao <<...>> e reconhecida antes do escape, nao e afetada
+_ESCAPA = {"%": r"\%", "&": r"\&", "_": r"\_", "#": r"\#", "~": r"\textasciitilde{}",
+           "<": r"\textless{}", ">": r"\textgreater{}"}
 
 
 def _esc(s):

@@ -80,10 +80,114 @@ only 3.8\% under equal weights.
 %=======================================================================
 \section{Results}
 %=======================================================================
-\emph{Piece 5.}
-
 \subsection{Direction}
-\subsection{Volatility}
+Fused with price features, the transformer's sentiment reaches
+51,45\% on the 653 test sessions
+(336 correct calls), below the
+53,14\% of always naming the majority class and
+indistinguishable from chance (one-sided binomial
+$p = 0{,}24$). The price-only model reaches
+51,61\%, and the exact McNemar test finds no
+difference between the two: the price-only model is right on
+53 sessions where the fusion errs, and
+the fusion on 52 where the price-only
+model errs ($p = 1{,}00$). The fusion model
+selected by validation AUC fares no better: 52,22\%
+on its test quarter, from November 2023 to
+June 2026 (AUC 0,514), still
+below the majority class.
+
+Table 2 holds the label-ceiling test. On the gold set, replacing the
+transformer's labels with the human ones lifts the hit rate from
+49,73\% to 50,91\%, a gain of
+1,2 points that leaves both below the
+52,8\% of always betting on a rise in the same period.
+The issuer's declaration tells the same story: the mean abnormal return on the
+day a material fact is filed is 0,0063\%
+($p = 0{,}91$), and the 537 material facts of PETR4 show
+no direction either ($p = 0{,}09$). A better label does not
+rescue direction: the bottleneck lies in the target, not in the encoder.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+Label & n & Dir. p & Ratio & Mag. p \\
+\midrule
+Transformer & 183 & 1,000 & 0,965 & 0,502 \\
+Human & 165 & 0,876 & 1,205 & 0,098 \\
+CVM, all FR & 4.470 & 0,908 & 1,325 & \textless{}0,001 \\
+CVM, PETR4 FR & 537 & 0,093 & 1,268 & \textless{}0,001 \\
+\bottomrule
+\end{tabular}
+\caption{The label-ceiling test, three label sources. Scope: PETR4,
+except the third row, which covers 54 companies with PETR4 among
+them. \emph{n} counts sessions with a bet on the gold set (rows 1–2) and
+material facts (FR) in the event study (rows 3–4). Direction: two-sided
+binomial test of the hit rate against 50\% (rows 1–2); \emph{t} test of the
+event-day abnormal return against zero (rows 3–4). Magnitude: median absolute
+next-session return after negative over positive headlines, one-sided
+Mann-Whitney (rows 1–2); mean absolute abnormal return over days 0 and +1
+relative to an ordinary day, \emph{t} test against 1 (rows 3–4). The two
+magnitude ratios measure different contrasts.}
+\end{table}
+
+\subsection{Magnitude}
+Magnitude behaves differently. Under the transformer's labels, negative
+headlines are followed by moves no larger than positive ones (median ratio
+0,965, $p = 0{,}502$); under the human
+labels the ratio rises to 1,20, a tendency that falls
+short of the 5\% level ($p = 0{,}098$). Under the issuer's
+declaration the effect is unmistakable: over days 0 and +1, the absolute
+abnormal return of a material fact is 1,33 times that of
+an ordinary day ($p < 10^{-52}$), above the 1,18 of market
+communications (Welch, $p < 10^{-9}$), and PETR4's own material facts
+reach 1,268 ($p < 10^{-3}$), below the
+Bonferroni threshold. The more independent the label, the clearer the
+separation of large moves --- with the caveat, stated in the method, that the
+gold-set and event-study ratios measure different contrasts.
+
+Table 3 turns to forecasting. Over 491 test sessions, the HAR
+already beats the historical mean by
+37,6\% of out-of-sample $R^2$,
+a demanding benchmark, and adding sentiment to it linearly makes it worse
+(-4,1\%). The weighted quantile ensemble cuts the mean
+absolute error from 0,865 to 0,761
+and raises out-of-sample $R^2$ by 10,9\%;
+with equal weights, the same five quantiles gain only
+3,8\%, so the weighting carries most of the
+gain. The text does not: inside the ensemble, sentiment changes the
+out-of-sample squared error by -0,05\%,
+and the version without it has the lower MAE
+(0,761 against
+0,769). The positive result of this paper is
+thus a machine-learning result about how to combine quantile forecasts; on
+this daily, single-asset sample, what news says about magnitude shows up
+under independent labels, not as a forecasting feature. These gains are point
+estimates on one test window, without a formal test of predictive
+accuracy.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrr}
+\toprule
+Model & MAE & $R^2$-OS \\
+\midrule
+Historical mean & 1,274 & – \\
+HAR (benchmark) & 0,865 & – \\
+HAR + sentiment & 0,897 & -4,1\% \\
+Quantile, equal w., + sent. & – & +3,8\% \\
+Quantile, weighted & 0,761 & +10,9\% \\
+Quantile, weighted, + sent. & 0,769 & +10,9\% \\
+\bottomrule
+\end{tabular}
+\caption{Volatility forecasts on the test quarter (491
+of 1.964 sessions). Scope: PETR4 only. Target: absolute daily
+log-return (\%). $R^2$-OS is relative to the HAR. The run does not compute
+the MAE of the equal-weight ensemble. Point estimates, without a test of
+predictive accuracy.}
+\end{table}
+
 %--- SEM BIBLIOGRAFIA --------------------------------------------------
 % Esta parte ainda nao cita nenhuma obra, e um \bibliography sem \cite faz
 % o bibtex reclamar. A bibliografia volta sozinha quando o texto citar.
