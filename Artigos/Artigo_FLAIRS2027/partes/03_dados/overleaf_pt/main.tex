@@ -119,10 +119,10 @@ auditoria notícia a notícia. A coleta foi depois ampliada para
 quais restam 261.960 depois da mesma limpeza e da remoção de
 duplicatas entre portais, e é esse o corpus por trás do modelo de direção. O
 horário conduz o alinhamento: a notícia publicada depois do fechamento das 17h
-é atribuída ao pregão seguinte, para que nenhum texto seja associado a um preço
-que ele não poderia ter influenciado. Cada notícia recebe o escore do
-transformer financeiro em português, e os escores são agregados por média num
-índice diário de sentimento.
+passa para o dia seguinte, para que nenhum texto seja associado a um preço que
+ele não poderia ter influenciado. A notícia que cai em fim de semana ou feriado
+não é transportada para o pregão seguinte --- escolha conservadora, que abre mão
+de parte do noticiário noturno.
 
 \textbf{Conjunto-ouro.} 300 manchetes foram sorteadas da coleta de
 2018–2025 por amostragem estratificada e rotuladas à mão

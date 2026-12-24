@@ -17,7 +17,7 @@ artigo inteiro e cada parte, nos dois idiomas, do mesmo texto.
 01_introducao                Introduction / Introdução
                                Word : 01_introducao_EN.docx, 01_introducao_PT.docx
                                zips : overleaf_en.zip, overleaf_pt.zip
-                               refs : cvm2021, souza2020, santos2023, koenker1978, corsi2009
+                               refs : cvm2021, bollen2011, schumaker2009, masterson2025, souza2020, santos2023, koenker1978, corsi2009
 
 02_trabalhos_relacionados    Related Work / Trabalhos relacionados
                                Word : 02_trabalhos_relacionados_EN.docx, 02_trabalhos_relacionados_PT.docx
@@ -32,7 +32,7 @@ artigo inteiro e cada parte, nos dois idiomas, do mesmo texto.
 04_metodo                    Method / Método
                                Word : 04_metodo_EN.docx, 04_metodo_PT.docx
                                zips : overleaf_en.zip, overleaf_pt.zip
-                               refs : nenhuma ainda
+                               refs : santos2023, bollerslev1986, corsi2009, koenker1978, silva2018
 
 05_resultados                Results / Resultados
                                Word : 05_resultados_EN.docx, 05_resultados_PT.docx

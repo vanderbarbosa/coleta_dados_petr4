@@ -100,13 +100,15 @@ establishing how far any similar approach can get: a \emph{label-ceiling test}
 that tells a limitation of the algorithm apart from a limitation of the task
 itself.
 
-The literature does report much higher directional figures, but under
-designs that differ from ours in target, time horizon and evaluation window,
-as the next section shows. Our benchmark is also stricter than mere chance: a
-naive predictor that always names the more frequent class reaches
-53,14\% in the test window, which is why every
-directional figure in this study is set against that majority baseline, and
-not against 50\%.
+Earlier studies report high directional accuracy from social-media mood,
+intraday reactions to news or proprietary features
+\cite{bollen2011,schumaker2009,masterson2025}, but those figures come from
+targets, time horizons and evaluation windows that differ from next-session
+prediction for a liquid individual stock, as the next section details. Our
+benchmark is also stricter than mere chance: a naive predictor that always
+names the more frequent class reaches 53,14\% in
+the test window, so every directional figure in this study is set against that
+majority baseline, and not against 50\%.
 
 When a sentiment variable adds no predictive power, one response is to try
 to improve the text encoder; for Portuguese, this line has produced
@@ -121,26 +123,21 @@ We separate these two explanations by changing the source of the label,
 not the predictive architecture. The asset under evaluation is the preferred
 share of Petrobras on the B3 exchange (PETR4), whose double informational
 exposure --- to international oil prices and to domestic political risk ---
-makes it a demanding test case rather than a convenient one. Holding the
-predictive question fixed, we draw the labels in turn from three sources of
-increasing independence. The first is the financial transformer under
-scrutiny itself, whose scores feed the classifiers in fusion with market data.
-The second is human annotation over a gold set of 300 headlines,
-evaluated under the same decision rule applied to the automatic model:
-independent of the algorithm, though still tied to the researchers'
-interpretation. The third source, which we take to be decisive, is the
+makes it a demanding test case. Holding the predictive question fixed, we
+draw the labels from three sources of increasing independence: (i) the
+financial transformer under scrutiny, whose scores feed the classifiers in
+fusion with market data; (ii) human annotation of a gold set of 300
+headlines, evaluated under the same decision rule as the model --- independent
+of the algorithm, though still tied to the researchers' reading; and (iii) the
 regulatory category under which the company filed the document with the CVM,
-assigned by its Investor Relations Director --- a finance executive acting under
-a legal duty to disclose, before this study and without knowledge of it. It is
-not a proxy for materiality but a formal declaration of materiality, issued by
-the party holding the primary information about the fact. While the second
-rung remains open to the objection that the academic annotator is not a
-finance specialist, the third is immune to it: both technical expertise and
-informational access lie on the issuer's side. Because this classification
-exists only for the official filings, it is evaluated through an event study
-over 16.437 disclosures by 54 listed companies, rather
-than as one more column in the PETR4 classifier; the same dissociation
-reappears in the 537 material facts of PETR4 itself.
+assigned by its Investor Relations Director under a legal duty to disclose,
+before this study and without knowledge of it. The third is not a proxy for
+materiality but a formal declaration of it, issued by the party that holds the
+primary information about the fact. Because that category exists only for
+official filings, it is evaluated through an event study over
+16.437 filings by 54 listed companies, rather than as
+one more column of the PETR4 classifier; the same dissociation reappears in
+the 537 material facts of PETR4 itself.
 
 Direction prediction fails under all three sources of label: fused with
 price features, the transformer reaches 51,45\% against
@@ -160,14 +157,11 @@ improves volatility forecasts over the heterogeneous autoregressive HAR model
 In short, this paper makes three main contributions:
 
 \begin{itemize}
-\item A \textbf{label-ceiling test} that dissociates two explanations often
-conflated: a weak model and an unlearnable target. The question is held fixed,
-the source of the label is replaced and the experiment is repeated; if
-performance does not move, the constraint is not in the algorithm. The
-protocol answers the recurring objection to negative results --- that a more
-sophisticated classifier would have succeeded --- and its third rung, based on
-the issuer's declaration of materiality, overcomes the limitation inherent to
-manual labelling.
+\item A \textbf{label-ceiling test} that tells a weak model apart from an unlearnable
+target by replacing the source of the label while the predictive task stays
+fixed --- an answer to the recurring objection that a better classifier would
+have succeeded. Its third rung, the issuer's own declaration of materiality,
+overcomes the limitation inherent to manual labelling.
 \item A \textbf{weighted quantile-regression ensemble} that raises out-of-sample
 $R^2$ in volatility forecasting by 10,9\% over
 the HAR benchmark, showing empirically that the weighting scheme is the
@@ -175,9 +169,10 @@ mechanism behind the gain: under equal weights, the improvement falls to
 3,8\%.
 \item \textbf{Empirical evidence in Portuguese and for an emerging market}, bringing
 together 261.960 press items and 16.437 official
-filings, with the negative and the positive results reported together, each
-main comparison accompanied by its significance test, and a table reconciling
-the samples and periods evaluated for each target.
+filings, with the negative and the positive results reported together, a
+significance test for every comparison except the volatility ensemble, whose
+gain is reported as a point estimate, and a table reconciling the samples and
+periods behind each figure.
 \end{itemize}
 
 The rest of the paper is organized as follows: we review related work on

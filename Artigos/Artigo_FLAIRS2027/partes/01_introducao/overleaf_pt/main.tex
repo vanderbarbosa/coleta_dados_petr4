@@ -117,13 +117,16 @@ desse tipo, mas um protocolo para estabelecer até onde qualquer abordagem
 semelhante consegue chegar: um \emph{teste de teto de rótulo} que distingue a
 limitação do algoritmo da limitação própria da tarefa.
 
-A literatura relata, sim, números direcionais bem mais altos, mas sob
-desenhos que diferem do nosso no alvo, no horizonte temporal e na janela de
-avaliação, como mostra a seção seguinte. Nosso critério de comparação é,
-ademais, mais rigoroso do que o mero acaso: um preditor ingênuo que sempre
-aponte a classe mais frequente atinge 53,14\% na
-janela de teste, razão pela qual todo desempenho direcional neste estudo é
-confrontado com essa linha de base majoritária, e não com 50\%.
+Estudos anteriores relatam acurácias direcionais elevadas a partir do humor
+em mídias sociais, de reações intradiárias a notícias ou de atributos
+proprietários \cite{bollen2011,schumaker2009,masterson2025}, mas esses números
+decorrem de alvos, horizontes temporais e janelas de avaliação distintos da
+previsão do pregão seguinte para uma ação individual líquida, como detalha a
+seção seguinte. Nosso critério de avaliação é, além disso, mais exigente do que
+o mero acaso: um preditor ingênuo que aponte sempre a classe mais frequente
+atinge 53,14\% na janela de teste, e por isso todo
+desempenho direcional neste estudo é confrontado com essa linha de base
+majoritária, e não com 50\%.
 
 Quando uma variável de sentimento não agrega poder preditivo, uma resposta
 é tentar aprimorar o codificador textual; em português, essa trajetória
@@ -138,27 +141,21 @@ Separamos essas duas explicações alterando a fonte do rótulo, e não a
 arquitetura preditiva. O ativo avaliado é a ação preferencial da Petrobras na
 B3 (PETR4), cuja dupla exposição informacional --- às cotações internacionais
 do petróleo e ao risco político doméstico --- faz dela um caso de teste
-exigente, e não conveniente. Mantendo a pergunta preditiva fixa, extraímos os
-rótulos sequencialmente de três fontes com independência crescente. A
-primeira é o próprio Transformer financeiro sob escrutínio, cujos escores
-alimentam os classificadores em fusão com os dados de mercado. A segunda é a
-anotação humana sobre um conjunto-ouro de 300 manchetes, avaliada sob a
-mesma regra de decisão aplicada ao modelo automático --- independente do
-algoritmo, embora ainda vinculada à interpretação dos pesquisadores. A
-terceira fonte, que assumimos como decisiva, é a categoria regulatória sob a
-qual a companhia protocolou o documento na CVM, atribuída por seu Diretor de
-Relações com Investidores --- um executivo de finanças agindo sob dever legal de
-divulgação, previamente a este estudo e sem conhecimento dele. Não se trata de
-uma proxy de materialidade, mas de uma declaração formal de materialidade
-emitida por quem detém a informação primária sobre o fato. Enquanto o segundo
-degrau permanece sujeito à objeção de que o anotador acadêmico não é
-especialista em finanças, o terceiro está imune a essa crítica: tanto a
-perícia técnica quanto o acesso informacional encontram-se do lado do emissor.
-Como essa classificação existe apenas nos comunicados oficiais, ela é avaliada
-por meio de um estudo de evento sobre 16.437 divulgações de
-54 companhias listadas, e não como uma coluna adicional do
-classificador de PETR4; a mesma dissociação reaparece nos 537
-fatos relevantes da própria PETR4.
+exigente. Mantendo fixa a pergunta preditiva, extraímos os rótulos de três
+fontes com independência crescente: (i) o próprio Transformer financeiro sob
+escrutínio, cujos escores alimentam os classificadores em fusão com os dados
+de mercado; (ii) a anotação humana de um conjunto-ouro de 300
+manchetes, avaliada sob a mesma regra de decisão aplicada ao modelo ---
+independente do algoritmo, mas ainda sujeita à leitura dos pesquisadores; e
+(iii) a categoria regulatória sob a qual a companhia protocolou o documento na
+CVM, atribuída por seu Diretor de Relações com Investidores sob dever legal de
+divulgação, antes deste estudo e sem conhecimento dele. A terceira não é uma
+proxy de materialidade, mas uma declaração formal dela, emitida por quem detém
+a informação primária sobre o fato. Como essa categoria existe apenas nos
+comunicados oficiais, ela é avaliada por meio de um estudo de evento sobre
+16.437 divulgações de 54 companhias listadas, e não
+como uma coluna adicional do classificador de PETR4; a mesma dissociação
+reaparece nos 537 fatos relevantes da própria PETR4.
 
 A previsão de direção falha sob as três fontes de rótulo: em fusão com os
 atributos de preço, o Transformer atinge 51,45\% diante
@@ -179,14 +176,11 @@ ponderação uniforme não reproduz.
 Em síntese, este artigo apresenta três contribuições principais:
 
 \begin{itemize}
-\item Um \textbf{teste de teto de rótulo} que dissocia duas explicações
-frequentemente confundidas: um modelo fraco e um alvo não aprendível.
-Mantém-se a pergunta fixa, substitui-se a fonte do rótulo e repete-se o
-experimento; se o desempenho não avança, a restrição não está no algoritmo. O
-protocolo responde à objeção recorrente a resultados negativos --- de que um
-classificador mais sofisticado teria êxito --- e seu terceiro degrau, baseado na
-declaração de materialidade do emissor, supera a limitação inerente à
-rotulagem manual.
+\item Um \textbf{teste de teto de rótulo} que distingue um modelo fraco de um alvo
+não aprendível ao substituir a fonte do rótulo mantendo fixa a tarefa
+preditiva --- uma resposta à objeção recorrente de que um classificador melhor
+teria êxito. Seu terceiro degrau, a declaração de materialidade do próprio
+emissor, supera a limitação inerente à rotulagem manual.
 \item Um \textbf{comitê de regressão quantílica ponderado} que eleva o $R^2$ fora
 da amostra na previsão de volatilidade em 10,9\%
 sobre a referência HAR, demonstrando empiricamente que o esquema de ponderação
@@ -195,9 +189,10 @@ sobre a referência HAR, demonstrando empiricamente que o esquema de ponderaçã
 \item \textbf{Evidência empírica em língua portuguesa e em mercado emergente},
 reunindo 261.960 notícias jornalísticas e
 16.437 divulgações oficiais, com os resultados negativos e
-positivos relatados em conjunto, cada comparação principal acompanhada de seu
-respectivo teste de significância, e uma tabela de reconciliação entre as
-amostras e os períodos avaliados conforme cada alvo.
+positivos relatados em conjunto, teste de significância em toda comparação
+exceto a do comitê de volatilidade, cujo ganho é relatado como estimativa
+pontual, e uma tabela de reconciliação entre as amostras e os períodos por
+trás de cada número.
 \end{itemize}
 
 O restante do artigo organiza-se da seguinte forma: revisamos os

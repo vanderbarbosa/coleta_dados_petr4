@@ -54,3 +54,9 @@ declaram escopo e as 12 restantes são exceções defensáveis; e sete subseçõ
 da 4q e da 4l é a parte mais forte do documento.
 
 Ver [[material-para-novos-artigos]] para o que a revisão liberou de novo.
+
+**Achado de 24/12/2026, ao escrever o Método do FLAIRS:** a GARCH(1,1) do
+script 04 é estimada sobre a série inteira, teste incluído, e a volatilidade
+condicional defasada entra como preditor da direção. Os parâmetros veem o
+teste. Vale para a dissertação também (Cap. 3 e 4): declarar, ou reestimar a
+GARCH só no treino. Ver [[artigo-flairs40]].

@@ -391,3 +391,43 @@ correções; tabela completa na seção 5 de `PEDACO_3_trabalhos_relacionados_e_
   Se faltar espaço, cortar primeiro a fusão de dados e a lista de
   classificadores do 2.2. **A Tabela 1 cabe** (nenhuma linha estoura a
   margem): pendência resolvida.
+
+## Introdução do autor e Pedaço 4, Método (24/12/2026)
+
+**Introdução:** entrou o que ficou melhor na versão nova do autor (o
+parágrafo dos números altos em uma frase, a enumeração (i)-(iii) dos
+degraus, a contribuição 1 enxuta). Duas regressões dele, corrigidas pela
+segunda vez:
+- "volume de fatos de um emissor é restrito para inferência" (a PETR4 tem 537
+  FRs, com magnitude significativa);
+- "retorno anormal nulo no dia do evento", sem dizer fato relevante (o CM tem
+  p = 0,027).
+Mais duas: a safra 205.697, quando o certo é 261.960, e a promessa de teste em
+toda comparação. **O comitê não tem teste de significância**; a contribuição 3
+agora diz isso. Se ele voltar a escrever essas frases, apontar de novo.
+
+**Método escrito.** Parâmetros lidos dos scripts por expressão regular
+(`_ler()` no gerador). Quatro achados, agora declarados no texto e em
+`PEDACO_4_metodo.md`:
+1. **A GARCH(1,1) é estimada na série inteira** (script 04), e o preditor de
+   volatilidade defasado usa parâmetros que viram o teste. Atinge os dois
+   modelos igualmente. A correção definitiva é reestimar só no treino.
+2. **Duas rodadas de direção.** O script 04 (SVM e XGBoost com seleção pela
+   AUC de validação) dá 52,22% (`modelo_meta.json`); o script 06 (XGBoost
+   fixo, 300 árvores) dá os 51,45% e os testes. **Os números do SVM estão em
+   `resultados_modelos_petr4.csv`, que falta nesta máquina**; sem eles, o
+   "SVM" do resumo fica sem sustentação nos Resultados.
+3. **O contraste de magnitude difere entre os degraus**: negativa contra
+   positiva no conjunto-ouro, evento contra dia comum na CVM. A gradação
+   0,965 → 1,20 → 1,33 não está na mesma escala; o texto declara.
+4. **A notícia das 17h em diante vai para o dia de calendário seguinte**, e
+   não para o pregão seguinte. A de fim de semana se perde. A seção de Dados
+   foi corrigida.
+
+**Espaço:** com o Método, o EN tem 7 páginas no total, e o corpo termina em
+cerca de 3/4 da página 5. **Falta perto de uma página** para Resultados,
+Discussão e Conclusão. O corte recomendado é Trabalhos Relacionados (1.050
+palavras, contra 0,55 página orçada): fusão de dados, a lista de
+classificadores e a de representação textual. A decisão ficou com o autor.
+
+Próximo: Pedaço 5, Resultados, depois de decidir o corte.

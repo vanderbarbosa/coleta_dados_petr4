@@ -89,6 +89,56 @@ if not _est:
     raise SystemExit("nao achei EST_INI, EST_FIM em CVM/03_estudo_de_evento.py")
 EST_INI, EST_FIM = int(_est.group(1)), int(_est.group(2))
 
+# os parametros do Metodo, lidos dos scripts que os aplicam -- nao digitados.
+# Se um script mudar, o texto muda junto; se o padrao sumir, a geracao para.
+def _ler(rel, padrao, nome):
+    m = re.search(padrao, (RAIZ / rel).read_text(encoding="utf-8"))
+    if not m:
+        raise SystemExit(f"nao achei {nome} em {rel}")
+    return m
+
+
+_S04 = "src/modelagem/04_modelagem_garch_svm_xgboost_petr4.py"
+_S06 = "src/modelagem/06_analises_complementares_petr4.py"
+_S10 = "src/modelagem/10_volatilidade_quantilica_petr4.py"
+# o XGBoost de configuracao fixa, que produz os testes de significancia
+_x = _ler(_S06, r"XGBClassifier\(n_estimators=(\d+), max_depth=(\d+), "
+                r"learning_rate=([\d.]+), subsample=([\d.]+)", "o XGBoost fixo")
+XGB_FIXO = {"arvores": _x.group(1), "prof": _x.group(2),
+            "taxa": _x.group(3), "sub": _x.group(4)}
+# as grades da selecao pela AUC de validacao (SVM e XGBoost)
+_g = _ler(_S04, r"GRADE_SVM = \[\{'C': c\} for c in \(([^)]*)\)\]", "a grade do SVM")
+GRADE_C = [c.strip() for c in _g.group(1).split(",")]
+_g = _ler(_S04, r"for d in \(([^)]*)\) for lr in \(([^)]*)\)", "a grade do XGBoost")
+GRADE_PROF = [c.strip() for c in _g.group(1).split(",")]
+GRADE_TAXA = [c.strip() for c in _g.group(2).split(",")]
+# a GARCH(1,1) com inovacoes t de Student
+if not re.search(r"dist\s*=\s*'t'", (RAIZ / _S04).read_text(encoding="utf-8")):
+    raise SystemExit("a GARCH do script 04 deixou de usar a t de Student")
+# os quantis do comite
+_q = _ler(_S10, r"QS = \[([^\]]*)\]", "os quantis do comite")
+QUANTIS = [q.strip() for q in _q.group(1).split(",")]
+# as janelas do HAR
+_h = _ler(_S10, r'rolling\((\d+)\)\.mean\(\)\.shift\(1\)\s*\n.*?rolling\((\d+)\)',
+          "as janelas do HAR")
+HAR_JAN = (_h.group(1), _h.group(2))
+# o minimo de pregoes na janela de estimacao do estudo de evento
+MIN_EST = int(_ler("CVM/03_estudo_de_evento.py", r"MIN_EST = (\d+)", "MIN_EST").group(1))
+# o limiar de Bonferroni da analise da PETR4
+LIMIAR_BONF = FOCO["blocos"]["estudo_de_evento"]["limiar_bonferroni"]
+
+
+def _lista(v, lang):
+    """{0.5, 1, 10} em ingles; {0,5; 1; 10} em portugues -- em modo
+    matematico, porque o renderizador LaTeX nao escapa chaves no texto."""
+    if lang == "en":
+        return "<<\\{" + ", ".join(v) + "\\}>>"
+    return "<<\\{" + "; ".join(x.replace(".", ",") for x in v) + "\\}>>"
+
+
+def _dec(x, lang):
+    return str(x) if lang == "en" else str(x).replace(".", ",")
+
 # o periodo da base da CVM, de numeros_artigo1.json ("01/2018 a 08/2026")
 _MESES = {"en": ["January", "February", "March", "April", "May", "June", "July",
                  "August", "September", "October", "November", "December"],
@@ -419,21 +469,26 @@ semelhante consegue chegar: um //teste de teto de rótulo// que distingue a
 limitação do algoritmo da limitação própria da tarefa."""),
 
 ("p",
-f"""The literature does report much higher directional figures, but under
-designs that differ from ours in target, time horizon and evaluation window,
-as the next section shows. Our benchmark is also stricter than mere chance: a
-naive predictor that always names the more frequent class reaches
-{pc(SIG['acc_classe_majoritaria'])} in the test window, which is why every
-directional figure in this study is set against that majority baseline, and
-not against 50%.""",
+f"""Earlier studies report high directional accuracy from social-media mood,
+intraday reactions to news or proprietary features
+[[bollen2011,schumaker2009,masterson2025]], but those figures come from
+targets, time horizons and evaluation windows that differ from next-session
+prediction for a liquid individual stock, as the next section details. Our
+benchmark is also stricter than mere chance: a naive predictor that always
+names the more frequent class reaches {pc(SIG['acc_classe_majoritaria'])} in
+the test window, so every directional figure in this study is set against that
+majority baseline, and not against 50%.""",
 
-f"""A literatura relata, sim, números direcionais bem mais altos, mas sob
-desenhos que diferem do nosso no alvo, no horizonte temporal e na janela de
-avaliação, como mostra a seção seguinte. Nosso critério de comparação é,
-ademais, mais rigoroso do que o mero acaso: um preditor ingênuo que sempre
-aponte a classe mais frequente atinge {pc(SIG['acc_classe_majoritaria'])} na
-janela de teste, razão pela qual todo desempenho direcional neste estudo é
-confrontado com essa linha de base majoritária, e não com 50%."""),
+f"""Estudos anteriores relatam acurácias direcionais elevadas a partir do humor
+em mídias sociais, de reações intradiárias a notícias ou de atributos
+proprietários [[bollen2011,schumaker2009,masterson2025]], mas esses números
+decorrem de alvos, horizontes temporais e janelas de avaliação distintos da
+previsão do pregão seguinte para uma ação individual líquida, como detalha a
+seção seguinte. Nosso critério de avaliação é, além disso, mais exigente do que
+o mero acaso: um preditor ingênuo que aponte sempre a classe mais frequente
+atinge {pc(SIG['acc_classe_majoritaria'])} na janela de teste, e por isso todo
+desempenho direcional neste estudo é confrontado com essa linha de base
+majoritária, e não com 50%."""),
 
 ("p",
 f"""When a sentiment variable adds no predictive power, one response is to try
@@ -459,52 +514,41 @@ f"""We separate these two explanations by changing the source of the label,
 not the predictive architecture. The asset under evaluation is the preferred
 share of Petrobras on the B3 exchange (PETR4), whose double informational
 exposure -- to international oil prices and to domestic political risk --
-makes it a demanding test case rather than a convenient one. Holding the
-predictive question fixed, we draw the labels in turn from three sources of
-increasing independence. The first is the financial transformer under
-scrutiny itself, whose scores feed the classifiers in fusion with market data.
-The second is human annotation over a gold set of {TET['n']} headlines,
-evaluated under the same decision rule applied to the automatic model:
-independent of the algorithm, though still tied to the researchers'
-interpretation. The third source, which we take to be decisive, is the
+makes it a demanding test case. Holding the predictive question fixed, we
+draw the labels from three sources of increasing independence: (i) the
+financial transformer under scrutiny, whose scores feed the classifiers in
+fusion with market data; (ii) human annotation of a gold set of {TET['n']}
+headlines, evaluated under the same decision rule as the model -- independent
+of the algorithm, though still tied to the researchers' reading; and (iii) the
 regulatory category under which the company filed the document with the CVM,
-assigned by its Investor Relations Director -- a finance executive acting under
-a legal duty to disclose, before this study and without knowledge of it. It is
-not a proxy for materiality but a formal declaration of materiality, issued by
-the party holding the primary information about the fact. While the second
-rung remains open to the objection that the academic annotator is not a
-finance specialist, the third is immune to it: both technical expertise and
-informational access lie on the issuer's side. Because this classification
-exists only for the official filings, it is evaluated through an event study
-over {mil(AMO['total'])} disclosures by {N_COMPANHIAS} listed companies, rather
-than as one more column in the PETR4 classifier; the same dissociation
-reappears in the {FOCO_P4['n']} material facts of PETR4 itself.""",
+assigned by its Investor Relations Director under a legal duty to disclose,
+before this study and without knowledge of it. The third is not a proxy for
+materiality but a formal declaration of it, issued by the party that holds the
+primary information about the fact. Because that category exists only for
+official filings, it is evaluated through an event study over
+{mil(AMO['total'])} filings by {N_COMPANHIAS} listed companies, rather than as
+one more column of the PETR4 classifier; the same dissociation reappears in
+the {FOCO_P4['n']} material facts of PETR4 itself.""",
 
 f"""Separamos essas duas explicações alterando a fonte do rótulo, e não a
 arquitetura preditiva. O ativo avaliado é a ação preferencial da Petrobras na
 B3 (PETR4), cuja dupla exposição informacional -- às cotações internacionais
 do petróleo e ao risco político doméstico -- faz dela um caso de teste
-exigente, e não conveniente. Mantendo a pergunta preditiva fixa, extraímos os
-rótulos sequencialmente de três fontes com independência crescente. A
-primeira é o próprio Transformer financeiro sob escrutínio, cujos escores
-alimentam os classificadores em fusão com os dados de mercado. A segunda é a
-anotação humana sobre um conjunto-ouro de {TET['n']} manchetes, avaliada sob a
-mesma regra de decisão aplicada ao modelo automático -- independente do
-algoritmo, embora ainda vinculada à interpretação dos pesquisadores. A
-terceira fonte, que assumimos como decisiva, é a categoria regulatória sob a
-qual a companhia protocolou o documento na CVM, atribuída por seu Diretor de
-Relações com Investidores -- um executivo de finanças agindo sob dever legal de
-divulgação, previamente a este estudo e sem conhecimento dele. Não se trata de
-uma proxy de materialidade, mas de uma declaração formal de materialidade
-emitida por quem detém a informação primária sobre o fato. Enquanto o segundo
-degrau permanece sujeito à objeção de que o anotador acadêmico não é
-especialista em finanças, o terceiro está imune a essa crítica: tanto a
-perícia técnica quanto o acesso informacional encontram-se do lado do emissor.
-Como essa classificação existe apenas nos comunicados oficiais, ela é avaliada
-por meio de um estudo de evento sobre {mil(AMO['total'])} divulgações de
-{N_COMPANHIAS} companhias listadas, e não como uma coluna adicional do
-classificador de PETR4; a mesma dissociação reaparece nos {FOCO_P4['n']}
-fatos relevantes da própria PETR4."""),
+exigente. Mantendo fixa a pergunta preditiva, extraímos os rótulos de três
+fontes com independência crescente: (i) o próprio Transformer financeiro sob
+escrutínio, cujos escores alimentam os classificadores em fusão com os dados
+de mercado; (ii) a anotação humana de um conjunto-ouro de {TET['n']}
+manchetes, avaliada sob a mesma regra de decisão aplicada ao modelo --
+independente do algoritmo, mas ainda sujeita à leitura dos pesquisadores; e
+(iii) a categoria regulatória sob a qual a companhia protocolou o documento na
+CVM, atribuída por seu Diretor de Relações com Investidores sob dever legal de
+divulgação, antes deste estudo e sem conhecimento dele. A terceira não é uma
+proxy de materialidade, mas uma declaração formal dela, emitida por quem detém
+a informação primária sobre o fato. Como essa categoria existe apenas nos
+comunicados oficiais, ela é avaliada por meio de um estudo de evento sobre
+{mil(AMO['total'])} divulgações de {N_COMPANHIAS} companhias listadas, e não
+como uma coluna adicional do classificador de PETR4; a mesma dissociação
+reaparece nos {FOCO_P4['n']} fatos relevantes da própria PETR4."""),
 
 ("p",
 f"""Direction prediction fails under all three sources of label: fused with
@@ -543,23 +587,17 @@ ponderação uniforme não reproduz."""),
  "Em síntese, este artigo apresenta três contribuições principais:"),
 
 ("marc",
-f"""A **label-ceiling test** that dissociates two explanations often
-conflated: a weak model and an unlearnable target. The question is held fixed,
-the source of the label is replaced and the experiment is repeated; if
-performance does not move, the constraint is not in the algorithm. The
-protocol answers the recurring objection to negative results -- that a more
-sophisticated classifier would have succeeded -- and its third rung, based on
-the issuer's declaration of materiality, overcomes the limitation inherent to
-manual labelling.""",
+f"""A **label-ceiling test** that tells a weak model apart from an unlearnable
+target by replacing the source of the label while the predictive task stays
+fixed -- an answer to the recurring objection that a better classifier would
+have succeeded. Its third rung, the issuer's own declaration of materiality,
+overcomes the limitation inherent to manual labelling.""",
 
-f"""Um **teste de teto de rótulo** que dissocia duas explicações
-frequentemente confundidas: um modelo fraco e um alvo não aprendível.
-Mantém-se a pergunta fixa, substitui-se a fonte do rótulo e repete-se o
-experimento; se o desempenho não avança, a restrição não está no algoritmo. O
-protocolo responde à objeção recorrente a resultados negativos -- de que um
-classificador mais sofisticado teria êxito -- e seu terceiro degrau, baseado na
-declaração de materialidade do emissor, supera a limitação inerente à
-rotulagem manual."""),
+f"""Um **teste de teto de rótulo** que distingue um modelo fraco de um alvo
+não aprendível ao substituir a fonte do rótulo mantendo fixa a tarefa
+preditiva -- uma resposta à objeção recorrente de que um classificador melhor
+teria êxito. Seu terceiro degrau, a declaração de materialidade do próprio
+emissor, supera a limitação inerente à rotulagem manual."""),
 
 ("marc",
 f"""A **weighted quantile-regression ensemble** that raises out-of-sample
@@ -577,16 +615,18 @@ sobre a referência HAR, demonstrando empiricamente que o esquema de ponderaçã
 ("marc",
 f"""**Empirical evidence in Portuguese and for an emerging market**, bringing
 together {mil(N_CORPUS_2016_2026)} press items and {mil(AMO['total'])} official
-filings, with the negative and the positive results reported together, each
-main comparison accompanied by its significance test, and a table reconciling
-the samples and periods evaluated for each target.""",
+filings, with the negative and the positive results reported together, a
+significance test for every comparison except the volatility ensemble, whose
+gain is reported as a point estimate, and a table reconciling the samples and
+periods behind each figure.""",
 
 f"""**Evidência empírica em língua portuguesa e em mercado emergente**,
 reunindo {mil(N_CORPUS_2016_2026)} notícias jornalísticas e
 {mil(AMO['total'])} divulgações oficiais, com os resultados negativos e
-positivos relatados em conjunto, cada comparação principal acompanhada de seu
-respectivo teste de significância, e uma tabela de reconciliação entre as
-amostras e os períodos avaliados conforme cada alvo."""),
+positivos relatados em conjunto, teste de significância em toda comparação
+exceto a do comitê de volatilidade, cujo ganho é relatado como estimativa
+pontual, e uma tabela de reconciliação entre as amostras e os períodos por
+trás de cada número."""),
 
 ("p",
 f"""The rest of the paper is organized as follows: we review related work on
@@ -935,10 +975,11 @@ the item-level audit come from it. The collection was later extended to
 {ANO_INI_IMPRENSA}–{ANO_FIM_IMPRENSA}: {mil(N_COLETA_2016_2026)} items, of which
 {mil(N_CORPUS_2016_2026)} remain after the same filter and the removal of
 duplicates across portals, and this is the corpus behind the direction model.
-The timestamp drives the alignment: an item published after the 17:00 close is
-assigned to the next trading session, so that no text is matched with a price
-it could not have influenced. Each item is scored by the Portuguese financial
-transformer, and the scores are averaged into a daily sentiment index.""",
+The timestamp drives the alignment: an item published after the 17:00 close
+is moved to the following day, so that no text is matched with a price it
+could not have influenced. Items that land on a weekend or holiday are not
+carried forward to the next session -- a conservative choice that gives up
+some overnight news.""",
 
 f"""**Corpus de imprensa.** As notícias vêm de cinco portais brasileiros --
 InfoMoney, Exame, MoneyTimes, Petronotícias e Poder360 --, coletadas por suas
@@ -952,10 +993,10 @@ auditoria notícia a notícia. A coleta foi depois ampliada para
 quais restam {mil(N_CORPUS_2016_2026)} depois da mesma limpeza e da remoção de
 duplicatas entre portais, e é esse o corpus por trás do modelo de direção. O
 horário conduz o alinhamento: a notícia publicada depois do fechamento das 17h
-é atribuída ao pregão seguinte, para que nenhum texto seja associado a um preço
-que ele não poderia ter influenciado. Cada notícia recebe o escore do
-transformer financeiro em português, e os escores são agregados por média num
-índice diário de sentimento."""),
+passa para o dia seguinte, para que nenhum texto seja associado a um preço que
+ele não poderia ter influenciado. A notícia que cai em fim de semana ou feriado
+não é transportada para o pregão seguinte -- escolha conservadora, que abre mão
+de parte do noticiário noturno."""),
 
 ("p",
 f"""**Gold set.** {TET['n']} headlines were drawn from the
@@ -1050,18 +1091,221 @@ Relevantes (FR) da CVM nas duas últimas. A primeira e a quarta linhas são o
 {TET['n']} manchetes. (?) Período ainda a confirmar no arquivo de saída da
 rodada."""),
 
-# ------------------------------------------------- pedacos 4 a 6: pendentes
+# ------------------------------------------------- pedaco 4: Method
+# Escrito em 24/12/2026. Fonte de cada afirmacao, para conferencia:
+#   - escore por manchete e indice diario: src/sentimento/03_analise_
+#     sentimento_bertimbau_petr4.py (lucas-leme/FinBERT-PT-BR, sem ajuste;
+#     polaridade x probabilidade da classe; media por dia; dia sem noticia = 0
+#     em src/modelagem/06, fillna(0)).
+#   - alvo, defasagens, GARCH(1,1)-t, SVM e XGBoost com selecao pela AUC de
+#     validacao: src/modelagem/04_modelagem_garch_svm_xgboost_petr4.py.
+#   - XGBoost fixo, classe majoritaria do treino, binomial e McNemar exatos:
+#     src/modelagem/06_analises_complementares_petr4.py.
+#     ATENCAO: o 04 e o 06 sao rodadas distintas (52,22% contra 51,45%); o
+#     texto diz qual faz o que. Os numeros do SVM estao em
+#     resultados_modelos_petr4.csv, que falta nesta maquina.
+#   - GARCH estimada na serie inteira (resultado_garch = modelo.fit sobre
+#     todos os retornos, script 04): declarado como ressalva.
+#   - teto: src/sentimento/testar_teto_do_classificador.py (merge_asof para
+#     o primeiro pregao >= data; retorno do pregao seguinte; moda unica por
+#     pregao; binomial; razao de medianas e Mann-Whitney unilateral).
+#   - estudo de evento: CVM/03_estudo_de_evento.py (modelo de mercado no
+#     Ibovespa; |AR| medio em [0,+1] sobre sigma*sqrt(2/pi), t contra 1;
+#     Welch FR x CM). Limiar de Bonferroni: CVM/dados/petr4_em_foco.json.
+#   - comite: src/modelagem/10_volatilidade_quantilica_petr4.py.
+#   - Os contrastes de magnitude NAO sao iguais entre os degraus (negativa x
+#     positiva no ouro; evento x dia comum na CVM): declarado no texto.
 ("secao", "Method", "Método"),
-("p0", "//Piece 4.//", "//Pedaço 4.//"),
-("sub", "Transformer-Based Sentiment Features",
- "Atributos de sentimento com transformer"),
-("sub", "Feature Fusion and Classifiers",
- "Fusão de atributos e classificadores"),
-("sub", "The Label-Ceiling Test: Three Label Sources",
- "O teste de teto do rótulo: três fontes de rótulo"),
-("sub", "Weighted Quantile Regression Ensemble",
- "Comitê de regressão quantílica ponderado"),
 
+("p0",
+f"""The method has two arms that share the price series and the
+chronological split described above. The directional arm fuses transformer
+sentiment with lagged market features and then submits the result to the
+label-ceiling test; the magnitude arm forecasts volatility with a weighted
+quantile ensemble.""",
+
+f"""O método tem dois braços, que compartilham a série de preços e o corte
+cronológico descritos acima. O braço direcional funde o sentimento do
+transformer a atributos defasados de mercado e submete o resultado ao teste de
+teto de rótulo; o braço da magnitude prevê a volatilidade com um comitê
+quantílico ponderado."""),
+
+("sub", "Transformer-Based Sentiment Features",
+        "Atributos de sentimento com transformer"),
+
+("p0",
+f"""Each headline is scored by FinBERT-PT-BR [[santos2023]], used as released,
+with no further fine-tuning on our data, so that the test probes the encoder
+as a practitioner would use it. The model returns a softmax distribution over
+positive, negative and neutral; the score of an item is the polarity of the
+predicted class (+1, -1 or 0) multiplied by that class's probability, a value
+between -1 and +1. The daily sentiment index of a session is the mean score of
+its items, and a session without news receives zero, the neutral value. Only
+the headline is scored -- the same text the gold set annotates.""",
+
+f"""Cada manchete recebe o escore do FinBERT-PT-BR [[santos2023]], usado como
+foi publicado, sem ajuste adicional sobre os nossos dados, para que o teste
+examine o codificador como um usuário o empregaria. O modelo devolve uma
+distribuição softmax sobre positivo, negativo e neutro; o escore de uma notícia
+é a polaridade da classe prevista (+1, -1 ou 0) multiplicada pela
+probabilidade dessa classe, um valor entre -1 e +1. O índice diário de
+sentimento de um pregão é a média dos escores de suas notícias, e o pregão sem
+notícia recebe zero, o valor neutro. Só a manchete é avaliada -- o mesmo texto
+que o conjunto-ouro anota."""),
+
+("sub", "Feature Fusion and Classifiers",
+        "Fusão de atributos e classificadores"),
+
+("p0",
+f"""The directional target is 1 when the session's log-return is positive and
+0 otherwise. Every predictor is lagged by one session: the previous
+log-return, the previous conditional volatility of a GARCH(1,1) with
+Student-//t// innovations [[bollerslev1986]] and, in the fusion model only,
+the previous session's sentiment index. The price-only and the fusion models
+thus differ in a single input, which is what allows any difference between
+them to be read as the contribution of text. Two classifiers are trained: an
+SVM with RBF kernel on standardized inputs (<<C>> in {_lista(GRADE_C, 'en')})
+and XGBoost (depth in {_lista(GRADE_PROF, 'en')}, learning rate in
+{_lista(GRADE_TAXA, 'en')}); for each, the configuration with the best
+validation AUC is read once on the test quarter. The significance tests rest
+on a single fixed XGBoost configuration ({XGB_FIXO['arvores']} trees, depth
+{XGB_FIXO['prof']}, learning rate {XGB_FIXO['taxa']}, row subsampling
+{XGB_FIXO['sub']}), so that they do not depend on a selection step: an exact
+binomial test of the fusion model's accuracy against 50%, an exact McNemar
+test between the price-only and the fusion predictions on the same sessions
+and, as the reference that matters, the accuracy of always predicting the
+majority class of the training split. One caveat applies to both models
+alike: the GARCH parameters are estimated once on the whole series, so the
+volatility predictor, although lagged, rests on parameters that have seen the
+test quarter.""",
+
+f"""O alvo direcional vale 1 quando o log-retorno do pregão é positivo e 0 caso
+contrário. Todo preditor é defasado em um pregão: o log-retorno anterior, a
+volatilidade condicional anterior de uma GARCH(1,1) com inovações //t// de
+Student [[bollerslev1986]] e, apenas no modelo de fusão, o índice de
+sentimento do pregão anterior. Os modelos só de preço e de fusão diferem,
+portanto, em um único insumo, e é isso que permite ler qualquer diferença
+entre eles como a contribuição do texto. Dois classificadores são treinados:
+uma SVM com kernel RBF sobre insumos padronizados (<<C>> em
+{_lista(GRADE_C, 'pt')}) e o XGBoost (profundidade em
+{_lista(GRADE_PROF, 'pt')}, taxa de aprendizado em
+{_lista(GRADE_TAXA, 'pt')}); para cada um, a configuração com a melhor AUC de
+validação é lida uma única vez no quarto de teste. Os testes de significância
+se apoiam numa única configuração fixa do XGBoost ({XGB_FIXO['arvores']}
+árvores, profundidade {XGB_FIXO['prof']}, taxa de aprendizado
+{_dec(XGB_FIXO['taxa'], 'pt')}, subamostragem de linhas de
+{_dec(XGB_FIXO['sub'], 'pt')}), para que não dependam de uma etapa de seleção:
+um teste binomial exato da acurácia do modelo de fusão contra 50%, um teste
+exato de McNemar entre as previsões só de preço e de fusão nos mesmos pregões
+e, como a referência que importa, a acurácia de prever sempre a classe
+majoritária do treino. Uma ressalva vale para os dois modelos igualmente: os
+parâmetros da GARCH são estimados uma vez sobre a série inteira, de modo que
+o preditor de volatilidade, embora defasado, apoia-se em parâmetros que viram
+o quarto de teste."""),
+
+("sub", "The Label-Ceiling Test: Three Label Sources",
+        "O teste de teto de rótulo: três fontes de rótulo"),
+
+("p0",
+f"""The test keeps the question and the decision rule and changes only who
+supplies the label. On the gold set, each headline is matched to the first
+session on or after its publication date and to the close-to-close return of
+the following session. The directional rule bets on a rise after a positive
+label and on a fall after a negative one, and abstains on a neutral one;
+labels are collapsed per session by their mode, and sessions without a single
+mode are dropped, so that every bet is a distinct session. The hit rate is
+tested against 50% by an exact binomial test, once with the transformer's
+labels and once with the human ones. For magnitude, the absolute
+next-session return after negative headlines is compared with that after
+positive ones, through the ratio of the two medians and a one-sided
+Mann-Whitney test.""",
+
+f"""O teste mantém a pergunta e a regra de decisão e muda apenas quem fornece o
+rótulo. No conjunto-ouro, cada manchete é associada ao primeiro pregão na data
+de publicação ou depois dela, e ao retorno de fechamento a fechamento do pregão
+seguinte. A regra direcional aposta em alta depois de um rótulo positivo e em
+queda depois de um negativo, e se abstém diante do neutro; os rótulos são
+colapsados por pregão pela moda, e os pregões sem moda única são descartados,
+de modo que cada aposta é um pregão distinto. A taxa de acerto é testada contra
+50% por um teste binomial exato, uma vez com os rótulos do transformer e outra
+com os humanos. Na magnitude, o retorno absoluto do pregão seguinte a
+manchetes negativas é comparado ao que se segue às positivas, pela razão entre
+as duas medianas e por um teste de Mann-Whitney unilateral."""),
+
+("p",
+f"""The third rung cannot be run on headlines, because the regulatory category
+belongs to filings. It is evaluated by an event study: a market model is
+estimated by least squares against the Ibovespa over sessions {-EST_INI} to
+{-EST_FIM} before each filing, with at least {MIN_EST} valid sessions, and the
+event day is the first session on or after delivery. Direction is the mean
+abnormal return on the event day, tested against zero. Magnitude is the mean
+absolute abnormal return over days 0 and +1 divided by
+<<\\sigma\\sqrt{{2/\\pi}}>>, the absolute residual expected on an ordinary day
+for a residual standard deviation <<\\sigma>> in the estimation window, and is
+tested against 1; material facts and market communications are compared by
+Welch's test, and PETR4's material facts are tested on their own against the
+Bonferroni threshold of that analysis, {_dec(LIMIAR_BONF, 'en')}. The
+magnitude contrast is therefore not the same across rungs: on the gold set it
+opposes negative to positive headlines, in the event study the event to the
+stock's ordinary day. Both ask whether the label separates larger moves, which
+is what the results compare, but the ratios do not share a scale.""",
+
+f"""O terceiro degrau não pode ser aplicado a manchetes, porque a categoria
+regulatória pertence às divulgações. Ele é avaliado por um estudo de evento:
+um modelo de mercado é estimado por mínimos quadrados contra o Ibovespa entre
+{-EST_INI} e {-EST_FIM} pregões antes de cada divulgação, com ao menos
+{MIN_EST} pregões válidos, e o dia do evento é o primeiro pregão na data de
+entrega ou depois dela. A direção é o retorno anormal médio no dia do evento,
+testado contra zero. A magnitude é o retorno anormal absoluto médio nos dias 0
+e +1 dividido por <<\\sigma\\sqrt{{2/\\pi}}>>, o resíduo absoluto esperado num
+dia comum para um desvio-padrão residual <<\\sigma>> na janela de estimação, e
+é testada contra 1; Fatos Relevantes e Comunicados ao Mercado são comparados
+pelo teste de Welch, e os Fatos Relevantes da PETR4 são testados à parte,
+contra o limiar de Bonferroni dessa análise, {_dec(LIMIAR_BONF, 'pt')}. O
+contraste de magnitude, portanto, não é o mesmo entre os degraus: no
+conjunto-ouro ele opõe manchetes negativas a positivas; no estudo de evento,
+o evento ao dia comum do papel. Os dois perguntam se o rótulo separa os
+movimentos maiores, e é isso que os resultados comparam, mas as razões não
+estão na mesma escala."""),
+
+("sub", "Weighted Quantile Regression Ensemble",
+        "Comitê de regressão quantílica ponderado"),
+
+("p0",
+f"""Volatility is proxied by the absolute daily log-return. The HAR benchmark
+[[corsi2009]] regresses it, by ordinary least squares, on its value in the
+previous session and on its means over the previous {HAR_JAN[0]} and
+{HAR_JAN[1]} sessions. The ensemble keeps those regressors but fits them by
+quantile regression [[koenker1978]] at <<\\tau>> in {_lista(QUANTIS, 'en')},
+and averages the five forecasts with weights proportional to the inverse of
+each quantile's mean absolute error on the validation quarter, after the
+variable-weight design of [[&silva2018]]. Sentiment enters as the absolute
+value of the previous session's index -- its intensity, not its sign -- and
+every model is run with and without it, so that the contribution of text and
+that of the weighting can be told apart. The comparator for the weighting is
+the same ensemble with equal weights. Forecasts are scored on the test quarter
+by mean absolute error and by out-of-sample <<R^2>> relative to the HAR, one
+minus the ratio of the two sums of squared errors. No formal test of
+predictive accuracy is applied to this comparison, and its gain is a point
+estimate.""",
+
+f"""A volatilidade é medida pelo log-retorno diário absoluto. A referência HAR
+[[corsi2009]] a regride, por mínimos quadrados ordinários, sobre seu valor no
+pregão anterior e sobre suas médias nos {HAR_JAN[0]} e {HAR_JAN[1]} pregões
+anteriores. O comitê mantém esses regressores, mas os ajusta por regressão
+quantílica [[koenker1978]] nos quantis <<\\tau>> em {_lista(QUANTIS, 'pt')}, e combina as
+cinco previsões com pesos proporcionais ao inverso do erro absoluto médio de
+cada quantil no quarto de validação, segundo o desenho de pesos variáveis de
+[[&silva2018]]. O sentimento entra como o valor absoluto do índice do pregão
+anterior -- sua intensidade, e não seu sinal --, e todo modelo é rodado com e
+sem ele, para que a contribuição do texto e a da ponderação possam ser
+separadas. O comparador da ponderação é o mesmo comitê com pesos iguais. As
+previsões são avaliadas no quarto de teste pelo erro absoluto médio e pelo
+<<R^2>> fora da amostra relativo ao HAR, um menos a razão entre as duas somas
+de erros quadráticos. Nenhum teste formal de acurácia preditiva é aplicado a
+essa comparação, e seu ganho é uma estimativa pontual."""),
+
+# ------------------------------------------------- pedacos 5 e 6: pendentes
 ("secao", "Results", "Resultados"),
 ("p0", "//Piece 5.//", "//Pedaço 5.//"),
 ("sub", "Direction", "Direção"),
@@ -1123,11 +1367,11 @@ CHAVES_CITADAS = ["bollen2011", "lachanski2017", "schumaker2009",
 CABECA = ("FLAIRS-40 (24-27 May 2027, St. Pete Beach, Florida). Full paper, "
           "6 pages excluding references. DOUBLE-BLIND: no names, no "
           "affiliation, no repository URL until camera-ready. Status: "
-          "abstract, introduction, related work and data written (pieces 1 to 3).",
+          "abstract, introduction, related work, data and method written (pieces 1 to 4).",
           "FLAIRS-40 (24-27/05/2027, St. Pete Beach, Florida). Full paper, "
           "6 paginas sem as referencias. REVISAO AS CEGAS: sem nomes, sem "
           "afiliacao, sem URL de repositorio ate a camera-ready. Situacao: "
-          "resumo, introducao, trabalhos relacionados e dados escritos (pedacos 1 a 3).")
+          "resumo, introducao, trabalhos relacionados, dados e metodo escritos (pedacos 1 a 4).")
 
 AUXILIARES = ["flairs.sty", "flairs.bst", "references.bib"]
 
@@ -1555,11 +1799,11 @@ if __name__ == "__main__":
             refs=BIB.lista(CHAVES_CITADAS), figdir=AQUI / "figuras",
             titulo=tuple(t.replace("||", " ") for t in TITULO),
             palavras=PALAVRAS,
-            aviso=("WORKING DRAFT — pieces 1 to 3 (abstract, introduction, "
-                   "related work and data). Generated from _gerar_artigo.py; every "
+            aviso=("WORKING DRAFT — pieces 1 to 4 (abstract, introduction, "
+                   "related work, data and method). Generated from _gerar_artigo.py; every "
                    "figure comes from the project's JSON files.",
-                   "RASCUNHO — pedaços 1 a 3 (resumo, introdução, "
-                   "trabalhos relacionados e dados). Gerado por _gerar_artigo.py; "
+                   "RASCUNHO — pedaços 1 a 4 (resumo, introdução, "
+                   "trabalhos relacionados, dados e método). Gerado por _gerar_artigo.py; "
                    "todo número vem dos JSON do projeto."))
 
     # 2. um .zip por idioma, pronto para "New Project > Upload Project"

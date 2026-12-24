@@ -25,4 +25,4 @@ Onde esta o resto, a partir desta pasta:
   ..\01_introducao_EN.docx   esta parte em Word
   ..\..\LEIA-ME.txt            o indice de todas as partes
 
-Referencias desta parte: cvm2021, souza2020, santos2023, koenker1978, corsi2009
+Referencias desta parte: cvm2021, bollen2011, schumaker2009, masterson2025, souza2020, santos2023, koenker1978, corsi2009

@@ -96,14 +96,99 @@ apenas 3,8\% quando adotados pesos iguais.
 %=======================================================================
 \section{Método}
 %=======================================================================
-\emph{Pedaço 4.}
+O método tem dois braços, que compartilham a série de preços e o corte
+cronológico descritos acima. O braço direcional funde o sentimento do
+transformer a atributos defasados de mercado e submete o resultado ao teste de
+teto de rótulo; o braço da magnitude prevê a volatilidade com um comitê
+quantílico ponderado.
 
 \subsection{Atributos de sentimento com transformer}
+Cada manchete recebe o escore do FinBERT-PT-BR \cite{santos2023}, usado como
+foi publicado, sem ajuste adicional sobre os nossos dados, para que o teste
+examine o codificador como um usuário o empregaria. O modelo devolve uma
+distribuição softmax sobre positivo, negativo e neutro; o escore de uma notícia
+é a polaridade da classe prevista (+1, -1 ou 0) multiplicada pela
+probabilidade dessa classe, um valor entre -1 e +1. O índice diário de
+sentimento de um pregão é a média dos escores de suas notícias, e o pregão sem
+notícia recebe zero, o valor neutro. Só a manchete é avaliada --- o mesmo texto
+que o conjunto-ouro anota.
+
 \subsection{Fusão de atributos e classificadores}
-\subsection{O teste de teto do rótulo: três fontes de rótulo}
+O alvo direcional vale 1 quando o log-retorno do pregão é positivo e 0 caso
+contrário. Todo preditor é defasado em um pregão: o log-retorno anterior, a
+volatilidade condicional anterior de uma GARCH(1,1) com inovações \emph{t} de
+Student \cite{bollerslev1986} e, apenas no modelo de fusão, o índice de
+sentimento do pregão anterior. Os modelos só de preço e de fusão diferem,
+portanto, em um único insumo, e é isso que permite ler qualquer diferença
+entre eles como a contribuição do texto. Dois classificadores são treinados:
+uma SVM com kernel RBF sobre insumos padronizados ($C$ em
+$\{0{,}5; 1{,}0; 10{,}0\}$) e o XGBoost (profundidade em
+$\{3; 5\}$, taxa de aprendizado em
+$\{0{,}05; 0{,}1\}$); para cada um, a configuração com a melhor AUC de
+validação é lida uma única vez no quarto de teste. Os testes de significância
+se apoiam numa única configuração fixa do XGBoost (300
+árvores, profundidade 3, taxa de aprendizado
+0,05, subamostragem de linhas de
+0,9), para que não dependam de uma etapa de seleção:
+um teste binomial exato da acurácia do modelo de fusão contra 50\%, um teste
+exato de McNemar entre as previsões só de preço e de fusão nos mesmos pregões
+e, como a referência que importa, a acurácia de prever sempre a classe
+majoritária do treino. Uma ressalva vale para os dois modelos igualmente: os
+parâmetros da GARCH são estimados uma vez sobre a série inteira, de modo que
+o preditor de volatilidade, embora defasado, apoia-se em parâmetros que viram
+o quarto de teste.
+
+\subsection{O teste de teto de rótulo: três fontes de rótulo}
+O teste mantém a pergunta e a regra de decisão e muda apenas quem fornece o
+rótulo. No conjunto-ouro, cada manchete é associada ao primeiro pregão na data
+de publicação ou depois dela, e ao retorno de fechamento a fechamento do pregão
+seguinte. A regra direcional aposta em alta depois de um rótulo positivo e em
+queda depois de um negativo, e se abstém diante do neutro; os rótulos são
+colapsados por pregão pela moda, e os pregões sem moda única são descartados,
+de modo que cada aposta é um pregão distinto. A taxa de acerto é testada contra
+50\% por um teste binomial exato, uma vez com os rótulos do transformer e outra
+com os humanos. Na magnitude, o retorno absoluto do pregão seguinte a
+manchetes negativas é comparado ao que se segue às positivas, pela razão entre
+as duas medianas e por um teste de Mann-Whitney unilateral.
+
+O terceiro degrau não pode ser aplicado a manchetes, porque a categoria
+regulatória pertence às divulgações. Ele é avaliado por um estudo de evento:
+um modelo de mercado é estimado por mínimos quadrados contra o Ibovespa entre
+120 e 21 pregões antes de cada divulgação, com ao menos
+60 pregões válidos, e o dia do evento é o primeiro pregão na data de
+entrega ou depois dela. A direção é o retorno anormal médio no dia do evento,
+testado contra zero. A magnitude é o retorno anormal absoluto médio nos dias 0
+e +1 dividido por $\sigma\sqrt{2/\pi}$, o resíduo absoluto esperado num
+dia comum para um desvio-padrão residual $\sigma$ na janela de estimação, e
+é testada contra 1; Fatos Relevantes e Comunicados ao Mercado são comparados
+pelo teste de Welch, e os Fatos Relevantes da PETR4 são testados à parte,
+contra o limiar de Bonferroni dessa análise, 0,002778. O
+contraste de magnitude, portanto, não é o mesmo entre os degraus: no
+conjunto-ouro ele opõe manchetes negativas a positivas; no estudo de evento,
+o evento ao dia comum do papel. Os dois perguntam se o rótulo separa os
+movimentos maiores, e é isso que os resultados comparam, mas as razões não
+estão na mesma escala.
+
 \subsection{Comitê de regressão quantílica ponderado}
-%--- SEM BIBLIOGRAFIA --------------------------------------------------
-% Esta parte ainda nao cita nenhuma obra, e um \bibliography sem \cite faz
-% o bibtex reclamar. A bibliografia volta sozinha quando o texto citar.
+A volatilidade é medida pelo log-retorno diário absoluto. A referência HAR
+\cite{corsi2009} a regride, por mínimos quadrados ordinários, sobre seu valor no
+pregão anterior e sobre suas médias nos 5 e 22 pregões
+anteriores. O comitê mantém esses regressores, mas os ajusta por regressão
+quantílica \cite{koenker1978} nos quantis $\tau$ em $\{0{,}10; 0{,}30; 0{,}50; 0{,}70; 0{,}90\}$, e combina as
+cinco previsões com pesos proporcionais ao inverso do erro absoluto médio de
+cada quantil no quarto de validação, segundo o desenho de pesos variáveis de
+\citeauthor{silva2018} \shortcite{silva2018}. O sentimento entra como o valor absoluto do índice do pregão
+anterior --- sua intensidade, e não seu sinal ---, e todo modelo é rodado com e
+sem ele, para que a contribuição do texto e a da ponderação possam ser
+separadas. O comparador da ponderação é o mesmo comitê com pesos iguais. As
+previsões são avaliadas no quarto de teste pelo erro absoluto médio e pelo
+$R^2$ fora da amostra relativo ao HAR, um menos a razão entre as duas somas
+de erros quadráticos. Nenhum teste formal de acurácia preditiva é aplicado a
+essa comparação, e seu ganho é uma estimativa pontual.
+
+%--- BIBLIOGRAFIA ------------------------------------------------------
+% flairs.bst da citacao (Autor Ano) pelo \cite comum -- sem natbib.
+\bibliographystyle{flairs}
+\bibliography{references}
 
 \end{document}

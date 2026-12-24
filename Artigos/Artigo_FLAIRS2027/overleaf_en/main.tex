@@ -3,7 +3,7 @@
 %  Toda correcao vai no gerador, que reescreve as versoes EN e PT juntas.
 %  Editar este arquivo faz os dois idiomas divergirem silenciosamente.
 %
-%  FLAIRS-40 (24-27 May 2027, St. Pete Beach, Florida). Full paper, 6 pages excluding references. DOUBLE-BLIND: no names, no affiliation, no repository URL until camera-ready. Status: abstract, introduction, related work and data written (pieces 1 to 3).
+%  FLAIRS-40 (24-27 May 2027, St. Pete Beach, Florida). Full paper, 6 pages excluding references. DOUBLE-BLIND: no names, no affiliation, no repository URL until camera-ready. Status: abstract, introduction, related work, data and method written (pieces 1 to 4).
 %
 %  Nao carregar natbib nem hyperref: flairs.sty e incompativel com natbib e
 %  ja carrega hyperref. Nao imprimir numero de pagina, cabecalho ou rodape.
@@ -100,13 +100,15 @@ establishing how far any similar approach can get: a \emph{label-ceiling test}
 that tells a limitation of the algorithm apart from a limitation of the task
 itself.
 
-The literature does report much higher directional figures, but under
-designs that differ from ours in target, time horizon and evaluation window,
-as the next section shows. Our benchmark is also stricter than mere chance: a
-naive predictor that always names the more frequent class reaches
-53.14\% in the test window, which is why every
-directional figure in this study is set against that majority baseline, and
-not against 50\%.
+Earlier studies report high directional accuracy from social-media mood,
+intraday reactions to news or proprietary features
+\cite{bollen2011,schumaker2009,masterson2025}, but those figures come from
+targets, time horizons and evaluation windows that differ from next-session
+prediction for a liquid individual stock, as the next section details. Our
+benchmark is also stricter than mere chance: a naive predictor that always
+names the more frequent class reaches 53.14\% in
+the test window, so every directional figure in this study is set against that
+majority baseline, and not against 50\%.
 
 When a sentiment variable adds no predictive power, one response is to try
 to improve the text encoder; for Portuguese, this line has produced
@@ -121,26 +123,21 @@ We separate these two explanations by changing the source of the label,
 not the predictive architecture. The asset under evaluation is the preferred
 share of Petrobras on the B3 exchange (PETR4), whose double informational
 exposure --- to international oil prices and to domestic political risk ---
-makes it a demanding test case rather than a convenient one. Holding the
-predictive question fixed, we draw the labels in turn from three sources of
-increasing independence. The first is the financial transformer under
-scrutiny itself, whose scores feed the classifiers in fusion with market data.
-The second is human annotation over a gold set of 300 headlines,
-evaluated under the same decision rule applied to the automatic model:
-independent of the algorithm, though still tied to the researchers'
-interpretation. The third source, which we take to be decisive, is the
+makes it a demanding test case. Holding the predictive question fixed, we
+draw the labels from three sources of increasing independence: (i) the
+financial transformer under scrutiny, whose scores feed the classifiers in
+fusion with market data; (ii) human annotation of a gold set of 300
+headlines, evaluated under the same decision rule as the model --- independent
+of the algorithm, though still tied to the researchers' reading; and (iii) the
 regulatory category under which the company filed the document with the CVM,
-assigned by its Investor Relations Director --- a finance executive acting under
-a legal duty to disclose, before this study and without knowledge of it. It is
-not a proxy for materiality but a formal declaration of materiality, issued by
-the party holding the primary information about the fact. While the second
-rung remains open to the objection that the academic annotator is not a
-finance specialist, the third is immune to it: both technical expertise and
-informational access lie on the issuer's side. Because this classification
-exists only for the official filings, it is evaluated through an event study
-over 16,437 disclosures by 54 listed companies, rather
-than as one more column in the PETR4 classifier; the same dissociation
-reappears in the 537 material facts of PETR4 itself.
+assigned by its Investor Relations Director under a legal duty to disclose,
+before this study and without knowledge of it. The third is not a proxy for
+materiality but a formal declaration of it, issued by the party that holds the
+primary information about the fact. Because that category exists only for
+official filings, it is evaluated through an event study over
+16,437 filings by 54 listed companies, rather than as
+one more column of the PETR4 classifier; the same dissociation reappears in
+the 537 material facts of PETR4 itself.
 
 Direction prediction fails under all three sources of label: fused with
 price features, the transformer reaches 51.45\% against
@@ -160,14 +157,11 @@ improves volatility forecasts over the heterogeneous autoregressive HAR model
 In short, this paper makes three main contributions:
 
 \begin{itemize}
-\item A \textbf{label-ceiling test} that dissociates two explanations often
-conflated: a weak model and an unlearnable target. The question is held fixed,
-the source of the label is replaced and the experiment is repeated; if
-performance does not move, the constraint is not in the algorithm. The
-protocol answers the recurring objection to negative results --- that a more
-sophisticated classifier would have succeeded --- and its third rung, based on
-the issuer's declaration of materiality, overcomes the limitation inherent to
-manual labelling.
+\item A \textbf{label-ceiling test} that tells a weak model apart from an unlearnable
+target by replacing the source of the label while the predictive task stays
+fixed --- an answer to the recurring objection that a better classifier would
+have succeeded. Its third rung, the issuer's own declaration of materiality,
+overcomes the limitation inherent to manual labelling.
 \item A \textbf{weighted quantile-regression ensemble} that raises out-of-sample
 $R^2$ in volatility forecasting by 10.9\% over
 the HAR benchmark, showing empirically that the weighting scheme is the
@@ -175,9 +169,10 @@ mechanism behind the gain: under equal weights, the improvement falls to
 3.8\%.
 \item \textbf{Empirical evidence in Portuguese and for an emerging market}, bringing
 together 261,960 press items and 16,437 official
-filings, with the negative and the positive results reported together, each
-main comparison accompanied by its significance test, and a table reconciling
-the samples and periods evaluated for each target.
+filings, with the negative and the positive results reported together, a
+significance test for every comparison except the volatility ensemble, whose
+gain is reported as a point estimate, and a table reconciling the samples and
+periods behind each figure.
 \end{itemize}
 
 The rest of the paper is organized as follows: we review related work on
@@ -333,10 +328,11 @@ the item-level audit come from it. The collection was later extended to
 2016–2026: 262,042 items, of which
 261,960 remain after the same filter and the removal of
 duplicates across portals, and this is the corpus behind the direction model.
-The timestamp drives the alignment: an item published after the 17:00 close is
-assigned to the next trading session, so that no text is matched with a price
-it could not have influenced. Each item is scored by the Portuguese financial
-transformer, and the scores are averaged into a daily sentiment index.
+The timestamp drives the alignment: an item published after the 17:00 close
+is moved to the following day, so that no text is matched with a price it
+could not have influenced. Items that land on a weekend or holiday are not
+carried forward to the next session --- a conservative choice that gives up
+some overnight news.
 
 \textbf{Gold set.} 300 headlines were drawn from the
 2018–2025 collection by stratified sampling and labelled
@@ -392,12 +388,94 @@ Period still to be confirmed against the run's output file.}
 %=======================================================================
 \section{Method}
 %=======================================================================
-\emph{Piece 4.}
+The method has two arms that share the price series and the
+chronological split described above. The directional arm fuses transformer
+sentiment with lagged market features and then submits the result to the
+label-ceiling test; the magnitude arm forecasts volatility with a weighted
+quantile ensemble.
 
 \subsection{Transformer-Based Sentiment Features}
+Each headline is scored by FinBERT-PT-BR \cite{santos2023}, used as released,
+with no further fine-tuning on our data, so that the test probes the encoder
+as a practitioner would use it. The model returns a softmax distribution over
+positive, negative and neutral; the score of an item is the polarity of the
+predicted class (+1, -1 or 0) multiplied by that class's probability, a value
+between -1 and +1. The daily sentiment index of a session is the mean score of
+its items, and a session without news receives zero, the neutral value. Only
+the headline is scored --- the same text the gold set annotates.
+
 \subsection{Feature Fusion and Classifiers}
+The directional target is 1 when the session's log-return is positive and
+0 otherwise. Every predictor is lagged by one session: the previous
+log-return, the previous conditional volatility of a GARCH(1,1) with
+Student-\emph{t} innovations \cite{bollerslev1986} and, in the fusion model only,
+the previous session's sentiment index. The price-only and the fusion models
+thus differ in a single input, which is what allows any difference between
+them to be read as the contribution of text. Two classifiers are trained: an
+SVM with RBF kernel on standardized inputs ($C$ in $\{0.5, 1.0, 10.0\}$)
+and XGBoost (depth in $\{3, 5\}$, learning rate in
+$\{0.05, 0.1\}$); for each, the configuration with the best
+validation AUC is read once on the test quarter. The significance tests rest
+on a single fixed XGBoost configuration (300 trees, depth
+3, learning rate 0.05, row subsampling
+0.9), so that they do not depend on a selection step: an exact
+binomial test of the fusion model's accuracy against 50\%, an exact McNemar
+test between the price-only and the fusion predictions on the same sessions
+and, as the reference that matters, the accuracy of always predicting the
+majority class of the training split. One caveat applies to both models
+alike: the GARCH parameters are estimated once on the whole series, so the
+volatility predictor, although lagged, rests on parameters that have seen the
+test quarter.
+
 \subsection{The Label-Ceiling Test: Three Label Sources}
+The test keeps the question and the decision rule and changes only who
+supplies the label. On the gold set, each headline is matched to the first
+session on or after its publication date and to the close-to-close return of
+the following session. The directional rule bets on a rise after a positive
+label and on a fall after a negative one, and abstains on a neutral one;
+labels are collapsed per session by their mode, and sessions without a single
+mode are dropped, so that every bet is a distinct session. The hit rate is
+tested against 50\% by an exact binomial test, once with the transformer's
+labels and once with the human ones. For magnitude, the absolute
+next-session return after negative headlines is compared with that after
+positive ones, through the ratio of the two medians and a one-sided
+Mann-Whitney test.
+
+The third rung cannot be run on headlines, because the regulatory category
+belongs to filings. It is evaluated by an event study: a market model is
+estimated by least squares against the Ibovespa over sessions 120 to
+21 before each filing, with at least 60 valid sessions, and the
+event day is the first session on or after delivery. Direction is the mean
+abnormal return on the event day, tested against zero. Magnitude is the mean
+absolute abnormal return over days 0 and +1 divided by
+$\sigma\sqrt{2/\pi}$, the absolute residual expected on an ordinary day
+for a residual standard deviation $\sigma$ in the estimation window, and is
+tested against 1; material facts and market communications are compared by
+Welch's test, and PETR4's material facts are tested on their own against the
+Bonferroni threshold of that analysis, 0.002778. The
+magnitude contrast is therefore not the same across rungs: on the gold set it
+opposes negative to positive headlines, in the event study the event to the
+stock's ordinary day. Both ask whether the label separates larger moves, which
+is what the results compare, but the ratios do not share a scale.
+
 \subsection{Weighted Quantile Regression Ensemble}
+Volatility is proxied by the absolute daily log-return. The HAR benchmark
+\cite{corsi2009} regresses it, by ordinary least squares, on its value in the
+previous session and on its means over the previous 5 and
+22 sessions. The ensemble keeps those regressors but fits them by
+quantile regression \cite{koenker1978} at $\tau$ in $\{0.10, 0.30, 0.50, 0.70, 0.90\}$,
+and averages the five forecasts with weights proportional to the inverse of
+each quantile's mean absolute error on the validation quarter, after the
+variable-weight design of \citeauthor{silva2018} \shortcite{silva2018}. Sentiment enters as the absolute
+value of the previous session's index --- its intensity, not its sign --- and
+every model is run with and without it, so that the contribution of text and
+that of the weighting can be told apart. The comparator for the weighting is
+the same ensemble with equal weights. Forecasts are scored on the test quarter
+by mean absolute error and by out-of-sample $R^2$ relative to the HAR, one
+minus the ratio of the two sums of squared errors. No formal test of
+predictive accuracy is applied to this comparison, and its gain is a point
+estimate.
+
 %=======================================================================
 \section{Results}
 %=======================================================================

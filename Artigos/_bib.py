@@ -195,7 +195,10 @@ class Bib(object):
 
 # ---------------------------------------------------------------- para o Word
 _MAT = [("^2", "\u00b2"), ("^{2}", "\u00b2"), (r"\times", "\u00d7"),
-        (r"\%", "%"), (r"\,", " "), (r"\alpha", "alfa"), (r"\beta", "beta")]
+        (r"\%", "%"), (r"\,", " "), (r"\alpha", "alfa"), (r"\beta", "beta"),
+        # \sqrt{2/\pi} antes de \pi, para a raiz nao virar "\sqrt{2/π}"
+        (r"\sqrt{2/\pi}", "√(2/π)"), (r"\sigma", "σ"),
+        (r"\tau", "τ"), (r"\pi", "π"), (r"\{", "{"), (r"\}", "}")]
 
 
 def para_word(s, bib):

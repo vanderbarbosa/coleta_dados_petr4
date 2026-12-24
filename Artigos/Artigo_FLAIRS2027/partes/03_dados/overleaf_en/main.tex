@@ -101,10 +101,11 @@ the item-level audit come from it. The collection was later extended to
 2016–2026: 262.042 items, of which
 261.960 remain after the same filter and the removal of
 duplicates across portals, and this is the corpus behind the direction model.
-The timestamp drives the alignment: an item published after the 17:00 close is
-assigned to the next trading session, so that no text is matched with a price
-it could not have influenced. Each item is scored by the Portuguese financial
-transformer, and the scores are averaged into a daily sentiment index.
+The timestamp drives the alignment: an item published after the 17:00 close
+is moved to the following day, so that no text is matched with a price it
+could not have influenced. Items that land on a weekend or holiday are not
+carried forward to the next session --- a conservative choice that gives up
+some overnight news.
 
 \textbf{Gold set.} 300 headlines were drawn from the
 2018–2025 collection by stratified sampling and labelled

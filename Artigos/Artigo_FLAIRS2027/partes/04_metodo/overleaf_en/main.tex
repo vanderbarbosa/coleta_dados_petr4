@@ -80,14 +80,97 @@ only 3.8\% under equal weights.
 %=======================================================================
 \section{Method}
 %=======================================================================
-\emph{Piece 4.}
+The method has two arms that share the price series and the
+chronological split described above. The directional arm fuses transformer
+sentiment with lagged market features and then submits the result to the
+label-ceiling test; the magnitude arm forecasts volatility with a weighted
+quantile ensemble.
 
 \subsection{Transformer-Based Sentiment Features}
+Each headline is scored by FinBERT-PT-BR \cite{santos2023}, used as released,
+with no further fine-tuning on our data, so that the test probes the encoder
+as a practitioner would use it. The model returns a softmax distribution over
+positive, negative and neutral; the score of an item is the polarity of the
+predicted class (+1, -1 or 0) multiplied by that class's probability, a value
+between -1 and +1. The daily sentiment index of a session is the mean score of
+its items, and a session without news receives zero, the neutral value. Only
+the headline is scored --- the same text the gold set annotates.
+
 \subsection{Feature Fusion and Classifiers}
+The directional target is 1 when the session's log-return is positive and
+0 otherwise. Every predictor is lagged by one session: the previous
+log-return, the previous conditional volatility of a GARCH(1,1) with
+Student-\emph{t} innovations \cite{bollerslev1986} and, in the fusion model only,
+the previous session's sentiment index. The price-only and the fusion models
+thus differ in a single input, which is what allows any difference between
+them to be read as the contribution of text. Two classifiers are trained: an
+SVM with RBF kernel on standardized inputs ($C$ in $\{0.5, 1.0, 10.0\}$)
+and XGBoost (depth in $\{3, 5\}$, learning rate in
+$\{0.05, 0.1\}$); for each, the configuration with the best
+validation AUC is read once on the test quarter. The significance tests rest
+on a single fixed XGBoost configuration (300 trees, depth
+3, learning rate 0.05, row subsampling
+0.9), so that they do not depend on a selection step: an exact
+binomial test of the fusion model's accuracy against 50\%, an exact McNemar
+test between the price-only and the fusion predictions on the same sessions
+and, as the reference that matters, the accuracy of always predicting the
+majority class of the training split. One caveat applies to both models
+alike: the GARCH parameters are estimated once on the whole series, so the
+volatility predictor, although lagged, rests on parameters that have seen the
+test quarter.
+
 \subsection{The Label-Ceiling Test: Three Label Sources}
+The test keeps the question and the decision rule and changes only who
+supplies the label. On the gold set, each headline is matched to the first
+session on or after its publication date and to the close-to-close return of
+the following session. The directional rule bets on a rise after a positive
+label and on a fall after a negative one, and abstains on a neutral one;
+labels are collapsed per session by their mode, and sessions without a single
+mode are dropped, so that every bet is a distinct session. The hit rate is
+tested against 50\% by an exact binomial test, once with the transformer's
+labels and once with the human ones. For magnitude, the absolute
+next-session return after negative headlines is compared with that after
+positive ones, through the ratio of the two medians and a one-sided
+Mann-Whitney test.
+
+The third rung cannot be run on headlines, because the regulatory category
+belongs to filings. It is evaluated by an event study: a market model is
+estimated by least squares against the Ibovespa over sessions 120 to
+21 before each filing, with at least 60 valid sessions, and the
+event day is the first session on or after delivery. Direction is the mean
+abnormal return on the event day, tested against zero. Magnitude is the mean
+absolute abnormal return over days 0 and +1 divided by
+$\sigma\sqrt{2/\pi}$, the absolute residual expected on an ordinary day
+for a residual standard deviation $\sigma$ in the estimation window, and is
+tested against 1; material facts and market communications are compared by
+Welch's test, and PETR4's material facts are tested on their own against the
+Bonferroni threshold of that analysis, 0.002778. The
+magnitude contrast is therefore not the same across rungs: on the gold set it
+opposes negative to positive headlines, in the event study the event to the
+stock's ordinary day. Both ask whether the label separates larger moves, which
+is what the results compare, but the ratios do not share a scale.
+
 \subsection{Weighted Quantile Regression Ensemble}
-%--- SEM BIBLIOGRAFIA --------------------------------------------------
-% Esta parte ainda nao cita nenhuma obra, e um \bibliography sem \cite faz
-% o bibtex reclamar. A bibliografia volta sozinha quando o texto citar.
+Volatility is proxied by the absolute daily log-return. The HAR benchmark
+\cite{corsi2009} regresses it, by ordinary least squares, on its value in the
+previous session and on its means over the previous 5 and
+22 sessions. The ensemble keeps those regressors but fits them by
+quantile regression \cite{koenker1978} at $\tau$ in $\{0.10, 0.30, 0.50, 0.70, 0.90\}$,
+and averages the five forecasts with weights proportional to the inverse of
+each quantile's mean absolute error on the validation quarter, after the
+variable-weight design of \citeauthor{silva2018} \shortcite{silva2018}. Sentiment enters as the absolute
+value of the previous session's index --- its intensity, not its sign --- and
+every model is run with and without it, so that the contribution of text and
+that of the weighting can be told apart. The comparator for the weighting is
+the same ensemble with equal weights. Forecasts are scored on the test quarter
+by mean absolute error and by out-of-sample $R^2$ relative to the HAR, one
+minus the ratio of the two sums of squared errors. No formal test of
+predictive accuracy is applied to this comparison, and its gain is a point
+estimate.
+
+%--- BIBLIOGRAFIA ------------------------------------------------------
+% flairs.bst da citacao (Autor Ano) pelo \cite comum -- sem natbib.
+\bibliographystyle{flairs}
+\bibliography{references}
 
 \end{document}

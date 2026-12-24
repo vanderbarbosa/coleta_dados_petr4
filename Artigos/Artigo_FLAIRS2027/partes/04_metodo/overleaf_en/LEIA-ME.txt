@@ -14,8 +14,8 @@ Como subir ao Overleaf:
 
   1. New Project > Upload Project > escolha o .zip desta pasta.
   2. Menu > Compiler: pdfLaTeX.
-  3. Compile. Esta parte ainda nao cita nenhuma obra, de modo que NAO
-     ha bibliografia e o bibtex nao precisa rodar.
+  3. Compile, rode o bibtex uma vez e compile de novo, para as
+     citacoes sairem como (Autor Ano) e nao como [?].
   4. Share > convide os orientadores como "Can comment".
 
 Onde esta o resto, a partir desta pasta:
@@ -25,4 +25,4 @@ Onde esta o resto, a partir desta pasta:
   ..\04_metodo_EN.docx   esta parte em Word
   ..\..\LEIA-ME.txt            o indice de todas as partes
 
-Referencias desta parte: nenhuma ainda
+Referencias desta parte: santos2023, bollerslev1986, corsi2009, koenker1978, silva2018
