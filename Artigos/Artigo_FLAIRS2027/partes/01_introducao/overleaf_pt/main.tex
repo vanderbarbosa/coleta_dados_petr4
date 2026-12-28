@@ -69,12 +69,11 @@ financeira (2016–2026) fundido a
 atributos defasados de preço e risco no treinamento de classificadores SVM
 (kernel RBF) e XGBoost para a direção diária do ativo PETR4 (B3),
 complementados por um estudo de evento sobre 16.437 divulgações
-regulatórias oficiais. A previsão de direção permanece indistinguível do acaso
+regulatórias. A previsão de direção permanece indistinguível do acaso
 sob as três fontes de rótulo (com os rótulos do Transformer,
 51,45\% contra 53,14\% da
 classe majoritária em 653 pregões fora da amostra), situando a
-barreira na quase-eficiência do preço diário, e não na capacidade do
-algoritmo. A magnitude dos movimentos, em contraste, responde com nitidez
+barreira no alvo, e não no algoritmo. A magnitude dos movimentos, em contraste, responde com nitidez
 crescente conforme aumenta a independência do rótulo: de forma marginal sob a
 anotação humana (razão de volatilidade de 1,20) e com forte
 expressividade sob a declaração do emissor (razão de retorno absoluto de
@@ -82,7 +81,8 @@ expressividade sob a declaração do emissor (razão de retorno absoluto de
 previsão de volatilidade, um comitê de regressão quantílica com pesos
 inversamente proporcionais ao erro eleva o $R^2$ fora da amostra em
 10,9\% sobre a referência linear HAR, frente a
-apenas 3,8\% quando adotados pesos iguais.
+apenas 3,8\% quando adotados pesos iguais; o
+ganho vem da ponderação, e não do texto.
 \end{quote}
 \end{abstract}
 
@@ -171,7 +171,8 @@ não ao seu sentido; é justamente essa via que exploramos na segunda etapa do
 trabalho, na qual um comitê de regressão quantílica \cite{koenker1978} com pesos
 inversamente proporcionais ao erro aprimora a previsão de volatilidade frente
 ao modelo autorregressivo heterogêneo HAR \cite{corsi2009} por uma margem que a
-ponderação uniforme não reproduz.
+ponderação uniforme não reproduz --- ganho que, como mostram os resultados, vem
+da ponderação, e não do texto.
 
 Em síntese, este artigo apresenta três contribuições principais:
 

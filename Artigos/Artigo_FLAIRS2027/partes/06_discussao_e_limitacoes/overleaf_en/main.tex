@@ -57,33 +57,73 @@ for measuring how far this approach gets, a \emph{label-ceiling test},
 in which the sentiment score of a Portuguese financial transformer gives way to
 two progressively more independent references: human annotation over a gold
 set of headlines, and the materiality declaration filed by the issuing company
-itself. This separates a limitation of the model from a limitation intrinsic
-to the task. We fuse sentiment from 261,960 press items
+itself. This separates a limit of the model from a limit of the task. We fuse
+sentiment from 261,960 press items
 (2016–2026) with lagged price and risk features to train SVM (RBF kernel) and XGBoost
 classifiers on the daily direction of PETR4 (B3), complemented by an event
-study over 16,437 official regulatory filings. Direction remains
-indistinguishable from chance under all three sources of label (with the
+study over 16,437 regulatory filings. Direction remains
+indistinguishable from chance under all three label sources (with the
 transformer's labels, 51.45\% against a majority class of
 53.14\% over 653 out-of-sample
-sessions), which places the barrier in the near-efficiency of daily prices,
-not in the capacity of the algorithm. Magnitude, in contrast, responds more
+sessions), which places the barrier in the target, not in the algorithm.
+Magnitude, in contrast, responds more
 clearly as the independence of the label grows: marginally under human
 annotation (volatility ratio 1.20) and strongly under the
 issuer's declaration (absolute return ratio 1.33). Risk is
 therefore the sounder target: a quantile-regression
 ensemble with inverse-error weights raises out-of-sample $R^2$ by
-10.9\% over the linear HAR benchmark, against
-only 3.8\% under equal weights.
+10.9\% over the HAR benchmark, against
+only 3.8\% under equal weights; the gain comes
+from the weighting, not from the text.
 \end{quote}
 \end{abstract}
 
 %=======================================================================
 \section{Discussion and Limitations}
 %=======================================================================
-\emph{Piece 6.}
+\textbf{Why direction has a ceiling.} The three label sources fail on direction
+for a reason that does not depend on who reads the text. Each prediction uses
+the news of the previous session, which is public by then, and under market
+efficiency \cite{fama1970} its sign should already be in that session's close.
+The event study points the same way: the issuer's declaration flags that
+something material has happened, and prices then move more than on an ordinary
+day without moving, on average, in either direction. The ceiling test does not
+prove that daily direction cannot be learned from any information. It shows
+something narrower, and more useful for the decision it was built to inform:
+for this stock and this horizon, replacing the reader of the text does not move
+the hit rate, so a better encoder would not pay for direction.
 
-%--- SEM BIBLIOGRAFIA --------------------------------------------------
-% Esta parte ainda nao cita nenhuma obra, e um \bibliography sem \cite faz
-% o bibtex reclamar. A bibliografia volta sozinha quando o texto citar.
+\textbf{What the volatility gain is.} The positive result belongs to the way
+the quantile forecasts are combined, not to the news. Sentiment worsens the
+linear HAR and leaves the ensemble unchanged, although the independent labels
+show that news does carry information about magnitude. Two readings fit, and
+our design cannot separate them: averaging all headlines of a session into one
+score may dilute the few items that matter, and the gains reported for
+news-augmented HAR models \cite{bodilsen2025,halouskova2025} rest on intraday data
+and hundreds of stocks, which a daily, single-asset sample does not have.
+
+\textbf{Limitations.} The classifiers and the ensemble are fitted on one stock,
+chosen in advance as a demanding case; it is the event study, over
+54 companies, that shows the dissociation between direction and
+magnitude is not peculiar to PETR4. Every figure comes from a single
+chronological split and one test window; the ensemble gain is a point estimate
+without a test of equal predictive accuracy, and the direction model and the
+ensemble come from different corpus vintages (Table 1). The GARCH parameters
+are estimated on the whole series: the leak touches the price-only and the
+fusion models alike and cannot produce a negative result, but it must be
+removed by re-estimating on the training split. The human rung rests on
+300 headlines labelled by the researchers, and its magnitude effect
+falls short of significance; the gradation across rungs is ordinal, because
+their magnitude contrasts do not share a scale. The regulatory rung is
+independent of us but not neutral: choosing between a material fact and a
+market communication is a disclosure decision of the Investor Relations
+Director, and that discretion is part of what the label measures. Finally,
+only headlines are scored, and items published on weekends and holidays are
+dropped, which gives up part of the overnight news.
+
+%--- BIBLIOGRAFIA ------------------------------------------------------
+% flairs.bst da citacao (Autor Ano) pelo \cite comum -- sem natbib.
+\bibliographystyle{flairs}
+\bibliography{references}
 
 \end{document}

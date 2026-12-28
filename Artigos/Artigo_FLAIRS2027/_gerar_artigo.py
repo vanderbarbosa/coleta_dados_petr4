@@ -201,10 +201,20 @@ if (OURO_INI, OURO_FIM) != (ANO_INI_2018, ANO_FIM_2025):
     raise SystemExit("o conjunto-ouro saiu da safra 2018-2025: %s-%s"
                      % (OURO_INI, OURO_FIM))
 
-# Periodo do comite quantilico. Trocar por {"en": "2018–2025", ...} (ou
-# 2016-2026) depois de conferir o JSON da outra maquina, e apagar a marca.
-PERIODO_VOL = {"en": "2018–2025 [to confirm]",
-               "pt": "2018–2025 [a confirmar]"}
+# Periodo do comite quantilico: CONFIRMADO em 28/12/2026 pela aritmetica.
+# A base_master da safra 2018-2025 tinha 1.986 pregoes (Cap. 4,
+# tab:descritiva, "2018--2025", linha "Observacoes"; e docs/geradores/
+# gerar_doc_etapa4_modelagem.py). O script 10 descarta exatamente as 22
+# primeiras linhas (RV22 = rolling(22).mean().shift(1)), e 1.986 - 22 = 1.964,
+# o n da rodada. Na base de 2016-2026 o n seria ~2.590. A conferencia abaixo
+# para a geracao se o n do JSON deixar de bater.
+N_BASE_2018_2025 = int(_ler("Exame_qualificacao/PesquisaMestrado_Qualificacao/"
+                            "capitulos/4-resultados.tex",
+                            r"Observações & ([\d.]+) &", "as observacoes de "
+                            "2018-2025").group(1).replace(".", ""))
+if VOL["n"] != N_BASE_2018_2025 - int(HAR_JAN[1]):
+    raise SystemExit("o n do comite deixou de ser a base 2018-2025 menos 22")
+PERIODO_VOL = {"en": "2018–2025", "pt": "2018–2025"}
 
 BIB = B.Bib(AQUI / "comum" / "references.bib")
 
@@ -261,6 +271,32 @@ def pp(x, c=2):
 
 # a rodada com selecao pela AUC de validacao (script 04): esta no disco
 META = _j("modelo_meta.json")
+
+# O SVM da mesma rodada. O CSV que o script 04 grava
+# (resultados_modelos_petr4.csv) nao esta nesta maquina; os numeros estao na
+# tab:resultados_direcao do Cap. 4 da dissertacao, gerada daquele CSV. Sao
+# lidos de la, e a linha do XGBoost e CONFERIDA contra o modelo_meta.json --
+# se as duas fontes divergirem, a tabela nao e da mesma rodada e a geracao
+# para.
+_CAP4 = (RAIZ / "Exame_qualificacao" / "PesquisaMestrado_Qualificacao" /
+         "capitulos" / "4-resultados.tex").read_text(encoding="utf-8")
+
+
+def _linha_cap4(rotulo):
+    m = re.search(re.escape(rotulo) + r"\}?\s*&\s*\\?(?:textbf\{)?([\d,]+)\\%"
+                  r"(?:\})?\s*&.*?&.*?&\s*(?:\\textbf\{)?([\d,]+)", _CAP4)
+    if not m:
+        raise SystemExit(f"nao achei '{rotulo}' na tab:resultados_direcao")
+    return (float(m.group(1).replace(",", ".")),
+            float(m.group(2).replace(",", ".")))
+
+
+SVM_FUS = _linha_cap4("SVM (Data Fusion)")
+SVM_PRE = _linha_cap4("SVM (apenas preços)")
+_XGB_CAP4 = _linha_cap4("XGBoost (Data Fusion)")
+if (abs(_XGB_CAP4[0] - META["acuracia_teste_fusion"]) > 0.005
+        or abs(_XGB_CAP4[1] - META["auc_teste_fusion"]) > 0.0006):
+    raise SystemExit("tab:resultados_direcao nao e da rodada do modelo_meta.json")
 
 
 def pcel(x):
@@ -369,6 +405,15 @@ def abstract():
     majoritaria (53,14%), contra o pedido c) acima -- decisao do autor.
     Correcao aplicada: os 51,45% sao so do primeiro degrau, e a frase
     agora diz "com os rotulos do Transformer".
+
+    CORRIGIDO EM 28/12/2026, na auditoria final contra os Resultados:
+    (1) o resumo deixava o leitor entender que o ganho do comite vinha da
+    noticia; os Resultados mostram que o sentimento nao ajuda dentro do
+    comite (-0,05%, e o MAE sem ele e menor). Entrou "o ganho vem da
+    ponderacao, e nao do texto". (2) "quase-eficiencia do preco diario"
+    afirmava uma causa que o desenho nao testa; virou "a barreira esta no
+    alvo, e nao no algoritmo", que e o que o teste de teto mede. Para caber
+    nas 250 palavras: sairam "oficiais", "linear" e "intrinseca".
     """
     return (
 f"""Whoever holds a stock faces two questions: which way the price will move,
@@ -379,23 +424,24 @@ for measuring how far this approach gets, a //label-ceiling test//,
 in which the sentiment score of a Portuguese financial transformer gives way to
 two progressively more independent references: human annotation over a gold
 set of headlines, and the materiality declaration filed by the issuing company
-itself. This separates a limitation of the model from a limitation intrinsic
-to the task. We fuse sentiment from {mil(N_CORPUS_2016_2026)} press items
+itself. This separates a limit of the model from a limit of the task. We fuse
+sentiment from {mil(N_CORPUS_2016_2026)} press items
 ({ANO_INI_IMPRENSA}–{ANO_FIM_IMPRENSA}) with lagged price and risk features to train SVM (RBF kernel) and XGBoost
 classifiers on the daily direction of PETR4 (B3), complemented by an event
-study over {mil(AMO['total'])} official regulatory filings. Direction remains
-indistinguishable from chance under all three sources of label (with the
+study over {mil(AMO['total'])} regulatory filings. Direction remains
+indistinguishable from chance under all three label sources (with the
 transformer's labels, {pc(SIG['acc_data_fusion'])} against a majority class of
 {pc(SIG['acc_classe_majoritaria'])} over {SIG['n_teste']} out-of-sample
-sessions), which places the barrier in the near-efficiency of daily prices,
-not in the capacity of the algorithm. Magnitude, in contrast, responds more
+sessions), which places the barrier in the target, not in the algorithm.
+Magnitude, in contrast, responds more
 clearly as the independence of the label grows: marginally under human
 annotation (volatility ratio {nu(TV_HUM['razao'])}) and strongly under the
 issuer's declaration (absolute return ratio {nu(FR_MAG['razao'])}). Risk is
 therefore the sounder target: a quantile-regression
 ensemble with inverse-error weights raises out-of-sample <<R^2>> by
-{pc(R2['Q1_quantil_pesos_sent'], 1)} over the linear HAR benchmark, against
-only {pc(R2['Q1_pesos_iguais_sent'], 1)} under equal weights.""",
+{pc(R2['Q1_quantil_pesos_sent'], 1)} over the HAR benchmark, against
+only {pc(R2['Q1_pesos_iguais_sent'], 1)} under equal weights; the gain comes
+from the weighting, not from the text.""",
 
 f"""Quem detém uma ação enfrenta duas perguntas: para que lado o preço irá se
 mover e em que magnitude. O fluxo noticioso é um dos poucos insumos públicos
@@ -413,12 +459,11 @@ financeira ({ANO_INI_IMPRENSA}–{ANO_FIM_IMPRENSA}) fundido a
 atributos defasados de preço e risco no treinamento de classificadores SVM
 (kernel RBF) e XGBoost para a direção diária do ativo PETR4 (B3),
 complementados por um estudo de evento sobre {mil(AMO['total'])} divulgações
-regulatórias oficiais. A previsão de direção permanece indistinguível do acaso
+regulatórias. A previsão de direção permanece indistinguível do acaso
 sob as três fontes de rótulo (com os rótulos do Transformer,
 {pc(SIG['acc_data_fusion'])} contra {pc(SIG['acc_classe_majoritaria'])} da
 classe majoritária em {SIG['n_teste']} pregões fora da amostra), situando a
-barreira na quase-eficiência do preço diário, e não na capacidade do
-algoritmo. A magnitude dos movimentos, em contraste, responde com nitidez
+barreira no alvo, e não no algoritmo. A magnitude dos movimentos, em contraste, responde com nitidez
 crescente conforme aumenta a independência do rótulo: de forma marginal sob a
 anotação humana (razão de volatilidade de {nu(TV_HUM['razao'])}) e com forte
 expressividade sob a declaração do emissor (razão de retorno absoluto de
@@ -426,7 +471,8 @@ expressividade sob a declaração do emissor (razão de retorno absoluto de
 previsão de volatilidade, um comitê de regressão quantílica com pesos
 inversamente proporcionais ao erro eleva o <<R^2>> fora da amostra em
 {pc(R2['Q1_quantil_pesos_sent'], 1)} sobre a referência linear HAR, frente a
-apenas {pc(R2['Q1_pesos_iguais_sent'], 1)} quando adotados pesos iguais.""")
+apenas {pc(R2['Q1_pesos_iguais_sent'], 1)} quando adotados pesos iguais; o
+ganho vem da ponderação, e não do texto.""")
 
 
 def corpo():
@@ -584,7 +630,9 @@ about this asset seems to concern the amplitude of the swing, not its sign;
 that is the path we pursue in the second stage of the work, where a
 quantile-regression ensemble [[koenker1978]] with inverse-error weights
 improves volatility forecasts over the heterogeneous autoregressive HAR model
-[[corsi2009]] by a margin that uniform weighting does not reproduce.""",
+[[corsi2009]] by a margin that uniform weighting does not reproduce -- a gain
+that, as the results show, comes from the weighting rather than from the
+text.""",
 
 f"""A previsão de direção falha sob as três fontes de rótulo: em fusão com os
 atributos de preço, o Transformer atinge {pc(SIG['acc_data_fusion'])} diante
@@ -600,7 +648,8 @@ não ao seu sentido; é justamente essa via que exploramos na segunda etapa do
 trabalho, na qual um comitê de regressão quantílica [[koenker1978]] com pesos
 inversamente proporcionais ao erro aprimora a previsão de volatilidade frente
 ao modelo autorregressivo heterogêneo HAR [[corsi2009]] por uma margem que a
-ponderação uniforme não reproduz."""),
+ponderação uniforme não reproduz -- ganho que, como mostram os resultados, vem
+da ponderação, e não do texto."""),
 
 ("p",
  "In short, this paper makes three main contributions:",
@@ -932,7 +981,7 @@ pregões."""),
   [("Ceiling, human label", "Teto, rótulo humano"),
    f"{OURO_INI}–{str(OURO_FIM)[2:]}", f"{TD_HUM['n_pregoes']}"],
   [("Volatility ensemble", "Comitê de volatilidade"),
-   f"{ANO_INI_2018}–{str(ANO_FIM_2025)[2:]} (?)", f"{VOL['n_teste']}"],
+   f"{ANO_INI_2018}–{str(ANO_FIM_2025)[2:]}", f"{VOL['n_teste']}"],
   [("Event study (FR)", "Estudo de evento (FR)"),
    f"{PERIODO_CVM['curto']}", f"{mil(AMO['fato_relevante'])}"],
   [("of which PETR4", "dos quais PETR4"),
@@ -943,16 +992,14 @@ the event study, which covers {N_COMPANHIAS} companies with PETR4 among them.
 //n// counts PETR4 trading sessions in the first four rows and CVM material
 facts (FR) in the last two. Rows one and four are the test quarter of a
 60/15/25 chronological split of {mil(N_PREGOES_IMPRENSA)} and {mil(VOL['n'])}
-sessions; the ceiling rows come from the {TET['n']}-headline gold set. (?)
-Period still to be confirmed against the run's output file.""",
+sessions; the ceiling rows come from the {TET['n']}-headline gold set.""",
  f"""**Tabela 1:** Amostras de avaliação, por análise. Escopo: somente a
 PETR4, exceto o estudo de evento, que cobre {N_COMPANHIAS} companhias, a PETR4
 entre elas. //n// conta pregões da PETR4 nas quatro primeiras linhas e Fatos
 Relevantes (FR) da CVM nas duas últimas. A primeira e a quarta linhas são o
 último quarto de um corte cronológico 60/15/25 de {mil(N_PREGOES_IMPRENSA)} e
 {mil(VOL['n'])} pregões; as linhas do teto vêm do conjunto-ouro de
-{TET['n']} manchetes. (?) Período ainda a confirmar no arquivo de saída da
-rodada."""),
+{TET['n']} manchetes."""),
 
 # ------------------------------------------------- pedaco 4: Method
 # Escrito em 24/12/2026. Fonte de cada afirmacao, para conferencia:
@@ -965,8 +1012,9 @@ rodada."""),
 #   - XGBoost fixo, classe majoritaria do treino, binomial e McNemar exatos:
 #     src/modelagem/06_analises_complementares_petr4.py.
 #     ATENCAO: o 04 e o 06 sao rodadas distintas (52,22% contra 51,45%); o
-#     texto diz qual faz o que. Os numeros do SVM estao em
-#     resultados_modelos_petr4.csv, que falta nesta maquina.
+#     texto diz qual faz o que. Os numeros do SVM saem da
+#     tab:resultados_direcao do Cap. 4 (o CSV do script 04 falta nesta
+#     maquina), conferida contra o modelo_meta.json -- ver SVM_FUS.
 #   - GARCH estimada na serie inteira (resultado_garch = modelo.fit sobre
 #     todos os retornos, script 04): declarado como ressalva.
 #   - teto: src/sentimento/testar_teto_do_classificador.py (merge_asof para
@@ -1192,11 +1240,14 @@ indistinguishable from chance (one-sided binomial
 difference between the two: the price-only model is right on
 {SIG['mcnemar_precos_acerta_fusion_erra']} sessions where the fusion errs, and
 the fusion on {SIG['mcnemar_fusion_acerta_precos_erra']} where the price-only
-model errs (<<{pp(SIG['p_mcnemar_fusion_vs_precos'])}>>). The fusion model
-selected by validation AUC fares no better: {pc(META['acuracia_teste_fusion'])}
-on its test quarter, from {_mes(META['periodo_teste'][0], 'en')} to
-{_mes(META['periodo_teste'][1], 'en')} (AUC {nu(META['auc_teste_fusion'], 3)}), still
-below the majority class.""",
+model errs (<<{pp(SIG['p_mcnemar_fusion_vs_precos'])}>>). The run that
+selects each classifier by validation AUC fares no better on its test quarter,
+from {_mes(META['periodo_teste'][0], 'en')} to
+{_mes(META['periodo_teste'][1], 'en')}: the fusion XGBoost reaches
+{pc(META['acuracia_teste_fusion'])} (AUC {nu(META['auc_teste_fusion'], 3)}),
+and the SVM {pc(SVM_FUS[0])} with sentiment and {pc(SVM_PRE[0])} without it
+(AUC {nu(SVM_FUS[1], 3)} and {nu(SVM_PRE[1], 3)}), all below the majority
+class.""",
 
 f"""Em fusão com os atributos de preço, o sentimento do transformer atinge
 {pc(SIG['acc_data_fusion'])} nos {SIG['n_teste']} pregões de teste
@@ -1208,11 +1259,14 @@ indistinguível do acaso (binomial unilateral,
 diferença entre os dois: o modelo de preço acerta
 {SIG['mcnemar_precos_acerta_fusion_erra']} pregões em que a fusão erra, e a
 fusão, {SIG['mcnemar_fusion_acerta_precos_erra']} em que o de preço erra
-(<<{pp(SIG['p_mcnemar_fusion_vs_precos'])}>>). O modelo de fusão escolhido
-pela AUC de validação não se sai melhor: {pc(META['acuracia_teste_fusion'])}
-no seu quarto de teste, de {_mes(META['periodo_teste'][0], 'pt')} a
-{_mes(META['periodo_teste'][1], 'pt')} (AUC
-{nu(META['auc_teste_fusion'], 3)}), ainda abaixo da classe majoritária."""),
+(<<{pp(SIG['p_mcnemar_fusion_vs_precos'])}>>). A rodada que escolhe cada
+classificador pela AUC de validação não se sai melhor no seu quarto de teste,
+de {_mes(META['periodo_teste'][0], 'pt')} a
+{_mes(META['periodo_teste'][1], 'pt')}: o XGBoost de fusão atinge
+{pc(META['acuracia_teste_fusion'])} (AUC {nu(META['auc_teste_fusion'], 3)}),
+e a SVM {pc(SVM_FUS[0])} com sentimento e {pc(SVM_PRE[0])} sem ele (AUC
+{nu(SVM_FUS[1], 3)} e {nu(SVM_PRE[1], 3)}), todos abaixo da classe
+majoritária."""),
 
 ("p",
 f"""Table 2 holds the label-ceiling test. On the gold set, replacing the
@@ -1369,13 +1423,140 @@ log-retorno diário absoluto (%). O <<R^2>>-OS é relativo ao HAR. A rodada não
 calcula o MAE do comitê de pesos iguais. Estimativas pontuais, sem teste de
 acurácia preditiva."""),
 
-# ------------------------------------------------- pedaco 6: pendente
+# ------------------------------------------------- pedaco 6: Discussao e Conclusao
+# Escrito em 28/12/2026. Nenhum numero novo: todos ja aparecem nos
+# Resultados e saem dos mesmos JSONs. As limitacoes sao as que o Metodo e os
+# Dados ja declaram (GARCH na serie inteira, corte unico, comite sem teste,
+# contrastes de magnitude em escalas diferentes, fim de semana, duas safras)
+# mais duas que so a Discussao pode dizer: o ativo unico e a
+# discricionariedade do DRI no terceiro degrau. Detalhe em
+# PEDACO_6_discussao_e_conclusao.md.
 ("secao", "Discussion and Limitations",
  "Discussão e limitações"),
-("p0", "//Piece 6.//", "//Pedaço 6.//"),
+
+("p0",
+f"""**Why direction has a ceiling.** The three label sources fail on direction
+for a reason that does not depend on who reads the text. Each prediction uses
+the news of the previous session, which is public by then, and under market
+efficiency [[fama1970]] its sign should already be in that session's close.
+The event study points the same way: the issuer's declaration flags that
+something material has happened, and prices then move more than on an ordinary
+day without moving, on average, in either direction. The ceiling test does not
+prove that daily direction cannot be learned from any information. It shows
+something narrower, and more useful for the decision it was built to inform:
+for this stock and this horizon, replacing the reader of the text does not move
+the hit rate, so a better encoder would not pay for direction.""",
+
+f"""**Por que a direção tem um teto.** As três fontes de rótulo falham na
+direção por uma razão que não depende de quem lê o texto. Cada previsão usa o
+noticiário do pregão anterior, que a essa altura já é público, e, sob a
+eficiência de mercado [[fama1970]], seu sinal já deveria estar no fechamento
+daquele pregão. O estudo de evento aponta no mesmo sentido: a declaração do
+emissor avisa que algo material aconteceu, e o preço então se move mais do que
+num dia comum sem se mover, em média, para lado nenhum. O teste de teto não
+prova que a direção diária não possa ser aprendida a partir de informação
+alguma. Mostra algo mais estreito, e mais útil para a decisão que ele foi
+construído para orientar: para esta ação e este horizonte, trocar o leitor do
+texto não move a taxa de acerto, e um codificador melhor não compensaria na
+direção."""),
+
+("p",
+f"""**What the volatility gain is.** The positive result belongs to the way
+the quantile forecasts are combined, not to the news. Sentiment worsens the
+linear HAR and leaves the ensemble unchanged, although the independent labels
+show that news does carry information about magnitude. Two readings fit, and
+our design cannot separate them: averaging all headlines of a session into one
+score may dilute the few items that matter, and the gains reported for
+news-augmented HAR models [[bodilsen2025,halouskova2025]] rest on intraday data
+and hundreds of stocks, which a daily, single-asset sample does not have.""",
+
+f"""**O que é o ganho na volatilidade.** O resultado positivo pertence ao modo
+de combinar as previsões quantílicas, e não à notícia. O sentimento piora o HAR
+linear e deixa o comitê inalterado, embora os rótulos independentes mostrem que
+a notícia carrega, sim, informação sobre a magnitude. Duas leituras cabem, e o
+nosso desenho não as separa: reduzir todas as manchetes de um pregão a um
+único escore pode diluir as poucas notícias que importam, e os ganhos
+relatados para modelos HAR aumentados com notícias
+[[bodilsen2025,halouskova2025]] apoiam-se em dados intradiários e em centenas
+de ações, que uma amostra diária de um único ativo não tem."""),
+
+("p",
+f"""**Limitations.** The classifiers and the ensemble are fitted on one stock,
+chosen in advance as a demanding case; it is the event study, over
+{N_COMPANHIAS} companies, that shows the dissociation between direction and
+magnitude is not peculiar to PETR4. Every figure comes from a single
+chronological split and one test window; the ensemble gain is a point estimate
+without a test of equal predictive accuracy, and the direction model and the
+ensemble come from different corpus vintages (Table 1). The GARCH parameters
+are estimated on the whole series: the leak touches the price-only and the
+fusion models alike and cannot produce a negative result, but it must be
+removed by re-estimating on the training split. The human rung rests on
+{TET['n']} headlines labelled by the researchers, and its magnitude effect
+falls short of significance; the gradation across rungs is ordinal, because
+their magnitude contrasts do not share a scale. The regulatory rung is
+independent of us but not neutral: choosing between a material fact and a
+market communication is a disclosure decision of the Investor Relations
+Director, and that discretion is part of what the label measures. Finally,
+only headlines are scored, and items published on weekends and holidays are
+dropped, which gives up part of the overnight news.""",
+
+f"""**Limitações.** Os classificadores e o comitê são ajustados a uma única
+ação, escolhida de antemão como caso exigente; é o estudo de evento, sobre
+{N_COMPANHIAS} companhias, que mostra que a dissociação entre direção e
+magnitude não é peculiaridade da PETR4. Cada número vem de um único corte
+cronológico e de uma única janela de teste; o ganho do comitê é uma estimativa
+pontual, sem teste de igualdade de acurácia preditiva, e o modelo de direção e
+o comitê vêm de safras diferentes do corpus (Tabela 1). Os parâmetros da GARCH
+são estimados na série inteira: o vazamento atinge igualmente os modelos só de
+preço e de fusão e não pode produzir um resultado negativo, mas precisa ser
+eliminado pela reestimação apenas no treino. O degrau humano apoia-se em
+{TET['n']} manchetes rotuladas pelos pesquisadores, e seu efeito na magnitude
+não alcança significância; a gradação entre os degraus é ordinal, porque os
+contrastes de magnitude não estão na mesma escala. O degrau regulatório é
+independente de nós, mas não é neutro: escolher entre fato relevante e
+comunicado ao mercado é uma decisão de divulgação do Diretor de Relações com
+Investidores, e essa discricionariedade faz parte do que o rótulo mede. Por
+fim, só as manchetes são avaliadas, e as notícias publicadas em fins de semana
+e feriados são descartadas, o que abre mão de parte do noticiário noturno."""),
 
 ("secao", "Conclusion", "Conclusão"),
-("p0", "//Piece 6.//", "//Pedaço 6.//"),
+
+("p0",
+f"""We asked whether the failure of news sentiment to predict the daily
+direction of PETR4 belongs to the model or to the target. The label-ceiling
+test, which replaces the source of the label while the question stays fixed,
+places it in the target: direction stays at chance under the transformer,
+under human annotation and under the issuer's own declaration of materiality,
+while magnitude separates more clearly as the label grows more independent, up
+to a ratio of {nu(FR_MAG['razao'], 2)} under that declaration. Where machine
+learning does pay is in how forecasts are combined: weighting quantile
+regressions by their validation error lifts out-of-sample <<R^2>> over the HAR
+by {pc(R2['Q1_quantil_pesos_sent'], 1)}, a gain that equal weights do not
+reproduce and that the text does not add to. For daily data on a single stock,
+the practical lesson is to aim news at risk rather than at direction, and to
+run the ceiling test before replacing the encoder; the test itself applies to
+any task in which an inexpensive label can be swapped for a more independent
+one. The next steps are re-estimating the GARCH on the training split, a
+formal test of predictive accuracy for the ensemble and replication across the
+companies of the event study.""",
+
+f"""Perguntamos se a falha do sentimento das notícias em prever a direção
+diária da PETR4 pertence ao modelo ou ao alvo. O teste de teto de rótulo, que
+troca a fonte do rótulo mantendo fixa a pergunta, situa-a no alvo: a direção
+fica no acaso sob o transformer, sob a anotação humana e sob a própria
+declaração de materialidade do emissor, enquanto a magnitude se separa com
+nitidez crescente à medida que o rótulo fica mais independente, até uma razão
+de {nu(FR_MAG['razao'], 2)} sob essa declaração. Onde o aprendizado de máquina
+de fato compensa é no modo de combinar previsões: ponderar regressões
+quantílicas pelo erro de validação eleva o <<R^2>> fora da amostra sobre o HAR
+em {pc(R2['Q1_quantil_pesos_sent'], 1)}, ganho que os pesos iguais não
+reproduzem e ao qual o texto nada acrescenta. Para dados diários de uma única
+ação, a lição prática é apontar a notícia para o risco, e não para a direção, e
+rodar o teste de teto antes de trocar o codificador; o próprio teste se aplica
+a qualquer tarefa em que um rótulo barato possa ser trocado por outro mais
+independente. Os próximos passos são reestimar a GARCH apenas no treino,
+aplicar ao comitê um teste formal de acurácia preditiva e replicar a análise
+nas companhias do estudo de evento."""),
     ]
 
 
@@ -1432,11 +1613,11 @@ CHAVES_CITADAS = ["bollen2011", "lachanski2017", "schumaker2009",
 CABECA = ("FLAIRS-40 (24-27 May 2027, St. Pete Beach, Florida). Full paper, "
           "6 pages excluding references. DOUBLE-BLIND: no names, no "
           "affiliation, no repository URL until camera-ready. Status: "
-          "abstract, introduction, related work, data, method and results written (pieces 1 to 5).",
+          "complete draft, pieces 1 to 6 (28/12/2026); pending: author review and the three missing result JSONs.",
           "FLAIRS-40 (24-27/05/2027, St. Pete Beach, Florida). Full paper, "
           "6 paginas sem as referencias. REVISAO AS CEGAS: sem nomes, sem "
           "afiliacao, sem URL de repositorio ate a camera-ready. Situacao: "
-          "resumo, introducao, trabalhos relacionados, dados, metodo e resultados escritos (pedacos 1 a 5).")
+          "rascunho completo, pedacos 1 a 6 (28/12/2026); pendente: revisao do autor e os tres JSONs de resultado ausentes.")
 
 AUXILIARES = ["flairs.sty", "flairs.bst", "references.bib"]
 
@@ -1864,11 +2045,9 @@ if __name__ == "__main__":
             refs=BIB.lista(CHAVES_CITADAS), figdir=AQUI / "figuras",
             titulo=tuple(t.replace("||", " ") for t in TITULO),
             palavras=PALAVRAS,
-            aviso=("WORKING DRAFT — pieces 1 to 5 (abstract, introduction, "
-                   "related work, data, method and results). Generated from _gerar_artigo.py; every "
+            aviso=("COMPLETE DRAFT — pieces 1 to 6 (abstract to conclusion). Generated from _gerar_artigo.py; every "
                    "figure comes from the project's JSON files.",
-                   "RASCUNHO — pedaços 1 a 5 (resumo, introdução, "
-                   "trabalhos relacionados, dados, método e resultados). Gerado por _gerar_artigo.py; "
+                   "RASCUNHO COMPLETO — pedaços 1 a 6 (do resumo à conclusão). Gerado por _gerar_artigo.py; "
                    "todo número vem dos JSON do projeto."))
 
     # 2. um .zip por idioma, pronto para "New Project > Upload Project"

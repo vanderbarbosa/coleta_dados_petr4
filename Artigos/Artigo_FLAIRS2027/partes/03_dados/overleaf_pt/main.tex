@@ -69,12 +69,11 @@ financeira (2016–2026) fundido a
 atributos defasados de preço e risco no treinamento de classificadores SVM
 (kernel RBF) e XGBoost para a direção diária do ativo PETR4 (B3),
 complementados por um estudo de evento sobre 16.437 divulgações
-regulatórias oficiais. A previsão de direção permanece indistinguível do acaso
+regulatórias. A previsão de direção permanece indistinguível do acaso
 sob as três fontes de rótulo (com os rótulos do Transformer,
 51,45\% contra 53,14\% da
 classe majoritária em 653 pregões fora da amostra), situando a
-barreira na quase-eficiência do preço diário, e não na capacidade do
-algoritmo. A magnitude dos movimentos, em contraste, responde com nitidez
+barreira no alvo, e não no algoritmo. A magnitude dos movimentos, em contraste, responde com nitidez
 crescente conforme aumenta a independência do rótulo: de forma marginal sob a
 anotação humana (razão de volatilidade de 1,20) e com forte
 expressividade sob a declaração do emissor (razão de retorno absoluto de
@@ -82,7 +81,8 @@ expressividade sob a declaração do emissor (razão de retorno absoluto de
 previsão de volatilidade, um comitê de regressão quantílica com pesos
 inversamente proporcionais ao erro eleva o $R^2$ fora da amostra em
 10,9\% sobre a referência linear HAR, frente a
-apenas 3,8\% quando adotados pesos iguais.
+apenas 3,8\% quando adotados pesos iguais; o
+ganho vem da ponderação, e não do texto.
 \end{quote}
 \end{abstract}
 
@@ -148,7 +148,7 @@ amostra nem um período, e quem compara seus números precisa saber por quê
 (Tabela 1). A direção usa a série inteira de preços de
 2016–2026. O comitê de volatilidade exige três
 médias defasadas da volatilidade e um valor de sentimento em cada pregão, o que
-deixa 1.964 pregões da janela de 2018–2025 [a confirmar]. O teste de teto
+deixa 1.964 pregões da janela de 2018–2025. O teste de teto
 é limitado pelo conjunto-ouro, e o estudo de evento conta divulgações, e não
 pregões.
 
@@ -161,7 +161,7 @@ Análise & Período & n \\
 Direção (fusão) & 2016–26 & 653 \\
 Teto, rótulo do modelo & 2018–25 & 183 \\
 Teto, rótulo humano & 2018–25 & 165 \\
-Comitê de volatilidade & 2018–25 (?) & 491 \\
+Comitê de volatilidade & 2018–25 & 491 \\
 Estudo de evento (FR) & 2018–26 & 4.470 \\
 dos quais PETR4 & 2018–26 & 537 \\
 \bottomrule
@@ -172,8 +172,7 @@ entre elas. \emph{n} conta pregões da PETR4 nas quatro primeiras linhas e Fatos
 Relevantes (FR) da CVM nas duas últimas. A primeira e a quarta linhas são o
 último quarto de um corte cronológico 60/15/25 de 2.612 e
 1.964 pregões; as linhas do teto vêm do conjunto-ouro de
-300 manchetes. (?) Período ainda a confirmar no arquivo de saída da
-rodada.}
+300 manchetes.}
 \end{table}
 
 %--- SEM BIBLIOGRAFIA --------------------------------------------------

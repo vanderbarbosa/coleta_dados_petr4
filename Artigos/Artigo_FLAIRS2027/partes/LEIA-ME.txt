@@ -42,7 +42,7 @@ artigo inteiro e cada parte, nos dois idiomas, do mesmo texto.
 06_discussao_e_limitacoes    Discussion and Limitations / Discussão e limitações
                                Word : 06_discussao_e_limitacoes_EN.docx, 06_discussao_e_limitacoes_PT.docx
                                zips : overleaf_en.zip, overleaf_pt.zip
-                               refs : nenhuma ainda
+                               refs : fama1970, bodilsen2025, halouskova2025
 
 07_conclusao                 Conclusion / Conclusão
                                Word : 07_conclusao_EN.docx, 07_conclusao_PT.docx

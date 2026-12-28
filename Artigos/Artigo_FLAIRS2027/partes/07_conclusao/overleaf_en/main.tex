@@ -57,30 +57,47 @@ for measuring how far this approach gets, a \emph{label-ceiling test},
 in which the sentiment score of a Portuguese financial transformer gives way to
 two progressively more independent references: human annotation over a gold
 set of headlines, and the materiality declaration filed by the issuing company
-itself. This separates a limitation of the model from a limitation intrinsic
-to the task. We fuse sentiment from 261,960 press items
+itself. This separates a limit of the model from a limit of the task. We fuse
+sentiment from 261,960 press items
 (2016–2026) with lagged price and risk features to train SVM (RBF kernel) and XGBoost
 classifiers on the daily direction of PETR4 (B3), complemented by an event
-study over 16,437 official regulatory filings. Direction remains
-indistinguishable from chance under all three sources of label (with the
+study over 16,437 regulatory filings. Direction remains
+indistinguishable from chance under all three label sources (with the
 transformer's labels, 51.45\% against a majority class of
 53.14\% over 653 out-of-sample
-sessions), which places the barrier in the near-efficiency of daily prices,
-not in the capacity of the algorithm. Magnitude, in contrast, responds more
+sessions), which places the barrier in the target, not in the algorithm.
+Magnitude, in contrast, responds more
 clearly as the independence of the label grows: marginally under human
 annotation (volatility ratio 1.20) and strongly under the
 issuer's declaration (absolute return ratio 1.33). Risk is
 therefore the sounder target: a quantile-regression
 ensemble with inverse-error weights raises out-of-sample $R^2$ by
-10.9\% over the linear HAR benchmark, against
-only 3.8\% under equal weights.
+10.9\% over the HAR benchmark, against
+only 3.8\% under equal weights; the gain comes
+from the weighting, not from the text.
 \end{quote}
 \end{abstract}
 
 %=======================================================================
 \section{Conclusion}
 %=======================================================================
-\emph{Piece 6.}
+We asked whether the failure of news sentiment to predict the daily
+direction of PETR4 belongs to the model or to the target. The label-ceiling
+test, which replaces the source of the label while the question stays fixed,
+places it in the target: direction stays at chance under the transformer,
+under human annotation and under the issuer's own declaration of materiality,
+while magnitude separates more clearly as the label grows more independent, up
+to a ratio of 1,33 under that declaration. Where machine
+learning does pay is in how forecasts are combined: weighting quantile
+regressions by their validation error lifts out-of-sample $R^2$ over the HAR
+by 10,9\%, a gain that equal weights do not
+reproduce and that the text does not add to. For daily data on a single stock,
+the practical lesson is to aim news at risk rather than at direction, and to
+run the ceiling test before replacing the encoder; the test itself applies to
+any task in which an inexpensive label can be swapped for a more independent
+one. The next steps are re-estimating the GARCH on the training split, a
+formal test of predictive accuracy for the ensemble and replication across the
+companies of the event study.
 
 %--- SEM BIBLIOGRAFIA --------------------------------------------------
 % Esta parte ainda nao cita nenhuma obra, e um \bibliography sem \cite faz

@@ -69,12 +69,11 @@ financeira (2016–2026) fundido a
 atributos defasados de preço e risco no treinamento de classificadores SVM
 (kernel RBF) e XGBoost para a direção diária do ativo PETR4 (B3),
 complementados por um estudo de evento sobre 16.437 divulgações
-regulatórias oficiais. A previsão de direção permanece indistinguível do acaso
+regulatórias. A previsão de direção permanece indistinguível do acaso
 sob as três fontes de rótulo (com os rótulos do Transformer,
 51,45\% contra 53,14\% da
 classe majoritária em 653 pregões fora da amostra), situando a
-barreira na quase-eficiência do preço diário, e não na capacidade do
-algoritmo. A magnitude dos movimentos, em contraste, responde com nitidez
+barreira no alvo, e não no algoritmo. A magnitude dos movimentos, em contraste, responde com nitidez
 crescente conforme aumenta a independência do rótulo: de forma marginal sob a
 anotação humana (razão de volatilidade de 1,20) e com forte
 expressividade sob a declaração do emissor (razão de retorno absoluto de
@@ -82,7 +81,8 @@ expressividade sob a declaração do emissor (razão de retorno absoluto de
 previsão de volatilidade, um comitê de regressão quantílica com pesos
 inversamente proporcionais ao erro eleva o $R^2$ fora da amostra em
 10,9\% sobre a referência linear HAR, frente a
-apenas 3,8\% quando adotados pesos iguais.
+apenas 3,8\% quando adotados pesos iguais; o
+ganho vem da ponderação, e não do texto.
 \end{quote}
 \end{abstract}
 
@@ -96,10 +96,51 @@ apenas 3,8\% quando adotados pesos iguais.
 %=======================================================================
 \section{Discussão e limitações}
 %=======================================================================
-\emph{Pedaço 6.}
+\textbf{Por que a direção tem um teto.} As três fontes de rótulo falham na
+direção por uma razão que não depende de quem lê o texto. Cada previsão usa o
+noticiário do pregão anterior, que a essa altura já é público, e, sob a
+eficiência de mercado \cite{fama1970}, seu sinal já deveria estar no fechamento
+daquele pregão. O estudo de evento aponta no mesmo sentido: a declaração do
+emissor avisa que algo material aconteceu, e o preço então se move mais do que
+num dia comum sem se mover, em média, para lado nenhum. O teste de teto não
+prova que a direção diária não possa ser aprendida a partir de informação
+alguma. Mostra algo mais estreito, e mais útil para a decisão que ele foi
+construído para orientar: para esta ação e este horizonte, trocar o leitor do
+texto não move a taxa de acerto, e um codificador melhor não compensaria na
+direção.
 
-%--- SEM BIBLIOGRAFIA --------------------------------------------------
-% Esta parte ainda nao cita nenhuma obra, e um \bibliography sem \cite faz
-% o bibtex reclamar. A bibliografia volta sozinha quando o texto citar.
+\textbf{O que é o ganho na volatilidade.} O resultado positivo pertence ao modo
+de combinar as previsões quantílicas, e não à notícia. O sentimento piora o HAR
+linear e deixa o comitê inalterado, embora os rótulos independentes mostrem que
+a notícia carrega, sim, informação sobre a magnitude. Duas leituras cabem, e o
+nosso desenho não as separa: reduzir todas as manchetes de um pregão a um
+único escore pode diluir as poucas notícias que importam, e os ganhos
+relatados para modelos HAR aumentados com notícias
+\cite{bodilsen2025,halouskova2025} apoiam-se em dados intradiários e em centenas
+de ações, que uma amostra diária de um único ativo não tem.
+
+\textbf{Limitações.} Os classificadores e o comitê são ajustados a uma única
+ação, escolhida de antemão como caso exigente; é o estudo de evento, sobre
+54 companhias, que mostra que a dissociação entre direção e
+magnitude não é peculiaridade da PETR4. Cada número vem de um único corte
+cronológico e de uma única janela de teste; o ganho do comitê é uma estimativa
+pontual, sem teste de igualdade de acurácia preditiva, e o modelo de direção e
+o comitê vêm de safras diferentes do corpus (Tabela 1). Os parâmetros da GARCH
+são estimados na série inteira: o vazamento atinge igualmente os modelos só de
+preço e de fusão e não pode produzir um resultado negativo, mas precisa ser
+eliminado pela reestimação apenas no treino. O degrau humano apoia-se em
+300 manchetes rotuladas pelos pesquisadores, e seu efeito na magnitude
+não alcança significância; a gradação entre os degraus é ordinal, porque os
+contrastes de magnitude não estão na mesma escala. O degrau regulatório é
+independente de nós, mas não é neutro: escolher entre fato relevante e
+comunicado ao mercado é uma decisão de divulgação do Diretor de Relações com
+Investidores, e essa discricionariedade faz parte do que o rótulo mede. Por
+fim, só as manchetes são avaliadas, e as notícias publicadas em fins de semana
+e feriados são descartadas, o que abre mão de parte do noticiário noturno.
+
+%--- BIBLIOGRAFIA ------------------------------------------------------
+% flairs.bst da citacao (Autor Ano) pelo \cite comum -- sem natbib.
+\bibliographystyle{flairs}
+\bibliography{references}
 
 \end{document}

@@ -57,23 +57,24 @@ for measuring how far this approach gets, a \emph{label-ceiling test},
 in which the sentiment score of a Portuguese financial transformer gives way to
 two progressively more independent references: human annotation over a gold
 set of headlines, and the materiality declaration filed by the issuing company
-itself. This separates a limitation of the model from a limitation intrinsic
-to the task. We fuse sentiment from 261,960 press items
+itself. This separates a limit of the model from a limit of the task. We fuse
+sentiment from 261,960 press items
 (2016–2026) with lagged price and risk features to train SVM (RBF kernel) and XGBoost
 classifiers on the daily direction of PETR4 (B3), complemented by an event
-study over 16,437 official regulatory filings. Direction remains
-indistinguishable from chance under all three sources of label (with the
+study over 16,437 regulatory filings. Direction remains
+indistinguishable from chance under all three label sources (with the
 transformer's labels, 51.45\% against a majority class of
 53.14\% over 653 out-of-sample
-sessions), which places the barrier in the near-efficiency of daily prices,
-not in the capacity of the algorithm. Magnitude, in contrast, responds more
+sessions), which places the barrier in the target, not in the algorithm.
+Magnitude, in contrast, responds more
 clearly as the independence of the label grows: marginally under human
 annotation (volatility ratio 1.20) and strongly under the
 issuer's declaration (absolute return ratio 1.33). Risk is
 therefore the sounder target: a quantile-regression
 ensemble with inverse-error weights raises out-of-sample $R^2$ by
-10.9\% over the linear HAR benchmark, against
-only 3.8\% under equal weights.
+10.9\% over the HAR benchmark, against
+only 3.8\% under equal weights; the gain comes
+from the weighting, not from the text.
 \end{quote}
 \end{abstract}
 
@@ -152,7 +153,9 @@ about this asset seems to concern the amplitude of the swing, not its sign;
 that is the path we pursue in the second stage of the work, where a
 quantile-regression ensemble \cite{koenker1978} with inverse-error weights
 improves volatility forecasts over the heterogeneous autoregressive HAR model
-\cite{corsi2009} by a margin that uniform weighting does not reproduce.
+\cite{corsi2009} by a margin that uniform weighting does not reproduce --- a gain
+that, as the results show, comes from the weighting rather than from the
+text.
 
 In short, this paper makes three main contributions:
 

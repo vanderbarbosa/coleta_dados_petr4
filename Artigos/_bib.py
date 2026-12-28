@@ -24,6 +24,9 @@ _ACENTOS = [
     (r"\\'u", "ú"), (r"\\'c", "ć"), (r"\\`a", "à"), (r"\\`e", "è"),
     (r"\\\^a", "â"), (r"\\\^e", "ê"), (r"\\\^o", "ô"),
     (r"\\~a", "ã"), (r"\\~o", "õ"), (r"\\c\{c\}", "ç"),
+    # caron: o BibTeX de 8 bits corta a inicial de "Štefan" no meio do UTF-8
+    # (sai "�."), por isso o .bib escreve {\v{S}}tefan
+    (r"\\v\{S\}", "Š"), (r"\\v\{s\}", "š"), (r"\\v\{C\}", "Č"), (r"\\v\{c\}", "č"),
     (r"\\&", "&"), (r"\\%", "%"), (r"\\_", "_"),
 ]
 

@@ -461,3 +461,30 @@ Próximo: Pedaço 5, Resultados, depois de decidir o corte.
   que generaliza.
 - Pendente com o autor: CSV do SVM (ou tirar SVM do resumo), 3 JSONs,
   PERIODO_VOL.
+
+## Pedaço 6 e auditoria final — ARTIGO COMPLETO (28/12/2026)
+
+- **Discussão e Limitações** (~440 palavras EN, três blocos com abertura em
+  negrito: por que a direção tem teto / o que é o ganho na volatilidade /
+  limitações) e **Conclusão** (~200). Nenhum número novo.
+- **SVM resolvido:** números da `tab:resultados_direcao` do Cap. 4 (SVM
+  fusão 51,91% AUC 0,518; só preço 51,91% AUC 0,484). O gerador lê a tabela
+  (`_linha_cap4`) e confere a linha do XGBoost contra `modelo_meta.json`
+  (52,22/0,514); para se divergir.
+- **PERIODO_VOL resolvido = 2018–2025:** base 2018–2025 tem 1.986 pregões
+  (Cap. 4 tab:descritiva); script 10 descarta 22 linhas (RV22) → 1.964 = n.
+  Conferência aritmética no gerador. "(?)" saiu da Tabela 1.
+- **Resumo corrigido** (avisar o Emerson): "o ganho vem da ponderação, e não
+  do texto"; "barreira na quase-eficiência" → "barreira no alvo, não no
+  algoritmo". 248 palavras EN. Introdução ganhou a mesma ressalva.
+- **.bib:** `{\v{S}}tefan` (BibTeX 8 bits cortava "Š" → "�."); `_bib.py`
+  converte \v{S}/\v{s}/\v{C}/\v{c}.
+- **Espaço:** 7 págs no total, corpo termina no meio da pág. 6, referências
+  6–7; 0 overfull. Folga ~meia coluna — reservar para os orientadores.
+- **Regras FLAIRS conferidas** (tabela em PEDACO_6 §3): anônimo, sem
+  agradecimentos na EN (bolsa? perguntar, não inventar), copyright do sty.
+- **Tectonic:** o scratchpad perdeu o .exe e o flairs.bst da cópia `flen`;
+  reextrair de `scratchpad/tectonic/t.zip` e copiar o .bst de overleaf_en.
+- Divergência FORA do artigo: Cap. 4 diz "340 de 652"; JSON 336/653.
+- Falta: leitura do autor e orientadores; 3 JSONs; decisão RANLP/DATA;
+  EasyChair 22/01/2027.

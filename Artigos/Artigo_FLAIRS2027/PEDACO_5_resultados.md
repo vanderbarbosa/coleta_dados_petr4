@@ -94,9 +94,10 @@ e só essa ordem é coerente com o ganho do sentimento de −0,05%
 4. **O sentimento não ajuda o comitê.** O resultado positivo é de
    aprendizado de máquina (como ponderar quantis), e não de texto. O artigo
    afirma isso abertamente — é mais forte do que forçar um ganho de −0,05%.
-5. **O SVM está no resumo, mas não nos Resultados.** Os números do SVM estão
-   em `resultados_modelos_petr4.csv`, que não está nesta máquina. Ou o CSV
-   volta, ou o SVM sai do resumo antes de 22/01/2027.
+5. **O SVM está no resumo, mas não nos Resultados.** *Resolvido em
+   28/12/2026* (ver `PEDACO_6_discussao_e_conclusao.md`): os números saem da
+   `tab:resultados_direcao` da dissertação, conferida contra o
+   `modelo_meta.json`.
 
 ---
 
@@ -125,7 +126,7 @@ ajustado na série inteira; ativo único; ausência de teste para o comitê;
 contrastes de magnitude que não estão na mesma escala; notícias de fim de
 semana perdidas; e o que generaliza (o teste de teto como diagnóstico).
 
-Pendências com o autor: o CSV do SVM, os três JSONs e o `PERIODO_VOL`.
+Pendências com o autor: os três JSONs. (SVM e `PERIODO_VOL` resolvidos em 28/12/2026.)
 
 ---
 
