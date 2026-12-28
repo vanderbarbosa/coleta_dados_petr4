@@ -32,32 +32,10 @@ from pathlib import Path
 A = Path(__file__).resolve().parent
 DADOS = A.parents[1] / "Mestrado_PETR4"
 
-SUBSTITUTO = {
-    "resultados_significancia_petr4.json": {
-        "n_teste": 653, "classe_majoritaria": 1, "acc_classe_majoritaria": 53.14,
-        "acc_apenas_precos": 51.61, "acc_data_fusion": 51.45, "acertos_fusion": 336,
-        "p_binomial_vs_50": 0.2406, "mcnemar_precos_acerta_fusion_erra": 53,
-        "mcnemar_fusion_acerta_precos_erra": 52, "p_mcnemar_fusion_vs_precos": 1.0},
-    "teto_do_classificador.json": {
-        "n": 300, "baseline_alta": 0.528,
-        "direcao": {
-            "Label_Sentimento": {"n_pregoes": 183, "acertos": 91, "taxa": 0.4973,
-                                 "p_valor": 1.0, "ic95": [0.4227, 0.572]},
-            "humano": {"n_pregoes": 165, "acertos": 84, "taxa": 0.5091,
-                       "p_valor": 0.8763, "ic95": [0.4302, 0.5876]}},
-        "ganho_direcao_pp": 1.18,
-        "volatilidade": {"Label_Sentimento": {"razao": 0.965, "p_valor": 0.502},
-                         "humano": {"razao": 1.2049, "p_valor": 0.098}}},
-    "resultados_vol_quantilica_petr4.json": {
-        "n": 1964, "n_teste": 491,
-        "MAE": {"B0_HAR": 0.8653, "B1_HAR_sent": 0.897, "Q0_quantil_pesos": 0.761,
-                "Q1_quantil_pesos_sent": 0.769, "media_historica": 1.274},
-        "R2_OS_vs_B0_pct": {"B1_HAR_sent": -4.12, "Q0_quantil_pesos": 10.92,
-                            "Q1_quantil_pesos_sent": 10.87,
-                            "Q1_pesos_iguais_sent": 3.76},
-        "R2_OS_vs_media_hist_pct": {"B0_HAR": 37.65},
-        "ganho_sentimento_no_quantil_pct": -0.05},
-}
+import sys
+sys.path.insert(0, str(A))
+from _valores_registrados import SUBSTITUTO  # noqa: E402
+
 # so substitui o que de fato falta no disco
 STUB = {k: v for k, v in SUBSTITUTO.items() if not (DADOS / k).exists()}
 for k in STUB:

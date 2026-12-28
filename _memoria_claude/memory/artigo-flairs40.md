@@ -488,3 +488,8 @@ Próximo: Pedaço 5, Resultados, depois de decidir o corte.
 - Divergência FORA do artigo: Cap. 4 diz "340 de 652"; JSON 336/653.
 - Falta: leitura do autor e orientadores; 3 JSONs; decisão RANLP/DATA;
   EasyChair 22/01/2027.
+
+**28/12/2026, fim do dia:** o autor vai ler o artigo e validar na máquina de
+casa antes de enviar aos orientadores. Roteiro completo em
+[[flairs40-validacao-em-casa]]. Valores registrados agora em
+`_valores_registrados.py` (fonte única do substituto e do validador).
