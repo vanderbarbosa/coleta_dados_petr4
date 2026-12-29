@@ -14,6 +14,15 @@ cada valor -- nenhum inventado:
        da binomial RECALCULADOS por scipy a partir de k e n -- o humano
        reproduz o 0,876 registrado. O p e o IC do rotulo do modelo sao os
        valores mais frageis desta lista: conferir primeiro.
+  CONFERIDO NA MAQUINA DE CASA em 29/12/2026, contra os tres JSONs reais:
+       os 42 valores batem. Seis deles estavam na versao ARREDONDADA do
+       PLANEJAMENTO.md e foram trocados pelo valor exato do JSON -- razao
+       0,965 -> 0,9651; p do humano 0,098 -> 0,0984; e os quatro MAE 0,897 ->
+       0,8965, 0,761 -> 0,7609, 0,769 -> 0,7687 e 1,274 -> 1,2738. O desvio
+       passava na tolerancia do validador, mas o gerador formatava 0,8965
+       como 0,896 e a tabela do artigo saia diferente conforme a maquina.
+       Daqui em diante: valor novo sai do JSON, nunca do PLANEJAMENTO.md.
+
   VOL: PLANEJAMENTO.md sec. 5; AUDITORIA_ABSTRACT.md (Q1 = 10,87); Tabela
        tab:vol_quantilica da dissertacao (4-resultados.tex). Q0 = 10,92 e
        Q1 = 10,87 sao coerentes com ganho_sentimento = -0,05%.
@@ -33,12 +42,12 @@ SUBSTITUTO = {
             "humano": {"n_pregoes": 165, "acertos": 84, "taxa": 0.5091,
                        "p_valor": 0.8763, "ic95": [0.4302, 0.5876]}},
         "ganho_direcao_pp": 1.18,
-        "volatilidade": {"Label_Sentimento": {"razao": 0.965, "p_valor": 0.502},
-                         "humano": {"razao": 1.2049, "p_valor": 0.098}}},
+        "volatilidade": {"Label_Sentimento": {"razao": 0.9651, "p_valor": 0.502},
+                         "humano": {"razao": 1.2049, "p_valor": 0.0984}}},
     "resultados_vol_quantilica_petr4.json": {
         "n": 1964, "n_teste": 491,
-        "MAE": {"B0_HAR": 0.8653, "B1_HAR_sent": 0.897, "Q0_quantil_pesos": 0.761,
-                "Q1_quantil_pesos_sent": 0.769, "media_historica": 1.274},
+        "MAE": {"B0_HAR": 0.8653, "B1_HAR_sent": 0.8965, "Q0_quantil_pesos": 0.7609,
+                "Q1_quantil_pesos_sent": 0.7687, "media_historica": 1.2738},
         "R2_OS_vs_B0_pct": {"B1_HAR_sent": -4.12, "Q0_quantil_pesos": 10.92,
                             "Q1_quantil_pesos_sent": 10.87,
                             "Q1_pesos_iguais_sent": 3.76},
