@@ -12,6 +12,51 @@ _valores_registrados.py`). Os JSONs verdadeiros estão na máquina de CASA. O
 autor vai ler o artigo inteiro antes de mandar aos orientadores, e **só
 envia depois da validação em casa**. Ver [[artigo-flairs40]].
 
+## ATUALIZAÇÃO 30/12/2026 — revisão do autor (ler primeiro)
+
+O autor leu o artigo e fez sete ponderações. Análise completa em
+`Artigos/Artigo_FLAIRS2027/PEDACO_7_revisao_do_autor.md` (+ .docx). Mudou o
+roteiro:
+
+- **Script novo, `src/modelagem/14_revisao_flairs.py`**, que só roda em casa
+  (precisa de `base_master_petr4.csv` e `noticias_com_sentimento.csv`). Faz
+  duas coisas:
+  - (A) a GARCH reestimada só no treino, refazendo o 06 e a seleção do 04;
+  - (B) o Diebold-Mariano, o bootstrap estacionário e o MAE dos pesos iguais
+    do comitê, no recorte 2018–2025 e na série 2016–2026.
+
+  Ele reproduz antes de mudar e grava `Artigos/Artigo_FLAIRS2027/dados/
+  revisao_flairs.json`, que é **VERSIONADO: commitar**.
+- **O validador roda o script 14 sozinho** (etapa 5b) se o JSON não existir.
+  O comando continua um só.
+- **O gerador tem dois estados.** Sem o JSON, fica o texto de 28/12 com as
+  correções de redação. Com o JSON, as frases da GARCH e do comitê saem do
+  dado. Ele PARA em quatro travas:
+  1. não reproduziu o 06 ou o 04;
+  2. a direção mudou de natureza;
+  3. o recorte não deu os 1.964 pregões;
+  4. os pesos iguais superaram o ponderado.
+
+  Ele AVISA quando o DM não é significativo e quando na série 2016–2026 o
+  comitê não supera o HAR. Nesses casos, reler o resumo, a contribuição 2 e a
+  conclusão.
+- **Se a trava 3 disparar**, a decisão é do autor: (a) trocar o comitê pela
+  série 2016–2026, que eu recomendo; ou (b) manter sem teste. Ver PEDACO_7,
+  seção 5.
+- **Correções de fato no texto**, feitas sem dado novo:
+  - o escore é SIGMOIDE, não softmax;
+  - o anotador leu manchete E resumo, e o modelo só a manchete;
+  - anotador único, κ 0,37, 233/300 de confiança alta;
+  - o alinhamento P0/P1 explicado com `acertividade_noticia.json`;
+  - a varredura de 15 configurações (54,52%, p = 0,25 contra a classe
+    majoritária);
+  - "a barreira está no alvo" delimitada ao desenho.
+- **Dissertação, antes da defesa:** o resumo ainda diz "54,5%, superior ao
+  acaso" e a `tab:comparacao` diz "54,5%; ganho de 4,4 p.p." — corrigir
+  (PARECER G1/G3).
+- **Avisar o Prof. Emerson** da terceira mudança no resumo ("neste desenho, a
+  barreira está no alvo, e não em quem lê o texto").
+
 ## O comando (na máquina de casa)
 
 ```
@@ -68,6 +113,8 @@ acusou DIVERGE e mostrou as 6 linhas afetadas em cada idioma.
   foram para o git.
 
 ## NÃO fazer
+
+(O script 14 pode rodar: ele só lê a base e não chama o 04 nem o 10.)
 
 **Não rodar de novo os scripts 04 e 10.** O 04 regrava a
 `base_master_petr4.csv` com a safra 2016–2026, e o 10 passaria a usar cerca de

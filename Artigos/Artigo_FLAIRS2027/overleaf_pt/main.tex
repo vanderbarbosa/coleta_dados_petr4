@@ -3,7 +3,7 @@
 %  Toda correcao vai no gerador, que reescreve as versoes EN e PT juntas.
 %  Editar este arquivo faz os dois idiomas divergirem silenciosamente.
 %
-%  FLAIRS-40 (24-27/05/2027, St. Pete Beach, Florida). Full paper, 6 paginas sem as referencias. REVISAO AS CEGAS: sem nomes, sem afiliacao, sem URL de repositorio ate a camera-ready. Situacao: rascunho completo, pedacos 1 a 6 (28/12/2026); pendente: revisao do autor e os tres JSONs de resultado ausentes.
+%  FLAIRS-40 (24-27/05/2027, St. Pete Beach, Florida). Full paper, 6 paginas sem as referencias. REVISAO AS CEGAS: sem nomes, sem afiliacao, sem URL de repositorio ate a camera-ready. Situacao: rascunho completo revisto apos a leitura do autor (30/12/2026); pendente: rodar em casa src/modelagem/14_revisao_flairs.py e os tres JSONs de resultado.
 %
 %  Nao carregar natbib nem hyperref: flairs.sty e incompativel com natbib e
 %  ja carrega hyperref. Nao imprimir numero de pagina, cabecalho ou rodape.
@@ -67,21 +67,21 @@ separar o limite do modelo do limite intrínseco da tarefa. Para isso,
 avaliamos o sentimento de 261.960 notícias da imprensa
 financeira (2016–2026) fundido a
 atributos defasados de preço e risco no treinamento de classificadores SVM
-(kernel RBF) e XGBoost para a direção diária do ativo PETR4 (B3),
+e XGBoost para a direção diária do ativo PETR4 (B3),
 complementados por um estudo de evento sobre 16.437 divulgações
 regulatórias. A previsão de direção permanece indistinguível do acaso
 sob as três fontes de rótulo (com os rótulos do Transformer,
 51,45\% contra 53,14\% da
-classe majoritária em 653 pregões fora da amostra), situando a
-barreira no alvo, e não no algoritmo. A magnitude dos movimentos, em contraste, responde com nitidez
+classe majoritária em 653 pregões fora da amostra): neste
+desenho, a barreira está no alvo, e não em quem lê o texto. A magnitude dos movimentos, em contraste, responde com nitidez
 crescente conforme aumenta a independência do rótulo: de forma marginal sob a
 anotação humana (razão de volatilidade de 1,20) e com forte
 expressividade sob a declaração do emissor (razão de retorno absoluto de
 1,33). O risco mostra-se, portanto, o alvo mais sólido: na
 previsão de volatilidade, um comitê de regressão quantílica com pesos
 inversamente proporcionais ao erro eleva o $R^2$ fora da amostra em
-10,9\% sobre a referência linear HAR, frente a
-apenas 3,8\% quando adotados pesos iguais; o
+10,9\% sobre a referência HAR, frente a
+3,8\% com pesos iguais; o
 ganho vem da ponderação, e não do texto.
 \end{quote}
 \end{abstract}
@@ -117,16 +117,14 @@ desse tipo, mas um protocolo para estabelecer até onde qualquer abordagem
 semelhante consegue chegar: um \emph{teste de teto de rótulo} que distingue a
 limitação do algoritmo da limitação própria da tarefa.
 
-Estudos anteriores relatam acurácias direcionais elevadas a partir do humor
-em mídias sociais, de reações intradiárias a notícias ou de atributos
-proprietários \cite{bollen2011,schumaker2009,masterson2025}, mas esses números
-decorrem de alvos, horizontes temporais e janelas de avaliação distintos da
-previsão do pregão seguinte para uma ação individual líquida, como detalha a
-seção seguinte. Nosso critério de avaliação é, além disso, mais exigente do que
-o mero acaso: um preditor ingênuo que aponte sempre a classe mais frequente
-atinge 53,14\% na janela de teste, e por isso todo
-desempenho direcional neste estudo é confrontado com essa linha de base
-majoritária, e não com 50\%.
+As acurácias direcionais elevadas da literatura
+\cite{bollen2011,schumaker2009,masterson2025} vêm de alvos, horizontes e janelas
+de avaliação distintos da previsão do pregão seguinte para uma ação líquida,
+como detalha a seção seguinte. Nosso critério é, além disso, mais exigente que
+o acaso: apontar sempre a classe mais frequente atinge
+53,14\% na janela de teste, e todo número
+direcional aqui é confrontado com essa linha de base majoritária, e não com
+50\%.
 
 Quando uma variável de sentimento não agrega poder preditivo, uma resposta
 é tentar aprimorar o codificador textual; em português, essa trajetória
@@ -138,41 +136,30 @@ modelo fraco, ao passo que um alvo não aprendível a partir da informação
 pública disponível não cederá a nenhum codificador.
 
 Separamos essas duas explicações alterando a fonte do rótulo, e não a
-arquitetura preditiva. O ativo avaliado é a ação preferencial da Petrobras na
-B3 (PETR4), cuja dupla exposição informacional --- às cotações internacionais
-do petróleo e ao risco político doméstico --- faz dela um caso de teste
-exigente. Mantendo fixa a pergunta preditiva, extraímos os rótulos de três
-fontes com independência crescente: (i) o próprio Transformer financeiro sob
-escrutínio, cujos escores alimentam os classificadores em fusão com os dados
-de mercado; (ii) a anotação humana de um conjunto-ouro de 300
-manchetes, avaliada sob a mesma regra de decisão aplicada ao modelo ---
-independente do algoritmo, mas ainda sujeita à leitura dos pesquisadores; e
-(iii) a categoria regulatória sob a qual a companhia protocolou o documento na
-CVM, atribuída por seu Diretor de Relações com Investidores sob dever legal de
+arquitetura preditiva. O ativo é a ação preferencial da Petrobras na B3
+(PETR4), exposta às cotações internacionais do petróleo e ao risco político
+doméstico. Mantendo fixa a pergunta preditiva, extraímos os rótulos de três
+fontes de independência crescente: (i) o próprio Transformer financeiro sob
+escrutínio, cujos escores alimentam os classificadores; (ii) a anotação humana
+de um conjunto-ouro de 300 manchetes, sob a mesma regra de decisão ---
+independente do algoritmo, mas ainda a leitura de um pesquisador; e (iii) a
+categoria regulatória sob a qual a companhia protocolou o documento na CVM,
+atribuída por seu Diretor de Relações com Investidores sob dever legal de
 divulgação, antes deste estudo e sem conhecimento dele. A terceira não é uma
-proxy de materialidade, mas uma declaração formal dela, emitida por quem detém
-a informação primária sobre o fato. Como essa categoria existe apenas nos
-comunicados oficiais, ela é avaliada por meio de um estudo de evento sobre
-16.437 divulgações de 54 companhias listadas, e não
-como uma coluna adicional do classificador de PETR4; a mesma dissociação
-reaparece nos 537 fatos relevantes da própria PETR4.
+proxy de materialidade, mas uma declaração formal dela, feita por quem detém a
+informação primária. Como só existe nos comunicados oficiais, é avaliada por
+um estudo de evento sobre 16.437 divulgações de 54
+companhias, 537 delas fatos relevantes da PETR4.
 
-A previsão de direção falha sob as três fontes de rótulo: em fusão com os
-atributos de preço, o Transformer atinge 51,45\% diante
-da classe majoritária em 653 pregões; no conjunto-ouro, a
-anotação humana permanece no patamar do acaso; e, no corpus regulatório, o
-retorno anormal médio no dia de divulgação de um fato relevante não se
-distingue estatisticamente de zero. A magnitude, em contrapartida, responde de
-forma tanto mais nítida quanto mais independente é o rótulo: permanece inerte
-sob os escores automáticos, manifesta-se marginalmente sob a anotação humana e
-emerge com clareza sob a declaração do emissor. O conteúdo informacional das
-notícias sobre esse ativo parece dizer respeito à amplitude da oscilação, e
-não ao seu sentido; é justamente essa via que exploramos na segunda etapa do
-trabalho, na qual um comitê de regressão quantílica \cite{koenker1978} com pesos
-inversamente proporcionais ao erro aprimora a previsão de volatilidade frente
-ao modelo autorregressivo heterogêneo HAR \cite{corsi2009} por uma margem que a
-ponderação uniforme não reproduz --- ganho que, como mostram os resultados, vem
-da ponderação, e não do texto.
+A direção falha sob as três fontes de rótulo, enquanto a magnitude se
+separa tanto mais quanto mais independente é o rótulo: inerte sob os escores
+automáticos, marginal sob a anotação humana, nítida sob a declaração do
+emissor. O que a notícia carrega sobre esse ativo parece dizer respeito ao
+tamanho da oscilação, e não ao seu sentido. Seguimos essa via com um comitê de
+regressão quantílica \cite{koenker1978} cujos pesos inversos ao erro aprimoram a
+previsão de volatilidade frente ao modelo autorregressivo heterogêneo HAR
+\cite{corsi2009} --- ganho que, como mostram os resultados, vem da ponderação, e
+não do texto.
 
 Em síntese, este artigo apresenta três contribuições principais:
 
@@ -190,19 +177,10 @@ sobre a referência HAR, demonstrando empiricamente que o esquema de ponderaçã
 \item \textbf{Evidência empírica em língua portuguesa e em mercado emergente},
 reunindo 261.960 notícias jornalísticas e
 16.437 divulgações oficiais, com os resultados negativos e
-positivos relatados em conjunto, teste de significância em toda comparação
-exceto a do comitê de volatilidade, cujo ganho é relatado como estimativa
-pontual, e uma tabela de reconciliação entre as amostras e os períodos por
-trás de cada número.
+positivos relatados em conjunto, teste de significância em toda
+comparação exceto a do comitê de volatilidade, cujo ganho é relatado como estimativa pontual, e uma tabela de reconciliação entre as
+amostras e os períodos por trás de cada número.
 \end{itemize}
-
-O restante do artigo organiza-se da seguinte forma: revisamos os
-trabalhos relacionados sobre previsão direcional baseada em sentimento e
-modelagem de volatilidade; descrevemos os dois corpora e as amostras de
-avaliação; detalhamos a metodologia, da fusão de atributos ao teste de teto e
-ao comitê quantílico ponderado; apresentamos os resultados para direção e
-volatilidade; e discutimos as limitações inerentes à análise centrada em um
-único ativo, antes das conclusões.
 
 %=======================================================================
 \section{Trabalhos relacionados}
@@ -210,63 +188,51 @@ volatilidade; e discutimos as limitações inerentes à análise centrada em um
 \subsection{Sentimento e previsão direcional}
 Sob a hipótese de mercados eficientes, a informação pública é rapidamente
 incorporada aos preços \cite{fama1970,malkiel2003}; o noticiário, ainda assim,
-carrega informação. \citeauthor{tetlock2007} \shortcite{tetlock2007} mostrou que o pessimismo da mídia
-antecede pressão de queda nos preços, seguida de reversão;
-\citeauthor{antweiler2004} \shortcite{antweiler2004} encontraram informação sobre a volatilidade em mensagens
-de fóruns financeiros; e \citeauthor{calomiris2019} \shortcite{calomiris2019} verificaram que o efeito do
-noticiário sobre risco e retorno é mais forte em mercados emergentes. As
-acurácias direcionais elevadas, porém, vêm de desenhos distintos da previsão
-do pregão seguinte para uma ação líquida. \citeauthor{bollen2011} \shortcite{bollen2011} relataram 86,7\% na
-direção diária do Dow Jones --- treze acertos num teste de quinze pregões,
-sobre um índice, resultado que não resistiu à série mais longa de
-\citeauthor{lachanski2017} \shortcite{lachanski2017}. \citeauthor{schumaker2009} \shortcite{schumaker2009} chegaram a 71,18\% para o preço vinte
-minutos após a publicação, o melhor entre vários esquemas de particionamento.
-Neste próprio evento, \citeauthor{masterson2025} \shortcite{masterson2025} atingiram 70\% de acurácia em
-operações de setembro a dezembro de 2024 ao somar sentimento léxico e índices
-de clima político aos atributos de preço, com apoio de atributos proprietários
-não divulgados. Nenhum dos três usou um codificador Transformer: o que separa
-os números deles dos nossos é o alvo, o horizonte e a janela de avaliação, e
-não o leitor do texto.
+carrega informação. O pessimismo da mídia antecede pressão de queda seguida de
+reversão \cite{tetlock2007}, mensagens de fóruns trazem informação sobre a
+volatilidade \cite{antweiler2004}, e o efeito do noticiário sobre risco e retorno
+é mais forte em mercados emergentes \cite{calomiris2019}. As acurácias
+direcionais elevadas vêm de outros desenhos. \citeauthor{bollen2011} \shortcite{bollen2011} relataram 86,7\%
+na direção diária do Dow Jones --- treze de quinze pregões de teste, sobre um
+índice, resultado que não resistiu à série mais longa de \citeauthor{lachanski2017} \shortcite{lachanski2017};
+\citeauthor{schumaker2009} \shortcite{schumaker2009} chegaram a 71,18\% para o preço vinte minutos após a
+publicação; e, neste próprio evento, \citeauthor{masterson2025} \shortcite{masterson2025} atingiram 70\% em quatro
+meses de operações, com atributos proprietários não divulgados. Nenhum usou um
+Transformer: o que separa os números deles dos nossos é o alvo, o horizonte e
+a janela, e não o leitor do texto.
 
 \subsection{Representação textual e o caso brasileiro}
-A representação textual migrou de dicionários e contagens de termos para
-modelos contextuais \cite{farimani2022}. \citeauthor{loughran2011} \shortcite{loughran2011} mostraram que
-dicionários de uso geral leem mal documentos financeiros, e \citeauthor{hagenau2013} \shortcite{hagenau2013},
-que atributos que capturam o contexto superam a contagem isolada. Entre os
-classificadores, as máquinas de vetores de suporte figuram entre as mais
-adequadas à previsão financeira \cite{henrique2019}, e fundir preços e
-sentimento de notícias supera cada fonte isolada \cite{li2020}. Os Transformers
-\cite{vaswani2017} trouxeram codificadores contextuais pré-treinados: o FinBERT
-adaptou o BERT ao sentimento financeiro em inglês \cite{araci2019}, e o
-FinBERT-PT-BR \cite{santos2023} deriva do BERTimbau \cite{souza2020} por
-pré-treinamento adicional sobre mais de um milhão de textos financeiros. Os
-trabalhos com esses codificadores raramente perguntam se o gargalo direcional
-resiste quando o rótulo automático é trocado pela anotação humana ou por uma
-declaração oficial de materialidade. O precedente brasileiro mais próximo é
-\citeauthor{silva2018} \shortcite{silva2018}, que relacionou mais de quarenta e cinco mil notícias do
-\emph{Valor Econômico} (2011–2017) ao IBOVESPA por contagem léxica, LASSO, GARCH
-e regressão quantílica condicionada à incerteza econômica, e encontrou efeitos
-assimétricos no retorno e ganhos na previsão da volatilidade. Afastamo-nos
-dele com um Transformer financeiro em português, uma única ação
-politicamente exposta no lugar do índice e o teste de teto de rótulo.
+A representação textual migrou de dicionários para modelos contextuais
+\cite{farimani2022}: dicionários de uso geral leem mal documentos financeiros
+\cite{loughran2011}, atributos que capturam o contexto superam a contagem isolada
+\cite{hagenau2013}, as máquinas de vetores de suporte servem bem à previsão
+financeira \cite{henrique2019}, e fundir preços e sentimento supera cada fonte
+isolada \cite{li2020}. Os Transformers \cite{vaswani2017} trouxeram codificadores
+pré-treinados: o FinBERT para o sentimento financeiro em inglês \cite{araci2019}
+e o FinBERT-PT-BR \cite{santos2023}, derivado do BERTimbau \cite{souza2020} por
+pré-treinamento adicional sobre mais de um milhão de textos financeiros.
+Raramente se pergunta se o gargalo direcional resiste a um rótulo humano ou
+oficial. O precedente brasileiro mais próximo, \citeauthor{silva2018} \shortcite{silva2018}, relacionou mais
+de quarenta e cinco mil notícias do \emph{Valor Econômico} (2011–2017) ao
+IBOVESPA por contagem léxica, GARCH e regressão quantílica, e encontrou efeitos
+assimétricos e ganhos na previsão da volatilidade. Afastamo-nos dele com um
+Transformer financeiro em português, uma única ação politicamente exposta e o
+teste de teto de rótulo.
 
 \subsection{Modelagem de volatilidade}
 A volatilidade se agrupa e persiste, como captura a GARCH(1,1)
-\cite{bollerslev1986}, e \citeauthor{hansen2005} \shortcite{hansen2005} não encontraram modelo da família ARCH
-que a supere com clareza em dados de câmbio. O HAR \cite{corsi2009} tornou-se a
-referência linear para a volatilidade realizada, com médias diária, semanal e
-mensal de seus valores passados. Medida em escala, a notícia o supera:
+\cite{bollerslev1986}, difícil de superar em dados de câmbio \cite{hansen2005}; o
+HAR \cite{corsi2009}, com médias diária, semanal e mensal da volatilidade
+realizada passada, é a referência linear. Em escala, a notícia o supera:
 \citeauthor{bodilsen2025} \shortcite{bodilsen2025} obtiveram ganhos significativos sobre a família HAR com
 indicadores de notícias, e \citeauthor{halouskova2025} \shortcite{halouskova2025}, ao combinar o sentimento do
-FinBERT a medidas de atenção sobre 404 ações do S\&P 500 e a variância
-realizada de cinco minutos, venceram o HAR em 98,76\% dos casos, com os
-maiores ganhos nos dias de variação extrema (redução de 14,99\% no erro
-quadrático médio, contra 12,74\% na média). Os dois têm o que o nosso não tem,
-dados intradiários e centenas de ativos, e são o padrão para ler nossa
-evidência diária, de um único ativo. A concentração do efeito nas caudas
-convida à regressão quantílica \cite{koenker1978}; \citeauthor{silva2018} \shortcite{silva2018} obteve seus
-ganhos em volatilidade combinando regressões quantílicas com pesos variáveis,
-o desenho que adaptamos ao HAR.
+FinBERT a medidas de atenção sobre 404 ações do S\&P 500 e a variância realizada
+de cinco minutos, venceram o HAR em 98,76\% dos casos, sobretudo nos dias de
+variação extrema. Os dois têm dados intradiários e centenas de ativos, que o
+nosso não tem, e são o padrão para ler uma evidência diária, de um único
+ativo. Efeitos concentrados nas caudas convidam à regressão quantílica
+\cite{koenker1978}; \citeauthor{silva2018} \shortcite{silva2018} obteve seus ganhos em volatilidade combinando
+regressões quantílicas com pesos variáveis, o desenho que adaptamos ao HAR.
 
 %=======================================================================
 \section{Dados}
@@ -299,11 +265,19 @@ ele não poderia ter influenciado. A notícia que cai em fim de semana ou feriad
 não é transportada para o pregão seguinte --- escolha conservadora, que abre mão
 de parte do noticiário noturno.
 
-\textbf{Conjunto-ouro.} 300 manchetes foram sorteadas da coleta de
-2018–2025 por amostragem estratificada e rotuladas à mão
-como positivas, negativas ou neutras. O teste de teto aposta num pregão apenas
-quando suas manchetes produzem um rótulo não neutro com maioria única, o que
-deixa 183 pregões sob os rótulos do transformer e
+\textbf{Conjunto-ouro.} 300 notícias foram sorteadas da coleta de
+2018–2025, estratificadas pela classe prevista pelo
+transformer e por ano, com um piso para a classe mais rara. Um único anotador,
+um dos autores, rotulou cada uma como positiva, negativa ou neutra a partir da
+manchete e do resumo, segundo um guia escrito que pede o tom da notícia para o
+mercado. A planilha mostrava data, fonte, categoria temática e link, mas nem o
+rótulo do modelo nem preço ou retorno algum. Com um anotador
+não há concordância entre anotadores a relatar; o anotador marcou
+233 dos 300 rótulos como de alta confiança, e a concordância
+com o transformer é de 58,0\% ($\kappa$ de Cohen
+= 0,37). O teste de teto aposta num pregão apenas quando
+suas notícias produzem um rótulo não neutro com maioria única, o que deixa
+183 pregões sob os rótulos do transformer e
 165 sob os humanos.
 
 \textbf{Divulgações regulatórias.} O portal da CVM classifica toda divulgação
@@ -362,13 +336,15 @@ quantílico ponderado.
 \subsection{Atributos de sentimento com transformer}
 Cada manchete recebe o escore do FinBERT-PT-BR \cite{santos2023}, usado como
 foi publicado, sem ajuste adicional sobre os nossos dados, para que o teste
-examine o codificador como um usuário o empregaria. O modelo devolve uma
-distribuição softmax sobre positivo, negativo e neutro; o escore de uma notícia
-é a polaridade da classe prevista (+1, -1 ou 0) multiplicada pela
-probabilidade dessa classe, um valor entre -1 e +1. O índice diário de
-sentimento de um pregão é a média dos escores de suas notícias, e o pregão sem
-notícia recebe zero, o valor neutro. Só a manchete é avaliada --- o mesmo texto
-que o conjunto-ouro anota.
+examine o codificador como um usuário o empregaria. O escore de uma notícia é
+a polaridade da classe prevista (+1, -1 ou 0) vezes o escore que a pipeline
+publicada atribui a essa classe, um valor entre -1 e +1. Como a configuração
+publicada declara um problema multirrótulo, esse escore é uma saída sigmoide,
+e não uma probabilidade softmax: a classe prevista é a mesma, só a escala fica
+comprimida. O índice diário de um pregão é a média dos escores de suas
+notícias, e o pregão sem notícia recebe zero, o valor neutro. O modelo avalia
+só a manchete; o anotador do conjunto-ouro leu também o resumo, de modo que o
+degrau humano nunca tem menos texto que o modelo.
 
 \subsection{Fusão de atributos e classificadores}
 O alvo direcional vale 1 quando o log-retorno do pregão é positivo e 0 caso
@@ -390,16 +366,21 @@ se apoiam numa única configuração fixa do XGBoost (300
 um teste binomial exato da acurácia do modelo de fusão contra 50\%, um teste
 exato de McNemar entre as previsões só de preço e de fusão nos mesmos pregões
 e, como a referência que importa, a acurácia de prever sempre a classe
-majoritária do treino. Uma ressalva vale para os dois modelos igualmente: os
-parâmetros da GARCH são estimados uma vez sobre a série inteira, de modo que
-o preditor de volatilidade, embora defasado, apoia-se em parâmetros que viram
-o quarto de teste.
+majoritária do treino. Uma ressalva vale para os dois modelos igualmente: os parâmetros da GARCH são estimados uma vez sobre a série inteira, de modo que o preditor de volatilidade, embora defasado, apoia-se em parâmetros que viram o quarto de teste.
 
 \subsection{O teste de teto de rótulo: três fontes de rótulo}
 O teste mantém a pergunta e a regra de decisão e muda apenas quem fornece o
-rótulo. No conjunto-ouro, cada manchete é associada ao primeiro pregão na data
-de publicação ou depois dela, e ao retorno de fechamento a fechamento do pregão
-seguinte. A regra direcional aposta em alta depois de um rótulo positivo e em
+rótulo. No conjunto-ouro, cada notícia é associada ao primeiro pregão na data
+de publicação ou depois dela e aposta no retorno do fechamento desse pregão ao
+do seguinte. É o alinhamento dos classificadores: a notícia do pregão \emph{t}
+alimenta a previsão do pregão \emph{t+1}. O pregão em que a notícia sai é pulado
+de propósito, porque seu retorno contém a reação: na auditoria notícia a
+notícia do corpus de 2018–2025, 55,0\% das
+positivas e 51,6\% das negativas veem alta nesse pregão, contra
+52,5\% e 51,5\% um pregão depois --- a imprensa narrando o
+movimento, e não o antecipando. Como o conjunto-ouro tem datas sem hora, a
+notícia publicada depois do fechamento aposta num retorno que contém a sua
+própria reação noturna, viés a favor do rótulo. A regra direcional aposta em alta depois de um rótulo positivo e em
 queda depois de um negativo, e se abstém diante do neutro; os rótulos são
 colapsados por pregão pela moda, e os pregões sem moda única são descartados,
 de modo que cada aposta é um pregão distinto. A taxa de acerto é testada contra
@@ -414,7 +395,8 @@ um modelo de mercado é estimado por mínimos quadrados contra o Ibovespa entre
 120 e 21 pregões antes de cada divulgação, com ao menos
 60 pregões válidos, e o dia do evento é o primeiro pregão na data de
 entrega ou depois dela. A direção é o retorno anormal médio no dia do evento,
-testado contra zero. A magnitude é o retorno anormal absoluto médio nos dias 0
+testado contra zero; ao contrário da regra do conjunto-ouro, ela inclui o dia
+da reação. A magnitude é o retorno anormal absoluto médio nos dias 0
 e +1 dividido por $\sigma\sqrt{2/\pi}$, o resíduo absoluto esperado num
 dia comum para um desvio-padrão residual $\sigma$ na janela de estimação, e
 é testada contra 1; Fatos Relevantes e Comunicados ao Mercado são comparados
@@ -440,8 +422,7 @@ sem ele, para que a contribuição do texto e a da ponderação possam ser
 separadas. O comparador da ponderação é o mesmo comitê com pesos iguais. As
 previsões são avaliadas no quarto de teste pelo erro absoluto médio e pelo
 $R^2$ fora da amostra relativo ao HAR, um menos a razão entre as duas somas
-de erros quadráticos. Nenhum teste formal de acurácia preditiva é aplicado a
-essa comparação, e seu ganho é uma estimativa pontual.
+de erros quadráticos. Nenhum teste formal de acurácia preditiva é aplicado a essa comparação, e seu ganho é uma estimativa pontual.
 
 %=======================================================================
 \section{Resultados}
@@ -454,17 +435,21 @@ Em fusão com os atributos de preço, o sentimento do transformer atinge
 indistinguível do acaso (binomial unilateral,
 $p = 0{,}24$). O modelo só de preço atinge
 51,61\%, e o teste exato de McNemar não encontra
-diferença entre os dois: o modelo de preço acerta
-53 pregões em que a fusão erra, e a
-fusão, 52 em que o de preço erra
-($p = 1{,}00$). A rodada que escolhe cada
-classificador pela AUC de validação não se sai melhor no seu quarto de teste,
-de novembro de 2023 a
+diferença entre os dois (53 contra
+52 pregões discordantes,
+$p = 1{,}00$). Escolher cada classificador pela
+AUC de validação não se sai melhor no mesmo quarto, de
+novembro de 2023 a
 junho de 2026: o XGBoost de fusão atinge
-52,22\% (AUC 0,514),
-e a SVM 51,91\% com sentimento e 51,91\% sem ele (AUC
-0,518 e 0,484), todos abaixo da classe
-majoritária.
+52,22\% (AUC 0,514), e a SVM 51,91\% com
+sentimento e 51,91\% sem ele (AUC 0,518 e
+0,484), todos abaixo da classe majoritária. Uma busca mais ampla
+também não: uma varredura de 15 configurações de classificador e
+atributos neste quarto de teste chegou no máximo a 54,52\%, máximo
+escolhido no próprio teste, que não se distingue da classe majoritária
+(binomial contra a sua taxa, $p = 0{,}25$) e cujo
+$p = 0{,}012$ contra 50\% não resiste à correção para 15
+comparações.
 
 A Tabela 2 traz o teste de teto de rótulo. No conjunto-ouro, trocar os
 rótulos do transformer pelos humanos eleva a taxa de acerto de
@@ -475,7 +460,7 @@ declaração do emissor conta a mesma história: o retorno anormal médio no dia
 em que um fato relevante é divulgado é de 0,0063\%
 ($p = 0{,}91$), e os 537 fatos relevantes da PETR4
 também não mostram direção ($p = 0{,}09$). Um rótulo melhor
-não resgata a direção: o gargalo está no alvo, e não no codificador.
+não resgata a direção: neste desenho, o gargalo não é o codificador.
 
 \begin{table}[t]
 \centering\small
@@ -515,8 +500,7 @@ acima dos 1,18 dos comunicados ao mercado (Welch,
 $p < 10^{-9}$), e os fatos relevantes da própria PETR4 chegam a
 1,268 ($p < 10^{-3}$), abaixo do limiar
 de Bonferroni. Quanto mais independente o rótulo, mais nítida a separação dos
-movimentos grandes --- com a ressalva, declarada no método, de que as razões
-do conjunto-ouro e do estudo de evento medem contrastes diferentes.
+movimentos grandes.
 
 A Tabela 3 passa à previsão. Nos 491 pregões de teste, o HAR
 já supera a média histórica em
@@ -524,19 +508,16 @@ já supera a média histórica em
 amostra, uma referência exigente, e somar-lhe o sentimento de forma linear o
 piora (-4,1\%). O comitê quantílico ponderado reduz o erro
 absoluto médio de 0,865 para
-0,761 e eleva o $R^2$ fora da amostra em
+0,769 e eleva o $R^2$ fora da amostra em
 10,9\%; com pesos iguais, os mesmos cinco
-quantis ganham só 3,8\%, de modo que a
-ponderação responde pela maior parte do ganho. O texto, não: dentro do
-comitê, o sentimento altera o erro quadrático fora da amostra em
--0,05\%, e a versão sem ele tem o
-menor MAE (0,761 contra
-0,769). O resultado positivo deste artigo é,
-portanto, um resultado de aprendizado de máquina sobre como combinar
-previsões quantílicas; nesta amostra diária, de um único ativo, o que a
-notícia diz sobre a magnitude aparece sob rótulos independentes, e não como
-atributo de previsão. Esses ganhos são estimativas pontuais numa única janela
-de teste, sem teste formal de acurácia preditiva.
+quantis ganham só 3,8\%. A ponderação responde, assim, pela maior parte do ganho.
+O texto nada acrescenta: dentro do comitê, o sentimento altera o erro
+quadrático fora da amostra em -0,05\%,
+e a versão sem ele tem o menor MAE (0,761). O
+resultado positivo deste artigo é, portanto, um resultado de aprendizado de
+máquina sobre como combinar previsões quantílicas; nesta amostra diária, de um
+único ativo, o que a notícia diz sobre a magnitude aparece sob rótulos
+independentes, e não como atributo de previsão. Esses ganhos são estimativas pontuais numa única janela de teste, sem teste formal de acurácia preditiva.
 
 \begin{table}[t]
 \centering\small
@@ -554,24 +535,22 @@ Quantílico ponderado, + sent. & 0,769 & +10,9\% \\
 \end{tabular}
 \caption{Previsões de volatilidade no quarto de teste
 (491 de 1.964 pregões). Escopo: somente a PETR4. Alvo:
-log-retorno diário absoluto (\%). O $R^2$-OS é relativo ao HAR. A rodada não
-calcula o MAE do comitê de pesos iguais. Estimativas pontuais, sem teste de
-acurácia preditiva.}
+log-retorno diário absoluto (\%). O $R^2$-OS é relativo ao HAR. A rodada não calcula o MAE do comitê de pesos iguais. Estimativas pontuais, sem teste de acurácia preditiva.}
 \end{table}
 
 %=======================================================================
 \section{Discussão e limitações}
 %=======================================================================
 \textbf{Por que a direção tem um teto.} As três fontes de rótulo falham na
-direção por uma razão que não depende de quem lê o texto. Cada previsão usa o
-noticiário do pregão anterior, que a essa altura já é público, e, sob a
-eficiência de mercado \cite{fama1970}, seu sinal já deveria estar no fechamento
-daquele pregão. O estudo de evento aponta no mesmo sentido: a declaração do
-emissor avisa que algo material aconteceu, e o preço então se move mais do que
-num dia comum sem se mover, em média, para lado nenhum. O teste de teto não
-prova que a direção diária não possa ser aprendida a partir de informação
-alguma. Mostra algo mais estreito, e mais útil para a decisão que ele foi
-construído para orientar: para esta ação e este horizonte, trocar o leitor do
+direção por uma razão que não depende de quem lê o texto. Cada previsão usa um
+noticiário já público no fechamento anterior, e, sob a eficiência de mercado
+\cite{fama1970}, seu sinal já deveria estar nesse fechamento; a auditoria mostra
+a imprensa andando com o preço no dia em que noticia, e não no seguinte. O
+estudo de evento, que inclui o dia da reação, aponta no mesmo sentido: a
+declaração do emissor avisa que algo material aconteceu, e o preço então se
+move mais do que num dia comum sem se mover, em média, para lado nenhum. O
+teste não prova que a direção diária não possa ser aprendida; mostra que, para
+esta ação, este horizonte e estas três fontes de rótulo, trocar o leitor do
 texto não move a taxa de acerto, e um codificador melhor não compensaria na
 direção.
 
@@ -586,44 +565,38 @@ relatados para modelos HAR aumentados com notícias
 de ações, que uma amostra diária de um único ativo não tem.
 
 \textbf{Limitações.} Os classificadores e o comitê são ajustados a uma única
-ação, escolhida de antemão como caso exigente; é o estudo de evento, sobre
-54 companhias, que mostra que a dissociação entre direção e
-magnitude não é peculiaridade da PETR4. Cada número vem de um único corte
-cronológico e de uma única janela de teste; o ganho do comitê é uma estimativa
-pontual, sem teste de igualdade de acurácia preditiva, e o modelo de direção e
-o comitê vêm de safras diferentes do corpus (Tabela 1). Os parâmetros da GARCH
-são estimados na série inteira: o vazamento atinge igualmente os modelos só de
-preço e de fusão e não pode produzir um resultado negativo, mas precisa ser
-eliminado pela reestimação apenas no treino. O degrau humano apoia-se em
-300 manchetes rotuladas pelos pesquisadores, e seu efeito na magnitude
-não alcança significância; a gradação entre os degraus é ordinal, porque os
-contrastes de magnitude não estão na mesma escala. O degrau regulatório é
-independente de nós, mas não é neutro: escolher entre fato relevante e
-comunicado ao mercado é uma decisão de divulgação do Diretor de Relações com
-Investidores, e essa discricionariedade faz parte do que o rótulo mede. Por
-fim, só as manchetes são avaliadas, e as notícias publicadas em fins de semana
-e feriados são descartadas, o que abre mão de parte do noticiário noturno.
+ação, escolhida de antemão como caso exigente; o estudo de evento, sobre
+54 companhias, mostra que a dissociação entre direção e magnitude
+não é peculiaridade da PETR4. Cada número vem de um único corte cronológico e
+de uma única janela de teste; o ganho do comitê é uma estimativa pontual, sem teste de igualdade de acurácia preditiva, e o modelo de direção e o comitê vêm de safras diferentes do corpus (Tabela 1). Os parâmetros da GARCH são estimados na série inteira: o vazamento atinge igualmente os modelos só de preço e de fusão e não pode produzir um resultado negativo, mas precisa ser eliminado pela reestimação apenas no treino. O degrau
+humano apoia-se em um anotador sobre 300 notícias, sem segunda leitura
+nem medida de concordância, e seu efeito na magnitude não alcança
+significância; a gradação entre os degraus é ordinal, porque os contrastes de
+magnitude não estão na mesma escala. O degrau regulatório é independente de
+nós, mas não é neutro: escolher entre fato relevante e comunicado ao mercado é
+uma decisão de divulgação do Diretor de Relações com Investidores, e essa
+discricionariedade faz parte do que o rótulo mede. Por fim, só as manchetes
+são avaliadas, e as notícias de fins de semana e feriados ficam fora dos
+classificadores.
 
 %=======================================================================
 \section{Conclusão}
 %=======================================================================
 Perguntamos se a falha do sentimento das notícias em prever a direção
 diária da PETR4 pertence ao modelo ou ao alvo. O teste de teto de rótulo, que
-troca a fonte do rótulo mantendo fixa a pergunta, situa-a no alvo: a direção
-fica no acaso sob o transformer, sob a anotação humana e sob a própria
+troca a fonte do rótulo mantendo fixa a pergunta, aponta para o alvo: a
+direção fica no acaso sob o transformer, sob a anotação humana e sob a própria
 declaração de materialidade do emissor, enquanto a magnitude se separa com
 nitidez crescente à medida que o rótulo fica mais independente, até uma razão
 de 1,33 sob essa declaração. Onde o aprendizado de máquina
 de fato compensa é no modo de combinar previsões: ponderar regressões
 quantílicas pelo erro de validação eleva o $R^2$ fora da amostra sobre o HAR
-em 10,9\%, ganho que os pesos iguais não
-reproduzem e ao qual o texto nada acrescenta. Para dados diários de uma única
-ação, a lição prática é apontar a notícia para o risco, e não para a direção, e
-rodar o teste de teto antes de trocar o codificador; o próprio teste se aplica
-a qualquer tarefa em que um rótulo barato possa ser trocado por outro mais
-independente. Os próximos passos são reestimar a GARCH apenas no treino,
-aplicar ao comitê um teste formal de acurácia preditiva e replicar a análise
-nas companhias do estudo de evento.
+em 10,9\%, ganho que os pesos
+iguais não reproduzem e ao qual o texto nada acrescenta. Para dados diários de
+uma única ação, a lição prática é apontar a notícia para o risco, e não para a
+direção, e rodar o teste de teto antes de trocar o codificador; o próprio
+teste se aplica a qualquer tarefa em que um rótulo barato possa ser trocado
+por outro mais independente. Os próximos passos são reestimar a GARCH apenas no treino, aplicar ao comitê um teste formal de acurácia preditiva e replicar a análise nas companhias do estudo de evento.
 
 %--- BIBLIOGRAFIA ------------------------------------------------------
 % flairs.bst da citacao (Autor Ano) pelo \cite comum -- sem natbib.

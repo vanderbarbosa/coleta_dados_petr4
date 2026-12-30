@@ -67,21 +67,21 @@ separar o limite do modelo do limite intrínseco da tarefa. Para isso,
 avaliamos o sentimento de 261.960 notícias da imprensa
 financeira (2016–2026) fundido a
 atributos defasados de preço e risco no treinamento de classificadores SVM
-(kernel RBF) e XGBoost para a direção diária do ativo PETR4 (B3),
+e XGBoost para a direção diária do ativo PETR4 (B3),
 complementados por um estudo de evento sobre 16.437 divulgações
 regulatórias. A previsão de direção permanece indistinguível do acaso
 sob as três fontes de rótulo (com os rótulos do Transformer,
 51,45\% contra 53,14\% da
-classe majoritária em 653 pregões fora da amostra), situando a
-barreira no alvo, e não no algoritmo. A magnitude dos movimentos, em contraste, responde com nitidez
+classe majoritária em 653 pregões fora da amostra): neste
+desenho, a barreira está no alvo, e não em quem lê o texto. A magnitude dos movimentos, em contraste, responde com nitidez
 crescente conforme aumenta a independência do rótulo: de forma marginal sob a
 anotação humana (razão de volatilidade de 1,20) e com forte
 expressividade sob a declaração do emissor (razão de retorno absoluto de
 1,33). O risco mostra-se, portanto, o alvo mais sólido: na
 previsão de volatilidade, um comitê de regressão quantílica com pesos
 inversamente proporcionais ao erro eleva o $R^2$ fora da amostra em
-10,9\% sobre a referência linear HAR, frente a
-apenas 3,8\% quando adotados pesos iguais; o
+10,9\% sobre a referência HAR, frente a
+3,8\% com pesos iguais; o
 ganho vem da ponderação, e não do texto.
 \end{quote}
 \end{abstract}
@@ -124,11 +124,19 @@ ele não poderia ter influenciado. A notícia que cai em fim de semana ou feriad
 não é transportada para o pregão seguinte --- escolha conservadora, que abre mão
 de parte do noticiário noturno.
 
-\textbf{Conjunto-ouro.} 300 manchetes foram sorteadas da coleta de
-2018–2025 por amostragem estratificada e rotuladas à mão
-como positivas, negativas ou neutras. O teste de teto aposta num pregão apenas
-quando suas manchetes produzem um rótulo não neutro com maioria única, o que
-deixa 183 pregões sob os rótulos do transformer e
+\textbf{Conjunto-ouro.} 300 notícias foram sorteadas da coleta de
+2018–2025, estratificadas pela classe prevista pelo
+transformer e por ano, com um piso para a classe mais rara. Um único anotador,
+um dos autores, rotulou cada uma como positiva, negativa ou neutra a partir da
+manchete e do resumo, segundo um guia escrito que pede o tom da notícia para o
+mercado. A planilha mostrava data, fonte, categoria temática e link, mas nem o
+rótulo do modelo nem preço ou retorno algum. Com um anotador
+não há concordância entre anotadores a relatar; o anotador marcou
+233 dos 300 rótulos como de alta confiança, e a concordância
+com o transformer é de 58,0\% ($\kappa$ de Cohen
+= 0,37). O teste de teto aposta num pregão apenas quando
+suas notícias produzem um rótulo não neutro com maioria única, o que deixa
+183 pregões sob os rótulos do transformer e
 165 sob os humanos.
 
 \textbf{Divulgações regulatórias.} O portal da CVM classifica toda divulgação

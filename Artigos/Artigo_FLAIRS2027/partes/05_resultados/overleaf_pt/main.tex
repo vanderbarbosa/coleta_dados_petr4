@@ -67,21 +67,21 @@ separar o limite do modelo do limite intrínseco da tarefa. Para isso,
 avaliamos o sentimento de 261.960 notícias da imprensa
 financeira (2016–2026) fundido a
 atributos defasados de preço e risco no treinamento de classificadores SVM
-(kernel RBF) e XGBoost para a direção diária do ativo PETR4 (B3),
+e XGBoost para a direção diária do ativo PETR4 (B3),
 complementados por um estudo de evento sobre 16.437 divulgações
 regulatórias. A previsão de direção permanece indistinguível do acaso
 sob as três fontes de rótulo (com os rótulos do Transformer,
 51,45\% contra 53,14\% da
-classe majoritária em 653 pregões fora da amostra), situando a
-barreira no alvo, e não no algoritmo. A magnitude dos movimentos, em contraste, responde com nitidez
+classe majoritária em 653 pregões fora da amostra): neste
+desenho, a barreira está no alvo, e não em quem lê o texto. A magnitude dos movimentos, em contraste, responde com nitidez
 crescente conforme aumenta a independência do rótulo: de forma marginal sob a
 anotação humana (razão de volatilidade de 1,20) e com forte
 expressividade sob a declaração do emissor (razão de retorno absoluto de
 1,33). O risco mostra-se, portanto, o alvo mais sólido: na
 previsão de volatilidade, um comitê de regressão quantílica com pesos
 inversamente proporcionais ao erro eleva o $R^2$ fora da amostra em
-10,9\% sobre a referência linear HAR, frente a
-apenas 3,8\% quando adotados pesos iguais; o
+10,9\% sobre a referência HAR, frente a
+3,8\% com pesos iguais; o
 ganho vem da ponderação, e não do texto.
 \end{quote}
 \end{abstract}
@@ -104,17 +104,21 @@ Em fusão com os atributos de preço, o sentimento do transformer atinge
 indistinguível do acaso (binomial unilateral,
 $p = 0{,}24$). O modelo só de preço atinge
 51,61\%, e o teste exato de McNemar não encontra
-diferença entre os dois: o modelo de preço acerta
-53 pregões em que a fusão erra, e a
-fusão, 52 em que o de preço erra
-($p = 1{,}00$). A rodada que escolhe cada
-classificador pela AUC de validação não se sai melhor no seu quarto de teste,
-de novembro de 2023 a
+diferença entre os dois (53 contra
+52 pregões discordantes,
+$p = 1{,}00$). Escolher cada classificador pela
+AUC de validação não se sai melhor no mesmo quarto, de
+novembro de 2023 a
 junho de 2026: o XGBoost de fusão atinge
-52,22\% (AUC 0,514),
-e a SVM 51,91\% com sentimento e 51,91\% sem ele (AUC
-0,518 e 0,484), todos abaixo da classe
-majoritária.
+52,22\% (AUC 0,514), e a SVM 51,91\% com
+sentimento e 51,91\% sem ele (AUC 0,518 e
+0,484), todos abaixo da classe majoritária. Uma busca mais ampla
+também não: uma varredura de 15 configurações de classificador e
+atributos neste quarto de teste chegou no máximo a 54,52\%, máximo
+escolhido no próprio teste, que não se distingue da classe majoritária
+(binomial contra a sua taxa, $p = 0{,}25$) e cujo
+$p = 0{,}012$ contra 50\% não resiste à correção para 15
+comparações.
 
 A Tabela 2 traz o teste de teto de rótulo. No conjunto-ouro, trocar os
 rótulos do transformer pelos humanos eleva a taxa de acerto de
@@ -125,7 +129,7 @@ declaração do emissor conta a mesma história: o retorno anormal médio no dia
 em que um fato relevante é divulgado é de 0,0063\%
 ($p = 0{,}91$), e os 537 fatos relevantes da PETR4
 também não mostram direção ($p = 0{,}09$). Um rótulo melhor
-não resgata a direção: o gargalo está no alvo, e não no codificador.
+não resgata a direção: neste desenho, o gargalo não é o codificador.
 
 \begin{table}[t]
 \centering\small
@@ -165,8 +169,7 @@ acima dos 1,18 dos comunicados ao mercado (Welch,
 $p < 10^{-9}$), e os fatos relevantes da própria PETR4 chegam a
 1,268 ($p < 10^{-3}$), abaixo do limiar
 de Bonferroni. Quanto mais independente o rótulo, mais nítida a separação dos
-movimentos grandes --- com a ressalva, declarada no método, de que as razões
-do conjunto-ouro e do estudo de evento medem contrastes diferentes.
+movimentos grandes.
 
 A Tabela 3 passa à previsão. Nos 491 pregões de teste, o HAR
 já supera a média histórica em
@@ -174,19 +177,16 @@ já supera a média histórica em
 amostra, uma referência exigente, e somar-lhe o sentimento de forma linear o
 piora (-4,1\%). O comitê quantílico ponderado reduz o erro
 absoluto médio de 0,865 para
-0,761 e eleva o $R^2$ fora da amostra em
+0,769 e eleva o $R^2$ fora da amostra em
 10,9\%; com pesos iguais, os mesmos cinco
-quantis ganham só 3,8\%, de modo que a
-ponderação responde pela maior parte do ganho. O texto, não: dentro do
-comitê, o sentimento altera o erro quadrático fora da amostra em
--0,05\%, e a versão sem ele tem o
-menor MAE (0,761 contra
-0,769). O resultado positivo deste artigo é,
-portanto, um resultado de aprendizado de máquina sobre como combinar
-previsões quantílicas; nesta amostra diária, de um único ativo, o que a
-notícia diz sobre a magnitude aparece sob rótulos independentes, e não como
-atributo de previsão. Esses ganhos são estimativas pontuais numa única janela
-de teste, sem teste formal de acurácia preditiva.
+quantis ganham só 3,8\%. A ponderação responde, assim, pela maior parte do ganho.
+O texto nada acrescenta: dentro do comitê, o sentimento altera o erro
+quadrático fora da amostra em -0,05\%,
+e a versão sem ele tem o menor MAE (0,761). O
+resultado positivo deste artigo é, portanto, um resultado de aprendizado de
+máquina sobre como combinar previsões quantílicas; nesta amostra diária, de um
+único ativo, o que a notícia diz sobre a magnitude aparece sob rótulos
+independentes, e não como atributo de previsão. Esses ganhos são estimativas pontuais numa única janela de teste, sem teste formal de acurácia preditiva.
 
 \begin{table}[t]
 \centering\small
@@ -204,9 +204,7 @@ Quantílico ponderado, + sent. & 0,769 & +10,9\% \\
 \end{tabular}
 \caption{Previsões de volatilidade no quarto de teste
 (491 de 1.964 pregões). Escopo: somente a PETR4. Alvo:
-log-retorno diário absoluto (\%). O $R^2$-OS é relativo ao HAR. A rodada não
-calcula o MAE do comitê de pesos iguais. Estimativas pontuais, sem teste de
-acurácia preditiva.}
+log-retorno diário absoluto (\%). O $R^2$-OS é relativo ao HAR. A rodada não calcula o MAE do comitê de pesos iguais. Estimativas pontuais, sem teste de acurácia preditiva.}
 \end{table}
 
 %--- SEM BIBLIOGRAFIA --------------------------------------------------

@@ -493,3 +493,16 @@ Próximo: Pedaço 5, Resultados, depois de decidir o corte.
 casa antes de enviar aos orientadores. Roteiro completo em
 [[flairs40-validacao-em-casa]]. Valores registrados agora em
 `_valores_registrados.py` (fonte única do substituto e do validador).
+
+**30/12/2026 — revisão do autor (7 ponderações).** Todas procedem; análise em
+`PEDACO_7_revisao_do_autor.md`. Correções de fato achadas na conferência:
+- o escore é sigmoide, e não softmax (o bug do `problem_type`);
+- o anotador leu manchete e resumo; o modelo, só a manchete.
+
+GARCH no treino e teste formal do comitê ficam para o script 14, que roda em
+casa (ver [[flairs40-validacao-em-casa]]). O gerador tem dois estados
+(`dados/revisao_flairs.json`). Cortes: Introdução −21%, Trabalhos
+Relacionados −21%; o saldo é neutro pelas adições, e o PDF cabe nas 6
+páginas. Tectonic: na cópia `flen`, comentar
+`\usepackage[tagged, highstructure]{accessibility}` no flairs.sty, porque o
+XeTeX não o aceita.

@@ -51,30 +51,30 @@ Affiliation withheld for double-blind review\\
 \begin{quote}
 Whoever holds a stock faces two questions: which way the price will move,
 and by how much. News is one of the few public inputs plausibly tied to both,
-which makes reading it automatically, together with price history,
-a natural machine-learning application. Our main contribution is a protocol
+which makes reading it automatically a natural machine-learning application.
+Our main contribution is a protocol
 for measuring how far this approach gets, a \emph{label-ceiling test},
-in which the sentiment score of a Portuguese financial transformer gives way to
-two progressively more independent references: human annotation over a gold
+in which a Portuguese financial transformer's sentiment score gives way to two
+increasingly independent references: human annotation over a gold
 set of headlines, and the materiality declaration filed by the issuing company
 itself. This separates a limit of the model from a limit of the task. We fuse
 sentiment from 261,960 press items
-(2016–2026) with lagged price and risk features to train SVM (RBF kernel) and XGBoost
-classifiers on the daily direction of PETR4 (B3), complemented by an event
-study over 16,437 regulatory filings. Direction remains
-indistinguishable from chance under all three label sources (with the
-transformer's labels, 51.45\% against a majority class of
-53.14\% over 653 out-of-sample
-sessions), which places the barrier in the target, not in the algorithm.
-Magnitude, in contrast, responds more
-clearly as the independence of the label grows: marginally under human
+(2016–2026) with lagged price and risk features to
+train SVM and XGBoost classifiers on the daily direction of PETR4 (B3),
+complemented by an event study over 16,437 regulatory filings.
+Direction remains indistinguishable from chance under all three label sources
+(with the transformer's labels, 51.45\% against a majority
+class of 53.14\% over 653
+out-of-sample sessions): within this design, the barrier lies in the target
+rather than in the reader of the text. Magnitude, in contrast, responds more
+clearly as the label grows more independent: marginally under human
 annotation (volatility ratio 1.20) and strongly under the
 issuer's declaration (absolute return ratio 1.33). Risk is
 therefore the sounder target: a quantile-regression
 ensemble with inverse-error weights raises out-of-sample $R^2$ by
 10.9\% over the HAR benchmark, against
-only 3.8\% under equal weights; the gain comes
-from the weighting, not from the text.
+3.8\% under equal weights; the
+gain comes from the weighting, not from the text.
 \end{quote}
 \end{abstract}
 
@@ -89,17 +89,20 @@ Fused with price features, the transformer's sentiment reaches
 indistinguishable from chance (one-sided binomial
 $p = 0{,}24$). The price-only model reaches
 51,61\%, and the exact McNemar test finds no
-difference between the two: the price-only model is right on
-53 sessions where the fusion errs, and
-the fusion on 52 where the price-only
-model errs ($p = 1{,}00$). The run that
-selects each classifier by validation AUC fares no better on its test quarter,
-from November 2023 to
+difference between the two (53 against
+52 discordant sessions,
+$p = 1{,}00$). Selecting each classifier by
+validation AUC does no better on the same quarter, from
+November 2023 to
 June 2026: the fusion XGBoost reaches
-52,22\% (AUC 0,514),
-and the SVM 51,91\% with sentiment and 51,91\% without it
-(AUC 0,518 and 0,484), all below the majority
-class.
+52,22\% (AUC 0,514), and the SVM 51,91\%
+with sentiment and 51,91\% without it (AUC 0,518 and
+0,484), all below the majority class. Nor does a wider search:
+a sweep of 15 classifier and feature configurations on this test
+quarter peaked at 54,52\%, a maximum picked on the test itself, not
+distinguishable from the majority class (binomial against its rate,
+$p = 0{,}25$), and whose $p = 0{,}012$ against 50\% does
+not survive a correction for 15 comparisons.
 
 Table 2 holds the label-ceiling test. On the gold set, replacing the
 transformer's labels with the human ones lifts the hit rate from
@@ -110,7 +113,7 @@ The issuer's declaration tells the same story: the mean abnormal return on the
 day a material fact is filed is 0,0063\%
 ($p = 0{,}91$), and the 537 material facts of PETR4 show
 no direction either ($p = 0{,}09$). A better label does not
-rescue direction: the bottleneck lies in the target, not in the encoder.
+rescue direction: within this design, the bottleneck is not the encoder.
 
 \begin{table}[t]
 \centering\small
@@ -148,28 +151,24 @@ an ordinary day ($p < 10^{-52}$), above the 1,18 of market
 communications (Welch, $p < 10^{-9}$), and PETR4's own material facts
 reach 1,268 ($p < 10^{-3}$), below the
 Bonferroni threshold. The more independent the label, the clearer the
-separation of large moves --- with the caveat, stated in the method, that the
-gold-set and event-study ratios measure different contrasts.
+separation of large moves.
 
 Table 3 turns to forecasting. Over 491 test sessions, the HAR
 already beats the historical mean by
 37,6\% of out-of-sample $R^2$,
 a demanding benchmark, and adding sentiment to it linearly makes it worse
 (-4,1\%). The weighted quantile ensemble cuts the mean
-absolute error from 0,865 to 0,761
-and raises out-of-sample $R^2$ by 10,9\%;
-with equal weights, the same five quantiles gain only
-3,8\%, so the weighting carries most of the
-gain. The text does not: inside the ensemble, sentiment changes the
+absolute error from 0,865 to
+0,769 and raises out-of-sample $R^2$ by
+10,9\%; with equal weights, the same five
+quantiles gain only 3,8\%. The weighting thus carries most of the gain.
+The text adds nothing: inside the ensemble, sentiment changes the
 out-of-sample squared error by -0,05\%,
 and the version without it has the lower MAE
-(0,761 against
-0,769). The positive result of this paper is
-thus a machine-learning result about how to combine quantile forecasts; on
-this daily, single-asset sample, what news says about magnitude shows up
-under independent labels, not as a forecasting feature. These gains are point
-estimates on one test window, without a formal test of predictive
-accuracy.
+(0,761). The positive result of this paper is thus
+a machine-learning result about how to combine quantile forecasts; on this
+daily, single-asset sample, what news says about magnitude shows up under
+independent labels, not as a forecasting feature. These gains are point estimates on one test window, without a formal test of predictive accuracy.
 
 \begin{table}[t]
 \centering\small
@@ -187,9 +186,7 @@ Quantile, weighted, + sent. & 0,769 & +10,9\% \\
 \end{tabular}
 \caption{Volatility forecasts on the test quarter (491
 of 1.964 sessions). Scope: PETR4 only. Target: absolute daily
-log-return (\%). $R^2$-OS is relative to the HAR. The run does not compute
-the MAE of the equal-weight ensemble. Point estimates, without a test of
-predictive accuracy.}
+log-return (\%). $R^2$-OS is relative to the HAR. The run does not compute the MAE of the equal-weight ensemble. Point estimates, without a test of predictive accuracy.}
 \end{table}
 
 %--- SEM BIBLIOGRAFIA --------------------------------------------------

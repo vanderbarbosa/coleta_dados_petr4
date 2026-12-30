@@ -51,30 +51,30 @@ Affiliation withheld for double-blind review\\
 \begin{quote}
 Whoever holds a stock faces two questions: which way the price will move,
 and by how much. News is one of the few public inputs plausibly tied to both,
-which makes reading it automatically, together with price history,
-a natural machine-learning application. Our main contribution is a protocol
+which makes reading it automatically a natural machine-learning application.
+Our main contribution is a protocol
 for measuring how far this approach gets, a \emph{label-ceiling test},
-in which the sentiment score of a Portuguese financial transformer gives way to
-two progressively more independent references: human annotation over a gold
+in which a Portuguese financial transformer's sentiment score gives way to two
+increasingly independent references: human annotation over a gold
 set of headlines, and the materiality declaration filed by the issuing company
 itself. This separates a limit of the model from a limit of the task. We fuse
 sentiment from 261,960 press items
-(2016–2026) with lagged price and risk features to train SVM (RBF kernel) and XGBoost
-classifiers on the daily direction of PETR4 (B3), complemented by an event
-study over 16,437 regulatory filings. Direction remains
-indistinguishable from chance under all three label sources (with the
-transformer's labels, 51.45\% against a majority class of
-53.14\% over 653 out-of-sample
-sessions), which places the barrier in the target, not in the algorithm.
-Magnitude, in contrast, responds more
-clearly as the independence of the label grows: marginally under human
+(2016–2026) with lagged price and risk features to
+train SVM and XGBoost classifiers on the daily direction of PETR4 (B3),
+complemented by an event study over 16,437 regulatory filings.
+Direction remains indistinguishable from chance under all three label sources
+(with the transformer's labels, 51.45\% against a majority
+class of 53.14\% over 653
+out-of-sample sessions): within this design, the barrier lies in the target
+rather than in the reader of the text. Magnitude, in contrast, responds more
+clearly as the label grows more independent: marginally under human
 annotation (volatility ratio 1.20) and strongly under the
 issuer's declaration (absolute return ratio 1.33). Risk is
 therefore the sounder target: a quantile-regression
 ensemble with inverse-error weights raises out-of-sample $R^2$ by
 10.9\% over the HAR benchmark, against
-only 3.8\% under equal weights; the gain comes
-from the weighting, not from the text.
+3.8\% under equal weights; the
+gain comes from the weighting, not from the text.
 \end{quote}
 \end{abstract}
 
@@ -108,11 +108,18 @@ could not have influenced. Items that land on a weekend or holiday are not
 carried forward to the next session --- a conservative choice that gives up
 some overnight news.
 
-\textbf{Gold set.} 300 headlines were drawn from the
-2018–2025 collection by stratified sampling and labelled
-positive, negative or neutral by hand. The ceiling test bets on a session only
-when its headlines yield a non-neutral label with a single majority, which
-leaves 183 sessions under the transformer's labels and
+\textbf{Gold set.} 300 items were drawn from the
+2018–2025 collection, stratified by the transformer's
+predicted class and by year, with a floor for the rarest class. A single
+annotator, one of the authors, labelled each as positive, negative or neutral
+from its headline and summary, following a written guide that asks for the
+tone of the item to the market. The sheet showed date, source, topic
+category and link, but neither the model's label nor any price or return. With one annotator there is no inter-annotator agreement to report;
+the annotator rated 233 of the 300 labels as high-confidence,
+and agreement with the transformer is 58,0\% (Cohen's
+$\kappa$ = 0,37). The ceiling test bets on a session only when
+its items yield a non-neutral label with a single majority, which leaves
+183 sessions under the transformer's labels and
 165 under the human ones.
 
 \textbf{Regulatory filings.} The CVM portal classifies every filing by a listed

@@ -190,6 +190,53 @@ else:
     diz("Não está nesta máquina. Nada a fazer: o artigo não a lê.")
 diz()
 
+# 5b. a revisao do autor de 30/12/2026: GARCH so no treino e teste do comite
+diz("## 5b  Revisão de 30/12: GARCH só no treino e teste formal do comitê")
+diz()
+REVJ = AQUI / "dados" / "revisao_flairs.json"
+S14 = AQUI.parent.parent / "src" / "modelagem" / "14_revisao_flairs.py"
+if REVJ.exists():
+    diz(f"`{REVJ.name}` já existe (rodada anterior); não roda de novo. Para "
+        "refazer, apagar o arquivo e rodar este validador outra vez.")
+elif not ((DADOS / "base_master_petr4.csv").exists()
+          and (DADOS / "noticias_com_sentimento.csv").exists()):
+    falha("faltam `base_master_petr4.csv` ou `noticias_com_sentimento.csv` em "
+          "Mestrado_PETR4: o script 14 não pode rodar.")
+else:
+    diz("Rodando `src/modelagem/14_revisao_flairs.py` (alguns minutos)...")
+    r14 = subprocess.run([sys.executable, str(S14)], capture_output=True, text=True,
+                         encoding="utf-8", errors="replace")
+    diz("```")
+    diz("\n".join((r14.stdout + r14.stderr).strip().splitlines()[-12:]))
+    diz("```")
+    if r14.returncode != 0:
+        falha("o script 14 parou (saída acima).")
+if REVJ.exists():
+    rv = json.loads(REVJ.read_text(encoding="utf-8"))
+    g, c = rv["garch_treino"], rv["comite"]
+    for nome, ok in (("reproduz o script 06 com a GARCH original", g["significancia"]["reproduz"]),
+                     ("reproduz o script 04 com a GARCH original", g["selecao_auc_validacao"]["reproduz"]),
+                     ("reproduz os 1.964 pregões do comitê", c["reproduz_registrado"])):
+        diz(f"- {nome}: **{'sim' if ok else 'NÃO'}**")
+        if not ok:
+            falha(f"não {nome} — o gerador vai parar; ver PEDACO_7, seção 5")
+    gs = g["significancia"]
+    diz(f"- Fusão: {gs['original']['acc_data_fusion']}% (GARCH na série) → "
+        f"{gs['garch_treino']['acc_data_fusion']}% (GARCH no treino); classe "
+        f"majoritária {gs['garch_treino']['acc_classe_majoritaria']}%.")
+    t = c["recorte_2018_2025"]["testes"]
+    diz(f"- Comitê ponderado × HAR, DM (quadrática): p = "
+        f"{t['Q1_quantil_pesos_sent_vs_HAR']['dm_quadratica']['p_bicaudal']}; "
+        f"ponderado × pesos iguais: p = "
+        f"{t['ponderado_vs_iguais_Q1']['dm_quadratica']['p_bicaudal']}; IC95 do "
+        f"R²-OS: {t['Q1_quantil_pesos_sent_vs_HAR']['bootstrap_R2_OS_pct']['ic95']}.")
+    diz(f"- Série 2016–2026: R²-OS do comitê = "
+        f"{c['serie_inteira_2016_2026']['R2_OS_vs_B0_pct']['Q1_quantil_pesos_sent']}%.")
+    diz()
+    diz("**Commitar `dados/revisao_flairs.json`**: ele é versionado, e é o que "
+        "leva o resultado à máquina do trabalho.")
+diz()
+
 # 6. regenerar com os JSONs reais
 diz("## 6  Regeneração do artigo com os JSONs verdadeiros")
 diz()
@@ -208,6 +255,9 @@ if r.returncode != 0:
         "param a geração quando um dado não bate: a mensagem acima diz qual.")
 else:
     diz("Gerado sem erro: `ARTIGO_EN/PT.docx`, `overleaf_en/pt`, partes e zips.")
+    for l in (r.stdout + r.stderr).splitlines():
+        if "[ATENCAO]" in l or "TRAVADO" in l:
+            aviso(l.strip())
 diz()
 
 # 7. o que mudou no texto

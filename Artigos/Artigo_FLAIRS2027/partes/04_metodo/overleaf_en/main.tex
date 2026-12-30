@@ -51,30 +51,30 @@ Affiliation withheld for double-blind review\\
 \begin{quote}
 Whoever holds a stock faces two questions: which way the price will move,
 and by how much. News is one of the few public inputs plausibly tied to both,
-which makes reading it automatically, together with price history,
-a natural machine-learning application. Our main contribution is a protocol
+which makes reading it automatically a natural machine-learning application.
+Our main contribution is a protocol
 for measuring how far this approach gets, a \emph{label-ceiling test},
-in which the sentiment score of a Portuguese financial transformer gives way to
-two progressively more independent references: human annotation over a gold
+in which a Portuguese financial transformer's sentiment score gives way to two
+increasingly independent references: human annotation over a gold
 set of headlines, and the materiality declaration filed by the issuing company
 itself. This separates a limit of the model from a limit of the task. We fuse
 sentiment from 261,960 press items
-(2016–2026) with lagged price and risk features to train SVM (RBF kernel) and XGBoost
-classifiers on the daily direction of PETR4 (B3), complemented by an event
-study over 16,437 regulatory filings. Direction remains
-indistinguishable from chance under all three label sources (with the
-transformer's labels, 51.45\% against a majority class of
-53.14\% over 653 out-of-sample
-sessions), which places the barrier in the target, not in the algorithm.
-Magnitude, in contrast, responds more
-clearly as the independence of the label grows: marginally under human
+(2016–2026) with lagged price and risk features to
+train SVM and XGBoost classifiers on the daily direction of PETR4 (B3),
+complemented by an event study over 16,437 regulatory filings.
+Direction remains indistinguishable from chance under all three label sources
+(with the transformer's labels, 51.45\% against a majority
+class of 53.14\% over 653
+out-of-sample sessions): within this design, the barrier lies in the target
+rather than in the reader of the text. Magnitude, in contrast, responds more
+clearly as the label grows more independent: marginally under human
 annotation (volatility ratio 1.20) and strongly under the
 issuer's declaration (absolute return ratio 1.33). Risk is
 therefore the sounder target: a quantile-regression
 ensemble with inverse-error weights raises out-of-sample $R^2$ by
 10.9\% over the HAR benchmark, against
-only 3.8\% under equal weights; the gain comes
-from the weighting, not from the text.
+3.8\% under equal weights; the
+gain comes from the weighting, not from the text.
 \end{quote}
 \end{abstract}
 
@@ -90,12 +90,15 @@ quantile ensemble.
 \subsection{Transformer-Based Sentiment Features}
 Each headline is scored by FinBERT-PT-BR \cite{santos2023}, used as released,
 with no further fine-tuning on our data, so that the test probes the encoder
-as a practitioner would use it. The model returns a softmax distribution over
-positive, negative and neutral; the score of an item is the polarity of the
-predicted class (+1, -1 or 0) multiplied by that class's probability, a value
-between -1 and +1. The daily sentiment index of a session is the mean score of
-its items, and a session without news receives zero, the neutral value. Only
-the headline is scored --- the same text the gold set annotates.
+as a practitioner would use it. The score of an item is the polarity of the
+predicted class (+1, -1 or 0) times the score the released pipeline assigns
+to that class, a value between -1 and +1. Because the released configuration
+declares a multi-label problem, that score is a sigmoid output, not a softmax
+probability: the predicted class is the same, only the scale is compressed.
+The daily index of a session is the mean score of its items, and a session
+without news receives zero, the neutral value. The model scores the headline
+only; the gold-set annotator also read the summary, so the human rung never
+has less text than the model.
 
 \subsection{Feature Fusion and Classifiers}
 The directional target is 1 when the session's log-return is positive and
@@ -115,16 +118,21 @@ on a single fixed XGBoost configuration (300 trees, depth
 binomial test of the fusion model's accuracy against 50\%, an exact McNemar
 test between the price-only and the fusion predictions on the same sessions
 and, as the reference that matters, the accuracy of always predicting the
-majority class of the training split. One caveat applies to both models
-alike: the GARCH parameters are estimated once on the whole series, so the
-volatility predictor, although lagged, rests on parameters that have seen the
-test quarter.
+majority class of the training split. One caveat applies to both models alike: the GARCH parameters are estimated once on the whole series, so the volatility predictor, although lagged, rests on parameters that have seen the test quarter.
 
 \subsection{The Label-Ceiling Test: Three Label Sources}
 The test keeps the question and the decision rule and changes only who
-supplies the label. On the gold set, each headline is matched to the first
-session on or after its publication date and to the close-to-close return of
-the following session. The directional rule bets on a rise after a positive
+supplies the label. On the gold set, each item is matched to the first
+session on or after its publication date and bets on the return from that
+session's close to the next one. This is the classifiers' alignment: news of
+session \emph{t} feeds the prediction of session \emph{t+1}. The session in which
+the item appears is skipped on purpose, because its return holds the
+reaction: in the item-level audit of the 2018–2025
+corpus, 55,0\% of positive items and 51,6\% of negative ones
+see a rise on that session, against 52,5\% and 51,5\% one
+session later --- the press narrating the move, not anticipating it. Because the gold set has dates without
+times, an item published after the close also bets on a return that contains
+its own overnight reaction, a bias in favour of the label. The directional rule bets on a rise after a positive
 label and on a fall after a negative one, and abstains on a neutral one;
 labels are collapsed per session by their mode, and sessions without a single
 mode are dropped, so that every bet is a distinct session. The hit rate is
@@ -139,7 +147,8 @@ belongs to filings. It is evaluated by an event study: a market model is
 estimated by least squares against the Ibovespa over sessions 120 to
 21 before each filing, with at least 60 valid sessions, and the
 event day is the first session on or after delivery. Direction is the mean
-abnormal return on the event day, tested against zero. Magnitude is the mean
+abnormal return on the event day, tested against zero; unlike the gold-set
+rule, it includes the day of the reaction. Magnitude is the mean
 absolute abnormal return over days 0 and +1 divided by
 $\sigma\sqrt{2/\pi}$, the absolute residual expected on an ordinary day
 for a residual standard deviation $\sigma$ in the estimation window, and is
@@ -165,9 +174,7 @@ every model is run with and without it, so that the contribution of text and
 that of the weighting can be told apart. The comparator for the weighting is
 the same ensemble with equal weights. Forecasts are scored on the test quarter
 by mean absolute error and by out-of-sample $R^2$ relative to the HAR, one
-minus the ratio of the two sums of squared errors. No formal test of
-predictive accuracy is applied to this comparison, and its gain is a point
-estimate.
+minus the ratio of the two sums of squared errors. No formal test of predictive accuracy is applied to this comparison, and its gain is a point estimate.
 
 %--- BIBLIOGRAFIA ------------------------------------------------------
 % flairs.bst da citacao (Autor Ano) pelo \cite comum -- sem natbib.
