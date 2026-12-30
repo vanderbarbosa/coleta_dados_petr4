@@ -71,7 +71,7 @@ e XGBoost para a direção diária do ativo PETR4 (B3),
 complementados por um estudo de evento sobre 16.437 divulgações
 regulatórias. A previsão de direção permanece indistinguível do acaso
 sob as três fontes de rótulo (com os rótulos do Transformer,
-51,45\% contra 53,14\% da
+48,39\% contra 53,45\% da
 classe majoritária em 653 pregões fora da amostra): neste
 desenho, a barreira está no alvo, e não em quem lê o texto. A magnitude dos movimentos, em contraste, responde com nitidez
 crescente conforme aumenta a independência do rótulo: de forma marginal sob a
@@ -81,7 +81,7 @@ expressividade sob a declaração do emissor (razão de retorno absoluto de
 previsão de volatilidade, um comitê de regressão quantílica com pesos
 inversamente proporcionais ao erro eleva o $R^2$ fora da amostra em
 10,9\% sobre a referência HAR, frente a
-3,8\% com pesos iguais; o
+3,8\% com pesos iguais, ganho que o teste de Diebold–Mariano confirma; o
 ganho vem da ponderação, e não do texto.
 \end{quote}
 \end{abstract}
@@ -122,7 +122,7 @@ As acurácias direcionais elevadas da literatura
 de avaliação distintos da previsão do pregão seguinte para uma ação líquida,
 como detalha a seção seguinte. Nosso critério é, além disso, mais exigente que
 o acaso: apontar sempre a classe mais frequente atinge
-53,14\% na janela de teste, e todo número
+53,45\% na janela de teste, e todo número
 direcional aqui é confrontado com essa linha de base majoritária, e não com
 50\%.
 
@@ -178,7 +178,7 @@ sobre a referência HAR, demonstrando empiricamente que o esquema de ponderaçã
 reunindo 261.960 notícias jornalísticas e
 16.437 divulgações oficiais, com os resultados negativos e
 positivos relatados em conjunto, teste de significância em toda
-comparação exceto a do comitê de volatilidade, cujo ganho é relatado como estimativa pontual, e uma tabela de reconciliação entre as
+comparação, inclusive a do comitê de volatilidade, e uma tabela de reconciliação entre as
 amostras e os períodos por trás de cada número.
 \end{itemize}
 

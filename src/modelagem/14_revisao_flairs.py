@@ -149,7 +149,9 @@ def selecao_04(df, col_vol):
     g_xgb = [{"max_depth": d, "learning_rate": lr} for d in (3, 5) for lr in (0.05, 0.1)]
     Y = df["Alvo"].values
     a, b = split3(len(Y))
-    out = {}
+    out = {"_n_teste": int(len(Y) - b),
+           "_periodo_teste": [str(pd.to_datetime(df["Date"].iloc[b]).date()),
+                              str(pd.to_datetime(df["Date"].iloc[-1]).date())]}
     for rot, cols in (("Apenas Preços", ["Retorno_Ontem", col_vol]),
                       ("Data Fusion — GARCH + NLP",
                        ["Retorno_Ontem", col_vol, "Sentimento_Ontem"])):
@@ -221,6 +223,10 @@ def bloco_A(pasta):
     novo = bloco_06(base, "Volatilidade_Ontem_treino")
 
     sel_orig = selecao_04(master, "Volatilidade_Ontem")
+    # A rodada publicada do 04 tem 652 pregoes de teste (resultados_modelos_
+    # petr4.csv; commit 9c07cdd); a base_master de hoje da 653. Se nao
+    # reproduzir, o artigo passa a reportar a selecao refeita AQUI, no mesmo
+    # teste do 06 -- o gerador avisa, nao para.
     reproduz_04 = all(abs(sel_orig[k][0] - v[0]) < 0.006 and abs(sel_orig[k][1] - v[1]) < 0.0006
                       for k, v in CAP4_DIRECAO.items())
     sel_novo = selecao_04(master, "Volatilidade_Ontem_treino")

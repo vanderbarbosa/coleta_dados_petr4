@@ -312,18 +312,24 @@ REV = json.loads(_REV_ARQ.read_text(encoding="utf-8")) if _REV_ARQ.exists() else
 DIR, SEL, TST, VOLB = SIG, None, None, None
 if REV:
     _g = REV["garch_treino"]
-    if not (_g["significancia"]["reproduz"] and _g["selecao_auc_validacao"]["reproduz"]):
+    if not _g["significancia"]["reproduz"]:
         raise SystemExit(
             "revisao_flairs.json: a rodada com a GARCH original NAO reproduziu "
-            "os numeros publicados (06 ou 04). Nao misturar rodadas: conferir a "
+            "o script 06 (51,45%, 336/653). Nao misturar rodadas: conferir a "
             "base_master antes de seguir.")
+    if not _g["selecao_auc_validacao"]["reproduz"]:
+        # esperado: a rodada publicada do 04 tem 652 pregoes, a base de hoje 653
+        print("  [ATENCAO] a selecao do script 04 (652 pregoes) nao se reproduz "
+              "da base_master atual; o artigo passa a reportar a selecao "
+              "refeita pelo script 14 no mesmo teste de 653 pregoes do 06.")
     DIR = _g["significancia"]["garch_treino"]
     SEL = _g["selecao_auc_validacao"]["garch_treino"]
     # trava de natureza: o artigo diz que a direcao nao sai do acaso
     if (DIR["acc_data_fusion"] >= DIR["acc_classe_majoritaria"]
             or DIR["p_binomial_vs_50"] < 0.05
             or DIR["p_mcnemar_fusion_vs_precos"] < 0.05
-            or any(v[0] >= DIR["acc_classe_majoritaria"] for v in SEL.values())):
+            or any(v[0] >= DIR["acc_classe_majoritaria"]
+                   for k, v in SEL.items() if not k.startswith("_"))):
         raise SystemExit(
             "GARCH no treino MUDOU A NATUREZA do resultado de direcao "
             "(supera a classe majoritaria ou ficou significativo). O texto nao "
@@ -352,8 +358,10 @@ if SEL:
     XGB_SEL = SEL["XGBoost (Data Fusion — GARCH + NLP)"]
     SVM_FUS = SEL["SVM (Data Fusion — GARCH + NLP)"]
     SVM_PRE = SEL["SVM (Apenas Preços)"]
+    PER_SEL = SEL["_periodo_teste"]
 else:
     XGB_SEL = (META["acuracia_teste_fusion"], META["auc_teste_fusion"])
+    PER_SEL = META["periodo_teste"]
 
 # A anotacao humana, como metodo (ponderacao 3 do autor). Fontes:
 # conjunto_ouro/relatorio_validacao_ouro.txt (concordancia com o modelo) e a
@@ -1554,9 +1562,8 @@ indistinguishable from chance (one-sided binomial
 difference between the two ({DIR['mcnemar_precos_acerta_fusion_erra']} against
 {DIR['mcnemar_fusion_acerta_precos_erra']} discordant sessions,
 <<{pp(DIR['p_mcnemar_fusion_vs_precos'])}>>). Selecting each classifier by
-validation AUC does no better on the same quarter, from
-{_mes(META['periodo_teste'][0], 'en')} to
-{_mes(META['periodo_teste'][1], 'en')}: the fusion XGBoost reaches
+validation AUC does no better on {_T('en', 'the same quarter' if SEL else 'its own test quarter', '')}, from
+{_mes(PER_SEL[0], 'en')} to {_mes(PER_SEL[1], 'en')}: the fusion XGBoost reaches
 {pc(XGB_SEL[0])} (AUC {nu(XGB_SEL[1], 3)}), and the SVM {pc(SVM_FUS[0])}
 with sentiment and {pc(SVM_PRE[0])} without it (AUC {nu(SVM_FUS[1], 3)} and
 {nu(SVM_PRE[1], 3)}), all below the majority class. Nor does a wider search:
@@ -1576,9 +1583,8 @@ indistinguível do acaso (binomial unilateral,
 diferença entre os dois ({DIR['mcnemar_precos_acerta_fusion_erra']} contra
 {DIR['mcnemar_fusion_acerta_precos_erra']} pregões discordantes,
 <<{pp(DIR['p_mcnemar_fusion_vs_precos'])}>>). Escolher cada classificador pela
-AUC de validação não se sai melhor no mesmo quarto, de
-{_mes(META['periodo_teste'][0], 'pt')} a
-{_mes(META['periodo_teste'][1], 'pt')}: o XGBoost de fusão atinge
+AUC de validação não se sai melhor {_T('pt', '', 'no mesmo quarto' if SEL else 'no seu quarto de teste')}, de
+{_mes(PER_SEL[0], 'pt')} a {_mes(PER_SEL[1], 'pt')}: o XGBoost de fusão atinge
 {pc(XGB_SEL[0])} (AUC {nu(XGB_SEL[1], 3)}), e a SVM {pc(SVM_FUS[0])} com
 sentimento e {pc(SVM_PRE[0])} sem ele (AUC {nu(SVM_FUS[1], 3)} e
 {nu(SVM_PRE[1], 3)}), todos abaixo da classe majoritária. Uma busca mais ampla

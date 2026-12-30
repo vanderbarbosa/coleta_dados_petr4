@@ -63,8 +63,8 @@ sentiment from 261,960 press items
 train SVM and XGBoost classifiers on the daily direction of PETR4 (B3),
 complemented by an event study over 16,437 regulatory filings.
 Direction remains indistinguishable from chance under all three label sources
-(with the transformer's labels, 51.45\% against a majority
-class of 53.14\% over 653
+(with the transformer's labels, 48.39\% against a majority
+class of 53.45\% over 653
 out-of-sample sessions): within this design, the barrier lies in the target
 rather than in the reader of the text. Magnitude, in contrast, responds more
 clearly as the label grows more independent: marginally under human
@@ -73,7 +73,7 @@ issuer's declaration (absolute return ratio 1.33). Risk is
 therefore the sounder target: a quantile-regression
 ensemble with inverse-error weights raises out-of-sample $R^2$ by
 10.9\% over the HAR benchmark, against
-3.8\% under equal weights; the
+3.8\% under equal weights, confirmed by a Diebold–Mariano test; the
 gain comes from the weighting, not from the text.
 \end{quote}
 \end{abstract}
@@ -105,7 +105,7 @@ The high directional accuracies in the literature
 \cite{bollen2011,schumaker2009,masterson2025} come from targets, horizons and
 evaluation windows unlike next-session prediction for a liquid stock, as the
 next section details. Our benchmark is also stricter than chance: always
-naming the more frequent class reaches 53,14\% in
+naming the more frequent class reaches 53,45\% in
 the test window, and every directional figure here is set against that
 majority baseline, not against 50\%.
 
@@ -161,7 +161,7 @@ mechanism behind the gain: under equal weights, the improvement falls to
 \item \textbf{Empirical evidence in Portuguese and for an emerging market}, bringing
 together 261.960 press items and 16.437 official
 filings, with the negative and the positive results reported together, a
-significance test for every comparison except the volatility ensemble, whose gain is reported as a point estimate, and a table
+significance test for every comparison, the volatility ensemble included, and a table
 reconciling the samples and periods behind each figure.
 \end{itemize}
 

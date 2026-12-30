@@ -218,7 +218,11 @@ if REVJ.exists():
                      ("reproduz o script 04 com a GARCH original", g["selecao_auc_validacao"]["reproduz"]),
                      ("reproduz os 1.964 pregões do comitê", c["reproduz_registrado"])):
         diz(f"- {nome}: **{'sim' if ok else 'NÃO'}**")
-        if not ok:
+        if not ok and "script 04" in nome:
+            aviso("a seleção do 04 (652 pregões) não se reproduz da base atual, "
+                  "como era de esperar: o artigo passa a reportar a seleção "
+                  "refeita pelo script 14 no teste de 653 pregões do 06")
+        elif not ok:
             falha(f"não {nome} — o gerador vai parar; ver PEDACO_7, seção 5")
     gs = g["significancia"]
     diz(f"- Fusão: {gs['original']['acc_data_fusion']}% (GARCH na série) → "

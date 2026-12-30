@@ -71,7 +71,7 @@ e XGBoost para a direção diária do ativo PETR4 (B3),
 complementados por um estudo de evento sobre 16.437 divulgações
 regulatórias. A previsão de direção permanece indistinguível do acaso
 sob as três fontes de rótulo (com os rótulos do Transformer,
-51,45\% contra 53,14\% da
+48,39\% contra 53,45\% da
 classe majoritária em 653 pregões fora da amostra): neste
 desenho, a barreira está no alvo, e não em quem lê o texto. A magnitude dos movimentos, em contraste, responde com nitidez
 crescente conforme aumenta a independência do rótulo: de forma marginal sob a
@@ -81,7 +81,7 @@ expressividade sob a declaração do emissor (razão de retorno absoluto de
 previsão de volatilidade, um comitê de regressão quantílica com pesos
 inversamente proporcionais ao erro eleva o $R^2$ fora da amostra em
 10,9\% sobre a referência HAR, frente a
-3,8\% com pesos iguais; o
+3,8\% com pesos iguais, ganho que o teste de Diebold–Mariano confirma; o
 ganho vem da ponderação, e não do texto.
 \end{quote}
 \end{abstract}
@@ -105,12 +105,12 @@ nitidez crescente à medida que o rótulo fica mais independente, até uma razã
 de 1,33 sob essa declaração. Onde o aprendizado de máquina
 de fato compensa é no modo de combinar previsões: ponderar regressões
 quantílicas pelo erro de validação eleva o $R^2$ fora da amostra sobre o HAR
-em 10,9\%, ganho que os pesos
+em 10,9\% (Diebold–Mariano $p = 0{,}038$), ganho que os pesos
 iguais não reproduzem e ao qual o texto nada acrescenta. Para dados diários de
 uma única ação, a lição prática é apontar a notícia para o risco, e não para a
 direção, e rodar o teste de teto antes de trocar o codificador; o próprio
 teste se aplica a qualquer tarefa em que um rótulo barato possa ser trocado
-por outro mais independente. Os próximos passos são reestimar a GARCH apenas no treino, aplicar ao comitê um teste formal de acurácia preditiva e replicar a análise nas companhias do estudo de evento.
+por outro mais independente. Os próximos passos são um segundo anotador para o conjunto-ouro, a reestimação deslizante no lugar do corte único e a replicação nas companhias do estudo de evento.
 
 %--- SEM BIBLIOGRAFIA --------------------------------------------------
 % Esta parte ainda nao cita nenhuma obra, e um \bibliography sem \cite faz

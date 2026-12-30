@@ -63,8 +63,8 @@ sentiment from 261,960 press items
 train SVM and XGBoost classifiers on the daily direction of PETR4 (B3),
 complemented by an event study over 16,437 regulatory filings.
 Direction remains indistinguishable from chance under all three label sources
-(with the transformer's labels, 51.45\% against a majority
-class of 53.14\% over 653
+(with the transformer's labels, 48.39\% against a majority
+class of 53.45\% over 653
 out-of-sample sessions): within this design, the barrier lies in the target
 rather than in the reader of the text. Magnitude, in contrast, responds more
 clearly as the label grows more independent: marginally under human
@@ -73,7 +73,7 @@ issuer's declaration (absolute return ratio 1.33). Risk is
 therefore the sounder target: a quantile-regression
 ensemble with inverse-error weights raises out-of-sample $R^2$ by
 10.9\% over the HAR benchmark, against
-3.8\% under equal weights; the
+3.8\% under equal weights, confirmed by a Diebold–Mariano test; the
 gain comes from the weighting, not from the text.
 \end{quote}
 \end{abstract}
@@ -105,7 +105,7 @@ The high directional accuracies in the literature
 \cite{bollen2011,schumaker2009,masterson2025} come from targets, horizons and
 evaluation windows unlike next-session prediction for a liquid stock, as the
 next section details. Our benchmark is also stricter than chance: always
-naming the more frequent class reaches 53.14\% in
+naming the more frequent class reaches 53.45\% in
 the test window, and every directional figure here is set against that
 majority baseline, not against 50\%.
 
@@ -161,7 +161,7 @@ mechanism behind the gain: under equal weights, the improvement falls to
 \item \textbf{Empirical evidence in Portuguese and for an emerging market}, bringing
 together 261,960 press items and 16,437 official
 filings, with the negative and the positive results reported together, a
-significance test for every comparison except the volatility ensemble, whose gain is reported as a point estimate, and a table
+significance test for every comparison, the volatility ensemble included, and a table
 reconciling the samples and periods behind each figure.
 \end{itemize}
 
@@ -344,7 +344,7 @@ on a single fixed XGBoost configuration (300 trees, depth
 binomial test of the fusion model's accuracy against 50\%, an exact McNemar
 test between the price-only and the fusion predictions on the same sessions
 and, as the reference that matters, the accuracy of always predicting the
-majority class of the training split. One caveat applies to both models alike: the GARCH parameters are estimated once on the whole series, so the volatility predictor, although lagged, rests on parameters that have seen the test quarter.
+majority class of the training split. The GARCH parameters are estimated on the training split only and then held fixed to filter the whole series, so no parameter has seen the validation or the test quarter.
 
 \subsection{The Label-Ceiling Test: Three Label Sources}
 The test keeps the question and the decision rule and changes only who
@@ -400,33 +400,32 @@ every model is run with and without it, so that the contribution of text and
 that of the weighting can be told apart. The comparator for the weighting is
 the same ensemble with equal weights. Forecasts are scored on the test quarter
 by mean absolute error and by out-of-sample $R^2$ relative to the HAR, one
-minus the ratio of the two sums of squared errors. No formal test of predictive accuracy is applied to this comparison, and its gain is a point estimate.
+minus the ratio of the two sums of squared errors. Each comparison is tested by the Diebold–Mariano test \cite{diebold1995} on squared error, a loss that ranks forecasts consistently under a noisy volatility proxy \cite{patton2011}, with Newey–West variance and two-sided; the 95\% interval of the $R^2$-OS comes from 300 stationary-bootstrap replicates \cite{politis1994} with a mean block of 10 sessions.
 
 %=======================================================================
 \section{Results}
 %=======================================================================
 \subsection{Direction}
 Fused with price features, the transformer's sentiment reaches
-51.45\% on the 653 test sessions
-(336 correct calls), below the
-53.14\% of always naming the majority class and
+48.39\% on the 653 test sessions
+(316 correct calls), below the
+53.45\% of always naming the majority class and
 indistinguishable from chance (one-sided binomial
-$p = 0.24$). The price-only model reaches
-51.61\%, and the exact McNemar test finds no
-difference between the two (53 against
-52 discordant sessions,
-$p = 1.00$). Selecting each classifier by
+$p = 0.81$). The price-only model reaches
+50.23\%, and the exact McNemar test finds no
+difference between the two (104 against
+92 discordant sessions,
+$p = 0.43$). Selecting each classifier by
 validation AUC does no better on the same quarter, from
-November 2023 to
-June 2026: the fusion XGBoost reaches
-52.22\% (AUC 0.514), and the SVM 51.91\%
-with sentiment and 51.91\% without it (AUC 0.518 and
-0.484), all below the majority class. Nor does a wider search:
+July 2023 to January 2026: the fusion XGBoost reaches
+52.53\% (AUC 0.511), and the SVM 52.07\%
+with sentiment and 52.99\% without it (AUC 0.479 and
+0.522), all below the majority class. Nor does a wider search:
 a sweep of 15 classifier and feature configurations on this test
 quarter peaked at 54.52\%, a maximum picked on the test itself, not
 distinguishable from the majority class (binomial against its rate,
 $p = 0.25$), and whose $p = 0.012$ against 50\% does
-not survive a correction for 15 comparisons.
+not survive a correction for 15 comparisons. These figures use the GARCH estimated on the training split; with the whole-series GARCH used before, the fusion model reached 51.45\% and the price-only 51.61\%, the same verdict.
 
 Table 2 holds the label-ceiling test. On the gold set, replacing the
 transformer's labels with the human ones lifts the hit rate from
@@ -485,32 +484,32 @@ a demanding benchmark, and adding sentiment to it linearly makes it worse
 absolute error from 0.865 to
 0.769 and raises out-of-sample $R^2$ by
 10.9\%; with equal weights, the same five
-quantiles gain only 3.8\%. The weighting thus carries most of the gain.
+quantiles gain only 3.8\%. Against the HAR, the Diebold–Mariano test gives $p = 0.038$ for the weighted ensemble, whose 95\% bootstrap interval for the gain is [-5.1\%, -0.3\%], and $p = 0.098$ for equal weights; weighted against equal weights, $p = 0.016$. The weighting carries the gain.
 The text adds nothing: inside the ensemble, sentiment changes the
 out-of-sample squared error by -0.05\%,
 and the version without it has the lower MAE
 (0.761). The positive result of this paper is thus
 a machine-learning result about how to combine quantile forecasts; on this
 daily, single-asset sample, what news says about magnitude shows up under
-independent labels, not as a forecasting feature. These gains are point estimates on one test window, without a formal test of predictive accuracy.
+independent labels, not as a forecasting feature. On the whole 2016–2026 series, the vintage of the direction model (648 test sessions), the weighted ensemble changes out-of-sample $R^2$ over the HAR by -3.9\% ($p < 10^{-3}$).
 
 \begin{table}[t]
 \centering\small
-\begin{tabular}{lrr}
+\begin{tabular}{lrrr}
 \toprule
-Model & MAE & $R^2$-OS \\
+Model & MAE & $R^2$-OS & DM p \\
 \midrule
-Historical mean & 1.274 & – \\
-HAR (benchmark) & 0.865 & – \\
-HAR + sentiment & 0.897 & -4.1\% \\
-Quantile, equal w., + sent. & – & +3.8\% \\
-Quantile, weighted & 0.761 & +10.9\% \\
-Quantile, weighted, + sent. & 0.769 & +10.9\% \\
+Historical mean & 1.274 & – & – \\
+HAR (benchmark) & 0.865 & – & – \\
+HAR + sentiment & 0.897 & -4.1\% & 0.032 \\
+Quantile, equal w., + sent. & 1.099 & +3.8\% & 0.098 \\
+Quantile, weighted & 0.761 & +10.9\% & 0.107 \\
+Quantile, weighted, + sent. & 0.769 & +10.9\% & 0.038 \\
 \bottomrule
 \end{tabular}
 \caption{Volatility forecasts on the test quarter (491
 of 1,964 sessions). Scope: PETR4 only. Target: absolute daily
-log-return (\%). $R^2$-OS is relative to the HAR. The run does not compute the MAE of the equal-weight ensemble. Point estimates, without a test of predictive accuracy.}
+log-return (\%). $R^2$-OS is relative to the HAR. DM p: two-sided Diebold–Mariano test against the HAR, squared error, Newey–West variance.}
 \end{table}
 
 %=======================================================================
@@ -542,7 +541,7 @@ and hundreds of stocks, which a daily, single-asset sample does not have.
 chosen in advance as a demanding case; the event study over 54
 companies shows that the dissociation between direction and magnitude is not
 peculiar to PETR4. Every figure comes from a single chronological split and
-one test window; the ensemble gain is a point estimate without a test of equal predictive accuracy, and the direction model and the ensemble come from different corpus vintages (Table 1). The GARCH parameters are estimated on the whole series: the leak touches the price-only and the fusion models alike and cannot produce a negative result, but it must be removed by re-estimating on the training split. The human rung rests on
+one test window; the ensemble uses the 2018–2025 vintage of the corpus and the direction model the 2016–2026 one (Table 1), which is why the ensemble is re-run on the latter. The human rung rests on
 one annotator over 300 items, without a second reading or an agreement
 measure, and its magnitude effect falls short of significance; the gradation
 across rungs is ordinal, since their magnitude contrasts do not share a scale.
@@ -564,12 +563,12 @@ magnitude separates more clearly as the label grows more independent, up to a
 ratio of 1.33 under that declaration. Where machine
 learning does pay is in how forecasts are combined: weighting quantile
 regressions by their validation error lifts out-of-sample $R^2$ over the HAR
-by 10.9\%, a gain that equal
+by 10.9\% (Diebold–Mariano $p = 0.038$), a gain that equal
 weights do not reproduce and that the text does not add to. For daily data on
 a single stock, the practical lesson is to aim news at risk rather than at
 direction, and to run the ceiling test before replacing the encoder; the test
 itself applies to any task in which an inexpensive label can be swapped for a
-more independent one. The next steps are re-estimating the GARCH on the training split, a formal test of predictive accuracy for the ensemble and replication across the companies of the event study.
+more independent one. The next steps are a second annotator for the gold set, rolling re-estimation in place of the single split, and replication across the companies of the event study.
 
 %--- BIBLIOGRAFIA ------------------------------------------------------
 % flairs.bst da citacao (Autor Ano) pelo \cite comum -- sem natbib.

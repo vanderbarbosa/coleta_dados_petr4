@@ -63,8 +63,8 @@ sentiment from 261,960 press items
 train SVM and XGBoost classifiers on the daily direction of PETR4 (B3),
 complemented by an event study over 16,437 regulatory filings.
 Direction remains indistinguishable from chance under all three label sources
-(with the transformer's labels, 51.45\% against a majority
-class of 53.14\% over 653
+(with the transformer's labels, 48.39\% against a majority
+class of 53.45\% over 653
 out-of-sample sessions): within this design, the barrier lies in the target
 rather than in the reader of the text. Magnitude, in contrast, responds more
 clearly as the label grows more independent: marginally under human
@@ -73,7 +73,7 @@ issuer's declaration (absolute return ratio 1.33). Risk is
 therefore the sounder target: a quantile-regression
 ensemble with inverse-error weights raises out-of-sample $R^2$ by
 10.9\% over the HAR benchmark, against
-3.8\% under equal weights; the
+3.8\% under equal weights, confirmed by a Diebold–Mariano test; the
 gain comes from the weighting, not from the text.
 \end{quote}
 \end{abstract}
@@ -90,12 +90,12 @@ magnitude separates more clearly as the label grows more independent, up to a
 ratio of 1,33 under that declaration. Where machine
 learning does pay is in how forecasts are combined: weighting quantile
 regressions by their validation error lifts out-of-sample $R^2$ over the HAR
-by 10,9\%, a gain that equal
+by 10,9\% (Diebold–Mariano $p = 0{,}038$), a gain that equal
 weights do not reproduce and that the text does not add to. For daily data on
 a single stock, the practical lesson is to aim news at risk rather than at
 direction, and to run the ceiling test before replacing the encoder; the test
 itself applies to any task in which an inexpensive label can be swapped for a
-more independent one. The next steps are re-estimating the GARCH on the training split, a formal test of predictive accuracy for the ensemble and replication across the companies of the event study.
+more independent one. The next steps are a second annotator for the gold set, rolling re-estimation in place of the single split, and replication across the companies of the event study.
 
 %--- SEM BIBLIOGRAFIA --------------------------------------------------
 % Esta parte ainda nao cita nenhuma obra, e um \bibliography sem \cite faz

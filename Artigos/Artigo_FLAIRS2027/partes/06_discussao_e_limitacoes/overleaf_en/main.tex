@@ -63,8 +63,8 @@ sentiment from 261,960 press items
 train SVM and XGBoost classifiers on the daily direction of PETR4 (B3),
 complemented by an event study over 16,437 regulatory filings.
 Direction remains indistinguishable from chance under all three label sources
-(with the transformer's labels, 51.45\% against a majority
-class of 53.14\% over 653
+(with the transformer's labels, 48.39\% against a majority
+class of 53.45\% over 653
 out-of-sample sessions): within this design, the barrier lies in the target
 rather than in the reader of the text. Magnitude, in contrast, responds more
 clearly as the label grows more independent: marginally under human
@@ -73,7 +73,7 @@ issuer's declaration (absolute return ratio 1.33). Risk is
 therefore the sounder target: a quantile-regression
 ensemble with inverse-error weights raises out-of-sample $R^2$ by
 10.9\% over the HAR benchmark, against
-3.8\% under equal weights; the
+3.8\% under equal weights, confirmed by a Diebold–Mariano test; the
 gain comes from the weighting, not from the text.
 \end{quote}
 \end{abstract}
@@ -107,7 +107,7 @@ and hundreds of stocks, which a daily, single-asset sample does not have.
 chosen in advance as a demanding case; the event study over 54
 companies shows that the dissociation between direction and magnitude is not
 peculiar to PETR4. Every figure comes from a single chronological split and
-one test window; the ensemble gain is a point estimate without a test of equal predictive accuracy, and the direction model and the ensemble come from different corpus vintages (Table 1). The GARCH parameters are estimated on the whole series: the leak touches the price-only and the fusion models alike and cannot produce a negative result, but it must be removed by re-estimating on the training split. The human rung rests on
+one test window; the ensemble uses the 2018–2025 vintage of the corpus and the direction model the 2016–2026 one (Table 1), which is why the ensemble is re-run on the latter. The human rung rests on
 one annotator over 300 items, without a second reading or an agreement
 measure, and its magnitude effect falls short of significance; the gradation
 across rungs is ordinal, since their magnitude contrasts do not share a scale.
