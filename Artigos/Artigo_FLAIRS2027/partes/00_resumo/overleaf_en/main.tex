@@ -63,8 +63,8 @@ sentiment from 261,960 press items
 train SVM and XGBoost classifiers on the daily direction of PETR4 (B3),
 complemented by an event study over 16,437 regulatory filings.
 Direction remains indistinguishable from chance under all three label sources
-(with the transformer's labels, 48.39\% against a majority
-class of 53.45\% over 653
+(with the transformer's labels, 51.45\% against a majority
+class of 53.14\% over 653
 out-of-sample sessions): within this design, the barrier lies in the target
 rather than in the reader of the text. Magnitude, in contrast, responds more
 clearly as the label grows more independent: marginally under human
@@ -73,12 +73,12 @@ issuer's declaration (absolute return ratio 1.33). Risk is
 therefore the sounder target: a quantile-regression
 ensemble with inverse-error weights raises out-of-sample $R^2$ by
 10.9\% over the HAR benchmark, against
-3.8\% under equal weights, confirmed by a Diebold–Mariano test; the
+3.8\% under equal weights; the
 gain comes from the weighting, not from the text.
 \end{quote}
 \end{abstract}
 
-\nocite{bollen2011,lachanski2017,schumaker2009,masterson2025,tetlock2007,loughran2011,araci2019,hansen2005,bodilsen2025,halouskova2025,fama1970,malkiel2003,souza2020,santos2023,koenker1978,corsi2009,cvm2021,antweiler2004,calomiris2019,farimani2022,hagenau2013,henrique2019,li2020,vaswani2017,silva2018,bollerslev1986,diebold1995,patton2011,politis1994}
+\nocite{bollen2011,lachanski2017,schumaker2009,masterson2025,tetlock2007,loughran2011,araci2019,hansen2005,bodilsen2025,halouskova2025,fama1970,malkiel2003,souza2020,santos2023,koenker1978,corsi2009,cvm2021,antweiler2004,calomiris2019,farimani2022,hagenau2013,henrique2019,li2020,vaswani2017,silva2018,bollerslev1986}
 
 The reference list below is the article's bibliography as it stands, not a list of works cited in the abstract: the venue's formatting instructions forbid references inside the abstract.
 

@@ -12,7 +12,7 @@ artigo inteiro e cada parte, nos dois idiomas, do mesmo texto.
 00_resumo                    Abstract / Resumo
                                Word : 00_resumo_EN.docx, 00_resumo_PT.docx
                                zips : overleaf_en.zip, overleaf_pt.zip
-                               refs : bollen2011, lachanski2017, schumaker2009, masterson2025, tetlock2007, loughran2011, araci2019, hansen2005, bodilsen2025, halouskova2025, fama1970, malkiel2003, souza2020, santos2023, koenker1978, corsi2009, cvm2021, antweiler2004, calomiris2019, farimani2022, hagenau2013, henrique2019, li2020, vaswani2017, silva2018, bollerslev1986, diebold1995, patton2011, politis1994
+                               refs : bollen2011, lachanski2017, schumaker2009, masterson2025, tetlock2007, loughran2011, araci2019, hansen2005, bodilsen2025, halouskova2025, fama1970, malkiel2003, souza2020, santos2023, koenker1978, corsi2009, cvm2021, antweiler2004, calomiris2019, farimani2022, hagenau2013, henrique2019, li2020, vaswani2017, silva2018, bollerslev1986
 
 01_introducao                Introduction / Introdução
                                Word : 01_introducao_EN.docx, 01_introducao_PT.docx
@@ -32,7 +32,7 @@ artigo inteiro e cada parte, nos dois idiomas, do mesmo texto.
 04_metodo                    Method / Método
                                Word : 04_metodo_EN.docx, 04_metodo_PT.docx
                                zips : overleaf_en.zip, overleaf_pt.zip
-                               refs : santos2023, bollerslev1986, corsi2009, koenker1978, silva2018, diebold1995, patton2011, politis1994
+                               refs : santos2023, bollerslev1986, corsi2009, koenker1978, silva2018
 
 05_resultados                Results / Resultados
                                Word : 05_resultados_EN.docx, 05_resultados_PT.docx

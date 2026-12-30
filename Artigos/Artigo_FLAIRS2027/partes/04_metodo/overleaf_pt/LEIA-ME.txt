@@ -25,4 +25,4 @@ Onde esta o resto, a partir desta pasta:
   ..\04_metodo_PT.docx   esta parte em Word
   ..\..\LEIA-ME.txt            o indice de todas as partes
 
-Referencias desta parte: santos2023, bollerslev1986, corsi2009, koenker1978, silva2018, diebold1995, patton2011, politis1994
+Referencias desta parte: santos2023, bollerslev1986, corsi2009, koenker1978, silva2018

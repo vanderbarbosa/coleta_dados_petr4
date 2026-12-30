@@ -63,8 +63,8 @@ sentiment from 261,960 press items
 train SVM and XGBoost classifiers on the daily direction of PETR4 (B3),
 complemented by an event study over 16,437 regulatory filings.
 Direction remains indistinguishable from chance under all three label sources
-(with the transformer's labels, 48.39\% against a majority
-class of 53.45\% over 653
+(with the transformer's labels, 51.45\% against a majority
+class of 53.14\% over 653
 out-of-sample sessions): within this design, the barrier lies in the target
 rather than in the reader of the text. Magnitude, in contrast, responds more
 clearly as the label grows more independent: marginally under human
@@ -73,7 +73,7 @@ issuer's declaration (absolute return ratio 1.33). Risk is
 therefore the sounder target: a quantile-regression
 ensemble with inverse-error weights raises out-of-sample $R^2$ by
 10.9\% over the HAR benchmark, against
-3.8\% under equal weights, confirmed by a Diebold–Mariano test; the
+3.8\% under equal weights; the
 gain comes from the weighting, not from the text.
 \end{quote}
 \end{abstract}
@@ -118,7 +118,7 @@ on a single fixed XGBoost configuration (300 trees, depth
 binomial test of the fusion model's accuracy against 50\%, an exact McNemar
 test between the price-only and the fusion predictions on the same sessions
 and, as the reference that matters, the accuracy of always predicting the
-majority class of the training split. The GARCH parameters are estimated on the training split only and then held fixed to filter the whole series, so no parameter has seen the validation or the test quarter.
+majority class of the training split. One caveat applies to both models alike: the GARCH parameters are estimated once on the whole series, so the volatility predictor, although lagged, rests on parameters that have seen the test quarter.
 
 \subsection{The Label-Ceiling Test: Three Label Sources}
 The test keeps the question and the decision rule and changes only who
@@ -174,7 +174,7 @@ every model is run with and without it, so that the contribution of text and
 that of the weighting can be told apart. The comparator for the weighting is
 the same ensemble with equal weights. Forecasts are scored on the test quarter
 by mean absolute error and by out-of-sample $R^2$ relative to the HAR, one
-minus the ratio of the two sums of squared errors. Each comparison is tested by the Diebold–Mariano test \cite{diebold1995} on squared error, a loss that ranks forecasts consistently under a noisy volatility proxy \cite{patton2011}, with Newey–West variance and two-sided; the 95\% interval of the $R^2$-OS comes from 300 stationary-bootstrap replicates \cite{politis1994} with a mean block of 10 sessions.
+minus the ratio of the two sums of squared errors. No formal test of predictive accuracy is applied to this comparison, and its gain is a point estimate.
 
 %--- BIBLIOGRAFIA ------------------------------------------------------
 % flairs.bst da citacao (Autor Ano) pelo \cite comum -- sem natbib.

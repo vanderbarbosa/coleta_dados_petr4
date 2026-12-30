@@ -35,6 +35,16 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+# O console do Windows abre em cp1252, que nao imprime o sinal de menos
+# tipografico (U+2212) nem o traco medio (U+2013) -- os dois aparecem no
+# relatorio. Sem isto o script morre de UnicodeEncodeError na etapa 5,
+# DEPOIS de ter feito a conferencia inteira, e as etapas 6 a 8 nunca
+# rodam. Como este script existe para ser rodado em outra maquina, ele
+# nao pode depender da pagina de codigo do console. O .md continua UTF-8.
+for _fluxo in (sys.stdout, sys.stderr):
+    if hasattr(_fluxo, "reconfigure"):
+        _fluxo.reconfigure(encoding="utf-8", errors="replace")
+
 AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parents[1]
 DADOS = RAIZ / "Mestrado_PETR4"

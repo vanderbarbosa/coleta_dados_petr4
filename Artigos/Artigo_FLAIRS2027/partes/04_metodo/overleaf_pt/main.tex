@@ -71,7 +71,7 @@ e XGBoost para a direção diária do ativo PETR4 (B3),
 complementados por um estudo de evento sobre 16.437 divulgações
 regulatórias. A previsão de direção permanece indistinguível do acaso
 sob as três fontes de rótulo (com os rótulos do Transformer,
-48,39\% contra 53,45\% da
+51,45\% contra 53,14\% da
 classe majoritária em 653 pregões fora da amostra): neste
 desenho, a barreira está no alvo, e não em quem lê o texto. A magnitude dos movimentos, em contraste, responde com nitidez
 crescente conforme aumenta a independência do rótulo: de forma marginal sob a
@@ -81,7 +81,7 @@ expressividade sob a declaração do emissor (razão de retorno absoluto de
 previsão de volatilidade, um comitê de regressão quantílica com pesos
 inversamente proporcionais ao erro eleva o $R^2$ fora da amostra em
 10,9\% sobre a referência HAR, frente a
-3,8\% com pesos iguais, ganho que o teste de Diebold–Mariano confirma; o
+3,8\% com pesos iguais; o
 ganho vem da ponderação, e não do texto.
 \end{quote}
 \end{abstract}
@@ -135,7 +135,7 @@ se apoiam numa única configuração fixa do XGBoost (300
 um teste binomial exato da acurácia do modelo de fusão contra 50\%, um teste
 exato de McNemar entre as previsões só de preço e de fusão nos mesmos pregões
 e, como a referência que importa, a acurácia de prever sempre a classe
-majoritária do treino. Os parâmetros da GARCH são estimados só no treino e depois mantidos fixos para filtrar a série inteira, de modo que nenhum parâmetro viu a validação nem o quarto de teste.
+majoritária do treino. Uma ressalva vale para os dois modelos igualmente: os parâmetros da GARCH são estimados uma vez sobre a série inteira, de modo que o preditor de volatilidade, embora defasado, apoia-se em parâmetros que viram o quarto de teste.
 
 \subsection{O teste de teto de rótulo: três fontes de rótulo}
 O teste mantém a pergunta e a regra de decisão e muda apenas quem fornece o
@@ -191,7 +191,7 @@ sem ele, para que a contribuição do texto e a da ponderação possam ser
 separadas. O comparador da ponderação é o mesmo comitê com pesos iguais. As
 previsões são avaliadas no quarto de teste pelo erro absoluto médio e pelo
 $R^2$ fora da amostra relativo ao HAR, um menos a razão entre as duas somas
-de erros quadráticos. Cada comparação é testada pelo teste de Diebold–Mariano \cite{diebold1995} sobre o erro quadrático, perda que ordena as previsões de modo consistente sob uma medida ruidosa da volatilidade \cite{patton2011}, com variância de Newey–West e bicaudal; o intervalo de 95\% do $R^2$-OS vem de 300 réplicas de bootstrap estacionário \cite{politis1994} com bloco médio de 10 pregões.
+de erros quadráticos. Nenhum teste formal de acurácia preditiva é aplicado a essa comparação, e seu ganho é uma estimativa pontual.
 
 %--- BIBLIOGRAFIA ------------------------------------------------------
 % flairs.bst da citacao (Autor Ano) pelo \cite comum -- sem natbib.

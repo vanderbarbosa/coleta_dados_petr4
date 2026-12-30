@@ -71,7 +71,7 @@ e XGBoost para a direção diária do ativo PETR4 (B3),
 complementados por um estudo de evento sobre 16.437 divulgações
 regulatórias. A previsão de direção permanece indistinguível do acaso
 sob as três fontes de rótulo (com os rótulos do Transformer,
-48,39\% contra 53,45\% da
+51,45\% contra 53,14\% da
 classe majoritária em 653 pregões fora da amostra): neste
 desenho, a barreira está no alvo, e não em quem lê o texto. A magnitude dos movimentos, em contraste, responde com nitidez
 crescente conforme aumenta a independência do rótulo: de forma marginal sob a
@@ -81,7 +81,7 @@ expressividade sob a declaração do emissor (razão de retorno absoluto de
 previsão de volatilidade, um comitê de regressão quantílica com pesos
 inversamente proporcionais ao erro eleva o $R^2$ fora da amostra em
 10,9\% sobre a referência HAR, frente a
-3,8\% com pesos iguais, ganho que o teste de Diebold–Mariano confirma; o
+3,8\% com pesos iguais; o
 ganho vem da ponderação, e não do texto.
 \end{quote}
 \end{abstract}
@@ -123,7 +123,7 @@ de ações, que uma amostra diária de um único ativo não tem.
 ação, escolhida de antemão como caso exigente; o estudo de evento, sobre
 54 companhias, mostra que a dissociação entre direção e magnitude
 não é peculiaridade da PETR4. Cada número vem de um único corte cronológico e
-de uma única janela de teste; o comitê usa a safra 2018–2025 do corpus e o modelo de direção a de 2016–2026 (Tabela 1), razão de o comitê ser refeito também nesta. O degrau
+de uma única janela de teste; o ganho do comitê é uma estimativa pontual, sem teste de igualdade de acurácia preditiva, e o modelo de direção e o comitê vêm de safras diferentes do corpus (Tabela 1). Os parâmetros da GARCH são estimados na série inteira: o vazamento atinge igualmente os modelos só de preço e de fusão e não pode produzir um resultado negativo, mas precisa ser eliminado pela reestimação apenas no treino. O degrau
 humano apoia-se em um anotador sobre 300 notícias, sem segunda leitura
 nem medida de concordância, e seu efeito na magnitude não alcança
 significância; a gradação entre os degraus é ordinal, porque os contrastes de

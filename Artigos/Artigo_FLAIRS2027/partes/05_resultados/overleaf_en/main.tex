@@ -63,8 +63,8 @@ sentiment from 261,960 press items
 train SVM and XGBoost classifiers on the daily direction of PETR4 (B3),
 complemented by an event study over 16,437 regulatory filings.
 Direction remains indistinguishable from chance under all three label sources
-(with the transformer's labels, 48.39\% against a majority
-class of 53.45\% over 653
+(with the transformer's labels, 51.45\% against a majority
+class of 53.14\% over 653
 out-of-sample sessions): within this design, the barrier lies in the target
 rather than in the reader of the text. Magnitude, in contrast, responds more
 clearly as the label grows more independent: marginally under human
@@ -73,7 +73,7 @@ issuer's declaration (absolute return ratio 1.33). Risk is
 therefore the sounder target: a quantile-regression
 ensemble with inverse-error weights raises out-of-sample $R^2$ by
 10.9\% over the HAR benchmark, against
-3.8\% under equal weights, confirmed by a Diebold–Mariano test; the
+3.8\% under equal weights; the
 gain comes from the weighting, not from the text.
 \end{quote}
 \end{abstract}
@@ -83,25 +83,25 @@ gain comes from the weighting, not from the text.
 %=======================================================================
 \subsection{Direction}
 Fused with price features, the transformer's sentiment reaches
-48,39\% on the 653 test sessions
-(316 correct calls), below the
-53,45\% of always naming the majority class and
+51,45\% on the 653 test sessions
+(336 correct calls), below the
+53,14\% of always naming the majority class and
 indistinguishable from chance (one-sided binomial
-$p = 0{,}81$). The price-only model reaches
-50,23\%, and the exact McNemar test finds no
-difference between the two (104 against
-92 discordant sessions,
-$p = 0{,}43$). Selecting each classifier by
-validation AUC does no better on the same quarter, from
-July 2023 to January 2026: the fusion XGBoost reaches
-52,53\% (AUC 0,511), and the SVM 52,07\%
-with sentiment and 52,99\% without it (AUC 0,479 and
-0,522), all below the majority class. Nor does a wider search:
+$p = 0{,}24$). The price-only model reaches
+51,61\%, and the exact McNemar test finds no
+difference between the two (53 against
+52 discordant sessions,
+$p = 1{,}00$). Selecting each classifier by
+validation AUC does no better on its own test quarter, from
+November 2023 to June 2026: the fusion XGBoost reaches
+52,22\% (AUC 0,514), and the SVM 51,91\%
+with sentiment and 51,91\% without it (AUC 0,518 and
+0,484), all below the majority class. Nor does a wider search:
 a sweep of 15 classifier and feature configurations on this test
 quarter peaked at 54,52\%, a maximum picked on the test itself, not
 distinguishable from the majority class (binomial against its rate,
 $p = 0{,}25$), and whose $p = 0{,}012$ against 50\% does
-not survive a correction for 15 comparisons. These figures use the GARCH estimated on the training split; with the whole-series GARCH used before, the fusion model reached 51,45\% and the price-only 51,61\%, the same verdict.
+not survive a correction for 15 comparisons.
 
 Table 2 holds the label-ceiling test. On the gold set, replacing the
 transformer's labels with the human ones lifts the hit rate from
@@ -160,32 +160,32 @@ a demanding benchmark, and adding sentiment to it linearly makes it worse
 absolute error from 0,865 to
 0,769 and raises out-of-sample $R^2$ by
 10,9\%; with equal weights, the same five
-quantiles gain only 3,8\%. Against the HAR, the Diebold–Mariano test gives $p = 0{,}038$ for the weighted ensemble, whose 95\% bootstrap interval for the gain is [-5,1\%, -0,3\%], and $p = 0{,}098$ for equal weights; weighted against equal weights, $p = 0{,}016$. The weighting carries the gain.
+quantiles gain only 3,8\%. The weighting thus carries most of the gain.
 The text adds nothing: inside the ensemble, sentiment changes the
 out-of-sample squared error by -0,05\%,
 and the version without it has the lower MAE
 (0,761). The positive result of this paper is thus
 a machine-learning result about how to combine quantile forecasts; on this
 daily, single-asset sample, what news says about magnitude shows up under
-independent labels, not as a forecasting feature. On the whole 2016–2026 series, the vintage of the direction model (648 test sessions), the weighted ensemble changes out-of-sample $R^2$ over the HAR by -3,9\% ($p < 10^{-3}$).
+independent labels, not as a forecasting feature. These gains are point estimates on one test window, without a formal test of predictive accuracy.
 
 \begin{table}[t]
 \centering\small
-\begin{tabular}{lrrr}
+\begin{tabular}{lrr}
 \toprule
-Model & MAE & $R^2$-OS & DM p \\
+Model & MAE & $R^2$-OS \\
 \midrule
-Historical mean & 1,274 & – & – \\
-HAR (benchmark) & 0,865 & – & – \\
-HAR + sentiment & 0,897 & -4,1\% & 0,032 \\
-Quantile, equal w., + sent. & 1,099 & +3,8\% & 0,098 \\
-Quantile, weighted & 0,761 & +10,9\% & 0,107 \\
-Quantile, weighted, + sent. & 0,769 & +10,9\% & 0,038 \\
+Historical mean & 1,274 & – \\
+HAR (benchmark) & 0,865 & – \\
+HAR + sentiment & 0,896 & -4,1\% \\
+Quantile, equal w., + sent. & – & +3,8\% \\
+Quantile, weighted & 0,761 & +10,9\% \\
+Quantile, weighted, + sent. & 0,769 & +10,9\% \\
 \bottomrule
 \end{tabular}
 \caption{Volatility forecasts on the test quarter (491
 of 1.964 sessions). Scope: PETR4 only. Target: absolute daily
-log-return (\%). $R^2$-OS is relative to the HAR. DM p: two-sided Diebold–Mariano test against the HAR, squared error, Newey–West variance.}
+log-return (\%). $R^2$-OS is relative to the HAR. The run does not compute the MAE of the equal-weight ensemble. Point estimates, without a test of predictive accuracy.}
 \end{table}
 
 %--- SEM BIBLIOGRAFIA --------------------------------------------------

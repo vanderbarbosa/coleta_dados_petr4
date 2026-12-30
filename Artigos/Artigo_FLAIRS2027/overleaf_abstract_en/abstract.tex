@@ -15,8 +15,8 @@ sentiment from 261,960 press items
 train SVM and XGBoost classifiers on the daily direction of PETR4 (B3),
 complemented by an event study over 16,437 regulatory filings.
 Direction remains indistinguishable from chance under all three label sources
-(with the transformer's labels, 48.39\% against a majority
-class of 53.45\% over 653
+(with the transformer's labels, 51.45\% against a majority
+class of 53.14\% over 653
 out-of-sample sessions): within this design, the barrier lies in the target
 rather than in the reader of the text. Magnitude, in contrast, responds more
 clearly as the label grows more independent: marginally under human
@@ -25,7 +25,7 @@ issuer's declaration (absolute return ratio 1.33). Risk is
 therefore the sounder target: a quantile-regression
 ensemble with inverse-error weights raises out-of-sample $R^2$ by
 10.9\% over the HAR benchmark, against
-3.8\% under equal weights, confirmed by a Diebold–Mariano test; the
+3.8\% under equal weights; the
 gain comes from the weighting, not from the text.
 \end{quote}
 \end{abstract}

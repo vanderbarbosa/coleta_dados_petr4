@@ -71,7 +71,7 @@ e XGBoost para a direção diária do ativo PETR4 (B3),
 complementados por um estudo de evento sobre 16.437 divulgações
 regulatórias. A previsão de direção permanece indistinguível do acaso
 sob as três fontes de rótulo (com os rótulos do Transformer,
-48,39\% contra 53,45\% da
+51,45\% contra 53,14\% da
 classe majoritária em 653 pregões fora da amostra): neste
 desenho, a barreira está no alvo, e não em quem lê o texto. A magnitude dos movimentos, em contraste, responde com nitidez
 crescente conforme aumenta a independência do rótulo: de forma marginal sob a
@@ -81,7 +81,7 @@ expressividade sob a declaração do emissor (razão de retorno absoluto de
 previsão de volatilidade, um comitê de regressão quantílica com pesos
 inversamente proporcionais ao erro eleva o $R^2$ fora da amostra em
 10,9\% sobre a referência HAR, frente a
-3,8\% com pesos iguais, ganho que o teste de Diebold–Mariano confirma; o
+3,8\% com pesos iguais; o
 ganho vem da ponderação, e não do texto.
 \end{quote}
 \end{abstract}
@@ -98,26 +98,26 @@ ganho vem da ponderação, e não do texto.
 %=======================================================================
 \subsection{Direção}
 Em fusão com os atributos de preço, o sentimento do transformer atinge
-48,39\% nos 653 pregões de teste
-(316 acertos), abaixo dos
-53,45\% de apontar sempre a classe majoritária e
+51,45\% nos 653 pregões de teste
+(336 acertos), abaixo dos
+53,14\% de apontar sempre a classe majoritária e
 indistinguível do acaso (binomial unilateral,
-$p = 0{,}81$). O modelo só de preço atinge
-50,23\%, e o teste exato de McNemar não encontra
-diferença entre os dois (104 contra
-92 pregões discordantes,
-$p = 0{,}43$). Escolher cada classificador pela
-AUC de validação não se sai melhor no mesmo quarto, de
-julho de 2023 a janeiro de 2026: o XGBoost de fusão atinge
-52,53\% (AUC 0,511), e a SVM 52,07\% com
-sentimento e 52,99\% sem ele (AUC 0,479 e
-0,522), todos abaixo da classe majoritária. Uma busca mais ampla
+$p = 0{,}24$). O modelo só de preço atinge
+51,61\%, e o teste exato de McNemar não encontra
+diferença entre os dois (53 contra
+52 pregões discordantes,
+$p = 1{,}00$). Escolher cada classificador pela
+AUC de validação não se sai melhor no seu quarto de teste, de
+novembro de 2023 a junho de 2026: o XGBoost de fusão atinge
+52,22\% (AUC 0,514), e a SVM 51,91\% com
+sentimento e 51,91\% sem ele (AUC 0,518 e
+0,484), todos abaixo da classe majoritária. Uma busca mais ampla
 também não: uma varredura de 15 configurações de classificador e
 atributos neste quarto de teste chegou no máximo a 54,52\%, máximo
 escolhido no próprio teste, que não se distingue da classe majoritária
 (binomial contra a sua taxa, $p = 0{,}25$) e cujo
 $p = 0{,}012$ contra 50\% não resiste à correção para 15
-comparações. Esses números usam a GARCH estimada no treino; com a GARCH da série inteira, usada antes, a fusão chegava a 51,45\% e o modelo só de preço a 51,61\%, o mesmo veredicto.
+comparações.
 
 A Tabela 2 traz o teste de teto de rótulo. No conjunto-ouro, trocar os
 rótulos do transformer pelos humanos eleva a taxa de acerto de
@@ -178,32 +178,32 @@ piora (-4,1\%). O comitê quantílico ponderado reduz o erro
 absoluto médio de 0,865 para
 0,769 e eleva o $R^2$ fora da amostra em
 10,9\%; com pesos iguais, os mesmos cinco
-quantis ganham só 3,8\%. Contra o HAR, o teste de Diebold–Mariano dá $p = 0{,}038$ para o comitê ponderado, cujo intervalo de 95\% por bootstrap para o ganho é [-5,1\%; -0,3\%], e $p = 0{,}098$ para os pesos iguais; ponderado contra pesos iguais, $p = 0{,}016$. É a ponderação que carrega o ganho.
+quantis ganham só 3,8\%. A ponderação responde, assim, pela maior parte do ganho.
 O texto nada acrescenta: dentro do comitê, o sentimento altera o erro
 quadrático fora da amostra em -0,05\%,
 e a versão sem ele tem o menor MAE (0,761). O
 resultado positivo deste artigo é, portanto, um resultado de aprendizado de
 máquina sobre como combinar previsões quantílicas; nesta amostra diária, de um
 único ativo, o que a notícia diz sobre a magnitude aparece sob rótulos
-independentes, e não como atributo de previsão. Na série inteira de 2016–2026, a safra do modelo de direção (648 pregões de teste), o comitê ponderado altera o $R^2$ fora da amostra sobre o HAR em -3,9\% ($p < 10^{-3}$).
+independentes, e não como atributo de previsão. Esses ganhos são estimativas pontuais numa única janela de teste, sem teste formal de acurácia preditiva.
 
 \begin{table}[t]
 \centering\small
-\begin{tabular}{lrrr}
+\begin{tabular}{lrr}
 \toprule
-Modelo & MAE & $R^2$-OS & p DM \\
+Modelo & MAE & $R^2$-OS \\
 \midrule
-Média histórica & 1,274 & – & – \\
-HAR (referência) & 0,865 & – & – \\
-HAR + sentimento & 0,897 & -4,1\% & 0,032 \\
-Quantílico, pesos iguais, + sent. & 1,099 & +3,8\% & 0,098 \\
-Quantílico ponderado & 0,761 & +10,9\% & 0,107 \\
-Quantílico ponderado, + sent. & 0,769 & +10,9\% & 0,038 \\
+Média histórica & 1,274 & – \\
+HAR (referência) & 0,865 & – \\
+HAR + sentimento & 0,896 & -4,1\% \\
+Quantílico, pesos iguais, + sent. & – & +3,8\% \\
+Quantílico ponderado & 0,761 & +10,9\% \\
+Quantílico ponderado, + sent. & 0,769 & +10,9\% \\
 \bottomrule
 \end{tabular}
 \caption{Previsões de volatilidade no quarto de teste
 (491 de 1.964 pregões). Escopo: somente a PETR4. Alvo:
-log-retorno diário absoluto (\%). O $R^2$-OS é relativo ao HAR. p DM: teste de Diebold–Mariano bicaudal contra o HAR, erro quadrático, variância de Newey–West.}
+log-retorno diário absoluto (\%). O $R^2$-OS é relativo ao HAR. A rodada não calcula o MAE do comitê de pesos iguais. Estimativas pontuais, sem teste de acurácia preditiva.}
 \end{table}
 
 %--- SEM BIBLIOGRAFIA --------------------------------------------------
