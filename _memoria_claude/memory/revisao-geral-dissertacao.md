@@ -34,7 +34,10 @@ números de safra antiga mantidos no lugar.
   4g não o reporta. O dado existe em `Mestrado_PETR4/teto_do_classificador.json`.
 
 Médias: contagem de pregões varia entre 1.964 e 1.989 em seções diferentes; o
-funil 262.042 → 261.960 → 205.697 nunca é mostrado; o resumo declara
+funil 262.042 → 261.960 → 205.697 nunca é mostrado (explicado em 22/12/2026:
+não é um funil, são duas safras — 2016–2026 com 261.960 e 2018–2025 com
+205.697, esta pela limpeza leve de `docs/DOCUMENTACAO_BASES.md`; ver
+[[artigo-flairs40]]); o resumo declara
 2018–2025 e o Cap.3 coleta 2016–2026; `tab:ism_ponderado` foi refutada pela 4n
 e segue como resultado; "empresa" designa 64.882 numa seção e 71.003 na
 vizinha; e a distribuição de rótulos é usada como prova de H3, o que é
@@ -51,3 +54,15 @@ declaram escopo e as 12 restantes são exceções defensáveis; e sete subseçõ
 da 4q e da 4l é a parte mais forte do documento.
 
 Ver [[material-para-novos-artigos]] para o que a revisão liberou de novo.
+
+**Achado de 24/12/2026, ao escrever o Método do FLAIRS:** a GARCH(1,1) do
+script 04 é estimada sobre a série inteira, teste incluído, e a volatilidade
+condicional defasada entra como preditor da direção. Os parâmetros veem o
+teste. Vale para a dissertação também (Cap. 3 e 4): declarar, ou reestimar a
+GARCH só no treino. Ver [[artigo-flairs40]].
+
+**Atualização de 30/12/2026:** a correção foi implementada no script
+`src/modelagem/14_revisao_flairs.py` (bloco A: GARCH(1,1)-t estimada só nos
+60% de treino e aplicada com parâmetros fixos à série inteira). Ele só lê, e
+grava `Artigos/Artigo_FLAIRS2027/dados/revisao_flairs.json`. Quando o JSON
+existir (rodada em casa), levar o mesmo número para os Caps. 3 e 4.

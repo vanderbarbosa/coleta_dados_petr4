@@ -30,3 +30,33 @@ O texto da dissertação é um projeto LaTeX em `coleta_dados_petr4/Exame_qualif
 **Commit:** branch `revisao/dissertacao-final-adaptacao-dominio`, empurrada para o GitHub. **Ainda NÃO mesclada na main** — falta abrir o PR ou fazer merge local.
 
 Ver [[g3-adaptacao-esquecimento]], [[bug-problem-type-sigmoide]] e [[padrao-documentacao-dissertacao]].
+
+## Gerar o PDF nesta máquina (24/12/2026)
+
+Não há TeX instalado. O que funciona é o **Tectonic 0.17** (um executável,
+baixado na pasta temporária da sessão). O `curl` do Git Bash não sai para a
+rede; o download vai pelo PowerShell (`Net.WebClient` com o proxy do
+sistema). O pacote padrão da 0.17 não tem `xebabel.def`. Usar o de 2022:
+`-b https://data1.fullyjustified.net/tlextras-2022.0r0.tar`.
+
+A classe `ppgia.cls` tem defeitos que o Overleaf esconde, porque compila
+mesmo com erro:
+
+- **`hyperref` carregado depois do `abntex2cite`** (linhas 55 e 39). As 107
+  citações saíam "??". Carregar o hyperref antes resolve.
+- `\pathfichacatalografica` e `\pathdeclaracaoconclusao` usam `#1` sem `[1]`.
+- `\@idioma` nunca recebe valor (o main.tex não chama `\idioma`).
+- `\onelineskip` não é definido.
+- O `pdfx` (PDF/A) não roda no XeTeX.
+
+Esses ajustes foram feitos **só numa cópia**; a classe do repositório
+continua igual. Com eles: 193 páginas, 0 erros, 0 "??". Saída em
+`Exame_qualificacao/Dissertacao_PETR4_2026-12-24.pdf`.
+
+**Figuras perdidas na migração:** seis PNGs (garch_*, vargas, nobre,
+henrique, taxonomia_editada) e `template/PUCPR_logo.jpg` e
+`PUCPR_watermark.png` foram recuperados de `Overleaf_PETR4.zip` (a versão de
+jun–jul, mais antiga que o disco). Continuam fora do git.
+
+Erro de digitação corrigido no repositório: `4s-petr4-em-foco.tex`, linha 34,
+`$\beta = $1{,}366$$` virou `$\beta = 1{,}366$`.

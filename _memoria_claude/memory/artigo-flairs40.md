@@ -268,6 +268,232 @@ vale 52,53/52,83, não 51,45. Citar 54,36% ao lado de 51,45% repetiria o erro
 G3. Se entrar nos Resultados, ou se reconcilia a rodada, ou cada valor declara
 a sua procedência na tabela.
 
+## Revisão da introdução e do resumo, 22/12/2026 (máquina nova)
+
+**Pergunta do autor ao revisar:** "usamos os encoders de Bollen, Schumaker e
+TradeWise? Por que eles tiveram acurácia tão maior? Não dá para usar os mesmos?"
+Resposta: nenhum dos três usou transformer (léxico, saco de palavras, VADER);
+os números altos vêm do desenho — Bollen 13/15 pregões sobre índice, refutado
+por Lachanski e Pav (2017); Schumaker preço a 20 min, melhor entre esquemas;
+TradeWise operações de set–dez/2024, modelo de 70% com atributos NÃO
+divulgados (li o PDF em `referencia/`). E o teste de teto já mostra que nem o
+rótulo perfeito acerta a direção. **A explicação entrou na própria introdução**,
+no parágrafo que cita os três — é onde o revisor faz a mesma pergunta. Nova
+chave no `.bib`: `lachanski2017` (copiada do `.bib` da qualificação, onde é
+`lachanski_shy_2017`). Ver [[numeros-altos-da-literatura]].
+
+**Quatro afirmações corrigidas**, achadas conferindo o texto contra os scripts:
+
+1. "A pipeline é mantida fixa" era FALSO: o degrau humano roda numa regra de
+   decisão simples (`src/sentimento/testar_teto_do_classificador.py`, 165
+   pregões), não no SVM/XGBoost; a CVM é estudo de evento em 54 companhias.
+   Agora: "a pergunta é mantida fixa".
+2. "Os mesmos rótulos deslocam a magnitude" era FALSO para o degrau 1 (razão
+   0,965, p = 0,502). Agora em gradação: nada / marginal (1,20, p = 0,098) /
+   forte (CVM 1,33). **Corrigido também no resumo** — que já tinha passado
+   pelo Emerson; avisar a ele da mudança.
+3. Retorno anormal nulo vale para Fato Relevante (p = 0,91); Comunicado ao
+   Mercado tem p = 0,027. O texto diz "fato relevante".
+4. "Teste em cada comparação" → "cada comparação principal com seu teste".
+
+**Tamanhos:** resumo EN 219 palavras brutas (limite 250); introdução ~1.150
+(era ~910). O corte de página sai do Related Work, que não precisa mais
+discutir esses três trabalhos.
+
+**Risco aberto:** a frase sobre os atributos não divulgados do TradeWise é
+fato do artigo deles, mas o texto será lido no mesmo evento. O autor pode
+pedir para suavizar.
+
+**BLOQUEIO NESTA MÁQUINA:** faltam em `Mestrado_PETR4/` os JSONs
+`resultados_significancia_petr4.json`, `teto_do_classificador.json` e
+`resultados_vol_quantilica_petr4.json` (o `.gitignore` exclui
+`Mestrado_PETR4/*`; busca em C:\Mestrado, Documentos, Downloads, Desktop e
+OneDrive não achou). A geração de 22/12 usou um script de substituição com os
+valores JÁ impressos no `main.tex` versionado, e antes conferiu que ele
+reproduzia o `main.tex` byte a byte nos dois idiomas. Trazer os JSONs da outra
+máquina e rodar `python _gerar_artigo.py` de novo.
+
+**Segunda revisão, do próprio autor, no mesmo 22/12:** ele reescreveu título,
+resumo e introdução em PT; a EN foi traduzida dele. Título novo: "A direção
+encontra um teto, a volatilidade revela um ganho" / "Direction Meets a
+Ceiling, Volatility Reveals a Gain". Seis ajustes meus, tabela na seção 8 do
+`PEDACO_2_introducao.md`. Os dois que valem como armadilha:
+- **Nunca "Seção N"**: o FLAIRS não numera seções.
+- **"Uma empresa só tem poucos fatos relevantes para inferência" é FALSO**: os
+  537 FR da PETR4 dão magnitude significativa sozinhos (petr4_em_foco.json).
+Resumo EN foi a 253 palavras e voltou a <=250 cortando quatro expressões. O
+autor reintroduziu 53,14% e 3,8% no resumo, contra o pedido do Emerson de menos
+dados — decisão dele, avisar o Emerson.
+
+## Pedaço 3 escrito em 22/12/2026: Related Work e Data
+
+Detalhes e fontes em `PEDACO_3_trabalhos_relacionados_e_dados.md`. O que vale
+lembrar:
+
+- **A volatilidade do comitê é |log-retorno|, NÃO Parkinson** (script 10,
+  `RV = Log_Retorno_Pct.abs()`). O Parkinson e os 795 pregões são da análise
+  do ISM, que o artigo não reporta. `parkinson1980` saiu do `.bib`.
+- Tabela 1 (reconciliação): 653 direção / 183 e 165 teto / 491 comitê / 4.470
+  FR em 54 companhias / 537 da PETR4. O gerador **confere** 653 = último quarto
+  de 2.612 e 491 = último quarto de 1.964 — o 2.612 não tem JSON (vem do Cap. 3
+  da qualificação).
+- Janela de estimação −120/−21 é lida de `CVM/03_estudo_de_evento.py`; período
+  da CVM, de `numeros_artigo1.json`.
+- Novas chaves: tetlock2007, loughran2011, araci2019, huang2023,
+  halouskova2025 (copiadas do `.bib` da qualificação); hansen2005 e
+  bodilsen2025 passaram a ser citadas.
+- **Defeito corrigido em `Artigos/_render_latex.py`, vale para os 7 artigos:**
+  a legenda (`leg`) saía fora do `\end{table}` → "caption outside float". Na
+  PT, `\tablename`/`\figurename` em português.
+- **AS DUAS SAFRAS (resolvido em 22/12):** 205.697 NÃO é filtro de 261.960.
+  São dois períodos: 2018–2025 (205.716 → 205.697 pela limpeza leve,
+  `docs/DOCUMENTACAO_BASES.md`) e 2016–2026 (262.042 → 261.960, Cap. 3 da
+  dissertação via `PARECER.md` M2, `_merge_noticias.py`). **A direção (653,
+  51,45%) é da safra 2016–2026** → o artigo cita 261.960 no resumo, na 3ª
+  contribuição e nos Dados; conjunto-ouro e auditoria notícia a notícia são
+  2018–2025. Tabela 1 tem coluna Período. **O comitê quantílico (491/1.964) é
+  provavelmente 2018–2025, NÃO CONFIRMADO** — `PERIODO_VOL` no gerador e "(?)"
+  na tabela até conferir o JSON da outra máquina; se o autor quiser safra
+  única, rodar de novo o script 10 em 2016–2026.
+- **Pendentes com o autor:** Mino e
+  Williamson (2025) é revisão ou estudo empírico (o título diz revisão);
+  conferir no Overleaf se a Tabela 1 cabe numa coluna (não há LaTeX nesta
+  máquina).
+- Próximo: Pedaço 4, Method.
+
+**Entregáveis versionados a pedido do autor (22/12):** os `.docx` e `.zip` do
+resumo e da introdução, apesar do `.gitignore`, foram adicionados com
+`git add -f`.
+
+## Related Work na versão do autor (24/12/2026)
+
+O autor reescreveu Trabalhos relacionados em três subseções (sentimento e
+direção; representação, ML e Brasil; volatilidade e quantílica). Entrou com
+correções; tabela completa na seção 5 de `PEDACO_3_trabalhos_relacionados_e_dados.md`.
+
+- **O parágrafo Bollen/Schumaker/Masterson saiu da introdução** e foi para o
+  Related Work (repetiria o texto). Na introdução ficou uma ponte e a linha
+  de base majoritária.
+- **Afirmações sem fonte removidas:** Tetlock com volatilidade (o resumo dele
+  fala em volume), Corredor "em crises" (só a tabela-resumo do Cap. 2 diz
+  isso), Calomiris "risco político", Nizer "modelos econométricos".
+- **Narde et al. e Cardoso e Nakane fora:** as entradas do .bib da
+  dissertação não têm ano; o 2024 só está na tabela-resumo do Cap. 2.
+- **Parkinson, QLIKE e Diebold-Mariano fora:** o comitê usa |log-retorno|,
+  MAE e R²-OS. Citar o padrão que não aplicamos convida a pergunta.
+- **O comitê é adaptação de Silva (2018)** (pesos variáveis nos quantis), e
+  os pesos são o inverso do MAE **na validação**. O próprio script 10 diz
+  isso. O Related Work agora atribui.
+- 23 referências novas no `comum/references.bib`; o artigo cita 41.
+- **Espaço medido:** compilado com o Tectonic (acessibilidade desligada só na
+  cópia), o EN fecha em 6 páginas no total, e o corpo termina na página 4.
+  Sobram cerca de 2,4 páginas para Método, Resultados, Discussão e Conclusão.
+  Se faltar espaço, cortar primeiro a fusão de dados e a lista de
+  classificadores do 2.2. **A Tabela 1 cabe** (nenhuma linha estoura a
+  margem): pendência resolvida.
+
+## Introdução do autor e Pedaço 4, Método (24/12/2026)
+
+**Introdução:** entrou o que ficou melhor na versão nova do autor (o
+parágrafo dos números altos em uma frase, a enumeração (i)-(iii) dos
+degraus, a contribuição 1 enxuta). Duas regressões dele, corrigidas pela
+segunda vez:
+- "volume de fatos de um emissor é restrito para inferência" (a PETR4 tem 537
+  FRs, com magnitude significativa);
+- "retorno anormal nulo no dia do evento", sem dizer fato relevante (o CM tem
+  p = 0,027).
+Mais duas: a safra 205.697, quando o certo é 261.960, e a promessa de teste em
+toda comparação. **O comitê não tem teste de significância**; a contribuição 3
+agora diz isso. Se ele voltar a escrever essas frases, apontar de novo.
+
+**Método escrito.** Parâmetros lidos dos scripts por expressão regular
+(`_ler()` no gerador). Quatro achados, agora declarados no texto e em
+`PEDACO_4_metodo.md`:
+1. **A GARCH(1,1) é estimada na série inteira** (script 04), e o preditor de
+   volatilidade defasado usa parâmetros que viram o teste. Atinge os dois
+   modelos igualmente. A correção definitiva é reestimar só no treino.
+2. **Duas rodadas de direção.** O script 04 (SVM e XGBoost com seleção pela
+   AUC de validação) dá 52,22% (`modelo_meta.json`); o script 06 (XGBoost
+   fixo, 300 árvores) dá os 51,45% e os testes. **Os números do SVM estão em
+   `resultados_modelos_petr4.csv`, que falta nesta máquina**; sem eles, o
+   "SVM" do resumo fica sem sustentação nos Resultados.
+3. **O contraste de magnitude difere entre os degraus**: negativa contra
+   positiva no conjunto-ouro, evento contra dia comum na CVM. A gradação
+   0,965 → 1,20 → 1,33 não está na mesma escala; o texto declara.
+4. **A notícia das 17h em diante vai para o dia de calendário seguinte**, e
+   não para o pregão seguinte. A de fim de semana se perde. A seção de Dados
+   foi corrigida.
+
+**Espaço:** com o Método, o EN tem 7 páginas no total, e o corpo termina em
+cerca de 3/4 da página 5. **Falta perto de uma página** para Resultados,
+Discussão e Conclusão. O corte recomendado é Trabalhos Relacionados (1.050
+palavras, contra 0,55 página orçada): fusão de dados, a lista de
+classificadores e a de representação textual. A decisão ficou com o autor.
+
+Próximo: Pedaço 5, Resultados, depois de decidir o corte.
+
+## Related Work enxuto e Pedaço 5, Resultados (24/12/2026)
+
+- **Related Work cortado** para 3 subseções, ~511 palavras EN (Sentiment and
+  Directional Prediction; Text Representation and the Brazilian Case;
+  Volatility Modelling). Saíram 15 referências que não sustentam nenhuma das
+  três teses (Corredor, Gross-Klussmann, Nguyen, Fernández-Gavilanes,
+  Ballings, Nobre, Omuya, Vargas, Carta, Wang, Barak, Li2014, Huang, Nizer,
+  Oliveira). Ficam no .bib, não impressas. CHAVES_CITADAS = 26.
+- **Resultados escritos**: Direção (fusão 51,45% < majoritária 53,14%; McNemar
+  53×52 p=1; rodada AUC 52,22%) + Tabela 2 (teto: Transformer, Humano, CVM
+  todos FR, CVM FR PETR4; colunas n, p dir., razão, p mag.); Magnitude + Tabela
+  3 (comitê; sentimento não ajuda; estimativa pontual sem teste).
+- **Gerar nesta máquina:** `python Artigos/Artigo_FLAIRS2027/_gerar_com_substituto.py`
+  (versionado). Substitui os 3 JSONs ausentes por valores registrados; o JSON
+  real tem precedência se voltar ao disco.
+- **Correção:** o substituto antigo (scratchpad) trocava R²-OS do comitê.
+  Certo: Q0 (sem sent.) = 10,92, Q1 (com) = 10,87 — única ordem coerente com
+  ganho_sentimento −0,05% = 1 − SSE_Q1/SSE_Q0. Impresso 10,9 nos dois.
+- `_render_latex.py`: "<" e ">" escapam para \textless{}/\textgreater{} (OT1
+  imprimia "¡0,001"). `_bib.py`: √(2/π), σ, τ, π, chaves e expoentes
+  sobrescritos no Word.
+- **Espaço:** 6 págs, 0 overfull, corpo termina na pág. 5 linha ~90/105 →
+  ~1,1 pág. para Pedaço 6 (Discussão e Limitações + Conclusão).
+- Pedaço 6 deve cobrir: teto da direção; discricionariedade do DRI; GARCH na
+  série inteira; ativo único; comitê sem teste (DM é o 1º reforço); contrastes
+  de magnitude em escalas diferentes; notícias de fim de semana perdidas; o
+  que generaliza.
+- Pendente com o autor: CSV do SVM (ou tirar SVM do resumo), 3 JSONs,
+  PERIODO_VOL.
+
+## Pedaço 6 e auditoria final — ARTIGO COMPLETO (28/12/2026)
+
+- **Discussão e Limitações** (~440 palavras EN, três blocos com abertura em
+  negrito: por que a direção tem teto / o que é o ganho na volatilidade /
+  limitações) e **Conclusão** (~200). Nenhum número novo.
+- **SVM resolvido:** números da `tab:resultados_direcao` do Cap. 4 (SVM
+  fusão 51,91% AUC 0,518; só preço 51,91% AUC 0,484). O gerador lê a tabela
+  (`_linha_cap4`) e confere a linha do XGBoost contra `modelo_meta.json`
+  (52,22/0,514); para se divergir.
+- **PERIODO_VOL resolvido = 2018–2025:** base 2018–2025 tem 1.986 pregões
+  (Cap. 4 tab:descritiva); script 10 descarta 22 linhas (RV22) → 1.964 = n.
+  Conferência aritmética no gerador. "(?)" saiu da Tabela 1.
+- **Resumo corrigido** (avisar o Emerson): "o ganho vem da ponderação, e não
+  do texto"; "barreira na quase-eficiência" → "barreira no alvo, não no
+  algoritmo". 248 palavras EN. Introdução ganhou a mesma ressalva.
+- **.bib:** `{\v{S}}tefan` (BibTeX 8 bits cortava "Š" → "�."); `_bib.py`
+  converte \v{S}/\v{s}/\v{C}/\v{c}.
+- **Espaço:** 7 págs no total, corpo termina no meio da pág. 6, referências
+  6–7; 0 overfull. Folga ~meia coluna — reservar para os orientadores.
+- **Regras FLAIRS conferidas** (tabela em PEDACO_6 §3): anônimo, sem
+  agradecimentos na EN (bolsa? perguntar, não inventar), copyright do sty.
+- **Tectonic:** o scratchpad perdeu o .exe e o flairs.bst da cópia `flen`;
+  reextrair de `scratchpad/tectonic/t.zip` e copiar o .bst de overleaf_en.
+- Divergência FORA do artigo: Cap. 4 diz "340 de 652"; JSON 336/653.
+- Falta: leitura do autor e orientadores; 3 JSONs; decisão RANLP/DATA;
+  EasyChair 22/01/2027.
+
+**28/12/2026, fim do dia:** o autor vai ler o artigo e validar na máquina de
+casa antes de enviar aos orientadores. Roteiro completo em
+[[flairs40-validacao-em-casa]]. Valores registrados agora em
+`_valores_registrados.py` (fonte única do substituto e do validador).
+
 **30/12/2026 — revisão do autor (7 ponderações).** Todas procedem; análise em
 `PEDACO_7_revisao_do_autor.md`. Correções de fato achadas na conferência:
 - o escore é sigmoide, e não softmax (o bug do `problem_type`);

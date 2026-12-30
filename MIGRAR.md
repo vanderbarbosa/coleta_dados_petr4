@@ -115,6 +115,28 @@ O script descompacta a transcrição e grava a memória em
 `%USERPROFILE%\.claude\projects\c--mestrado\memory\`. Se a pasta de histórico
 tiver outro nome, passe `-Projeto <nome>`.
 
+## 5b. Dados da pesquisa que o `.gitignore` deixa fora (desde 30/12/2026)
+
+`Mestrado_PETR4/*` e `*.csv` são ignorados. As bases centrais
+(`base_master_petr4.csv`, `noticias_com_sentimento.csv`,
+`base_financeira_petr4.csv`, os JSONs de resultado) só entram no git por
+`reprodutibilidade/dados_da_pesquisa.py`:
+
+```powershell
+cd C:\mestrado\coleta_dados_petr4
+python reprodutibilidade\dados_da_pesquisa.py                 # o que falta?
+# Na máquina QUE TEM os dados (a de casa):
+python reprodutibilidade\dados_da_pesquisa.py empacotar       # numéricos -> público
+python reprodutibilidade\dados_da_pesquisa.py exportar-privado --destino C:\mestrado\continuidade
+# Na máquina NOVA, depois do pull dos dois repositórios:
+python reprodutibilidade\dados_da_pesquisa.py restaurar       # .gz do público
+python reprodutibilidade\dados_da_pesquisa.py restaurar --origem C:\mestrado\continuidade
+```
+
+O corpus de texto (manchetes e resumos) **não** vai para o público, que
+publica o site e não pode virar privado sem derrubá-lo: vai para o
+`mestrado-continuidade`.
+
 ## 6. Ambiente Python
 
 ```powershell

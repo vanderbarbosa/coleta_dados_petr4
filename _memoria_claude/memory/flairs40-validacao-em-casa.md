@@ -182,3 +182,29 @@ acusou DIVERGE e mostrou as 6 linhas afetadas em cada idioma.
 **Não rodar de novo os scripts 04 e 10.** O 04 regrava a
 `base_master_petr4.csv` com a safra 2016–2026, e o 10 passaria a usar cerca de
 2.590 pregões em vez dos 1.964 (safra 2018–2025) que o artigo reporta.
+
+## Histórico: o que estava listado em 28/12 (antes do CONFERIDO)
+
+### Depois do CONFERIDO: releitura de orientador (Claude)
+
+Ler o artigo inteiro em `ARTIGO_EN.docx` e `ARTIGO_PT.docx` de ponta a ponta:
+coerência entre resumo, introdução, resultados e conclusão; nenhum número
+diferente entre seções; texto humanizado. A lista do que já foi auditado em
+28/12 está em `PEDACO_6_discussao_e_conclusao.md`, seções 2 e 3.
+
+### Pendente antes de enviar aos orientadores
+
+1. **Leitura do próprio autor**, que ele vai fazer antes de tudo.
+2. **Validação em casa** (acima).
+3. **Avisar o Prof. Emerson** das duas mudanças no resumo de 28/12:
+   - "o ganho vem da ponderação, e não do texto";
+   - "a barreira está no alvo, e não no algoritmo" (antes: "quase-eficiência
+     do preço diário").
+4. **Corrigir a dissertação**, Cap. 4, `4-resultados.tex`: diz "340 de 652",
+   e o JSON diz 336 de 653. O validador avisa enquanto não for corrigido.
+5. **Agradecimentos/bolsa.** Perguntar ao autor; não inventar. Só entram na
+   camera-ready.
+6. **Sobreposição com os artigos RANLP e DATA** (mesma base da CVM): decisão
+   dos orientadores antes de submeter, porque o FLAIRS proíbe submissão
+   concorrente.
+7. **EasyChair:** resumo até **22/01/2027**; artigo até **01/02/2027**.

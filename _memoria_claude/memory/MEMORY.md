@@ -24,7 +24,7 @@
 - [Efeito de cauda (auditoria)](efeito-de-cauda-auditoria-noticia.md) — a tese central: o sentimento não move o pregão comum, importa nos extremos; zero dias de maioria positiva
 - [Encoders em inglês (Emerson 13/08)](encoders-ingles-levantamento.md) — o nosso 0,58 é NORMAL: o FinBERT inglês dá 0,555 na mesma situação; 2 trabalhos com nosso desenho
 - [Revisão da ponderação por confiança](revisao-ponderacao-confianca.md) — CORREÇÃO: ponderar piora a direção; ideia nova = usar embeddings, não a cabeça de sentimento
-- [LaTeX / Overleaf da dissertação](dissertacao-latex-overleaf.md) — onde vive o texto, como empacotar, e a armadilha do .gitignore que engole capítulos novos
+- [LaTeX / Overleaf da dissertação](dissertacao-latex-overleaf.md) — onde vive o texto, como empacotar, e a armadilha do .gitignore que engole capítulos novos; PDF local via Tectonic e os 5 defeitos da ppgia.cls que o Overleaf esconde
 - [Ambiente: PyTorch quebrado](ambiente-torch-quebrado.md) — `import torch` falha (c10.dll); rodar experimentos no Colab, não localmente
 - [Números altos da literatura](numeros-altos-da-literatura.md) — Bollen 86,7% = 13/15 e foi refutado; Schumaker mede reação em 20 min; Barak já testado e falhou
 - [Pesquisas semelhantes + macro×empresa](pesquisas-semelhantes-e-macro-vs-empresa.md) — 6 trabalhos com nosso desenho; na PETR4 notícia da EMPRESA ajuda (+1,77% em 22d) e MACRO atrapalha
@@ -56,11 +56,12 @@
 - [Armadilhas: números remedidos](armadilhas-numeros-medidos.md) — dois números não tinham fonte e duas armadilhas estavam trocadas; os fatores mudaram
 - [Revisão geral da dissertação](revisao-geral-dissertacao.md) — 09/12/2026: cinco falhas graves, todas camada não reescrita; H1 confirmada e rejeitada no mesmo capítulo
 - [Material para novos artigos](material-para-novos-artigos.md) — o teste de teto, a inversão da Bodilsen e a quantílica ficaram fora dos seis artigos
-- [Artigo do FLAIRS-40](artigo-flairs40.md) — sétimo artigo; o portão é o resumo de 22/01/2027 e a tese é medir o teto da direção; revisão do autor em 30/12 (PEDACO_7: escore sigmoide, anotador único, alinhamento P0/P1, 54,52% = máximo de 15 no teste, afirmação delimitada ao desenho)
+- [Artigo do FLAIRS-40](artigo-flairs40.md) — sétimo artigo; o portão é o resumo de 22/01/2027 e a tese é medir o teto da direção; introdução e resumo revistos em 22/12 (gradação da magnitude, por que a literatura tem números altos); Pedaço 3 escrito; DUAS SAFRAS do corpus (205.697 = 2018–2025, 261.960 = 2016–2026, a direção é da segunda); 3 JSONs faltam na máquina nova; Related Work do autor revisto em 24/12 (Bollen saiu da intro, comitê atribuído a Silva 2018, 41 citações); Método escrito em 24/12 (GARCH na série inteira, 2 rodadas 51,45×52,22, SVM sem CSV, contrastes de magnitude diferentes); Related Work cortado e Resultados escritos em 24/12 (Tabelas 2 e 3; gerar com _gerar_com_substituto.py; Q0=10,92/Q1=10,87); ARTIGO COMPLETO em 28/12 (Pedaço 6 escrito; SVM e período do comitê resolvidos; resumo: ganho é da ponderação, não do texto); CONFERIDO em casa 29/12; revisão do autor em 30/12 (PEDACO_7: escore sigmoide, anotador único, alinhamento P0/P1, 54,52% = máximo de 15 no teste, afirmação delimitada ao desenho; script 14 = GARCH no treino + Diebold-Mariano); falta rodada de casa do script 14, leitura dos orientadores, decisão RANLP/DATA, EasyChair 22/01
 - [Entregas em .docx e nos dois idiomas](entregas-docx-e-dois-idiomas.md) — pedido de 11/12/2026: revisão em Word, artigo em EN+PT de fonte única, um Overleaf por idioma
 - [Nada afirmar sem fonte](nada-afirmar-sem-fonte.md) — "quem relata?": proibido quantificar a literatura em bloco; a abertura é contexto, não tese
 - [Entregas por parte do artigo](entregas-por-parte-do-artigo.md) — cada seção com pasta, docx e zip próprios, além do unificado; a quebra sai do corpo()
 - [FLAIRS-40: validação em casa](flairs40-validacao-em-casa.md) — CONFERIDO em 29/12/2026 (42 valores batem); desde 30/12 o mesmo comando (`git pull` + `python Artigos/Artigo_FLAIRS2027/validar_em_casa.py`) roda o script 14 (GARCH no treino + Diebold-Mariano do comitê) — commitar dados/revisao_flairs.json
+- [Rodar a pesquisa de qualquer máquina](reprodutibilidade-outra-maquina.md) — o clone não traz base_master/noticias/JSONs; `reprodutibilidade/dados_da_pesquisa.py` empacota em casa; corpus de texto só no privado
 
 ## Resgatadas do backup em 15/12/2026 (estavam no repositório, fora do índice)
 
